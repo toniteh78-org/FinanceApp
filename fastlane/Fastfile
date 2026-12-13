@@ -3,13 +3,15 @@
 # Сертификатите се четат от <организация>/Match-Secrets. Тук НИКОГА не се правят nuke:
 # подновяването им остава на Loop (ENABLE_NUKE_CERTS).
 
+require "net/http"
+require "json"
+
 default_platform(:ios)
 
 TEAMID     = ENV["TEAMID"].to_s.strip
 OWNER      = ENV["GITHUB_REPOSITORY_OWNER"].to_s.strip
 BUNDLE_ID  = "com.#{TEAMID}.finance"
 PROFILE    = "match AppStore #{BUNDLE_ID}"
-MATCH_URL  = "https://github.com/#{OWNER}/Match-Secrets"
 PROJECT    = "FinanceApp.xcodeproj"
 
 platform :ios do
@@ -27,11 +29,37 @@ platform :ios do
     Base64.strict_encode64("#{OWNER}:#{ENV['GH_PAT']}")
   end
 
+  def gh_get(path)
+    uri = URI("https://api.github.com#{path}")
+    req = Net::HTTP::Get.new(uri)
+    req["Authorization"] = "token #{ENV['GH_PAT']}"
+    req["User-Agent"] = "FinanceApp-fastlane"
+    res = Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |http| http.request(req) }
+    [res.code.to_i, (JSON.parse(res.body) rescue {})]
+  end
+
+  # Търси Match-Secrets в организацията, после в акаунта на токена
+  def match_url
+    @match_url ||= begin
+      code, me = gh_get("/user")
+      UI.user_error!("GH_PAT не работи (GitHub отговори #{code}). Провери тайната GH_PAT.") unless code == 200
+      login = me["login"]
+      owners = [OWNER, login].compact.uniq
+      found = owners.find { |o| gh_get("/repos/#{o}/Match-Secrets")[0] == 200 }
+      unless found
+        UI.user_error!("Токенът (на #{login}) не вижда Match-Secrets в: #{owners.join(', ')}. " \
+                       "Провери дали репото съществува и дали токенът има права 'repo'.")
+      end
+      UI.success("✅ Match-Secrets: #{found}/Match-Secrets (токенът е на #{login})")
+      "https://github.com/#{found}/Match-Secrets"
+    end
+  end
+
   def run_match(readonly:)
     match(
       type: "appstore",
       storage_mode: "git",
-      git_url: MATCH_URL,
+      git_url: match_url,
       git_basic_authorization: match_auth,
       app_identifier: [BUNDLE_ID],
       team_id: TEAMID,
@@ -51,8 +79,7 @@ platform :ios do
     Spaceship::ConnectAPI::BundleId.all
     UI.success("✅ Ключът за App Store Connect работи")
 
-    sh("git ls-remote #{MATCH_URL.sub('https://', "https://#{OWNER}:#{ENV['GH_PAT']}@")} > /dev/null", log: false)
-    UI.success("✅ Има достъп до #{OWNER}/Match-Secrets")
+    match_url
 
     if Spaceship::ConnectAPI::App.find(BUNDLE_ID)
       UI.success("✅ Приложението съществува в App Store Connect")
