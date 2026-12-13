@@ -18,7 +18,7 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: ${TEAMID}
-    MARKETING_VERSION: "1.9"
+    MARKETING_VERSION: "2.0"
     CURRENT_PROJECT_VERSION: "1"
     CODE_SIGN_STYLE: Manual
     ENABLE_USER_SCRIPT_SANDBOXING: NO
@@ -58,6 +58,12 @@ targets:
         UIUserInterfaceStyle: Dark
         NSFaceIDUsageDescription: Face ID пази финансите ти от чужди очи.
         NSLocalNetworkUsageDescription: Нужно е, за да се синхронизира с твоя Umbrel у дома.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.finance.return
+            CFBundleURLSchemes:
+              - financeapp
+        LSApplicationQueriesSchemes:
+          - shortcuts
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
         ITSAppUsesNonExemptEncryption: false

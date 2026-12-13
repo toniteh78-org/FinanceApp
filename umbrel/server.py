@@ -18,7 +18,7 @@ KEEP_DAYS = 90          # + по един на ден
 DB_BACKUP_DAYS = 30     # нощни копия на базата
 ROLES = ('admin', 'member', 'viewer')
 COLLS = ('wallets', 'pockets', 'assets', 'assetTxs', 'transactions', 'wishlist', 'history',
-         'recurring', 'contracts', 'budgets', 'settings')
+         'recurring', 'contracts', 'budgets', 'settings', 'nudges')
 BALANCE_COLLS = ('wallets', 'pockets')
 COLORS = ['#8b5cf6', '#10b981', '#f59e0b', '#3b82f6', '#ec4899', '#14b8a6', '#f97316', '#ef4444']
 MAX_BODY = 20_000_000
@@ -284,7 +284,7 @@ class H(BaseHTTPRequestHandler):
                 return self.yahoo(m[1])
             if path == '/api/status':
                 n = db().execute('SELECT COUNT(*) FROM users').fetchone()[0]
-                return self.json(200, {'setup': n > 0, 'version': 2})
+                return self.json(200, {'setup': n > 0, 'version': 3})
             if path == '/api/me':
                 uid, _ = self.auth()
                 return self.json(200, user_payload(uid))

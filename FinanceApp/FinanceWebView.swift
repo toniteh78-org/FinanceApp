@@ -49,7 +49,12 @@ struct FinanceWebView: UIViewRepresentable {
                 guard let name = body["name"] as? String, let json = body["json"] as? String else { return }
                 share(name: name, text: json)
             case "notify":
-                TaxNotifications.schedule(body["items"] as? [[String: Any]] ?? [])
+                TaxNotifications.schedule(body["items"] as? [[String: Any]] ?? [], group: (body["group"] as? String) ?? "tax")
+            case "shareText":
+                if let text = body["text"] as? String { shareText(text) }
+            case "open":
+                // напр. shortcuts://… за „Включи Tailscale“
+                if let s = body["url"] as? String, let url = URL(string: s) { UIApplication.shared.open(url) }
             case "widget":
                 if let data = body["data"] as? [String: Any] { WidgetSync.update(data) }
             case "theme":
@@ -63,6 +68,15 @@ struct FinanceWebView: UIViewRepresentable {
             default:
                 break
             }
+        }
+
+        private func shareText(_ text: String) {
+            let sheet = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+            if let pop = sheet.popoverPresentationController, let v = webView {
+                pop.sourceView = v
+                pop.sourceRect = CGRect(x: v.bounds.midX, y: 80, width: 1, height: 1)
+            }
+            Self.present(sheet)
         }
 
         private func share(name: String, text: String) {
@@ -188,11 +202,14 @@ final class NetBridge: NSObject, WKScriptMessageHandlerWithReply {
     }
 }
 
-/// Известия в 9:00 в деня, в който крипто партида се освобождава от данък.
+/// Местни известия по групи: tax (данък), pay (плащания), debt (стари дългове), nudge (подсещане).
+/// Всяка група подменя само своите. Елемент: id, date (ГГГГ-ММ-ДД), title, body, по желание hour и now.
 enum TaxNotifications {
-    private static let prefix = "tax-"
+    private static let limits = ["tax": 30, "pay": 20, "debt": 5, "nudge": 5]
 
-    static func schedule(_ items: [[String: Any]]) {
+    static func schedule(_ items: [[String: Any]], group: String = "tax") {
+        let prefix = "\(group)-"
+        let limit = limits[group] ?? 5
         let center = UNUserNotificationCenter.current()
         center.getPendingNotificationRequests { pending in
             let old = pending.map(\.identifier).filter { $0.hasPrefix(prefix) }
@@ -201,7 +218,7 @@ enum TaxNotifications {
 
             center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
                 guard granted else { return }
-                for item in items.prefix(60) {
+                for item in items.prefix(limit) {
                     guard let id = item["id"] as? String,
                           let date = item["date"] as? String,
                           let title = item["title"] as? String,
@@ -209,13 +226,16 @@ enum TaxNotifications {
                     let parts = date.split(separator: "-").compactMap { Int($0) }
                     guard parts.count == 3 else { continue }
                     var when = DateComponents()
-                    when.year = parts[0]; when.month = parts[1]; when.day = parts[2]; when.hour = 9
+                    when.year = parts[0]; when.month = parts[1]; when.day = parts[2]
+                    when.hour = (item["hour"] as? Int) ?? 9
 
                     let content = UNMutableNotificationContent()
                     content.title = title
                     content.body = text
                     content.sound = .default
-                    let trigger = UNCalendarNotificationTrigger(dateMatching: when, repeats: false)
+                    let trigger: UNNotificationTrigger = (item["now"] as? Bool) == true
+                        ? UNTimeIntervalNotificationTrigger(timeInterval: 2, repeats: false)
+                        : UNCalendarNotificationTrigger(dateMatching: when, repeats: false)
                     center.add(UNNotificationRequest(identifier: prefix + id, content: content, trigger: trigger))
                 }
             }
