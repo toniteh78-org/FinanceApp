@@ -1569,7 +1569,8 @@ function renderTransactions(s) {
 
     if (isInc) { icon = '🟢'; color = 'var(--green)'; sign = '+'; }
     else if (isTrf) { icon = '🔁'; color = 'var(--accent)'; sign = ''; }
-    else { icon = '🔴 ' + cat.icon; color = 'var(--text)'; sign = '-'; }
+    else { icon = '🔴 ' + cat.icon; color = 'var(--red)'; sign = '−'; }
+    if (isSettle(tx)) color = 'var(--muted)';
 
     let walletStr = '';
     if (tx.pocketId) {
@@ -1616,7 +1617,7 @@ function renderTransactions(s) {
 
   const summary = found ? (() => {
     const out = sumAmt(txs.filter(t => t.type === 'expense')), inc = sumAmt(txs.filter(t => t.type === 'income'));
-    return `<div style="font-size:12px;color:var(--muted);margin-bottom:8px">Намерени: <b style="color:var(--text)">${txs.length}</b>${out ? ` · разходи <b style="color:var(--text)">${fmtEur2(out)}</b>` : ''}${inc ? ` · приходи <b style="color:var(--green)">${fmtEur2(inc)}</b>` : ''}</div>`;
+    return `<div style="font-size:12px;color:var(--muted);margin-bottom:8px">Намерени: <b style="color:var(--text)">${txs.length}</b>${out ? ` · разходи <b style="color:var(--red)">−${fmtEur2(out)}</b>` : ''}${inc ? ` · приходи <b style="color:var(--green)">+${fmtEur2(inc)}</b>` : ''}</div>`;
   })() : '';
   el.innerHTML = summary + keys.slice(0, txDaysShown).map((d, i) => {
     const list = days[d];
@@ -1625,7 +1626,7 @@ function renderTransactions(s) {
     return `
       <details class="grp soft" data-k="s:d:${d}" ${found ? 'open' : openAttr('s:d:' + d, i < 3)}>
         <summary><span><span class="chev">▶</span>${dayLabel(d)}<span class="cnt">${list.length}</span></span>
-          <span class="sum">${inc ? `<span style="color:var(--green)">+${fmtEur2(inc)}</span>` : ''}${inc && out ? ' · ' : ''}${out ? `−${fmtEur2(out)}` : ''}</span></summary>
+          <span class="sum">${inc ? `<span style="color:var(--green)">+${fmtEur2(inc)}</span>` : ''}${inc && out ? ' · ' : ''}${out ? `<span style="color:var(--red)">−${fmtEur2(out)}</span>` : ''}</span></summary>
         ${list.map(row).join('')}
       </details>`;
   }).join('') + (keys.length > txDaysShown
@@ -3270,7 +3271,7 @@ function renderStats(s0) {
       <button data-st-shift="1" aria-label="Следващ" ${nextDisabled ? 'disabled' : ''}>›</button>
     </div>
     <div class="st-bar">${rows.map(r => `<i title="${esc(r.info.label)}" style="flex:${r.total} 0 0;background:${r.info.color}"></i>`).join('')}</div>
-    <div class="st-total">${fmtEur2(total)}</div>
+    <div class="st-total" style="color:${isExp ? 'var(--red)' : 'var(--green)'}">${isExp ? '−' : '+'}${fmtEur2(total)}</div>
     <div class="st-sub">
       ${prevTotal ? `<span>${delta(total, prevTotal)} спрямо предишния период (${fmtEur(prevTotal)})</span>` : `<span>Няма данни за предишния период</span>`}
       <span>Ø ${fmtEur2(total / days)} на ден</span>
@@ -3693,7 +3694,7 @@ function renderSummary(s) {
   } else {
     const [mf, mt] = stRange({ period: 'month', anchor: new Date() }).map(localDate);
     const spent = sumAmt(s.transactions.filter(t => t.type === 'expense' && t.date >= mf && t.date <= mt));
-    cards.push(['stats', 'sec-stats', '💸 Похарчено', fmtEur(spent), 'този месец']);
+    cards.push(['stats', 'sec-stats', '💸 Похарчено', `−${fmtEur(spent)}`, 'този месец', 'var(--red)']);
   }
   const tax = cryptoTax(s).coins;
   if (tax.length) {
@@ -3703,10 +3704,10 @@ function renderSummary(s) {
   } else {
     const [mf, mt] = stRange({ period: 'month', anchor: new Date() }).map(localDate);
     const inc = sumAmt(s.transactions.filter(t => t.type === 'income' && t.date >= mf && t.date <= mt));
-    cards.push(['stats', 'sec-stats', '💰 Приходи', fmtEur(inc), 'този месец']);
+    cards.push(['stats', 'sec-stats', '💰 Приходи', `+${fmtEur(inc)}`, 'този месец', 'var(--green)']);
   }
-  el.innerHTML = cards.map(([tab, sec, l, v, sub]) =>
-    `<div class="sum-card" onclick="${tab === '__debts' ? 'openDebts()' : `goTo('${tab}','${sec}')`}"><div class="l">${l}</div><div class="v">${esc(v)}</div><div class="s">${esc(sub)}</div></div>`).join('');
+  el.innerHTML = cards.map(([tab, sec, l, v, sub, col]) =>
+    `<div class="sum-card" onclick="${tab === '__debts' ? 'openDebts()' : `goTo('${tab}','${sec}')`}"><div class="l">${l}</div><div class="v" style="${col ? `color:${col}` : v.startsWith('+') ? 'color:var(--green)' : v.startsWith('−') ? 'color:var(--red)' : ''}">${esc(v)}</div><div class="s">${esc(sub)}</div></div>`).join('');
 }
 
 // ========== ⚙️ НАСТРОЙКИ ==========
