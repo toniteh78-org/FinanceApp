@@ -193,6 +193,13 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator {
 .field input:focus,.field select:focus{border-color:var(--accent)}
 .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .modal-actions{display:flex;gap:10px;margin-top:22px}
+/* Бутонът „Запази“ винаги се вижда, колкото и дълъг да е прозорецът */
+.modal-body>.modal-actions:last-child{position:sticky;bottom:-22px;margin:22px -22px -22px;padding:14px 22px calc(18px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(to top,var(--surface) 70%,transparent);z-index:5}
+/* В приложението прозорецът стои над долната лента, като лист отдолу */
+body.in-app .modal{align-items:flex-end;padding:10px 10px 104px}
+body.in-app .modal-content{max-height:100%}
+body.in-app .modal-body>.modal-actions:last-child{padding-bottom:18px}
 .btn-primary{background:var(--accent);border:none;color:#fff;padding:12px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;flex:1}
 .btn-danger{background:var(--red-bg);border:1px solid rgba(239,68,68,.3);color:var(--red);padding:12px 20px;border-radius:10px;font-size:14px;cursor:pointer}
 
@@ -265,7 +272,8 @@ html[data-glass="on"] header button,html[data-glass="on"] .btn-sm,html[data-glas
 html[data-glass="on"] header button.btn-layout{background:var(--accent)}
 html[data-glass="on"] .modal-content{background:rgba(var(--surface-rgb),.8);-webkit-backdrop-filter:blur(32px) saturate(180%);backdrop-filter:blur(32px) saturate(180%);
   border-color:var(--glass-border);box-shadow:inset 0 1px 0 var(--glass-hi),0 24px 60px rgba(0,0,0,.4)}
-html[data-glass="on"] .modal-header{background:transparent;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+html[data-glass="on"] .modal-header{background:var(--surface)}
+html[data-glass="on"] .modal-body>.modal-actions:last-child{background:linear-gradient(to top,rgba(var(--surface-rgb),.97) 70%,rgba(var(--surface-rgb),0))}
 html[data-glass="on"] .toast{background:rgba(var(--surface-rgb),.8);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 html[data-glass="on"] details.grp>summary{border-bottom-color:var(--glass-border)}
 
