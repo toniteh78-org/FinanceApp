@@ -28,9 +28,7 @@ struct FinanceWebView: UIViewRepresentable {
         context.coordinator.webView = webView
         AppModel.shared.webView = webView
 
-        if let url = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Web") {
-            webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
-        }
+        context.coordinator.loadPage()
         return webView
     }
 
@@ -39,6 +37,29 @@ struct FinanceWebView: UIViewRepresentable {
     @MainActor
     final class Coordinator: NSObject, WKScriptMessageHandler, WKUIDelegate, WKNavigationDelegate {
         weak var webView: WKWebView?
+        /// Страницата от Umbrel ли е заредена (а не вградената)
+        private var fromRemote = false
+        private var pageReady = false
+        private var watchdog: Task<Void, Never>?
+
+        /// Зарежда по-новото табло (Umbrel или вграденото). Ако страницата от Umbrel
+        /// не каже „готово“ до 12 сек, се връщаме към вграденото.
+        func loadPage(forceBundled: Bool = false) {
+            guard let webView else { return }
+            if forceBundled { WebSource.drop() }
+            guard let page = WebSource.page() else { return }
+            let file = page.0, dir = page.1, remote = page.2
+            fromRemote = remote
+            pageReady = false
+            webView.loadFileURL(file, allowingReadAccessTo: dir)
+            watchdog?.cancel()
+            guard remote else { return }
+            watchdog = Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: 12_000_000_000)
+                guard let self, !Task.isCancelled, !self.pageReady, self.fromRemote else { return }
+                self.loadPage(forceBundled: true)
+            }
+        }
 
         // MARK: Съобщения от страницата
 
@@ -59,6 +80,28 @@ struct FinanceWebView: UIViewRepresentable {
                 if let data = body["data"] as? [String: Any] { WidgetSync.update(data) }
             case "theme":
                 AppModel.shared.applyTheme(body)
+            case "ready":
+                pageReady = true
+                watchdog?.cancel()
+                // Страницата от Umbrel не вижда данните на вградената → изключваме Umbrel-режима
+                if fromRemote, (body["storageEmpty"] as? Bool) == true {
+                    WebSource.drop(disable: true)
+                    loadPage()
+                }
+            case "servers":
+                WebSource.setServers(body["list"] as? [String] ?? [])
+                Task { @MainActor [weak self] in
+                    if await WebSource.refresh() {
+                        self?.webView?.evaluateJavaScript("window.appUpdateReady && appUpdateReady()", completionHandler: nil)
+                    }
+                }
+            case "reloadPage":
+                loadPage()
+            case "checkUpdate":
+                Task { @MainActor [weak self] in
+                    let fresh = await WebSource.refresh(force: true)
+                    self?.webView?.evaluateJavaScript(fresh ? "window.appUpdateReady && appUpdateReady()" : "window.appNoUpdate && appNoUpdate()", completionHandler: nil)
+                }
             case "lang":
                 AppModel.shared.setLang(body["value"] as? String)
             case "readonly":

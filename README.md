@@ -46,3 +46,9 @@ iOS приложение за личното финансово табло. Ст
 Сървърът (`umbrel/server.py`, само стандартна Python библиотека) пази семейните акаунти и записите в SQLite
 (`~/umbrel/home/finance-data`), прави нощно копие на базата и JSON бекъпи в `Downloads/finance-backups`.
 Отвън: само през Tailscale.
+
+## Таблото от Umbrel (от v2.5)
+Приложението сваля `index.html` от твоя Umbrel (вкъщи или през Tailscale) и при следващо отваряне ползва по-новото
+от двете — по `<meta name="finance-build">`. Ако страницата от Umbrel не тръгне до 12 сек, се връща вградената.
+Преди всяко качване на нов index.html: `python3 tools/stamp.py`.
+Билд в TestFlight трябва само при промени в iOS частта (лента, уиджети, часовник, Face ID).
