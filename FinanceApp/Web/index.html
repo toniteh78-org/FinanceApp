@@ -286,6 +286,43 @@ body.in-app[data-tab="money"] section[data-tab]:not([data-tab="money"]),
 body.in-app[data-tab="invest"] section[data-tab]:not([data-tab="invest"]),
 body.in-app[data-tab="journal"] section[data-tab]:not([data-tab="journal"]){display:none!important}
 body.in-app .layout-controls,body.in-app #layoutBtn{display:none!important}
+/* ========== СТАТИСТИКА ========== */
+.seg{display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:3px;gap:3px;margin-bottom:12px}
+html[data-glass="on"] .seg{background:rgba(var(--surface2-rgb),.55);border-color:var(--glass-border)}
+.seg button{flex:1;border:none;background:none;color:var(--muted);padding:9px;border-radius:9px;font-weight:700;font-size:14px;font-family:inherit;cursor:pointer;letter-spacing:.02em}
+.seg button.on{background:var(--accent);color:#fff}
+.st-nav{display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px}
+.st-nav button{background:none;border:none;color:var(--text);font-size:26px;line-height:1;padding:4px 14px;cursor:pointer;font-family:inherit}
+.st-nav button:disabled{opacity:.2;cursor:default}
+.st-label{font-weight:700;font-size:16px;text-align:center}
+.st-bar{display:flex;height:16px;border-radius:8px;overflow:hidden;gap:2px;margin:6px 0 12px;background:var(--surface2)}
+.st-bar i{display:block;height:100%;min-width:3px}
+.st-total{text-align:center;font-size:34px;font-weight:800;letter-spacing:-.02em}
+.st-sub{text-align:center;font-size:12px;color:var(--muted);margin-top:6px;display:flex;justify-content:center;gap:6px 14px;flex-wrap:wrap}
+.st-list{margin-top:16px}
+.st-cat{border:1px solid var(--border);border-radius:14px;margin-bottom:8px;background:var(--surface2);overflow:hidden}
+html[data-glass="on"] .st-cat{background:rgba(var(--surface2-rgb),.5);border-color:var(--glass-border)}
+.st-cat>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer}
+.st-cat>summary::-webkit-details-marker{display:none}
+.st-ico{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none;color:#fff}
+.st-name{flex:1;min-width:0;font-weight:700;font-size:15px}
+.st-name>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.2}
+.st-name small{display:block;font-weight:500;font-size:11px;color:var(--muted);margin-top:2px}
+.st-pct{color:var(--muted);font-weight:700;font-size:13px;min-width:36px;text-align:right}
+.st-amt{font-weight:800;font-size:15px;text-align:right;white-space:nowrap}
+.st-body{padding:2px 14px 12px;border-top:1px solid var(--border)}
+.st-row{display:flex;align-items:center;gap:10px;padding:10px 2px;font-size:14px;cursor:pointer;border-bottom:1px dashed var(--border)}
+.st-row:last-of-type{border-bottom:none}
+.st-row .t{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.st-row .t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-row .hash{color:var(--muted2);font-weight:700;width:14px;text-align:center}
+.st-row b{white-space:nowrap}
+.st-delta{font-weight:700}
+.st-spark{display:block;width:100%;height:38px;margin:8px 0 2px}
+.st-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.st-empty{text-align:center;color:var(--muted);padding:24px 0;font-size:14px}
+.tag{display:inline-block;font-size:10px;font-weight:600;color:var(--muted);background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:1px}
+body.in-app[data-tab="stats"] section[data-tab]:not([data-tab="stats"]){display:none!important}
 .store-icon{width:20px;height:20px;border-radius:5px;background:#fff;vertical-align:middle;flex:none}
 </style>
 <meta name="theme-color" content="#0a0e14">
@@ -341,7 +378,7 @@ matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => {
       <button id="importBtn">⬆️ Импорт</button>
       <button id="serverBtn" hidden onclick="restoreFromServer()">☁️ От сървъра</button>
       <button id="serverSetBtn" hidden onclick="setServer()">🔗 Сървър</button>
-      <input type="file" id="importFile" accept=".json" hidden>
+      <input type="file" id="importFile" accept=".json,.xlsx" hidden>
       <button id="resetBtn">🗑️</button>
     </div>
   </header>
@@ -444,6 +481,18 @@ matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => {
         <div id="incomeLegend" style="font-size:13px; line-height:2; width:100%; margin-top:10px;"></div>
       </div>
     </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="card" id="sec-stats">
+    <div class="layout-controls">
+      <button onclick="moveSection('sec-stats', -1)">⬆️ Нагоре</button>
+      <button onclick="moveSection('sec-stats', 1)">⬇️ Надолу</button>
+    </div>
+    <div class="section-head">
+      <h2>📊 Статистика</h2>
+    </div>
+    <div id="statsBox"></div>
   </section>
 
   <!-- HISTORY CHART -->
@@ -558,6 +607,7 @@ matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => {
 
 <div class="toast" id="toast"></div>
 <datalist id="storeList"></datalist>
+<datalist id="tagList"></datalist>
 
 <script>
 // ========== CONSTANTS & HELPERS ==========
@@ -629,7 +679,7 @@ function filterData(dataArray, dateKey, period, specificMonth) {
 function defaultState() {
   return {
     version: 16,
-    layoutOrder: ['sec-hero','sec-wallets','sec-pockets','sec-expenses','sec-history','sec-budgets','sec-assets','sec-transactions','sec-wishlist'],
+    layoutOrder: ['sec-hero','sec-wallets','sec-pockets','sec-stats','sec-expenses','sec-history','sec-budgets','sec-assets','sec-transactions','sec-wishlist'],
     monthlyExpense: 1500, autoExpense: false, btcPrice: 60000,
     budgets: {}, wallets: [], pockets: [], assets: [], assetTxs: [], transactions: [], wishlist: [], history: [], recurring: []
   };
@@ -798,9 +848,18 @@ function takeSnapshot(s) {
 // ========== LAYOUT LOGIC ==========
 let isEditingLayout = false;
 
+function layoutOrderOf(s) {
+  const saved = [...(s.layoutOrder || [])], def = defaultState().layoutOrder;
+  def.forEach((id, i) => {
+    if (saved.includes(id)) return;
+    const before = def[i - 1], at = before ? saved.indexOf(before) + 1 : 0;
+    saved.splice(at, 0, id);
+  });
+  return saved;
+}
 function renderLayout() {
   const s = loadState();
-  const order = s.layoutOrder || defaultState().layoutOrder;
+  const order = layoutOrderOf(s);
   
   order.forEach((id, index) => {
     const el = document.getElementById(id);
@@ -823,7 +882,7 @@ document.getElementById('layoutBtn').onclick = () => {
 
 window.moveSection = (id, direction) => {
   const s = loadState();
-  const order = s.layoutOrder || defaultState().layoutOrder;
+  const order = layoutOrderOf(s);
   const idx = order.indexOf(id);
   
   if (idx === -1) return;
@@ -879,6 +938,8 @@ function render() {
   renderWallets(s, totalCash);
   renderPockets(s);
   renderStatistics(s);
+  renderStats(s);
+  document.getElementById('tagList').innerHTML = allTags(s).map(t => `<option value="${esc(t)}">`).join('');
   renderBudgets(s);
   renderAssets(s, p.details, p.totalAssetValue, mExp);
   renderTax(s);
@@ -1043,16 +1104,29 @@ function renderPockets(s) {
 }
 
 let expenseChart, incomeChart;
-const centerTotal = total => ({
-  id: 'centerTotal',
+// Текст в средата на кръга: малък надпис, голяма сума (смалява се, ако не се събира), по желание ред отдолу
+const centerText = getter => ({
+  id: 'centerText',
   afterDraw(chart) {
     const { ctx, chartArea: a } = chart, x = (a.left + a.right) / 2, y = (a.top + a.bottom) / 2;
+    const arc = chart.getDatasetMeta(0).data[0];
+    const width = (arc?.innerRadius || 60) * 2 * 0.84;
+    const { top, main, sub } = getter();
+    const fit = (text, weight, size, min) => {
+      ctx.font = `${weight} ${size}px Inter, sans-serif`;
+      while (ctx.measureText(text).width > width && size > min) { size--; ctx.font = `${weight} ${size}px Inter, sans-serif`; }
+      let t = text;
+      while (ctx.measureText(t).width > width && t.length > 2) t = t.slice(0, -2) + '…';
+      return t;
+    };
     ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#7d8590'; ctx.font = '12px Inter, sans-serif'; ctx.fillText('Общо', x, y - 14);
-    ctx.fillStyle = cssVar('--text'); ctx.font = '700 20px Inter, sans-serif'; ctx.fillText(fmtEur2(total), x, y + 8);
+    ctx.fillStyle = '#7d8590'; ctx.fillText(fit(top, 500, 12, 10), x, y - (sub ? 22 : 13));
+    ctx.fillStyle = cssVar('--text'); ctx.fillText(fit(main, 700, 20, 11), x, y + (sub ? 0 : 9));
+    if (sub) { ctx.fillStyle = '#7d8590'; ctx.fillText(fit(sub, 600, 12, 10), x, y + 21); }
     ctx.restore();
   }
 });
+const centerTotal = total => centerText(() => ({ top: 'Общо', main: fmtEur2(total) }));
 window.openCatModal = (type, key) => {
   const s = loadState();
   const list = filterData(s.transactions, 'date', currentStatFilter, currentStatMonth)
@@ -1066,7 +1140,7 @@ window.openCatModal = (type, key) => {
   modalTitle.textContent = `Нов запис: ${(type === 'income' ? INCOME_CATEGORIES : CATEGORIES)[key]?.label || key}`;
   modalBody.insertAdjacentHTML('beforeend', `
     <div style="font-size:13px;color:var(--muted);margin-top:22px;">Досега за периода: <b>${fmtEur2(list.reduce((a, t) => a + t.amount, 0))}</b></div>
-    <div class="history-list">${list.map(t => `<div class="history-row"><span>${esc(t.date)} · ${storeIcon(t.name)} ${esc(t.name)}</span><b style="white-space:nowrap">${fmtEur2(t.amount)}</b></div>`).join('')}</div>`);
+    <div class="history-list">${list.map(t => `<div class="history-row"><span>${esc(t.date)} · ${storeIcon((t.tags || []).join(' ') + ' ' + t.name)} ${esc(txTitle(t))}</span><b style="white-space:nowrap">${fmtEur2(t.amount)}</b></div>`).join('')}</div>`);
 };
 function renderStatistics(s) {
   const expCanvas = document.getElementById('expenseChart');
@@ -1085,8 +1159,8 @@ function renderStatistics(s) {
   });
 
   const expData = Object.entries(expenses).map(([k, v]) => {
-    const cat = CATEGORIES[k] || { label: k, icon: '📦' };
-    return { key: k, label: cat.label, icon: cat.icon, value: v };
+    const cat = catInfo(s, 'expense', k);
+    return { key: k, label: cat.label, icon: cat.icon, color: cat.color, value: v };
   }).sort((a,b) => b.value - a.value);
 
   const expLegend = document.getElementById('expenseLegend');
@@ -1108,7 +1182,7 @@ function renderStatistics(s) {
       plugins: [centerTotal(totalExp)],
       data: {
         labels: expData.map(x => x.label),
-        datasets: [{ data: expData.map(x => x.value), backgroundColor: expData.map((x, i) => `hsl(${i * 47 % 360} 65% 55%)`), borderWidth: 0 }]
+        datasets: [{ data: expData.map(x => x.value), backgroundColor: expData.map(x => x.color), borderWidth: 0 }]
       },
       options: {
         responsive: true, maintainAspectRatio: false, cutout: '70%',
@@ -1128,8 +1202,8 @@ function renderStatistics(s) {
   });
 
   const incData = Object.entries(incomes).map(([k, v]) => {
-    const cat = INCOME_CATEGORIES[k] || { label: k, icon: '📦' };
-    return { key: k, label: cat.label, icon: cat.icon, value: v };
+    const cat = catInfo(s, 'income', k);
+    return { key: k, label: cat.label, icon: cat.icon, color: cat.color, value: v };
   }).sort((a,b) => b.value - a.value);
 
   const incLegend = document.getElementById('incomeLegend');
@@ -1152,7 +1226,7 @@ function renderStatistics(s) {
       plugins: [centerTotal(totalInc)],
       data: {
         labels: incData.map(x => x.label),
-        datasets: [{ data: incData.map(x => x.value), backgroundColor: colors.slice(0, incData.length), borderWidth: 0 }]
+        datasets: [{ data: incData.map(x => x.value), backgroundColor: incData.map(x => x.color), borderWidth: 0 }]
       },
       options: {
         responsive: true, maintainAspectRatio: false, cutout: '70%',
@@ -1311,6 +1385,7 @@ function renderAssets(s, details, totalNW, mExp) {
 }
 
 let allocationChart;
+let allocSel = null;
 function renderAllocationChart(s, details, totalAssetValue) {
   const canvas = document.getElementById('allocationChart');
   if (!canvas) return;
@@ -1331,14 +1406,26 @@ function renderAllocationChart(s, details, totalAssetValue) {
   
   const colors = [cssVar('--accent'), '#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#ec4899', '#14b8a6', '#f97316'];
   
+  if (allocSel && !data.some(x => x.name === allocSel)) allocSel = null;
   allocationChart = new Chart(canvas.getContext('2d'), {
     type: 'doughnut',
+    plugins: [centerText(() => {
+      const d = data.find(x => x.name === allocSel);
+      return d
+        ? { top: d.name, main: fmtEur2(d.value), sub: `${(d.value / totalAssetValue * 100).toFixed(1)}% от портфолиото` }
+        : { top: 'Общо', main: fmtEur2(totalAssetValue) };
+    })],
     data: {
       labels: data.map(x => x.name),
       datasets: [{ data: data.map(x => x.value), backgroundColor: colors.slice(0, data.length), borderWidth: 0 }]
     },
     options: {
-      responsive: true, maintainAspectRatio: false, cutout: '70%',
+      responsive: true, maintainAspectRatio: false, cutout: '72%',
+      onClick: (e, els) => {
+        const name = els.length ? data[els[0].index].name : null;
+        allocSel = name && name !== allocSel ? name : null;
+        allocationChart.draw();
+      },
       plugins: {
         legend: { position: 'right', labels: { color: '#7d8590', font: {family: 'Inter', size: 10}, boxWidth: 10 } },
         tooltip: { callbacks: { label: c => ` ${c.label}: ${fmtEur(c.parsed)} (${((c.parsed/totalAssetValue)*100).toFixed(1)}%)` } }
@@ -1375,7 +1462,7 @@ function renderTransactions(s) {
     const allCats = { ...CATEGORIES, ...INCOME_CATEGORIES };
     const cat = allCats[tx.category] || { label: tx.category, icon: '📦' };
     
-    let title = esc(tx.name);
+    let title = esc(txTitle(tx));
     let icon = '';
     let color = 'var(--text)';
     let sign = '-';
@@ -1403,7 +1490,7 @@ function renderTransactions(s) {
     return `
       <div class="tx-row">
         <div class="tx-info">
-          <div class="tx-desc">${storeIcon(tx.name)}${title} <span style="font-size:11px;color:var(--muted)">${isInc ? cat.icon : icon}</span></div>
+          <div class="tx-desc">${storeIcon((tx.tags || []).join(' ') + ' ' + tx.name)}${title} <span style="font-size:11px;color:var(--muted)">${isTrf ? icon : catInfo(s, tx.type, tx.category).icon}</span>${tx.name ? (tx.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('') : ''}</div>
           <div class="tx-date">${walletStr || esc(tx.date)}</div>
         </div>
         <div class="tx-right">
@@ -2006,8 +2093,12 @@ window.openTxModal = (editId = null) => {
       <select id="txCategory">${getCatOptions(initialType)}</select>
     </div>
     <div class="field">
-      <label>Описание</label>
-      <input type="text" id="txName" list="storeList" value="${esc(tx ? tx.name : '')}" placeholder="напр. Заплата, Lidl">
+      <label>Таг / магазин (няколко със запетая)</label>
+      <input type="text" id="txTags" list="tagList" value="${esc((tx?.tags || []).join(', '))}" placeholder="напр. Lidl">
+    </div>
+    <div class="field">
+      <label>Коментар (по желание)</label>
+      <input type="text" id="txName" value="${esc(tx ? tx.name : '')}" placeholder="напр. Цветя за рожден ден">
     </div>
     <div class="field">
       <label>Сума (€)</label>
@@ -2059,7 +2150,8 @@ window.saveTx = (editId) => {
   const data = {
     type, date: document.getElementById('txDate').value, walletId, pocketId,
     category: document.getElementById('txCategory').value,
-    name: document.getElementById('txName').value || (type === 'income' ? 'Приход' : 'Разход'),
+    name: document.getElementById('txName').value.trim(),
+    tags: parseTags(document.getElementById('txTags').value),
     amount
   };
 
@@ -2692,6 +2784,7 @@ document.getElementById('exportBtn').onclick = () => {
 document.getElementById('importBtn').onclick = () => document.getElementById('importFile').click();
 document.getElementById('importFile').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
+  if (/\.xlsx$/i.test(f.name)) { importExcel(f); e.target.value = ''; return; }
   const reader = new FileReader();
   reader.onload = ev => {
     try {
@@ -2818,6 +2911,398 @@ window.delRecurring = id => {
   const s = loadState(); s.recurring = s.recurring.filter(r => r.id !== id); saveState(s); render();
 };
 
+// ========== КАТЕГОРИИ: иконки и цветове ==========
+const CAT_DEFAULTS = [
+  [/къща|наем|wohnen|housing/i, '🏠', '#2f6fd0'], [/хранит|food|супермаркет/i, '🛒', '#5fb0e0'],
+  [/отпуск|почивк|ваканц|travel/i, '✈️', '#ec4f86'], [/застрах|insurance/i, '🛡️', '#e9b800'],
+  [/здрав|аптек|лекар|лекарств/i, '💊', '#ff3b4a'], [/дизел|бензин|гориво|нафта/i, '⛽', '#f59e0b'],
+  [/кола|авто|гуми/i, '🚗', '#d4a72c'], [/подар/i, '🎁', '#8b5cf6'], [/интернет/i, '🌐', '#14b8a6'],
+  [/телефон/i, '📱', '#06b6d4'], [/ток|сметки|bills|electr/i, '⚡', '#facc15'], [/техника|electronic/i, '💻', '#64748b'],
+  [/тютюн|цигар/i, '🚬', '#9ca3af'], [/абонамент|subscr/i, '🔁', '#a855f7'], [/apple/i, '🍎', '#94a3b8'],
+  [/paypal/i, '🅿️', '#1d4ed8'], [/данъ|tax/i, '🏛️', '#78716c'], [/брашно|хляб|пица/i, '🌾', '#c08552'],
+  [/кредит|заем|loan/i, '🏦', '#ef4444'], [/btc|биткойн|крипто/i, '₿', '#f7931a'], [/кафе/i, '☕', '#a16207'],
+  [/паркинг/i, '🅿️', '#3b82f6'], [/свободно|забавл|развлеч|fun/i, '🎉', '#f472b6'], [/телевиз|\btv\b/i, '📺', '#6366f1'],
+  [/айра|куче|котк|pet/i, '🐾', '#c084fc'], [/^мои$|лични/i, '👤', '#22c55e'], [/транспорт|влак|автобус/i, '🚇', '#0ea5e9'],
+  [/заплата|salary/i, '💼', '#10b981'], [/бонус/i, '🎁', '#34d399'], [/инвест/i, '📈', '#22d3ee'], [/дълг/i, '💸', '#84cc16']
+];
+const CAT_PALETTE = ['#2f6fd0', '#5fb0e0', '#ec4f86', '#e9b800', '#ff3b4a', '#d4a72c', '#8b5cf6', '#14b8a6',
+  '#f97316', '#22c55e', '#06b6d4', '#a855f7', '#84cc16', '#f43f5e', '#0ea5e9', '#eab308', '#64748b', '#c084fc'];
+
+function catInfo(s, type, key) {
+  const base = (type === 'income' ? INCOME_CATEGORIES : CATEGORIES)[key];
+  const meta = s.catMeta?.[`${type}:${key}`] || {};
+  const label = base?.label || key || 'Други';
+  let { icon, color } = meta;
+  if (!icon || !color) {
+    const hit = CAT_DEFAULTS.find(([re]) => re.test(label));
+    icon = icon || (base && base.icon !== '📦' ? base.icon : null) || hit?.[1] || '📦';
+    let hash = 0;
+    for (const ch of label) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
+    color = color || hit?.[2] || CAT_PALETTE[hash % CAT_PALETTE.length];
+  }
+  return { label, icon, color };
+}
+
+window.openCatMeta = (type, key) => {
+  const s = loadState(), c = catInfo(s, type, key);
+  openModal(`${c.icon} ${c.label}`, `
+    <div class="field"><label>Иконка (емоджи)</label>
+      <input type="text" id="cmIcon" value="${esc(c.icon)}" maxlength="4" style="font-size:24px;text-align:center"></div>
+    <div class="field"><label>Цвят</label><div class="chips">
+      ${CAT_PALETTE.map(col => `<button class="sw ${col === c.color ? 'on' : ''}" style="background:${col}" data-col="${col}"
+        onclick="document.querySelectorAll('#modalBody .sw').forEach(b=>b.classList.remove('on'));this.classList.add('on')"></button>`).join('')}
+    </div></div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveCatMeta('${type}', decodeURIComponent('${encodeURIComponent(key)}'))">Запази</button>
+      <button class="btn-danger" onclick="saveCatMeta('${type}', decodeURIComponent('${encodeURIComponent(key)}'), true)">По подразбиране</button>
+    </div>`);
+};
+window.saveCatMeta = (type, key, reset = false) => {
+  const s = loadState();
+  s.catMeta = s.catMeta || {};
+  if (reset) delete s.catMeta[`${type}:${key}`];
+  else s.catMeta[`${type}:${key}`] = {
+    icon: document.getElementById('cmIcon').value.trim() || '📦',
+    color: document.querySelector('#modalBody .sw.on')?.dataset.col || catInfo(s, type, key).color
+  };
+  saveState(s); closeModal(); render(); toast('Запазено', 'success');
+};
+
+// ========== ТАГОВЕ ==========
+const parseTags = v => [...new Set(String(v || '').split(',').map(x => x.trim()).filter(Boolean))];
+function txTitle(t) {
+  if (t.type === 'transfer') return t.name || 'Трансфер';
+  const c = (t.type === 'income' ? INCOME_CATEGORIES : CATEGORIES)[t.category];
+  return t.name || (t.tags || []).join(', ') || c?.label || t.category || (t.type === 'income' ? 'Приход' : 'Разход');
+}
+function allTags(s) {
+  const count = {};
+  s.transactions.forEach(t => (t.tags || []).forEach(g => count[g] = (count[g] || 0) + 1));
+  const used = Object.keys(count).sort((a, b) => count[b] - count[a]);
+  return [...new Set([...used, ...STORES.map(x => x.name)])];
+}
+// Старите записи бяха „Коментар · Таг“: разделяме ги веднъж
+function migrateTags() {
+  const s = loadState();
+  if (storageBroken || s.tagsV) return;
+  const stores = new Set(STORES.map(x => x.name.toLowerCase()));
+  s.transactions.forEach(t => {
+    if (t.type === 'transfer' || Array.isArray(t.tags)) return;
+    const name = (t.name || '').trim(), i = name.lastIndexOf(' · ');
+    if (i > 0) {
+      t.tags = parseTags(name.slice(i + 3).replace(/\s*,\s*/g, ','));
+      t.name = name.slice(0, i).trim();
+      if (t.tags.length === 1 && t.tags[0] === t.name) t.name = '';
+    } else {
+      const parts = parseTags(name);
+      if (parts.length && parts.every(x => stores.has(x.toLowerCase()))) { t.tags = parts; t.name = ''; }
+      else t.tags = [];
+    }
+  });
+  s.tagsV = 1;
+  saveState(s, { noBackup: true });
+}
+
+// ========== 📊 СТАТИСТИКА ==========
+const ST = { type: 'expense', period: 'month', anchor: new Date(), from: '', to: '' };
+const dayOnly = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+function stRange(st = ST) {
+  const a = dayOnly(st.anchor);
+  if (st.period === 'week') {
+    const start = new Date(a); start.setDate(a.getDate() - (a.getDay() + 6) % 7);
+    const end = new Date(start); end.setDate(start.getDate() + 6);
+    return [start, end];
+  }
+  if (st.period === 'month') return [new Date(a.getFullYear(), a.getMonth(), 1), new Date(a.getFullYear(), a.getMonth() + 1, 0)];
+  if (st.period === 'year') return [new Date(a.getFullYear(), 0, 1), new Date(a.getFullYear(), 11, 31)];
+  const from = st.from ? new Date(st.from + 'T12:00') : new Date(a.getFullYear(), a.getMonth(), 1);
+  const to = st.to ? new Date(st.to + 'T12:00') : a;
+  return from <= to ? [dayOnly(from), dayOnly(to)] : [dayOnly(to), dayOnly(from)];
+}
+function stShifted(dir, st = ST) {
+  const n = { ...st, anchor: new Date(st.anchor) };
+  if (n.period === 'custom') {
+    const [s0, e0] = stRange(st), len = Math.round((e0 - s0) / 864e5) + 1;
+    const s1 = new Date(s0); s1.setDate(s0.getDate() + dir * len);
+    const e1 = new Date(e0); e1.setDate(e0.getDate() + dir * len);
+    n.from = localDate(s1); n.to = localDate(e1);
+  } else if (n.period === 'week') n.anchor.setDate(n.anchor.getDate() + 7 * dir);
+  else if (n.period === 'month') n.anchor = new Date(n.anchor.getFullYear(), n.anchor.getMonth() + dir, 1);
+  else n.anchor = new Date(n.anchor.getFullYear() + dir, 0, 1);
+  return n;
+}
+function stLabel([s0, e0]) {
+  const f = (d, o) => d.toLocaleDateString('bg-BG', o);
+  if (ST.period === 'year') return `${s0.getFullYear()} г.`;
+  if (ST.period === 'month') { const t = f(s0, { month: 'long', year: 'numeric' }); return t[0].toUpperCase() + t.slice(1); }
+  const sameYear = s0.getFullYear() === e0.getFullYear();
+  return `${f(s0, sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' })} – ${f(e0, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+}
+const sumAmt = list => list.reduce((a, t) => a + t.amount, 0);
+
+function renderStats(s) {
+  const el = document.getElementById('statsBox');
+  if (!el) return;
+  const today = todayStr();
+  const range = stRange(), prevRange = stRange(stShifted(-1));
+  const [from, to] = range.map(localDate), [pf, pt] = prevRange.map(localDate);
+  const nextDisabled = localDate(stRange(stShifted(1))[0]) > today;
+  const isExp = ST.type === 'expense';
+  const list = s.transactions.filter(t => t.type === ST.type && t.date >= from && t.date <= to);
+  const prev = s.transactions.filter(t => t.type === ST.type && t.date >= pf && t.date <= pt);
+  const total = sumAmt(list), prevTotal = sumAmt(prev);
+
+  const byCat = {}, prevByCat = {};
+  list.forEach(t => (byCat[t.category] ||= []).push(t));
+  prev.forEach(t => prevByCat[t.category] = (prevByCat[t.category] || 0) + t.amount);
+  const rows = Object.entries(byCat)
+    .map(([key, txs]) => ({ key, txs, total: sumAmt(txs), info: catInfo(s, ST.type, key) }))
+    .sort((a, b) => b.total - a.total);
+
+  const endAvg = to < today ? to : today;
+  const days = Math.max(1, Math.round((new Date(endAvg + 'T12:00') - new Date(from + 'T12:00')) / 864e5) + 1);
+  const monthsIn = Math.max(1, Math.ceil(days / 30.44));
+
+  const delta = (cur, old) => {
+    if (!old) return '';
+    const p = (cur - old) / old * 100, up = p >= 0, good = isExp ? !up : up;
+    return `<span class="st-delta" style="color:${good ? 'var(--green)' : 'var(--red)'}">${up ? '▲' : '▼'} ${Math.abs(p).toFixed(0)}%</span>`;
+  };
+
+  // Графика за 12 месеца, до края на периода
+  const months = [];
+  for (let i = 11; i >= 0; i--) months.push(localDate(new Date(range[1].getFullYear(), range[1].getMonth() - i, 1)).slice(0, 7));
+  const spark = key => {
+    const vals = months.map(m => sumAmt(s.transactions.filter(t => t.type === ST.type && t.category === key && t.date.startsWith(m))));
+    const max = Math.max(...vals, 1);
+    const pts = vals.map((v, i) => `${(i / 11 * 100).toFixed(1)},${(34 - v / max * 30).toFixed(1)}`).join(' ');
+    return `<svg class="st-spark" viewBox="0 0 100 36" preserveAspectRatio="none" aria-label="12 месеца">
+      <polyline points="0,36 ${pts} 100,36" fill="currentColor" fill-opacity=".12" stroke="none"/>
+      <polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+  };
+
+  const budgetLine = key => {
+    const b = isExp && s.budgets[key];
+    if (!b) return '';
+    const spent = sumAmt(s.transactions.filter(t => t.type === 'expense' && t.category === key && t.date >= getPeriodStart(b.period)));
+    const pct = spent / b.amount * 100, cls = pct >= 100 ? 'bg-red' : pct >= 80 ? 'bg-yellow' : 'bg-green';
+    const lbl = b.period === 'weekly' ? 'седмица' : b.period === 'monthly' ? 'месец' : 'година';
+    return `<div class="st-meta"><span>🎯 Бюджет (${lbl}): ${fmtEur(spent)} / ${fmtEur(b.amount)}</span><span>${pct.toFixed(0)}%</span></div>
+      <div class="budget-bar" style="height:6px;margin-top:4px"><div class="budget-fill ${cls}" style="width:${Math.min(pct, 100)}%"></div></div>`;
+  };
+
+  const tagRows = (key, txs) => {
+    const by = {};
+    txs.forEach(t => { const tags = t.tags?.length ? t.tags : ['']; tags.forEach(g => by[g] = (by[g] || 0) + t.amount); });
+    return Object.entries(by)
+      .sort((a, b) => (a[0] === '') - (b[0] === '') || b[1] - a[1])
+      .map(([g, v]) => `<div class="st-row" data-st-cat="${esc(key)}" data-st-tag="${esc(g)}">
+        <span class="t">${g ? `<span class="hash">#</span>${storeIcon(g)}<span>${esc(g)}</span>` : `<span class="hash">∅</span><span style="color:var(--muted)">Без етикети</span>`}</span>
+        <b>${fmtEur2(v)}</b></div>`).join('');
+  };
+
+  el.innerHTML = `
+    <div class="seg">${[['expense', 'РАЗХОДИ'], ['income', 'ПРИХОДИ']].map(([k, l]) =>
+      `<button class="${ST.type === k ? 'on' : ''}" data-st-type="${k}">${l}</button>`).join('')}</div>
+    <div class="filters" style="justify-content:center">${[['week', 'Седмица'], ['month', 'Месец'], ['year', 'Година'], ['custom', 'Период']].map(([k, l]) =>
+      `<button class="filter-btn ${ST.period === k ? 'active' : ''}" data-st-period="${k}">${l}</button>`).join('')}</div>
+    ${ST.period === 'custom' ? `<div class="field-row">
+      <div class="field"><label>От</label><input type="date" id="stFrom" value="${from}"></div>
+      <div class="field"><label>До</label><input type="date" id="stTo" value="${to}"></div></div>` : ''}
+    <div class="st-nav">
+      <button data-st-shift="-1" aria-label="Предишен">‹</button>
+      <div class="st-label">${stLabel(range)}</div>
+      <button data-st-shift="1" aria-label="Следващ" ${nextDisabled ? 'disabled' : ''}>›</button>
+    </div>
+    <div class="st-bar">${rows.map(r => `<i title="${esc(r.info.label)}" style="flex:${r.total} 0 0;background:${r.info.color}"></i>`).join('')}</div>
+    <div class="st-total">${fmtEur2(total)}</div>
+    <div class="st-sub">
+      ${prevTotal ? `<span>${delta(total, prevTotal)} спрямо предишния период (${fmtEur(prevTotal)})</span>` : `<span>Няма данни за предишния период</span>`}
+      <span>Ø ${fmtEur2(total / days)} на ден</span>
+      ${ST.period === 'year' || ST.period === 'custom' ? `<span>Ø ${fmtEur(total / monthsIn)} на месец</span>` : ''}
+    </div>
+    <div class="st-list">
+      ${rows.length ? rows.map(r => {
+        const k = `s:st:${ST.type}:${r.key}`;
+        return `<details class="st-cat" data-k="${esc(k)}" ${openAttr(k)}>
+          <summary>
+            <span class="st-ico" style="background:${r.info.color}">${r.info.icon}</span>
+            <span class="st-name"><span>${esc(r.info.label)}</span><small>${r.txs.length} ${r.txs.length === 1 ? 'запис' : 'записа'} ${delta(r.total, prevByCat[r.key])}</small></span>
+            <span class="st-pct">${total ? Math.round(r.total / total * 100) : 0}%</span>
+            <span class="st-amt">${fmtEur2(r.total)}</span>
+          </summary>
+          <div class="st-body">
+            <div style="color:${r.info.color}">${spark(r.key)}</div>
+            <div class="st-meta" style="margin-top:0"><span>Последните 12 месеца</span><span>Ø ${fmtEur2(r.total / days)} на ден</span></div>
+            ${budgetLine(r.key)}
+            <div style="margin-top:6px">${tagRows(r.key, r.txs)}</div>
+            <div class="st-meta"><button class="btn-sm" data-st-edit="${esc(r.key)}">✎ Иконка и цвят</button></div>
+          </div>
+        </details>`;
+      }).join('') : `<div class="st-empty">Няма ${isExp ? 'разходи' : 'приходи'} за този период.</div>`}
+    </div>`;
+}
+
+document.getElementById('statsBox').addEventListener('click', e => {
+  const b = e.target.closest('[data-st-type],[data-st-period],[data-st-shift],[data-st-tag],[data-st-edit]');
+  if (!b || b.disabled) return;
+  const d = b.dataset;
+  if (d.stType) ST.type = d.stType;
+  else if (d.stPeriod) { ST.period = d.stPeriod; ST.anchor = new Date(); if (d.stPeriod === 'custom' && !ST.from) { ST.from = localDate(new Date(new Date().getFullYear(), new Date().getMonth(), 1)); ST.to = todayStr(); } }
+  else if (d.stShift) Object.assign(ST, stShifted(Number(d.stShift)));
+  else if (d.stEdit !== undefined) return openCatMeta(ST.type, d.stEdit);
+  else if (d.stTag !== undefined) return openStatTx(d.stCat, d.stTag);
+  renderStats(loadState());
+});
+document.getElementById('statsBox').addEventListener('change', e => {
+  if (e.target.id === 'stFrom') ST.from = e.target.value;
+  else if (e.target.id === 'stTo') ST.to = e.target.value;
+  else return;
+  renderStats(loadState());
+});
+
+window.openStatTx = (cat, tag) => {
+  const s = loadState();
+  const [from, to] = stRange().map(localDate);
+  const list = s.transactions
+    .filter(t => t.type === ST.type && t.category === cat && t.date >= from && t.date <= to)
+    .filter(t => tag ? (t.tags || []).includes(tag) : !(t.tags || []).length)
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const c = catInfo(s, ST.type, cat);
+  openModal(`${c.icon} ${c.label}${tag ? ' · ' + tag : ' · без етикети'}`, `
+    <div style="text-align:center;margin-bottom:12px"><div style="font-size:12px;color:var(--muted)">${stLabel(stRange())} · ${list.length} ${list.length === 1 ? 'запис' : 'записа'}</div>
+      <div style="font-size:26px;font-weight:800">${fmtEur2(sumAmt(list))}</div></div>
+    ${list.map(t => `<div class="tx-row" style="cursor:pointer" onclick="openTxModal('${t.id}')">
+      <div class="tx-info"><div class="tx-desc">${storeIcon((t.tags || []).join(' ') + ' ' + t.name)}${esc(txTitle(t))}</div>
+        <div class="tx-date">${esc(t.date)} · ${esc(s.wallets.find(w => w.id === t.walletId)?.name || '')}</div></div>
+      <div class="tx-amount">${fmtEur2(t.amount)}</div></div>`).join('')}`);
+};
+
+// ========== ИМПОРТ ОТ EXCEL (експорт от друго приложение) ==========
+// Листове „Разходи“, „Приходи“, „Трансфери“. Съществуващите записи не се дублират, а получават таговете и коментара.
+async function loadXLSX() {
+  if (window.XLSX) return;
+  await new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+    sc.onload = res; sc.onerror = rej;
+    document.head.appendChild(sc);
+  });
+}
+function excelDate(v) {
+  if (typeof v === 'number' && v > 20000) {
+    const d = new Date(Math.round((v - 25569) * 864e5));
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+  }
+  const t = String(v || '').trim();
+  let m = t.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = t.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : null;
+}
+let pendingImport = null;
+async function importExcel(file) {
+  try { await loadXLSX(); } catch { return toast('Четецът за Excel не се зареди (има ли интернет?)', 'error'); }
+  let wb;
+  try { wb = XLSX.read(await file.arrayBuffer(), { cellDates: false }); } catch { return toast('Невалиден Excel файл', 'error'); }
+  const sheet = name => {
+    const real = wb.SheetNames.find(n => n.trim().toLowerCase() === name);
+    return real ? XLSX.utils.sheet_to_json(wb.Sheets[real], { header: 1, raw: true, defval: '' }) : [];
+  };
+  const table = (rows, marker) => {
+    const hi = rows.findIndex(r => r.some(c => String(c).trim() === marker));
+    if (hi < 0) return [];
+    const H = rows[hi].map(c => String(c).trim());
+    return rows.slice(hi + 1).map(r => Object.fromEntries(H.map((h, i) => [h, r[i]])));
+  };
+  const num = v => Math.abs(Number(String(v).replace(',', '.')) || 0);
+  const incoming = [];
+  for (const [name, type] of [['разходи', 'expense'], ['приходи', 'income']]) {
+    table(sheet(name), 'Категория').forEach(r => {
+      const date = excelDate(r['Дата и час']), amount = num(r['Сума във валута по подразбиране']);
+      if (!date || !amount) return;
+      incoming.push({ type, date, amount, category: String(r['Категория']).trim(), account: String(r['Сметка']).trim(),
+        tags: parseTags(r['Тагове']), note: String(r['Коментар'] || '').trim() });
+    });
+  }
+  table(sheet('трансфери'), 'Изходящи').forEach(r => {
+    const date = excelDate(r['Дата и час']);
+    const outCur = String(r['Изходяща валута'] || 'EUR').trim(), inCur = String(r['Входяща валута'] || '').trim();
+    const amount = outCur === 'EUR' || !num(r['Сума във входяща валута']) || inCur !== 'EUR' ? num(r['Сума в изходяща валута']) : num(r['Сума във входяща валута']);
+    if (!date || !amount) return;
+    incoming.push({ type: 'transfer', date, amount, from: String(r['Изходящи']).trim(), to: String(r['Входящи']).trim(), note: String(r['Коментар'] || '').trim() });
+  });
+  if (!incoming.length) return toast('Не намерих листове „Разходи“, „Приходи“ или „Трансфери“', 'error');
+
+  // Съпоставяне със съществуващите записи
+  const s = loadState();
+  const wName = new Map(s.wallets.map(w => [w.name.trim().toLowerCase(), w.id]));
+  const newWallets = new Set();
+  const wid = n => wName.get(n.toLowerCase()) || (newWallets.add(n), 'new:' + n);
+  const key = t => t.type === 'transfer'
+    ? `t|${t.date}|${t.from}|${t.to}`
+    : `${t.type}|${t.date}|${t.amount.toFixed(2)}|${t.wallet}|${t.category}`;
+  const pool = {};
+  s.transactions.forEach(t => {
+    const k = t.type === 'transfer' ? key({ type: 'transfer', date: t.date, from: t.fromWalletId, to: t.toWalletId })
+      : key({ type: t.type, date: t.date, amount: t.amount, wallet: t.walletId, category: t.category });
+    (pool[k] ||= []).push(t);
+  });
+  const updates = [], fresh = [];
+  let same = 0;
+  for (const x of incoming) {
+    const norm = x.type === 'transfer'
+      ? { type: 'transfer', date: x.date, from: wid(x.from), to: wid(x.to) }
+      : { type: x.type, date: x.date, amount: x.amount, wallet: wid(x.account), category: x.category };
+    const hit = pool[key(norm)]?.shift();
+    if (hit) {
+      if (x.type !== 'transfer' && (JSON.stringify(hit.tags || []) !== JSON.stringify(x.tags) || (hit.name || '') !== x.note)) updates.push({ id: hit.id, tags: x.tags, name: x.note });
+      else same++;
+      continue;
+    }
+    // Трансфер, който тук вече е записан като разход (напр. PayPal)
+    if (x.type === 'transfer' && s.transactions.some(t => t.type === 'expense' && t.date === x.date && Math.abs(t.amount - x.amount) < 0.005 && t.walletId === norm.from)) { same++; continue; }
+    fresh.push({ ...x, norm });
+  }
+  pendingImport = { updates, fresh, newWallets: [...newWallets] };
+
+  const line = (x, i) => `<label class="history-row" style="gap:10px;align-items:center;cursor:pointer">
+    <span style="display:flex;gap:8px;align-items:center;min-width:0"><input type="checkbox" data-imp="${i}" checked>
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.date)} · ${x.type === 'transfer' ? `🔁 ${esc(x.from)} → ${esc(x.to)}` : `${x.type === 'income' ? '🟢' : '🔴'} ${esc(x.category)}${x.tags?.length ? ' #' + esc(x.tags.join(', ')) : ''}${x.note ? ' · ' + esc(x.note) : ''}`}</span></span>
+    <b style="white-space:nowrap">${fmtEur2(x.amount)}</b></label>`;
+  openModal('⬆️ Импорт от Excel', `
+    <div style="font-size:14px;line-height:1.8;margin-bottom:12px">
+      📄 В файла: <b>${incoming.length}</b> записа<br>
+      ✅ Вече ги има: <b>${same}</b><br>
+      🏷️ Ще получат тагове/коментар: <b>${updates.length}</b><br>
+      ➕ Нови: <b>${fresh.length}</b>${newWallets.size ? `<br>💳 Нови сметки: <b>${esc([...newWallets].join(', '))}</b>` : ''}
+    </div>
+    ${fresh.length ? `<div style="font-size:12px;color:var(--muted);margin-bottom:6px">Махни отметката на записите, които не искаш (напр. такива, които си изтрил нарочно):</div>
+      <div class="history-list" style="max-height:260px">${fresh.map(line).join('')}</div>` : ''}
+    <div style="font-size:11px;color:var(--muted2);margin-top:12px;line-height:1.5">Импортът не променя наличностите по сметките, а само историята и статистиката.</div>
+    <div class="modal-actions"><button class="btn-primary" onclick="applyExcelImport()">Импортирай</button></div>`);
+}
+window.applyExcelImport = () => {
+  if (!pendingImport) return;
+  const { updates, fresh, newWallets } = pendingImport;
+  const chosen = fresh.filter((x, i) => document.querySelector(`[data-imp="${i}"]`)?.checked !== false);
+  const s = loadState();
+  const ids = {};
+  newWallets.forEach(n => {
+    if (!chosen.some(x => x.account === n || x.from === n || x.to === n)) return;
+    const w = { id: uid(), name: n, icon: '💳', balance: 0 };
+    s.wallets.push(w); ids['new:' + n] = w.id;
+  });
+  const real = id => ids[id] || id;
+  updates.forEach(u => { const t = s.transactions.find(x => x.id === u.id); if (t) { t.tags = u.tags; t.name = u.name; } });
+  chosen.forEach(x => s.transactions.push(x.type === 'transfer'
+    ? { id: uid(), type: 'transfer', date: x.date, amount: x.amount, fromWalletId: real(x.norm.from), toWalletId: real(x.norm.to), name: x.note || 'Трансфер' }
+    : { id: uid(), type: x.type, date: x.date, amount: x.amount, walletId: real(x.norm.wallet), pocketId: null, category: x.category, name: x.note, tags: x.tags }));
+  pendingImport = null;
+  saveState(s); closeModal(); render();
+  toast(`Импортирани: ${chosen.length} нови, ${updates.length} с тагове`, 'success');
+};
+
 // ========== ТЕМА: панел ==========
 const APP_ICONS = [
   { id: '', name: 'Виолет', color: '#8b5cf6' },
@@ -2866,7 +3351,7 @@ const TAB_OF = {
   'sec-hero': 'home', 'sec-history': 'home',
   'sec-wallets': 'money', 'sec-pockets': 'money', 'sec-budgets': 'money',
   'sec-assets': 'invest', 'sec-wishlist': 'invest',
-  'sec-expenses': 'journal', 'sec-transactions': 'journal'
+  'sec-stats': 'stats', 'sec-expenses': 'stats', 'sec-transactions': 'journal'
 };
 Object.entries(TAB_OF).forEach(([id, tab]) => { const el = document.getElementById(id); if (el) el.dataset.tab = tab; });
 if (IN_APP) { document.body.classList.add('in-app'); document.body.dataset.tab = 'home'; }
@@ -2903,6 +3388,7 @@ document.querySelectorAll('section.card').forEach(sec => {
 // INIT
 document.getElementById('storeList').innerHTML = STORES.map(x => `<option value="${esc(x.name)}">`).join('');
 runRecurring();
+migrateTags();
 {
   const s0 = loadState();
   if (!storageBroken && (s0.wallets.length || s0.assets.length) && !s0.history.some(h => h.date === todayStr())) saveState(s0);

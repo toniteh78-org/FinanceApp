@@ -2,7 +2,7 @@ import SwiftUI
 import WebKit
 
 enum AppTab: String, CaseIterable, Identifiable {
-    case home, money, invest, journal
+    case home, money, stats, invest, journal
 
     var id: String { rawValue }
 
@@ -10,6 +10,7 @@ enum AppTab: String, CaseIterable, Identifiable {
         switch self {
         case .home: return "Начало"
         case .money: return "Пари"
+        case .stats: return "Анализ"
         case .invest: return "Портфолио"
         case .journal: return "Дневник"
         }
@@ -19,6 +20,7 @@ enum AppTab: String, CaseIterable, Identifiable {
         switch self {
         case .home: return "house.fill"
         case .money: return "creditcard.fill"
+        case .stats: return "chart.pie.fill"
         case .invest: return "chart.line.uptrend.xyaxis"
         case .journal: return "list.bullet.rectangle.portrait.fill"
         }
