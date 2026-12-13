@@ -11,6 +11,13 @@ default_platform(:ios)
 TEAMID     = ENV["TEAMID"].to_s.strip
 OWNER      = ENV["GITHUB_REPOSITORY_OWNER"].to_s.strip
 BUNDLE_ID  = "com.#{TEAMID}.finance"
+APP_IDS    = {
+  BUNDLE_ID                                => "FinanceApp",
+  "#{BUNDLE_ID}.widget"                    => "FinanceApp Widget",
+  "#{BUNDLE_ID}.watchkitapp"               => "FinanceApp Watch",
+  "#{BUNDLE_ID}.watchkitapp.widget"        => "FinanceApp Watch Widget"
+}
+APP_GROUP  = "group.#{BUNDLE_ID}"
 PROFILE    = "match AppStore #{BUNDLE_ID}"
 PROJECT    = "FinanceApp.xcodeproj"
 
@@ -55,15 +62,16 @@ platform :ios do
     end
   end
 
-  def run_match(readonly:)
+  def run_match(readonly:, force: false)
     match(
       type: "appstore",
       storage_mode: "git",
       git_url: match_url,
       git_basic_authorization: match_auth,
-      app_identifier: [BUNDLE_ID],
+      app_identifier: APP_IDS.keys,
       team_id: TEAMID,
       readonly: readonly,
+      force: force,
       force_for_new_devices: false,
       skip_provisioning_profiles: false
     )
@@ -88,24 +96,33 @@ platform :ios do
     end
   end
 
-  desc "2. Регистрира bundle ID-то"
+  desc "2. Регистрира bundle ID-тата (приложение, уиджет, часовник, complications)"
   lane :identifiers do
     api_key!
-    if Spaceship::ConnectAPI::BundleId.find(BUNDLE_ID)
-      UI.success("✅ #{BUNDLE_ID} вече е регистриран")
-    else
-      Spaceship::ConnectAPI::BundleId.create(name: "FinanceApp", identifier: BUNDLE_ID, platform: "IOS")
-      UI.success("✅ Регистриран #{BUNDLE_ID}")
+    APP_IDS.each do |id, name|
+      bundle = Spaceship::ConnectAPI::BundleId.find(id)
+      if bundle
+        UI.success("✅ #{id} вече е регистриран")
+      else
+        bundle = Spaceship::ConnectAPI::BundleId.create(name: name, identifier: id, platform: "IOS")
+        UI.success("✅ Регистриран #{id}")
+      end
+      begin
+        bundle.create_capability(Spaceship::ConnectAPI::BundleIdCapability::Type::APP_GROUPS)
+      rescue => e
+        UI.verbose("App Groups за #{id}: #{e.message}")
+      end
     end
-    UI.important("Следва: App Store Connect → Apps → + → New App с bundle ID #{BUNDLE_ID}")
+    UI.important("Следва: в developer.apple.com → Identifiers за всеки от горните 4 → App Groups → Configure → #{APP_GROUP}")
   end
 
   desc "3. Профил за подписване (ползва съществуващия сертификат от Match-Secrets)"
   lane :certs do
     setup_ci
     api_key!
-    run_match(readonly: false)
-    UI.success("✅ Профилът '#{PROFILE}' е готов")
+    # force: профилите се правят наново (за да влезе App Group), сертификатът остава същият
+    run_match(readonly: false, force: true)
+    UI.success("✅ Профилите за #{APP_IDS.keys.join(', ')} са готови")
   end
 
   desc "4. Билд и качване в TestFlight"
@@ -132,7 +149,7 @@ platform :ios do
       xcargs: xcargs,
       export_options: {
         signingStyle: "manual",
-        provisioningProfiles: { BUNDLE_ID => PROFILE }
+        provisioningProfiles: APP_IDS.keys.to_h { |id| [id, "match AppStore #{id}"] }
       }
     )
 

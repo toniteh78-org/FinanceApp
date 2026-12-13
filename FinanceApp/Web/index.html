@@ -781,6 +781,7 @@ function render() {
   renderAssets(s, p.details, p.totalAssetValue, mExp);
   renderTax(s);
   syncTaxNotifications(s);
+  syncWidget(s, { netWorth, cash: totalCash, invest: p.totalAssetValue, months: totalMonths, cashMonths, expense: mExp });
   renderAllocationChart(s, p.details, p.totalAssetValue);
   renderRecurring(s);
   renderTransactions(s);
@@ -2177,6 +2178,29 @@ function renderTax(s) {
       ${g >= TAX_LIMIT ? `<div style="font-size:12px;color:var(--red);margin-top:6px;">⚠️ Над границата: облага се цялата печалба от продажбите в срок.</div>` : ''}
       <div style="font-size:11px;color:var(--muted2);margin:8px 0 14px;line-height:1.5">Монетата е свободна от данък от деня след като навърши 1 година (FIFO: първо се продават най-старите). Границата от 1000 € важи общо за всички частни продажби през годината, не само за крипто. Обмяна крипто→крипто също е продажба. Стейкинг и лендинг не са включени. Само ориентир, не данъчен съвет.</div>
     </details>`;
+}
+
+// В iOS приложението: обобщение за уиджетите и Apple Watch
+let lastWidgetKey = '';
+function syncWidget(s, base) {
+  if (!window.webkit?.messageHandlers?.finance) return;
+  const tax = cryptoTax(s);
+  let next = null, freeV = 0, lockedV = 0;
+  tax.coins.forEach(c => {
+    freeV += c.freeValue; lockedV += c.lockedValue;
+    if (c.next && (!next || c.next.free < next.free)) next = { free: c.next.free, qty: c.next.qty, sym: c.asset.symbol || c.asset.name };
+  });
+  const r = v => Math.round((v || 0) * 100) / 100;
+  const data = {
+    netWorth: r(base.netWorth), cash: r(base.cash), invest: r(base.invest),
+    months: r(base.months), cashMonths: r(base.cashMonths), expense: r(base.expense),
+    taxFreeValue: r(freeV), taxLockedValue: r(lockedV),
+    nextFreeQty: next ? next.qty : null, nextFreeSymbol: next ? next.sym : null, nextFreeDate: next ? next.free : null
+  };
+  const key = JSON.stringify(data);
+  if (key === lastWidgetKey) return;
+  lastWidgetKey = key;
+  window.webkit.messageHandlers.finance.postMessage({ type: 'widget', data });
 }
 
 // В iOS приложението: известие в 9:00 в деня, в който партида се освобождава.

@@ -7,6 +7,8 @@ iOS приложение за личното финансово табло. Ст
 - **Известия** в 9:00 в деня, в който крипто партида навършва година (без данък)
 - **Синхронизация с Umbrel** (`🔗 Сървър` в приложението, по подразбиране `http://umbrel.local:8088`)
 - **Експорт** през менюто за споделяне
+- **Уиджети** за началния и заключения екран
+- **Apple Watch** приложение и complications (данните идват от iPhone)
 
 Билдва се изцяло в GitHub Actions, без Mac, със същите тайни като Loop (Browser Build).
 
@@ -19,8 +21,11 @@ iOS приложение за личното финансово табло. Ст
 
 ## Първоначална настройка (еднократно)
 
+0. **developer.apple.com → Identifiers → + → App Groups**: `group.com.<TEAMID>.finance`
 1. **Actions → 1. Validate Secrets → Run workflow**: проверява тайните и достъпа до Match-Secrets.
-2. **Actions → 2. Add Identifiers → Run workflow**: регистрира `com.<TEAMID>.finance`.
+2. **Actions → 2. Add Identifiers → Run workflow**: регистрира 4 bundle ID-та
+   (`com.<TEAMID>.finance`, `.widget`, `.watchkitapp`, `.watchkitapp.widget`).
+   После за всеки от тях в developer.apple.com → Identifiers: **App Groups → Configure** → групата → Save.
 3. **App Store Connect → Apps → + → New App**
    - Platform: iOS, Name: каквото искаш (трябва да е уникално в App Store, напр. „Финанси <име>“)
    - Bundle ID: `com.<TEAMID>.finance`, SKU: `finance`

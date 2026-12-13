@@ -4,7 +4,7 @@ finance-*.json
 
 # Генерирани
 FinanceApp.xcodeproj/
-Support/Info.plist
+Support/
 build/
 *.ipa
 *.dSYM.zip

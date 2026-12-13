@@ -49,6 +49,8 @@ struct FinanceWebView: UIViewRepresentable {
                 share(name: name, text: json)
             case "notify":
                 TaxNotifications.schedule(body["items"] as? [[String: Any]] ?? [])
+            case "widget":
+                if let data = body["data"] as? [String: Any] { WidgetSync.update(data) }
             default:
                 break
             }

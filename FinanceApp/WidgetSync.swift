@@ -1,0 +1,62 @@
+import Foundation
+import WidgetKit
+import WatchConnectivity
+
+/// Записва обобщението за уиджетите и го праща на Apple Watch.
+final class WidgetSync: NSObject, WCSessionDelegate {
+    static let shared = WidgetSync()
+    private var pending: Data?
+
+    func start() {
+        guard WCSession.isSupported() else { return }
+        WCSession.default.delegate = self
+        WCSession.default.activate()
+    }
+
+    /// Извиква се от таблото при всяка промяна на числата
+    static func update(_ dict: [String: Any]) {
+        guard let json = try? JSONSerialization.data(withJSONObject: dict),
+              var value = try? JSONDecoder().decode(WidgetData.self, from: json) else { return }
+        value.updated = Date()
+        WidgetData.save(value)
+        WidgetCenter.shared.reloadAllTimelines()
+        if let payload = try? JSONEncoder().encode(value) {
+            shared.send(payload)
+        }
+    }
+
+    private func send(_ payload: Data) {
+        pending = payload
+        guard WCSession.isSupported() else { return }
+        let session = WCSession.default
+        guard session.activationState == .activated, session.isPaired, session.isWatchAppInstalled else { return }
+        pending = nil
+        // Ако complication е на циферблата, това събужда часовника веднага (до 50 пъти на ден)
+        if session.isComplicationEnabled && session.remainingComplicationUserInfoTransfers > 0 {
+            session.transferCurrentComplicationUserInfo(["data": payload])
+        }
+        try? session.updateApplicationContext(["data": payload])
+    }
+
+    func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
+        DispatchQueue.main.async {
+            if let payload = self.pending ?? (WidgetData.load().flatMap { try? JSONEncoder().encode($0) }) {
+                self.send(payload)
+            }
+        }
+    }
+
+    func sessionDidBecomeInactive(_ session: WCSession) {}
+
+    func sessionDidDeactivate(_ session: WCSession) {
+        session.activate()
+    }
+
+    func sessionWatchStateDidChange(_ session: WCSession) {
+        DispatchQueue.main.async {
+            if let payload = WidgetData.load().flatMap({ try? JSONEncoder().encode($0) }) {
+                self.send(payload)
+            }
+        }
+    }
+}
