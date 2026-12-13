@@ -1,6 +1,6 @@
 # Същите тайни като Loop (Browser Build):
 # TEAMID, FASTLANE_KEY_ID, FASTLANE_ISSUER_ID, FASTLANE_KEY, GH_PAT, MATCH_PASSWORD
-# Се�'тификатите се четат от <о�'ганизация>/Match-Secrets. Тук �'�'К�'ГА не се п�'авят nuke:
+# Сертификатите се четат от <организация>/Match-Secrets. Тук НИКОГА не се правят nuke:
 # подновяването им остава на Loop (ENABLE_NUKE_CERTS).
 
 default_platform(:ios)
@@ -41,44 +41,44 @@ platform :ios do
     )
   end
 
-  desc "1. П�'ове�'ка на тайните"
+  desc "1. Проверка на тайните"
   lane :validate_secrets do
     missing = %w[TEAMID FASTLANE_KEY_ID FASTLANE_ISSUER_ID FASTLANE_KEY GH_PAT MATCH_PASSWORD]
               .select { |k| ENV[k].to_s.strip.empty? }
-    UI.user_error!("Липсват тайни: #{missing.join(', ')}. П�'ове�'и видимостта им в о�'ганизацията.") unless missing.empty?
+    UI.user_error!("Липсват тайни: #{missing.join(', ')}. Провери видимостта им в организацията.") unless missing.empty?
 
     api_key!
     Spaceship::ConnectAPI::BundleId.all
-    UI.success("''� Ключът за App Store Connect �'аботи")
+    UI.success("✅ Ключът за App Store Connect работи")
 
     sh("git ls-remote #{MATCH_URL.sub('https://', "https://#{OWNER}:#{ENV['GH_PAT']}@")} > /dev/null", log: false)
-    UI.success("''� �'ма достъп до #{OWNER}/Match-Secrets")
+    UI.success("✅ Има достъп до #{OWNER}/Match-Secrets")
 
     if Spaceship::ConnectAPI::App.find(BUNDLE_ID)
-      UI.success("''� П�'иложението съществува в App Store Connect")
+      UI.success("✅ Приложението съществува в App Store Connect")
     else
-      UI.important("'��️ �'ще няма п�'иложение с bundle ID #{BUNDLE_ID} в App Store Connect (създава се след стъпка 2)")
+      UI.important("⚠️ Още няма приложение с bundle ID #{BUNDLE_ID} в App Store Connect (създава се след стъпка 2)")
     end
   end
 
-  desc "2. Регист�'и�'а bundle ID-то"
+  desc "2. Регистрира bundle ID-то"
   lane :identifiers do
     api_key!
     if Spaceship::ConnectAPI::BundleId.find(BUNDLE_ID)
-      UI.success("''� #{BUNDLE_ID} вече е �'егист�'и�'ан")
+      UI.success("✅ #{BUNDLE_ID} вече е регистриран")
     else
       Spaceship::ConnectAPI::BundleId.create(name: "FinanceApp", identifier: BUNDLE_ID, platform: "IOS")
-      UI.success("''� Регист�'и�'ан #{BUNDLE_ID}")
+      UI.success("✅ Регистриран #{BUNDLE_ID}")
     end
-    UI.important("Следва: App Store Connect '�� Apps '�� + '�� New App с bundle ID #{BUNDLE_ID}")
+    UI.important("Следва: App Store Connect → Apps → + → New App с bundle ID #{BUNDLE_ID}")
   end
 
-  desc "3. П�'офил за подписване (ползва съществуващия се�'тификат от Match-Secrets)"
+  desc "3. Профил за подписване (ползва съществуващия сертификат от Match-Secrets)"
   lane :certs do
     setup_ci
     api_key!
     run_match(readonly: false)
-    UI.success("''� П�'офилът '''#{PROFILE}''' е готов")
+    UI.success("✅ Профилът '#{PROFILE}' е готов")
   end
 
   desc "4. Билд и качване в TestFlight"
@@ -88,9 +88,9 @@ platform :ios do
     run_match(readonly: true)
 
     build_number = latest_testflight_build_number(app_identifier: BUNDLE_ID, initial_build_number: 0) + 1
-    UI.message("Билд номе�' #{build_number}")
+    UI.message("Билд номер #{build_number}")
 
-    # Точното име на се�'тификата от Match-Secrets (нап�'. "Apple Distribution: ...")
+    # Точното име на сертификата от Match-Secrets (напр. "Apple Distribution: ...")
     cert = ENV["sigh_#{BUNDLE_ID}_appstore_certificate-name"].to_s
     xcargs = "CURRENT_PROJECT_VERSION=#{build_number}"
     xcargs += " CODE_SIGN_IDENTITY=#{cert.shellescape}" unless cert.empty?
@@ -113,6 +113,6 @@ platform :ios do
       app_identifier: BUNDLE_ID,
       skip_waiting_for_build_processing: true
     )
-    UI.success("''� Билд #{build_number} е качен в TestFlight")
+    UI.success("✅ Билд #{build_number} е качен в TestFlight")
   end
 end
