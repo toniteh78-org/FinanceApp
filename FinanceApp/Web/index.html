@@ -228,14 +228,114 @@ details.grp.soft details.grp.soft>summary,details.grp details.grp>summary{border
 details.grp:not([open])>summary{margin-bottom:0}
 .bal-row{display:grid;grid-template-columns:1fr 130px;gap:10px;align-items:center;margin-bottom:10px;font-size:14px}
 .bal-row input{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:10px;font-size:16px;font-family:inherit;outline:none;text-align:right}
+
+/* ========== ТЕМИ И СТЪКЛО ========== */
+:root{--accent-rgb:139,92,246;--surface-rgb:17,22,31;--surface2-rgb:22,29,41;
+  --glass-border:rgba(255,255,255,.09);--glass-hi:rgba(255,255,255,.07);--glass-shadow:.35;--overlay:rgba(0,0,0,.7);color-scheme:dark}
+html[data-mode="oled"]{--bg:#000;--surface:#0b0b0d;--surface2:#131317;--border:#1d1d23;--surface-rgb:11,11,13;--surface2-rgb:19,19,23}
+html[data-mode="light"]{--bg:#eef1f6;--surface:#ffffff;--surface2:#f4f6fa;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;--muted2:#94a3b8;
+  --surface-rgb:255,255,255;--surface2-rgb:246,248,252;--glass-border:rgba(15,23,42,.08);--glass-hi:rgba(255,255,255,.9);--glass-shadow:.08;
+  --green-bg:rgba(16,185,129,.12);--overlay:rgba(15,23,42,.35);color-scheme:light}
+html[data-mode="light"] input[type="month"].filter-btn::-webkit-calendar-picker-indicator{filter:none}
+html[data-mode="light"] .a-icon{background:#e2e8f0}
+.modal{background:var(--overlay)}
+.btn-add:hover,.btn-primary:hover{background:var(--accent);filter:brightness(1.12)}
+.hero{background:linear-gradient(135deg,rgba(var(--accent-rgb),.12),rgba(var(--accent-rgb),.03))}
+.hero::before{background:radial-gradient(circle at 50% -20%,rgba(var(--accent-rgb),.22),transparent 60%)}
+
+.bg-blobs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;display:none}
+html[data-glass="on"] .bg-blobs{display:block}
+.bg-blobs i{position:absolute;border-radius:50%;filter:blur(70px);will-change:transform;animation:blobFloat 30s ease-in-out infinite alternate}
+.bg-blobs i:nth-child(1){width:70vmax;height:70vmax;top:-30vmax;left:-25vmax;background:rgb(var(--accent-rgb));opacity:.32}
+.bg-blobs i:nth-child(2){width:60vmax;height:60vmax;bottom:-30vmax;right:-25vmax;background:#10b981;opacity:.14;animation-duration:38s}
+.bg-blobs i:nth-child(3){width:45vmax;height:45vmax;top:35%;left:35%;background:#3b82f6;opacity:.12;animation-duration:46s}
+html[data-mode="light"] .bg-blobs i{opacity:.22}
+@keyframes blobFloat{to{transform:translate(9vmax,7vmax) scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.bg-blobs i{animation:none}}
+
+html[data-glass="on"] .card,html[data-glass="on"] .hero{background:rgba(var(--surface-rgb),.55);
+  -webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
+  border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 var(--glass-hi),0 12px 32px rgba(0,0,0,var(--glass-shadow))}
+html[data-glass="on"] .hero{background:linear-gradient(135deg,rgba(var(--accent-rgb),.18),rgba(var(--surface-rgb),.45))}
+html[data-glass="on"] .wallet-card,html[data-glass="on"] .pocket-card,html[data-glass="on"] .asset-card,
+html[data-glass="on"] .wish-card,html[data-glass="on"] .tax-coin,html[data-glass="on"] .runway-card{
+  background:rgba(var(--surface2-rgb),.5);border-color:var(--glass-border);box-shadow:inset 0 1px 0 var(--glass-hi)}
+html[data-glass="on"] header button,html[data-glass="on"] .btn-sm,html[data-glass="on"] .filter-btn:not(.active){
+  background:rgba(var(--surface2-rgb),.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-color:var(--glass-border)}
+html[data-glass="on"] header button.btn-layout{background:var(--accent)}
+html[data-glass="on"] .modal-content{background:rgba(var(--surface-rgb),.8);-webkit-backdrop-filter:blur(32px) saturate(180%);backdrop-filter:blur(32px) saturate(180%);
+  border-color:var(--glass-border);box-shadow:inset 0 1px 0 var(--glass-hi),0 24px 60px rgba(0,0,0,.4)}
+html[data-glass="on"] .modal-header{background:transparent;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+html[data-glass="on"] .toast{background:rgba(var(--surface-rgb),.8);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+html[data-glass="on"] details.grp>summary{border-bottom-color:var(--glass-border)}
+
+/* Панел за тема */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:20px;font-size:13px;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:inset 0 0 0 2px rgba(255,255,255,.15)}
+.sw.on{border-color:var(--text)}
+.preset{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:8px;padding:10px 12px;border-radius:12px}
+.preset b{font-size:14px}.preset span{font-size:11px;color:var(--muted)}
+.preset .dot{width:26px;height:26px;border-radius:50%;flex:none}
+
+/* В iOS приложението: раздели от долната лента */
+body.in-app{padding-bottom:120px}
+body.in-app[data-tab="home"] section[data-tab]:not([data-tab="home"]),
+body.in-app[data-tab="money"] section[data-tab]:not([data-tab="money"]),
+body.in-app[data-tab="invest"] section[data-tab]:not([data-tab="invest"]),
+body.in-app[data-tab="journal"] section[data-tab]:not([data-tab="journal"]){display:none!important}
+body.in-app .layout-controls,body.in-app #layoutBtn{display:none!important}
 .store-icon{width:20px;height:20px;border-radius:5px;background:#fff;vertical-align:middle;flex:none}
 </style>
+<meta name="theme-color" content="#0a0e14">
+<script>
+// ========== ТЕМА (зарежда се преди страницата, за да няма премигване) ==========
+const THEME_KEY = 'finance_theme';
+const ACCENTS = {
+  violet: { rgb: '139,92,246', name: 'Виолет' },
+  ocean: { rgb: '59,130,246', name: 'Океан' },
+  forest: { rgb: '16,185,129', name: 'Гора' },
+  bitcoin: { rgb: '247,147,26', name: 'Биткойн' },
+  rose: { rgb: '236,72,153', name: 'Роза' }
+};
+const MODE_BG = { dark: '#0a0e14', light: '#eef1f6', oled: '#000000' };
+const PRESETS = [
+  { name: 'Midnight Glass', desc: 'тъмна · виолет · стъкло', mode: 'dark', accent: 'violet', glass: true },
+  { name: 'Bitcoin Orange', desc: 'OLED черна · оранжево · стъкло', mode: 'oled', accent: 'bitcoin', glass: true },
+  { name: 'Nordic Light', desc: 'светла · синьо · стъкло', mode: 'light', accent: 'ocean', glass: true },
+  { name: 'Forest Classic', desc: 'тъмна · зелено · без стъкло', mode: 'dark', accent: 'forest', glass: false }
+];
+function getTheme() {
+  let t = {};
+  try { t = JSON.parse(localStorage.getItem(THEME_KEY) || '{}'); } catch {}
+  return { mode: 'dark', accent: 'violet', glass: true, ...t };
+}
+function resolvedMode(t) {
+  return t.mode === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : t.mode;
+}
+function applyTheme(t = getTheme()) {
+  const el = document.documentElement, mode = resolvedMode(t), rgb = (ACCENTS[t.accent] || ACCENTS.violet).rgb;
+  el.dataset.mode = mode;
+  el.dataset.glass = t.glass ? 'on' : 'off';
+  el.style.setProperty('--accent-rgb', rgb);
+  el.style.setProperty('--accent', `rgb(${rgb})`);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', MODE_BG[mode]);
+  window.webkit?.messageHandlers?.finance?.postMessage({ type: 'theme', mode, scheme: mode === 'light' ? 'light' : 'dark', accent: rgb, bg: MODE_BG[mode] });
+}
+applyTheme();
+matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => {
+  if (getTheme().mode === 'auto') { applyTheme(); if (window.render) render(); }
+});
+</script>
 </head>
 <body>
+<div class="bg-blobs" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="app">
   <header>
     <h1>💸 Моят dashboard</h1>
     <div class="actions">
+      <button onclick="openThemeModal()">🎨 Тема</button>
       <button id="layoutBtn" class="btn-layout">🔀 Подредба</button>
       <button id="exportBtn">⬇️ Експорт</button>
       <button id="importBtn">⬆️ Импорт</button>
@@ -389,6 +489,7 @@ details.grp:not([open])>summary{margin-bottom:0}
     <div class="section-head">
       <h2>📊 Портфолио</h2>
       <div style="display:flex;gap:8px">
+        <span id="pricesAge" style="font-size:11px;color:var(--muted);align-self:center"></span>
         <button class="btn-sm" id="fetchPricesBtn">🔄 Цени</button>
         <button class="btn-add" onclick="openAssetModal()">+ Актив</button>
       </div>
@@ -460,6 +561,7 @@ details.grp:not([open])>summary{margin-bottom:0}
 
 <script>
 // ========== CONSTANTS & HELPERS ==========
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const CATEGORIES = {
   housing: { label: 'Наем / Wohnen', icon: '🏠' },
   bills: { label: 'Сметки', icon: '⚡' },
@@ -550,12 +652,12 @@ function loadState() {
     return defaultState();
   }
 }
-function saveState(s) {
+function saveState(s, opts = {}) {
   if (storageBroken) return;
   if (s.wallets.length || s.assets.length) takeSnapshot(s);
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); localStorage.setItem('finance_last_save', Date.now()); }
   catch { alert('Данните не можаха да се запишат. Направи експорт.'); }
-  scheduleBackup();
+  if (!opts.noBackup) scheduleBackup();
 }
 // ========== СЪРВЪР (Umbrel) ==========
 // В браузъра: същият сървър, от който е заредена страницата.
@@ -947,7 +1049,7 @@ const centerTotal = total => ({
     const { ctx, chartArea: a } = chart, x = (a.left + a.right) / 2, y = (a.top + a.bottom) / 2;
     ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = '#7d8590'; ctx.font = '12px Inter, sans-serif'; ctx.fillText('Общо', x, y - 14);
-    ctx.fillStyle = '#e6edf3'; ctx.font = '700 20px Inter, sans-serif'; ctx.fillText(fmtEur2(total), x, y + 8);
+    ctx.fillStyle = cssVar('--text'); ctx.font = '700 20px Inter, sans-serif'; ctx.fillText(fmtEur2(total), x, y + 8);
     ctx.restore();
   }
 });
@@ -1227,7 +1329,7 @@ function renderAllocationChart(s, details, totalAssetValue) {
 
   if (allocationChart) allocationChart.destroy();
   
-  const colors = ['#8b5cf6', '#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#ec4899', '#14b8a6', '#f97316'];
+  const colors = [cssVar('--accent'), '#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#ec4899', '#14b8a6', '#f97316'];
   
   allocationChart = new Chart(canvas.getContext('2d'), {
     type: 'doughnut',
@@ -1403,7 +1505,7 @@ function renderChart(s) {
   
   if (currentChartMode === 'networth') {
     dataPoints = s.history.map(h => h.netWorth);
-    lineColor = '#8b5cf6'; bgColor = 'rgba(139,92,246,.15)';
+    lineColor = cssVar('--accent'); bgColor = `rgba(${cssVar('--accent-rgb')},.15)`;
     labelTxt = 'Нетно богатство (€)';
   } else {
     dataPoints = s.history.map(h => h.months || 0);
@@ -1427,7 +1529,7 @@ function renderChart(s) {
       plugins: { legend: { display: false } },
       scales: {
         x: { ticks: { color: '#5c6570' }, grid: { display: false } },
-        y: { ticks: { color: '#5c6570' }, grid: { color: '#161d29' } }
+        y: { ticks: { color: '#5c6570' }, grid: { color: cssVar('--border') } }
       }
     }
   });
@@ -2191,7 +2293,15 @@ function syncWidget(s, base) {
     if (c.next && (!next || c.next.free < next.free)) next = { free: c.next.free, qty: c.next.qty, sym: c.asset.symbol || c.asset.name };
   });
   const r = v => Math.round((v || 0) * 100) / 100;
+  const det = calcPortfolio(s).details;
+  const coinOf = Object.fromEntries(tax.coins.map(c => [c.asset.id, c]));
+  const holdings = s.assets.filter(a => (det[a.id]?.qty || 0) > 1e-12).map(a => ({
+    kind: a.type === 'crypto' ? 'crypto' : 'yahoo', symbol: a.symbol, cg: a.type === 'crypto' ? cgIdOf(a) : null,
+    qty: det[a.id].qty, price: a.currentPrice || 0,
+    free: coinOf[a.id]?.freeQty || 0, locked: coinOf[a.id]?.lockedQty || 0
+  }));
   const data = {
+    holdings, accent: (ACCENTS[getTheme().accent] || ACCENTS.violet).rgb,
     netWorth: r(base.netWorth), cash: r(base.cash), invest: r(base.invest),
     months: r(base.months), cashMonths: r(base.cashMonths), expense: r(base.expense),
     taxFreeValue: r(freeV), taxLockedValue: r(lockedV),
@@ -2457,74 +2567,103 @@ window.delAsset = (assetId) => {
 };
 
 // ========== PRICES FETCHING ==========
-document.getElementById('fetchPricesBtn').onclick = async () => {
+const CG_MAP = {
+  'BTC':'bitcoin', 'ETH':'ethereum', 'SOL':'solana', 'ICP':'internet-computer',
+  'ADA':'cardano', 'XRP':'ripple', 'DOGE':'dogecoin', 'LINK':'chainlink',
+  'DOT':'polkadot', 'MATIC':'matic-network', 'LTC':'litecoin', 'BCH':'bitcoin-cash',
+  'UNI':'uniswap', 'ATOM':'cosmos', 'XLM':'stellar', 'NEAR':'near', 'APT':'aptos'
+};
+const cgIdOf = a => CG_MAP[(a.symbol || '').toUpperCase()] || (a.symbol || '').toLowerCase();
+const PRICES_AT = 'finance_prices_at';
+let pricesBusy = false;
+
+// silent = автоматично (всяка минута): без тост и без бекъп на сървъра
+async function refreshPrices(silent = false) {
+  if (pricesBusy) return;
+  pricesBusy = true;
   const btn = document.getElementById('fetchPricesBtn');
-  const originalText = btn.textContent;
-  btn.textContent = '⏳...'; btn.disabled = true;
-
-  const s = loadState();
-  let ok = 0, fail = 0;
-  let btcPriceFetched = null;
-
-  const cgMap = { 
-    'BTC':'bitcoin', 'ETH':'ethereum', 'SOL':'solana', 'ICP':'internet-computer', 
-    'ADA':'cardano', 'XRP':'ripple', 'DOGE':'dogecoin', 'LINK':'chainlink',
-    'DOT':'polkadot', 'MATIC':'matic-network', 'LTC':'litecoin', 'BCH':'bitcoin-cash',
-    'UNI':'uniswap', 'ATOM':'cosmos', 'XLM':'stellar', 'NEAR':'near', 'APT':'aptos'
-  };
-
-  const cgId = a => cgMap[a.symbol.toUpperCase()] || a.symbol.toLowerCase();
-  const ids = [...new Set(['bitcoin', ...s.assets.filter(a => a.type === 'crypto').map(cgId)])];
-  let cg = {};
+  if (!silent) { btn.textContent = '⏳...'; btn.disabled = true; }
   try {
-    cg = await (await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids.map(encodeURIComponent).join(',')}&vs_currencies=eur`)).json();
-    if (cg.bitcoin?.eur) {
-      s.btcPrice = cg.bitcoin.eur;
-      btcPriceFetched = cg.bitcoin.eur;
-    }
-  } catch { console.warn('Failed to fetch crypto prices'); }
+    const assets = loadState().assets;
+    const prices = {};
+    let ok = 0, fail = 0, btc = null;
 
-  let fx = null;
-  try { fx = (await (await fetch('https://api.frankfurter.dev/v1/latest?base=EUR')).json()).rates; }
-  catch { console.warn('Failed to fetch FX rates'); }
-
-  for (const a of s.assets) {
+    const ids = [...new Set(['bitcoin', ...assets.filter(a => a.type === 'crypto').map(cgIdOf)])];
+    let cg = {};
     try {
-      let finalPrice = 0;
-      if (a.type === 'crypto') {
-        const id = cgId(a);
-        if (cg[id]?.eur) finalPrice = cg[id].eur;
-        else throw new Error();
-      } else {
-        const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(a.symbol)}?range=1d&interval=1d`;
-        const r = onServer ? await srvFetch(`/yahoo/${encodeURIComponent(a.symbol)}`) : await fetch(`https://proxy.cors.dev/${url}`);
-        const d = await r.json();
-        const meta = d?.chart?.result?.[0]?.meta;
-        if (meta?.regularMarketPrice) {
-          finalPrice = meta.regularMarketPrice;
+      cg = await (await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids.map(encodeURIComponent).join(',')}&vs_currencies=eur`)).json();
+      if (cg.bitcoin?.eur) btc = cg.bitcoin.eur;
+    } catch { console.warn('Failed to fetch crypto prices'); }
+
+    let fx = null;
+    if (assets.some(a => a.type !== 'crypto')) {
+      try { fx = (await (await fetch('https://api.frankfurter.dev/v1/latest?base=EUR')).json()).rates; }
+      catch { console.warn('Failed to fetch FX rates'); }
+    }
+
+    for (const a of assets) {
+      try {
+        let price = 0;
+        if (a.type === 'crypto') {
+          price = cg[cgIdOf(a)]?.eur;
+          if (!price) throw new Error();
+        } else {
+          const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(a.symbol)}?range=1d&interval=1d`;
+          const r = onServer ? await srvFetch(`/yahoo/${encodeURIComponent(a.symbol)}`) : await fetch(`https://proxy.cors.dev/${url}`);
+          const meta = (await r.json())?.chart?.result?.[0]?.meta;
+          if (!meta?.regularMarketPrice) throw new Error();
+          price = meta.regularMarketPrice;
           let cur = meta.currency || 'EUR';
-          if (cur === 'GBp' || cur === 'GBX') { finalPrice /= 100; cur = 'GBP'; }
+          if (cur === 'GBp' || cur === 'GBX') { price /= 100; cur = 'GBP'; }
           if (cur !== 'EUR') {
             if (!fx?.[cur]) throw new Error('no rate');
-            finalPrice /= fx[cur];
+            price /= fx[cur];
           }
-        } else throw new Error();
-      }
-      a.currentPrice = finalPrice;
-      ok++;
-    } catch {
-      fail++;
+          await new Promise(res => setTimeout(res, 300));
+        }
+        prices[a.id] = price;
+        ok++;
+      } catch { fail++; }
     }
-    if (a.type !== 'crypto') await new Promise(r => setTimeout(r, 300));
+
+    // Записваме само цените върху НАЙ-НОВИТЕ данни (ако междувременно си въвел нещо, то остава)
+    if (ok || btc) {
+      const s = loadState();
+      if (btc) s.btcPrice = btc;
+      s.assets.forEach(a => { if (prices[a.id] != null) a.currentPrice = prices[a.id]; });
+      saveState(s, { noBackup: silent });
+      localStorage.setItem(PRICES_AT, Date.now());
+      render();
+    }
+    if (!silent) toast(`Обновени: ${ok}${fail ? ' | Грешки: ' + fail : ''}`, fail ? 'error' : 'success');
+  } finally {
+    pricesBusy = false;
+    if (!silent) { btn.textContent = '🔄 Цени'; btn.disabled = false; }
+    updatePricesAge();
   }
-  
-  saveState(s); 
-  if (ok > 0 || btcPriceFetched) saveDailySnapshot(s);
-  
-  render();
-  btn.textContent = originalText; btn.disabled = false;
-  toast(`Обновени: ${ok} ${fail > 0 ? '| Грешки: ' + fail : ''}. Записана история.`, fail ? 'error' : 'success');
-};
+}
+document.getElementById('fetchPricesBtn').onclick = () => refreshPrices(false);
+
+function updatePricesAge() {
+  const el = document.getElementById('pricesAge');
+  if (!el) return;
+  const t = Number(localStorage.getItem(PRICES_AT) || 0);
+  if (!t) { el.textContent = ''; return; }
+  const sec = Math.round((Date.now() - t) / 1000);
+  el.textContent = sec < 60 ? 'току-що' : sec < 3600 ? `преди ${Math.round(sec / 60)} мин` : new Date(t).toLocaleString('bg-BG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
+// Всяка минута, докато страницата се вижда
+function autoPrices() {
+  if (document.visibilityState !== 'visible' || storageBroken) return;
+  if (!loadState().assets.length) return;
+  const last = Number(localStorage.getItem(PRICES_AT) || 0);
+  if (Date.now() - last >= 60_000) refreshPrices(true);
+  else updatePricesAge();
+}
+setInterval(autoPrices, 15_000);
+document.addEventListener('visibilitychange', autoPrices);
+setTimeout(autoPrices, 1500);
 
 // ========== SNAPSHOTS & IMPORT/EXPORT ==========
 document.getElementById('snapBtn').onclick = () => {
@@ -2677,6 +2816,72 @@ function renderRecurring(s) {
 window.delRecurring = id => {
   if (!confirm('Спри това повторение?')) return;
   const s = loadState(); s.recurring = s.recurring.filter(r => r.id !== id); saveState(s); render();
+};
+
+// ========== ТЕМА: панел ==========
+const APP_ICONS = [
+  { id: '', name: 'Виолет', color: '#8b5cf6' },
+  { id: 'AppIcon-Bitcoin', name: 'Биткойн', color: '#f7931a' },
+  { id: 'AppIcon-Ocean', name: 'Океан', color: '#3b82f6' },
+  { id: 'AppIcon-Forest', name: 'Гора', color: '#10b981' },
+  { id: 'AppIcon-Rose', name: 'Роза', color: '#ec4899' },
+  { id: 'AppIcon-Light', name: 'Светла', color: '#e2e8f0' }
+];
+window.openThemeModal = () => {
+  const t = getTheme();
+  const chip = (on, label, js) => `<button class="chip ${on ? 'on' : ''}" onclick="${js}">${label}</button>`;
+  openModal('🎨 Тема', `
+    <div class="field"><label>Режим</label><div class="chips">
+      ${[['dark', '🌙 Тъмен'], ['light', '☀️ Светъл'], ['auto', '🌓 Авто'], ['oled', '⚫ OLED']].map(([k, l]) => chip(t.mode === k, l, `setTheme({mode:'${k}'})`)).join('')}
+    </div></div>
+    <div class="field"><label>Акцентен цвят</label><div class="chips">
+      ${Object.entries(ACCENTS).map(([k, a]) => `<button class="sw ${t.accent === k ? 'on' : ''}" title="${a.name}" aria-label="${a.name}" style="background:rgb(${a.rgb})" onclick="setTheme({accent:'${k}'})"></button>`).join('')}
+    </div></div>
+    <div class="field"><label>Стъкло (Liquid Glass)</label><div class="chips">
+      ${chip(t.glass, '🧊 Вкл.', 'setTheme({glass:true})')}${chip(!t.glass, 'Изкл.', 'setTheme({glass:false})')}
+    </div></div>
+    <div class="field"><label>Готови комбинации</label>
+      ${PRESETS.map((p, i) => `<button class="chip preset" onclick="setTheme(PRESETS[${i}])">
+        <span class="dot" style="background:linear-gradient(135deg,${MODE_BG[p.mode]},rgb(${ACCENTS[p.accent].rgb}))"></span>
+        <span><b>${p.name}</b><br><span>${p.desc}</span></span></button>`).join('')}
+    </div>
+    ${IN_APP ? `<div class="field"><label>Икона на приложението</label><div class="chips">
+      ${APP_ICONS.map(ic => `<button class="chip" onclick="setAppIcon('${ic.id}')"><span style="display:inline-block;width:12px;height:12px;border-radius:4px;background:${ic.color};margin-right:6px;vertical-align:-1px"></span>${ic.name}</button>`).join('')}
+    </div></div>` : ''}
+    <div style="font-size:11px;color:var(--muted2);line-height:1.5">Темата се помни на това устройство и не влиза в бекъпа.</div>`);
+};
+window.setTheme = patch => {
+  const { name, desc, ...clean } = patch;
+  const t = { ...getTheme(), ...clean };
+  localStorage.setItem(THEME_KEY, JSON.stringify(t));
+  applyTheme(t);
+  render();
+  lastWidgetKey = '';
+  openThemeModal();
+};
+window.setAppIcon = id => window.webkit?.messageHandlers?.finance?.postMessage({ type: 'icon', name: id });
+
+// ========== iOS ПРИЛОЖЕНИЕ: раздели и бърз запис ==========
+const TAB_OF = {
+  'sec-hero': 'home', 'sec-history': 'home',
+  'sec-wallets': 'money', 'sec-pockets': 'money', 'sec-budgets': 'money',
+  'sec-assets': 'invest', 'sec-wishlist': 'invest',
+  'sec-expenses': 'journal', 'sec-transactions': 'journal'
+};
+Object.entries(TAB_OF).forEach(([id, tab]) => { const el = document.getElementById(id); if (el) el.dataset.tab = tab; });
+if (IN_APP) { document.body.classList.add('in-app'); document.body.dataset.tab = 'home'; }
+window.appShowTab = tab => {
+  if (document.body.dataset.tab !== tab) { document.body.dataset.tab = tab; window.scrollTo(0, 0); }
+};
+window.appQuickAdd = kind => {
+  closeModal();
+  if (kind === 'transfer') return openTransferModal();
+  openTxModal();
+  if (kind === 'income') {
+    const el = document.getElementById('txType');
+    el.value = 'income';
+    el.dispatchEvent(new Event('change'));
+  }
 };
 
 // ========== COLLAPSE ==========

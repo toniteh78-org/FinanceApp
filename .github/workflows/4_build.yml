@@ -13,7 +13,7 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # GitHub спира планираните задачи след 60 дни без промени в репото
       - name: Keepalive
@@ -38,6 +38,12 @@ jobs:
           curl -fsSL https://cdn.jsdelivr.net/npm/chart.js@4 -o FinanceApp/Web/chart.umd.js
           grep -q 'src="https://cdn.jsdelivr.net/npm/chart.js"' FinanceApp/Web/index.html
           sed -i '' 's#src="https://cdn.jsdelivr.net/npm/chart.js"#src="chart.umd.js"#' FinanceApp/Web/index.html
+
+      - name: Най-новият Xcode 26 (за Liquid Glass)
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          xcodebuild -version
 
       - name: Xcode проект
         run: |

@@ -3,7 +3,21 @@ import SwiftUI
 
 /// Обобщението, което таблото праща към уиджетите и часовника.
 /// Пази се в общата App Group (на iPhone и отделно на часовника).
+/// Актив, за да може уиджетът сам да обнови цената му
+struct Holding: Codable, Equatable {
+    var kind: String          // "crypto" (CoinGecko) или "yahoo" (акции, ETF, злато)
+    var symbol: String
+    var cg: String? = nil     // CoinGecko id, напр. "bitcoin"
+    var qty: Double
+    var price: Double
+    var free: Double = 0      // крипто, свободни от данък
+    var locked: Double = 0    // крипто, още в срок
+}
+
 struct WidgetData: Codable, Equatable {
+    var holdings: [Holding]? = nil
+    var accent: String? = nil         // "139,92,246"
+    var pricesUpdated: Date? = nil
     var netWorth: Double = 0
     var cash: Double = 0
     var invest: Double = 0
@@ -37,6 +51,7 @@ struct WidgetData: Codable, Equatable {
     }
 
     static let sample = WidgetData(
+        holdings: nil, accent: nil, pricesUpdated: nil,
         netWorth: 12_345, cash: 4_200, invest: 8_145, months: 5.2, cashMonths: 1.8, expense: 2_385,
         taxFreeValue: 900, taxLockedValue: 5_800, nextFreeQty: 0.001, nextFreeSymbol: "BTC",
         nextFreeDate: nil, updated: Date()
@@ -96,6 +111,93 @@ enum Fmt {
         f.locale = Locale(identifier: "de_DE")
         f.maximumFractionDigits = 4
         return f.string(from: NSNumber(value: value)) ?? "\(value)"
+    }
+}
+
+// MARK: - Цени (уиджетът ги тегли сам, на ~15 минути)
+
+extension WidgetData {
+    /// Последното обновяване на числата (от приложението или от уиджета)
+    var lastRefresh: Date { max(updated ?? .distantPast, pricesUpdated ?? .distantPast) }
+
+    var accentColor: Color { accent.flatMap { Color(rgbString: $0) } ?? Color(red: 139 / 255, green: 92 / 255, blue: 246 / 255) }
+
+    func withFreshPrices() async -> WidgetData {
+        guard let holdings, !holdings.isEmpty else { return self }
+        var prices: [String: Double] = [:]   // по символ
+
+        // Крипто: една заявка към CoinGecko
+        let ids = Set(holdings.compactMap { $0.kind == "crypto" ? $0.cg : nil }).sorted()
+        if !ids.isEmpty,
+           let url = URL(string: "https://api.coingecko.com/api/v3/simple/price?ids=\(ids.joined(separator: ","))&vs_currencies=eur"),
+           let json = await PriceFetch.json(url) as? [String: Any] {
+            for h in holdings where h.kind == "crypto" {
+                if let cg = h.cg, let eur = ((json[cg] as? [String: Any])?["eur"] as? NSNumber)?.doubleValue { prices[h.symbol] = eur }
+            }
+        }
+
+        // Акции / ETF / злато: Yahoo (без прокси, приложението няма ограниченията на браузъра)
+        var fx: [String: Double]?
+        for h in holdings where h.kind != "crypto" {
+            guard let sym = h.symbol.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
+                  let url = URL(string: "https://query1.finance.yahoo.com/v8/finance/chart/\(sym)?range=1d&interval=1d"),
+                  let json = await PriceFetch.json(url) as? [String: Any],
+                  let meta = (((json["chart"] as? [String: Any])?["result"] as? [Any])?.first as? [String: Any])?["meta"] as? [String: Any],
+                  var price = (meta["regularMarketPrice"] as? NSNumber)?.doubleValue else { continue }
+            var cur = meta["currency"] as? String ?? "EUR"
+            if cur == "GBp" || cur == "GBX" { price /= 100; cur = "GBP" }
+            if cur != "EUR" {
+                if fx == nil, let url = URL(string: "https://api.frankfurter.dev/v1/latest?base=EUR"),
+                   let j = await PriceFetch.json(url) as? [String: Any], let rates = j["rates"] as? [String: Any] {
+                    fx = rates.compactMapValues { ($0 as? NSNumber)?.doubleValue }
+                }
+                guard let rate = fx?[cur], rate > 0 else { continue }
+                price /= rate
+            }
+            prices[h.symbol] = price
+        }
+        guard !prices.isEmpty else { return self }
+
+        var d = self
+        d.holdings = holdings.map { h in
+            var h = h
+            if let p = prices[h.symbol] { h.price = p }
+            return h
+        }
+        let list = d.holdings ?? []
+        d.invest = list.reduce(0) { $0 + $1.qty * $1.price }
+        d.netWorth = d.cash + d.invest
+        d.months = d.expense > 0 ? d.netWorth / d.expense : 0
+        d.taxFreeValue = list.reduce(0) { $0 + $1.free * $1.price }
+        d.taxLockedValue = list.reduce(0) { $0 + $1.locked * $1.price }
+        d.pricesUpdated = Date()
+        return d
+    }
+}
+
+enum PriceFetch {
+    static func json(_ url: URL) async -> Any? {
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 8)
+        request.setValue("Mozilla/5.0", forHTTPHeaderField: "User-Agent")
+        guard let result = try? await URLSession.shared.data(for: request),
+              (result.1 as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+        return try? JSONSerialization.jsonObject(with: result.0)
+    }
+}
+
+extension Color {
+    /// "139,92,246"
+    init?(rgbString: String) {
+        let parts = rgbString.split(separator: ",").compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }
+        guard parts.count == 3 else { return nil }
+        self.init(red: parts[0] / 255, green: parts[1] / 255, blue: parts[2] / 255)
+    }
+
+    /// "#0a0e14"
+    init?(hex: String) {
+        let s = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
+        guard s.count == 6, let v = UInt32(s, radix: 16) else { return nil }
+        self.init(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
     }
 }
 

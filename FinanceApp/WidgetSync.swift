@@ -6,6 +6,7 @@ import WatchConnectivity
 final class WidgetSync: NSObject, WCSessionDelegate {
     static let shared = WidgetSync()
     private var pending: Data?
+    private var lastComplicationPush = Date.distantPast
 
     func start() {
         guard WCSession.isSupported() else { return }
@@ -31,8 +32,11 @@ final class WidgetSync: NSObject, WCSessionDelegate {
         let session = WCSession.default
         guard session.activationState == .activated, session.isPaired, session.isWatchAppInstalled else { return }
         pending = nil
-        // Ако complication е на циферблата, това събужда часовника веднага (до 50 пъти на ден)
-        if session.isComplicationEnabled && session.remainingComplicationUserInfoTransfers > 0 {
+        // Ако complication е на циферблата, това събужда часовника веднага.
+        // Apple дава ~50 такива на ден, затова най-много веднъж на 20 минути (цените идват всяка минута).
+        if session.isComplicationEnabled && session.remainingComplicationUserInfoTransfers > 0
+            && Date().timeIntervalSince(lastComplicationPush) > 20 * 60 {
+            lastComplicationPush = Date()
             session.transferCurrentComplicationUserInfo(["data": payload])
         }
         try? session.updateApplicationContext(["data": payload])

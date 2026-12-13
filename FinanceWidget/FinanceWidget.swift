@@ -18,23 +18,26 @@ struct FinanceProvider: TimelineProvider {
         completion(FinanceEntry(date: Date(), data: data))
     }
 
-    /// Данните са същите, но „след N дни“ се сменя всеки ден в полунощ
+    /// Тегли цените сам, ако са по-стари от 5 минути. Следващото обновяване: след ~15 мин (решава iOS).
     func getTimeline(in context: Context, completion: @escaping (Timeline<FinanceEntry>) -> Void) {
-        let data = WidgetData.load()
-        let cal = Calendar.current
-        let today = cal.startOfDay(for: Date())
-        var entries = [FinanceEntry(date: Date(), data: data)]
-        for day in 1...7 {
-            if let date = cal.date(byAdding: .day, value: day, to: today) {
-                entries.append(FinanceEntry(date: date, data: data))
+        Task {
+            var data = WidgetData.load()
+            if let current = data, Date().timeIntervalSince(current.lastRefresh) > 5 * 60 {
+                let fresh = await current.withFreshPrices()
+                if fresh != current {
+                    WidgetData.save(fresh)
+                    data = fresh
+                }
             }
+            let next = Date().addingTimeInterval(15 * 60)
+            completion(Timeline(entries: [FinanceEntry(date: Date(), data: data)], policy: .after(next)))
         }
-        completion(Timeline(entries: entries, policy: .atEnd))
     }
 }
 
 struct FinanceWidgetView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetRenderingMode) private var renderingMode
     let entry: FinanceEntry
 
     var body: some View {
@@ -70,14 +73,18 @@ struct FinanceWidgetView: View {
         #endif
     }
 
+    /// Пълен цвят: градиент в акцентния цвят. Оцветен/прозрачен режим (iOS 26): системата рисува фона.
     @ViewBuilder
     private var background: some View {
         #if os(iOS)
-        if family == .systemSmall || family == .systemMedium {
-            LinearGradient(
-                colors: [Color(red: 0.07, green: 0.09, blue: 0.14), Color(red: 0.17, green: 0.11, blue: 0.33)],
-                startPoint: .topLeading, endPoint: .bottomTrailing
-            )
+        if renderingMode == .fullColor && (family == .systemSmall || family == .systemMedium) {
+            ZStack {
+                Color(red: 0.05, green: 0.07, blue: 0.11)
+                LinearGradient(
+                    colors: [accent.opacity(0.05), accent.opacity(0.45)],
+                    startPoint: .topLeading, endPoint: .bottomTrailing
+                )
+            }
         } else {
             Color.clear
         }
@@ -85,6 +92,8 @@ struct FinanceWidgetView: View {
         Color.clear
         #endif
     }
+
+    private var accent: Color { entry.data?.accentColor ?? .purple }
 
     // MARK: Заключен екран и часовник
 
@@ -96,6 +105,7 @@ struct FinanceWidgetView: View {
         }
         .gaugeStyle(.accessoryCircular)
         .tint(levelColor(d.months))
+        .widgetAccentable()
     }
 
     private func rectangular(_ d: WidgetData) -> some View {
@@ -154,12 +164,13 @@ struct FinanceWidgetView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .privacySensitive()
+                .widgetAccentable()
             Spacer(minLength: 0)
             stat("⏳", Fmt.months(d.months) + " мес", levelColor(d.months))
             stat("💵", Fmt.months(d.cashMonths) + " мес", levelColor(d.cashMonths, good: 3, ok: 1))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .foregroundStyle(.white)
+        .foregroundStyle(renderingMode == .fullColor ? Color.white : Color.primary)
     }
 
     private func medium(_ d: WidgetData) -> some View {
@@ -179,7 +190,7 @@ struct FinanceWidgetView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .foregroundStyle(.white)
+            .foregroundStyle(renderingMode == .fullColor ? Color.white : Color.primary)
         }
     }
 

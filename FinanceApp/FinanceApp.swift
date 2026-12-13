@@ -8,20 +8,26 @@ struct FinanceApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var phase
     @StateObject private var lock = AppLock()
+    @StateObject private var model = AppModel.shared
 
     var body: some Scene {
         WindowGroup {
-            ZStack {
-                appBackground.ignoresSafeArea()
+            ZStack(alignment: .bottom) {
+                model.background.ignoresSafeArea()
                 FinanceWebView()
                     .ignoresSafeArea(edges: .bottom)
+                BottomBar(model: model)
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 2)
                 // Скрива сумите в превключвателя на приложения и при заключване
                 if lock.locked || phase != .active {
                     LockView(lock: lock, showButton: lock.locked && phase == .active)
                         .transition(.opacity)
                 }
             }
-            .preferredColorScheme(.dark)
+            .preferredColorScheme(model.scheme)
+            .tint(model.accent)
+            .animation(.easeInOut(duration: 0.25), value: model.background)
             .onChange(of: phase) { _, newPhase in lock.handle(newPhase) }
             .task { lock.handle(.active) }
         }

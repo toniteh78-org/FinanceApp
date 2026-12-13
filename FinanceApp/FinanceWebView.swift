@@ -18,14 +18,15 @@ struct FinanceWebView: UIViewRepresentable {
                                        injectionTime: .atDocumentStart, forMainFrameOnly: true))
 
         let webView = WKWebView(frame: .zero, configuration: config)
-        let bg = UIColor(red: 10 / 255, green: 14 / 255, blue: 20 / 255, alpha: 1)
+        // Прозрачен: отзад е цветът на темата (SwiftUI)
         webView.isOpaque = false
-        webView.backgroundColor = bg
-        webView.scrollView.backgroundColor = bg
+        webView.backgroundColor = .clear
+        webView.scrollView.backgroundColor = .clear
         webView.allowsBackForwardNavigationGestures = false
         webView.uiDelegate = context.coordinator
         webView.navigationDelegate = context.coordinator
         context.coordinator.webView = webView
+        AppModel.shared.webView = webView
 
         if let url = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Web") {
             webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
@@ -51,6 +52,10 @@ struct FinanceWebView: UIViewRepresentable {
                 TaxNotifications.schedule(body["items"] as? [[String: Any]] ?? [])
             case "widget":
                 if let data = body["data"] as? [String: Any] { WidgetSync.update(data) }
+            case "theme":
+                AppModel.shared.applyTheme(body)
+            case "icon":
+                AppModel.shared.setIcon(body["name"] as? String)
             default:
                 break
             }
@@ -118,6 +123,10 @@ struct FinanceWebView: UIViewRepresentable {
                      for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
             if let url = navigationAction.request.url { UIApplication.shared.open(url) }
             return nil
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            AppModel.shared.pageLoaded()
         }
 
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {

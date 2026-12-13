@@ -49,27 +49,50 @@ final class AppLock: ObservableObject {
 
 struct LockView: View {
     @ObservedObject var lock: AppLock
+    @ObservedObject private var model = AppModel.shared
     var showButton: Bool
 
     var body: some View {
         ZStack {
-            appBackground.ignoresSafeArea()
-            VStack(spacing: 18) {
-                Text("💸").font(.system(size: 64))
-                Text("Финанси").font(.title2.bold()).foregroundStyle(.white)
+            model.background.ignoresSafeArea()
+            // Цветни петна зад стъклото
+            Circle().fill(model.accent.opacity(0.55)).frame(width: 420).blur(radius: 90).offset(x: -120, y: -260)
+            Circle().fill(Color.green.opacity(0.25)).frame(width: 360).blur(radius: 90).offset(x: 140, y: 260)
+
+            VStack(spacing: 16) {
+                Text("💸").font(.system(size: 60))
+                Text("Финанси").font(.title2.bold())
                 if showButton {
                     Button {
                         lock.unlock()
                     } label: {
                         Label("Отключи", systemImage: "faceid")
                             .font(.headline)
-                            .padding(.horizontal, 28).padding(.vertical, 12)
-                            .background(Color(red: 139 / 255, green: 92 / 255, blue: 246 / 255), in: Capsule())
                             .foregroundStyle(.white)
+                            .padding(.horizontal, 28).padding(.vertical, 14)
+                            .glassCircleCapsule(tint: model.accent)
                     }
-                    .padding(.top, 8)
+                    .buttonStyle(.plain)
+                    .padding(.top, 6)
                 }
             }
+            .padding(.horizontal, 44).padding(.vertical, 36)
+            .glassCard()
         }
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func glassCircleCapsule(tint: Color) -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            self.glassEffect(.regular.tint(tint).interactive(), in: Capsule())
+        } else {
+            self.background(tint, in: Capsule())
+        }
+        #else
+        self.background(tint, in: Capsule())
+        #endif
     }
 }
