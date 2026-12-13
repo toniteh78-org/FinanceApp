@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💸 Моят dashboard</title>
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Финанси">
+<link rel="apple-touch-icon" href="https://emojicdn.elk.sh/💸?style=apple">
+<link rel="icon" type="image/png" href="https://emojicdn.elk.sh/💸?style=apple">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e14; --surface:#11161f; --surface2:#161d29; --border:#212a38;
+  --text:#e6edf3; --muted:#7d8590; --muted2:#5c6570;
+  --green:#10b981; --green-bg:rgba(16,185,129,.12);
+  --red:#ef4444; --red-bg:rgba(239,68,68,.12);
+  --accent:#8b5cf6; --yellow:#f59e0b; --blue:#3b82f6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:20px 16px 80px;-webkit-tap-highlight-color:transparent}
+.app{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;}
+
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px;order:-1;}
+header h1{font-size:20px;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;}
+header .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+header button{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:8px 14px;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;font-family:inherit;display:flex;align-items:center;gap:6px}
+header button:hover{background:var(--surface2);border-color:#2f3d4f}
+header button.btn-layout{background:var(--accent);color:#fff;border:none;}
+header button.btn-layout.edit-active{background:var(--green);}
+
+/* LAYOUT CONTROLS */
+.layout-controls{display:none; gap:6px; margin-bottom:10px; justify-content:flex-end;}
+body.edit-layout .layout-controls{display:flex;}
+.layout-controls button{background:var(--surface2); border:1px solid var(--border); color:var(--text); padding:4px 8px; border-radius:6px; cursor:pointer; font-size:12px;}
+.layout-controls button:active{background:var(--accent);}
+
+.hero{background:linear-gradient(135deg,rgba(139,92,246,.08),rgba(99,102,241,.04));border:1px solid var(--border);border-radius:20px;padding:30px 24px;text-align:center;margin-bottom:20px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% -20%,rgba(139,92,246,.15),transparent 60%);pointer-events:none}
+.hero-label{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:12px}
+.hero-value{font-size:48px;font-weight:800;letter-spacing:-.04em;line-height:1;transition:color .3s}
+.hero-sub{font-size:13px;color:var(--muted);margin-top:12px;display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+.hero-sub div{display:flex;flex-direction:column;gap:4px;align-items:center}
+.hero-sub span{color:var(--text);font-weight:700;font-size:16px}
+
+/* RUNWAY (MONTHS OF LIFE) */
+.runway-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px;position:relative;z-index:2;}
+.runway-card{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:16px;cursor:pointer;transition:border-color .2s;}
+.runway-card:hover{border-color:#3d4d63}
+.runway-title{font-size:12px;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between;}
+.runway-val{font-size:24px;font-weight:800;}
+.runway-val span{font-size:14px;font-weight:600;color:var(--muted);}
+.runway-bar{height:6px;background:var(--bg);border-radius:3px;margin-top:10px;overflow:hidden;}
+.runway-fill{height:100%;border-radius:3px;transition:width .4s, background .4s;}
+.bg-green{background:var(--green)}
+.bg-yellow{background:var(--yellow)}
+.bg-red{background:var(--red)}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:22px;margin-bottom:20px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.section-head h2{font-size:16px;font-weight:700; display:flex; align-items:center; gap:8px;}
+.section-head h2 svg{width:20px; height:20px;}
+.btn-add{background:var(--accent);border:none;color:#fff;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+.btn-add:hover{background:#7c3aed}
+.btn-sm{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:8px;font-size:12px;cursor:pointer}
+.btn-sm:hover{background:var(--border)}
+
+/* FILTERS */
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;margin-bottom:10px;scrollbar-width:none;align-items:center;}
+.filters::-webkit-scrollbar{display:none;}
+.filter-btn{background:var(--surface2);border:1px solid var(--border);color:var(--muted);padding:6px 12px;border-radius:20px;font-size:12px;cursor:pointer;white-space:nowrap;font-family:inherit;transition:all .2s;}
+.filter-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+/* DATE PICKER STYLE */
+input[type="month"].filter-btn {
+  padding: 5px 10px;
+  background: var(--surface2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  outline: none;
+  font-family: inherit;
+  font-size: 12px;
+}
+input[type="month"].filter-btn::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  opacity: 0.6;
+  cursor: pointer;
+}
+input[type="month"].filter-btn.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator {
+  filter: invert(0);
+  opacity: 1;
+}
+
+/* WALLETS */
+.wallet-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.wallet-card:active{background:var(--border)}
+.wallet-info{display:flex;align-items:center;gap:12px;flex:1;}
+.wallet-icon{font-size:24px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:var(--surface);border-radius:10px;}
+.wallet-name{font-weight:600;font-size:15px;}
+.wallet-pct{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.4}
+.wallet-amount{font-weight:700;font-size:16px;text-align:right;}
+
+/* POCKETS */
+.pocket-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:8px;display:flex;flex-direction:column;gap:10px;}
+.pocket-header{display:flex;justify-content:space-between;align-items:center;}
+.pocket-info{display:flex;align-items:center;gap:12px;}
+.pocket-icon{font-size:24px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:var(--surface);border-radius:10px;}
+.pocket-name{font-weight:600;font-size:15px;}
+.pocket-wallet{font-size:11px;color:var(--muted);margin-top:2px;}
+.pocket-amount{font-weight:700;font-size:16px;text-align:right;}
+.pocket-target{font-size:11px;color:var(--muted);margin-top:2px;}
+.pocket-bar-wrap{height:8px;background:var(--bg);border-radius:4px;overflow:hidden;}
+.pocket-bar-fill{height:100%;background:var(--accent);border-radius:4px;transition:width .4s;}
+.pocket-actions{display:flex;gap:6px;margin-top:4px;}
+
+/* CHARTS */
+.chart-wrap{position:relative;height:200px;}
+.chart-container-50{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;}
+.chart-box{display:flex;flex-direction:column;align-items:center;}
+.chart-box h3{font-size:13px;color:var(--muted);margin-bottom:10px;text-align:center;}
+@media (max-width:600px){ .chart-container-50{grid-template-columns:1fr; gap:30px;} }
+
+/* BUDGETS */
+.budget-item{margin-bottom:18px}
+.budget-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;font-size:14px}
+.budget-name{font-weight:600;display:flex;align-items:center;gap:6px}
+.budget-amounts{font-size:12px;color:var(--muted);text-align:right}
+.budget-bar{height:10px;background:var(--surface2);border-radius:5px;overflow:hidden;position:relative}
+.budget-fill{height:100%;border-radius:5px;transition:width .4s, background-color .4s}
+.action-btns{display:flex;gap:6px;margin-left:8px}
+.icon-btn{background:none;border:none;color:var(--muted2);cursor:pointer;font-size:14px;padding:2px 4px;border-radius:4px;}
+.icon-btn:hover{color:var(--text);background:var(--border)}
+
+/* ASSETS */
+.asset-group{margin-bottom:24px}
+.asset-group-title{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:8px;align-items:center;}
+.asset-group-title img,.asset-group-icon img{width:18px;height:18px;vertical-align:middle;margin-right:4px;margin-top:-2px;}
+.asset-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.asset-card:active{background:var(--border)}
+.asset-info{flex:1;padding-right:10px}
+.asset-name{font-weight:600;font-size:15px;display:flex;align-items:center;gap:6px}
+.asset-qty{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
+.asset-value{text-align:right;white-space:nowrap}
+.asset-total{font-weight:700;font-size:15px}
+.asset-pnl{font-size:12px;font-weight:600;margin-top:4px}
+
+/* TRANSACTIONS */
+.tx-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+.tx-row:last-child{border-bottom:none}
+.tx-info{display:flex;flex-direction:column;gap:4px;flex:1}
+.tx-desc{font-weight:500;font-size:14px;display:flex;align-items:center;gap:6px}
+.tx-date{font-size:11px;color:var(--muted)}
+.tx-right{display:flex;align-items:center;gap:12px}
+.tx-amount{font-weight:700;font-size:15px;min-width:60px;text-align:right}
+
+/* HISTORY LIST */
+.history-list{max-height:150px; overflow-y:auto; margin-top:15px; border-top:1px solid var(--border); padding-top:10px;}
+.history-row{display:flex; justify-content:space-between; font-size:12px; padding:6px 0; border-bottom:1px dashed var(--surface2);}
+.history-row:last-child{border-bottom:none;}
+
+/* WISHLIST */
+.wish-card{background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; cursor:pointer;}
+.wish-card:active{background:var(--border)}
+.wish-info{flex:1;}
+.wish-name{font-weight:600; font-size:15px;}
+.wish-price-eur{font-size:12px; color:var(--muted); margin-top:2px;}
+.wish-sats{text-align:right;}
+.wish-sats-val{font-weight:700; font-size:15px; color:#f7931a;}
+.wish-sats-btc{font-size:11px; color:var(--muted); margin-top:2px;}
+.wish-change{font-size:11px; font-weight:600; margin-top:4px;}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:1000;padding:16px}
+.modal.show{display:flex}
+.modal-content{background:var(--surface);border:1px solid var(--border);border-radius:18px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;animation:slideUp .2s ease-out}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-header{display:flex;justify-content:space-between;align-items:center;padding:20px 22px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:10}
+.modal-header h3{font-size:16px;font-weight:700}
+.modal-close{background:none;border:none;color:var(--muted);font-size:26px;cursor:pointer}
+.modal-body{padding:22px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:500}
+.field input,.field select{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:11px 14px;border-radius:10px;font-size:14px;font-family:inherit;outline:none}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-actions{display:flex;gap:10px;margin-top:22px}
+.btn-primary{background:var(--accent);border:none;color:#fff;padding:12px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;flex:1}
+.btn-danger{background:var(--red-bg);border:1px solid rgba(239,68,68,.3);color:var(--red);padding:12px 20px;border-radius:10px;font-size:14px;cursor:pointer}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface);border:1px solid var(--border);padding:12px 20px;border-radius:12px;font-size:14px;font-weight:500;opacity:0;transition:all .3s;z-index:2000}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.success{border-color:var(--green);color:var(--green)}
+.toast.error{border-color:var(--red);color:var(--red)}
+section.collapsed > *:not(.section-head):not(.layout-controls){display:none!important}
+section.collapsed .section-head{margin-bottom:0}
+.wallet-move{display:none;gap:6px;margin-right:10px}
+body.edit-layout .wallet-move{display:flex}
+.a-icon{position:relative;width:28px;height:28px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--surface);font-size:13px}
+.a-icon img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:50%}
+.a-icon.ok{font-size:0;background:#fff}
+.field input,.field select,input[type="month"].filter-btn{font-size:16px}
+.field input,.field select{min-width:0;max-width:100%}
+[hidden]{display:none!important}
+.tax-coin{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.tax-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:600;margin-bottom:6px}
+.tax-head .a-icon{margin-right:8px}
+.tax-lot{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:6px 0;border-top:1px dashed var(--border)}
+.tax-lot b{white-space:nowrap}
+.tax-status{font-size:11px;margin-top:4px;line-height:1.4}
+details.grp{margin-bottom:6px}
+details.grp>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 2px;cursor:pointer;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border);margin-bottom:8px;user-select:none;-webkit-user-select:none}
+details.grp>summary::-webkit-details-marker{display:none}
+details.grp .chev{display:inline-block;width:10px;margin-right:8px;font-size:8px;line-height:1;vertical-align:2px;transition:transform .2s;color:var(--muted2);text-align:center}
+details.grp[open]>summary .chev{transform:rotate(90deg)}
+details.grp>summary .sum{color:var(--text);text-transform:none;letter-spacing:0;font-size:14px;white-space:nowrap}
+details.grp .cnt{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:10px;background:var(--surface2);font-size:11px;font-weight:600;letter-spacing:0;color:var(--muted)}
+details.grp.soft>summary{text-transform:none;letter-spacing:0;font-weight:600;font-size:13px}
+details.grp.soft details.grp.soft>summary,details.grp details.grp>summary{border-bottom:none;font-weight:500;font-size:12px}
+details.grp:not([open])>summary{margin-bottom:0}
+.bal-row{display:grid;grid-template-columns:1fr 130px;gap:10px;align-items:center;margin-bottom:10px;font-size:14px}
+.bal-row input{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:10px;font-size:16px;font-family:inherit;outline:none;text-align:right}
+.store-icon{width:20px;height:20px;border-radius:5px;background:#fff;vertical-align:middle;flex:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>💸 Моят dashboard</h1>
+    <div class="actions">
+      <button id="layoutBtn" class="btn-layout">🔀 Подредба</button>
+      <button id="exportBtn">⬇️ Експорт</button>
+      <button id="importBtn">⬆️ Импорт</button>
+      <button id="serverBtn" hidden onclick="restoreFromServer()">☁️ От сървъра</button>
+      <button id="serverSetBtn" hidden onclick="setServer()">🔗 Сървър</button>
+      <input type="file" id="importFile" accept=".json" hidden>
+      <button id="resetBtn">🗑️</button>
+    </div>
+  </header>
+
+  <div id="backupNote" hidden style="order:-1;border:1px solid var(--yellow);border-radius:12px;padding:12px;margin-bottom:16px;font-size:13px;">💾 Не си правил резервно копие скоро. Натисни „Експорт“.</div>
+  <div id="taxNote" hidden style="order:-1;border:1px solid var(--green);border-radius:12px;padding:12px;margin-bottom:16px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+    <span id="taxNoteText"></span>
+    <button class="btn-sm" onclick="dismissTaxNote()">OK</button>
+  </div>
+  <div id="serverNote" hidden style="order:-1;border:1px solid var(--blue);border-radius:12px;padding:12px;margin-bottom:16px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+    <span>☁️ На сървъра има по-нови данни от друго устройство (<span id="serverNoteTime"></span>).</span>
+    <button class="btn-sm" onclick="restoreFromServer()">Зареди ги</button>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero" id="sec-hero">
+    <div class="layout-controls">
+      <button onclick="moveSection('sec-hero', -1)">⬆️ Нагоре</button>
+      <button onclick="moveSection('sec-hero', 1)">⬇️ Надолу</button>
+    </div>
+    <div class="hero-label">Общо нетно богатство</div>
+    <div class="hero-value" id="heroNetWorth">0 €</div>
+    <div class="hero-sub">
+      <div>💳 В сметки<span id="heroCash">0 €</span></div>
+      <div>📈 Инвестиции<span id="heroInvest">0 €</span></div>
+    </div>
+    
+    <div class="runway-grid">
+      <div class="runway-card" onclick="openExpenseModal()">
+        <div class="runway-title">⏳ Общо месеци живот <span style="color:var(--text);font-size:10px;" id="currentExpenseLbl">1500 €/мес</span></div>
+        <div class="runway-val" id="heroMonths" style="color:var(--green)">0.0 <span>мес.</span></div>
+        <div class="runway-bar"><div class="runway-fill bg-green" id="heroMonthsBar" style="width:0%"></div></div>
+      </div>
+      <div class="runway-card">
+        <div class="runway-title">💵 Само с кеш пари</div>
+        <div class="runway-val" id="heroCashMonths" style="color:var(--yellow)">0.0 <span>мес.</span></div>
+        <div class="runway-bar"><div class="runway-fill bg-yellow" id="heroCashMonthsBar" style="width:0%"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WALLETS -->
+  <section class="card" id="sec-wallets">
+    <div class="layout-controls">
+      <button onclick="moveSection('sec-wallets', -1)">⬆️ Нагоре</button>
+      <button onclick="moveSection('sec-wallets', 1)">⬇️ Надолу</button>
+    </div>
+    <div class="section-head">
+      <h2>💳 Моите пари (Сметки)</h2>
+      <div style="display:flex;gap:8px">
+        <button class="btn-sm" onclick="openBalancesModal()">🧾 Наличности</button>
+        <button class="btn-sm" onclick="openTransferModal()">🔁 Трансфер</button>
+        <button class="btn-add" onclick="openWalletModal()">+ Сметка</button>
+      </div>
+    </div>
+    <div id="walletsList"></div>
+  </section>
+
+  <!-- POCKETS -->
+  <section class="card" id="sec-pockets">
+    <div class="layout-controls">
+      <button onclick="moveSection('sec-pockets', -1)">⬆️ Нагоре</button>
+      <button onclick="moveSection('sec-pockets', 1)">⬇️ Надолу</button>
+    </div>
+    <div class="section-head">
+      <h2>💼 Джобове (Спестявания)</h2>
+      <button class="btn-add" onclick="openPocketModal()">+ Джоб</button>
+    </div>
+    <div style="font-size:11px; color:var(--muted); margin-bottom:12px; line-height:1.4;">
+      Джобовете са "виртуални пликове" в реалните ти сметки. Парите стоят в Револют/Кеш, но са заключени за конкретна цел (напр. Почивка).
+    </div>
+    <div id="pocketsList"></div>
+  </section>
+
+  <!-- STATISTICS CHART -->
+  <section class="card" id="sec-expenses">
+    <div class="layout-controls">
+      <button onclick="moveSection('sec-expenses', -1)">⬆️ Нагоре</button>
+      <button onclick="moveSection('sec-expenses', 1)">⬇️ Надолу</button>
+    </div>
+    <div class="section-head">
+      <h2>📊 Статистика по категории</h2>
+    </div>
+    <div class="filters" id="statFilters">
+      <button class="filter-btn active" data-period="monthly">Този месец</button>
+      <button class="filter-btn" data-period="weekly">Тази седмица</button>
+      <button class="filter-btn" data-period="yearly">Тази година</button>
+      <button class="filter-btn" data-period="all">Всичко</button>
+      <input type="month" id="statMonthPicker" class="filter-btn" title="Избери конкретен месец">
+    </div>
+    <div class="chart-container-50">
+      <div class="chart-box">
+        <h3>🔴 Разходи</h3>
+        <div class="chart-wrap" style="width:100%;"><canvas id="expenseChart"></canvas></div>
+        <div id="expenseLegend" style="font-size:13px; line-height:2; width:100%; margin-top:10px;"></div>
+      </div>
+      <div class="chart-box">
+        <h3>🟢 Приходи</h3>
+        <div class="chart-wrap" style="width:100%;"><canvas id="incomeChart"></canvas></div>
+        <div id="incomeLegend" style="font-size:13px; line-height:2; width:100%; margin-top:10px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HISTORY CHART -->
+  <section class="card" id="sec-history">
+    <div class="layout-controls">
+      <button onclick="moveSection('sec-history', -1)">⬆️ Нагоре</button>
+      <button onclick="moveSection('sec-history', 1)">⬇️ Надолу</button>
+    </div>
+    <div class="section-head">
+      <h2>📈 История и Статистика</h2>
+      <button class="btn-add" id="snapBtn">📸 Ръчен запис</button>
+    </div>
+    <div class="filters" id="chartFilters" style="margin-bottom:15px;">
+      <button class="filter-btn active" data-mode="networth">Нетно богатство</button>
+      <button class="filter-btn" data-mode="months">Месеци живот</button>
+    </div>
+    <div id="chartEmpty" style="text-align:center;padding:40px;color:var(--muted);font-size:14px;">Натисни „🔄 Цени“ или „📸 Ръчен запис“.</div>
+    <div class="chart-wrap" style="height:200px;"><canvas id="chart"></canvas></div>
+    
+    <h4 style="font-size:13px; margin-top:20px; color:var(--muted);">📋 Документална история на месеците живот:</h4>
+    <div class="history-list" id="runwayHistoryList"></div>
+  </section>
+
+  <!-- BUDGETS -->
+  <section class="card" id="sec-budgets">
+    <div class="layout-controls">
+      <button onclick="moveSection('sec-budgets', -1)">⬆️ Нагоре</button>
+      <button onclick="moveSection('sec-budgets', 1)">⬇️ Надолу</button>
+    </div>
+    <div class="section-head">
+      <h2>🎯 Бюджети</h2>
+      <button class="btn-add" onclick="openBudgetModal()">+ Бюджет</button>
+    </div>
+    <div id="budgetsList"></div>
+  </section>
+
+  <!-- ASSETS -->
+  <section class="card" id="sec-assets">
+    <div class="layout-controls">
+      <button onclick="moveSection('sec-assets', -1)">⬆️ Нагоре</button>
+      <button onclick="moveSection('sec-assets', 1)">⬇️ Надолу</button>
+    </div>
+    <div class="section-head">
+      <h2>📊 Портфолио</h2>
+      <div style="display:flex;gap:8px">
+        <button class="btn-sm" id="fetchPricesBtn">🔄 Цени</button>
+        <button class="btn-add" onclick="openAssetModal()">+ Актив</button>
+      </div>
+    </div>
+    <div class="chart-wrap" style="height: 200px; margin-bottom: 24px; display:none">
+      <canvas id="allocationChart"></canvas>
+    </div>
+    <div id="taxBox"></div>
+    <div id="assetsList"></div>
+  </section>
+
+  <!-- TRANSACTIONS -->
+  <section class="card" id="sec-transactions">
+    <div class="layout-controls">
+      <button onclick="moveSection('sec-transactions', -1)">⬆️ Нагоре</button>
+      <button onclick="moveSection('sec-transactions', 1)">⬇️ Надолу</button>
+    </div>
+    <div class="section-head">
+      <h2>📝 Дневник</h2>
+      <button class="btn-add" onclick="openTxModal()">+ Запис</button>
+    </div>
+    <div class="filters" id="txFilters">
+      <button class="filter-btn active" data-period="monthly">Този месец</button>
+      <button class="filter-btn" data-period="weekly">Тази седмица</button>
+      <button class="filter-btn" data-period="yearly">Тази година</button>
+      <button class="filter-btn" data-period="all">Всичко</button>
+      <input type="month" id="txMonthPicker" class="filter-btn" title="Избери конкретен месец">
+    </div>
+    <div id="recurringList"></div>
+    <div id="transactionsList"></div>
+  </section>
+
+  <!-- WISHLIST (BITCOIN STANDARD) -->
+  <section class="card" id="sec-wishlist">
+    <div class="layout-controls">
+      <button onclick="moveSection('sec-wishlist', -1)">⬆️ Нагоре</button>
+      <button onclick="moveSection('sec-wishlist', 1)">⬇️ Надолу</button>
+    </div>
+    <div class="section-head">
+      <h2>
+        <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="16" cy="16" r="16" fill="#f7931a"/>
+          <path fill="#fff" d="M22.5 14.1c.3-2.1-1.3-3.2-3.5-3.9l.7-2.8-1.8-.4-.7 2.7c-.5-.1-1-.2-1.5-.3l.7-2.7-1.8-.4-.7 2.8c-.4-.1-.8-.2-1.2-.3l-2.4-.6-.4 1.9s1.3.3 1.3.3c.7.2.9.7.8 1.1l-.8 3.4c.1 0 .1.1.2.1l-.3-.1-.9 3.7c-.1.2-.2.5-.7.4 0 0-1.3-.3-1.3-.3l-.8 2 2.3.6c.4.1.8.2 1.3.3l-.7 2.9 1.8.4.7-2.8c.5.1 1 .2 1.5.3l-.7 2.8 1.8.4.7-2.9c2.8.5 4.9.3 5.8-2.2.7-2-.1-3.1-1.5-3.8 1.1-.3 1.9-1 2.1-2.7zm-4.7 4.8c-.6 2.3-4.3 1.1-5.5.8l.9-3.8c1.2.3 5.1.9 4.6 3zm.6-4.7c-.5 2-3.9 1-4.9.7l.8-3.5c1 .2 4.6.8 4.1 2.8z"/>
+        </svg>
+        Биткойн Стандарт
+      </h2>
+      <button class="btn-add" onclick="openWishModal()">+ Желание</button>
+    </div>
+    <div style="font-size:11px; color:var(--muted); margin-bottom:12px; line-height:1.4;">
+      Следи дали желаните от теб неща поевтиняват или поскъпват <b>спрямо Биткойн</b>. Колкото по-малко сатоши струват, толкова по-достъпни стават.
+    </div>
+    <div id="wishlistContainer"></div>
+  </section>
+</div>
+
+<!-- MODALS -->
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="modalTitle">Заглавие</h3>
+      <button class="modal-close" id="modalClose">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<datalist id="storeList"></datalist>
+
+<script>
+// ========== CONSTANTS & HELPERS ==========
+const CATEGORIES = {
+  housing: { label: 'Наем / Wohnen', icon: '🏠' },
+  bills: { label: 'Сметки', icon: '⚡' },
+  food: { label: 'Хранителни', icon: '🛒' },
+  transport: { label: 'Транспорт', icon: '🚇' },
+  insurance: { label: 'Застраховки', icon: '🛡️' },
+  fun: { label: 'Забавления', icon: '🍻' },
+  other: { label: 'Други', icon: '📦' }
+};
+const INCOME_CATEGORIES = {
+  salary: { label: 'Заплата', icon: '💼' },
+  investments: { label: 'Инвестиции', icon: '📈' },
+  bonus: { label: 'Бонус/Подарък', icon: '🎁' },
+  debt: { label: 'Връщане на дълг', icon: '💸' },
+  other: { label: 'Други', icon: '📦' }
+};
+const ASSET_TYPES = {
+  crypto: { label: 'Крипто', icon: '<img src="https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/svg/color/btc.svg" alt="BTC">' },
+  stock: { label: 'Акции', icon: '📈' },
+  etf: { label: 'ETF', icon: '📊' },
+  gold: { label: 'Злато/Петрол', icon: '🥇' }
+};
+const STORAGE_KEY = 'finance_dashboard_v16';
+const uid = () => Math.random().toString(36).slice(2, 10);
+const fmtEur = n => new Intl.NumberFormat('de-DE', { style:'currency', currency:'EUR', maximumFractionDigits:0 }).format(n);
+const fmtEur2 = n => new Intl.NumberFormat('de-DE', { style:'currency', currency:'EUR' }).format(n);
+const fmtNum = n => new Intl.NumberFormat('de-DE', { maximumFractionDigits:4 }).format(n);
+const localDate = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const todayStr = () => localDate(new Date());
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Time Filters State
+let currentStatFilter = 'monthly';
+let currentStatMonth = '';
+let currentTxFilter = 'monthly';
+let currentTxMonth = '';
+let currentChartMode = 'networth';
+
+// ========== DATE HELPERS ==========
+function getPeriodStart(period) {
+  const now = new Date();
+  if (period === 'weekly') {
+    const day = now.getDay() || 7;
+    const diff = now.getDate() - day + 1;
+    return localDate(new Date(now.setDate(diff)));
+  }
+  if (period === 'monthly') {
+    return localDate(new Date(now.getFullYear(), now.getMonth(), 1));
+  }
+  if (period === 'yearly') {
+    return localDate(new Date(now.getFullYear(), 0, 1));
+  }
+  return '1970-01-01';
+}
+
+function filterData(dataArray, dateKey, period, specificMonth) {
+  if (specificMonth) {
+    return dataArray.filter(tx => tx[dateKey].startsWith(specificMonth));
+  }
+  const startDate = getPeriodStart(period);
+  return dataArray.filter(tx => tx[dateKey] >= startDate);
+}
+
+// ========== STATE ==========
+function defaultState() {
+  return {
+    version: 16,
+    layoutOrder: ['sec-hero','sec-wallets','sec-pockets','sec-expenses','sec-history','sec-budgets','sec-assets','sec-transactions','sec-wishlist'],
+    monthlyExpense: 1500, autoExpense: false, btcPrice: 60000,
+    budgets: {}, wallets: [], pockets: [], assets: [], assetTxs: [], transactions: [], wishlist: [], history: [], recurring: []
+  };
+}
+
+let storageBroken = false;
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return defaultState();
+  try {
+    const d = JSON.parse(raw);
+    if (!d || !Array.isArray(d.wallets) || !Array.isArray(d.assets) || !Array.isArray(d.transactions)) throw new Error();
+    return { ...defaultState(), ...d };
+  } catch {
+    if (!storageBroken) {
+      storageBroken = true;
+      localStorage.setItem(STORAGE_KEY + '_corrupt', raw);
+      setTimeout(() => alert('Записаните данни са повредени. Нищо няма да бъде презаписано. Импортирай резервно копие.'), 0);
+    }
+    return defaultState();
+  }
+}
+function saveState(s) {
+  if (storageBroken) return;
+  if (s.wallets.length || s.assets.length) takeSnapshot(s);
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); localStorage.setItem('finance_last_save', Date.now()); }
+  catch { alert('Данните не можаха да се запишат. Направи експорт.'); }
+  scheduleBackup();
+}
+// ========== СЪРВЪР (Umbrel) ==========
+// В браузъра: същият сървър, от който е заредена страницата.
+// В iOS приложението: адресът от „🔗 Сървър“ (по подразбиране umbrel.local:8088),
+// а заявките минават през приложението (без CORS).
+const IN_APP = !!(window.FINANCE_APP && window.webkit?.messageHandlers?.net);
+function serverBase() {
+  if (!IN_APP) return location.protocol.startsWith('http') ? '' : null;
+  const v = (localStorage.getItem('finance_server') ?? 'http://umbrel.local:8088').trim().replace(/\/+$/, '');
+  return v && v !== 'none' ? v : null;
+}
+const SERVER = serverBase();
+const onServer = SERVER !== null;
+async function srvFetch(path, opts = {}) {
+  if (!IN_APP) return fetch(SERVER + path, opts);
+  const r = await window.webkit.messageHandlers.net.postMessage({
+    url: SERVER + path, method: opts.method || 'GET', headers: opts.headers || {}, body: opts.body ?? null
+  });
+  return {
+    ok: r.status >= 200 && r.status < 300, status: r.status,
+    headers: { get: k => r.headers[k.toLowerCase()] ?? null },
+    text: async () => r.body, json: async () => JSON.parse(r.body)
+  };
+}
+window.setServer = () => {
+  const cur = localStorage.getItem('finance_server') ?? 'http://umbrel.local:8088';
+  const v = prompt('Адрес на сървъра (Umbrel).\nНапр. http://umbrel.local:8088 или Tailscale адрес.\nПразно = без сървър.', cur === 'none' ? '' : cur);
+  if (v === null) return;
+  localStorage.setItem('finance_server', v.trim() || 'none');
+  location.reload();
+};
+
+let backupTimer;
+function scheduleBackup() {
+  if (!onServer) return;
+  clearTimeout(backupTimer);
+  backupTimer = setTimeout(async () => {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw || storageBroken) return;
+    const d = JSON.parse(raw);
+    if (!d.wallets.length && !d.transactions.length) return;
+    try {
+      const r = await srvFetch('/backup', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Stamp': `${todayStr()}_${new Date().toTimeString().slice(0, 8).replace(/:/g, '-')}` }, body: raw });
+      if (!r.ok) throw new Error();
+      localStorage.setItem('finance_last_export', Date.now());
+      document.getElementById('backupNote').hidden = true;
+    } catch { if (!IN_APP) toast('Автоматичният бекъп не мина', 'error'); }
+  }, 2000);
+}
+
+function getMonthlyExpense(s) {
+  const manual = s.monthlyExpense || 1500;
+  if (!s.autoExpense) return manual;
+  const now = new Date(), totals = [];
+  for (let k = 1; k <= 3; k++) {
+    const m = localDate(new Date(now.getFullYear(), now.getMonth() - k, 1)).slice(0, 7);
+    const sum = s.transactions.filter(t => t.type === 'expense' && t.date.startsWith(m)).reduce((a, t) => a + t.amount, 0);
+    if (sum > 0) totals.push(sum);
+  }
+  return totals.length ? totals.reduce((a, b) => a + b, 0) / totals.length : manual;
+}
+
+// ========== LOGIC ==========
+function calcPortfolio(s) {
+  const res = {};
+  s.assets.forEach(a => {
+    res[a.id] = { qty: 0, avgPrice: 0, totalCost: 0, currentValue: 0, pnl: 0, pnlPct: 0 };
+  });
+
+  const sortedTxs = [...s.assetTxs].sort((a,b) => new Date(a.date) - new Date(b.date));
+
+  sortedTxs.forEach(tx => {
+    if (!res[tx.assetId]) return;
+    const r = res[tx.assetId];
+    if (tx.type === 'buy') {
+      r.totalCost += (tx.qty * tx.price);
+      r.qty += tx.qty;
+      r.avgPrice = r.qty > 0 ? r.totalCost / r.qty : 0;
+    } else if (tx.type === 'sell') {
+      const costOfSold = r.avgPrice * tx.qty;
+      r.qty -= tx.qty;
+      r.totalCost -= costOfSold;
+      if (r.qty <= 0.00001) { r.qty = 0; r.totalCost = 0; r.avgPrice = 0; }
+    }
+  });
+
+  let totalAssetValue = 0;
+  s.assets.forEach(a => {
+    const r = res[a.id];
+    r.currentValue = r.qty * (a.currentPrice || 0);
+    r.pnl = r.currentValue - r.totalCost;
+    r.pnlPct = r.totalCost > 0 ? (r.pnl / r.totalCost) * 100 : 0;
+    totalAssetValue += r.currentValue;
+  });
+
+  return { details: res, totalAssetValue };
+}
+
+function calcWallets(s) {
+  let totalCash = 0;
+  s.wallets.forEach(w => {
+    totalCash += w.balance;
+  });
+  return totalCash;
+}
+
+// ========== AUTOMATIC SNAPSHOT & WISHLIST TRACKING ==========
+function saveDailySnapshot(s) { saveState(s); }
+function takeSnapshot(s) {
+  const p = calcPortfolio(s);
+  const c = calcWallets(s);
+  const total = p.totalAssetValue + c;
+  const months = total / getMonthlyExpense(s);
+  const today = todayStr();
+  
+  const existingIdx = s.history.findIndex(h => h.date === today);
+  if (existingIdx > -1) {
+    s.history[existingIdx].netWorth = total;
+    s.history[existingIdx].months = months;
+  } else {
+    s.history.push({ date: today, netWorth: total, months: months });
+    s.history.sort((a,b) => new Date(a.date) - new Date(b.date));
+  }
+
+  s.wishlist.forEach(wish => {
+    if (!wish.history) wish.history = [];
+    const sats = (wish.priceEur / s.btcPrice) * 100000000;
+    const wIdx = wish.history.findIndex(h => h.date === today);
+    if (wIdx > -1) {
+      wish.history[wIdx].sats = Math.round(sats);
+    } else {
+      wish.history.push({ date: today, sats: Math.round(sats) });
+      wish.history.sort((a,b) => new Date(a.date) - new Date(b.date));
+    }
+  });
+}
+
+// ========== LAYOUT LOGIC ==========
+let isEditingLayout = false;
+
+function renderLayout() {
+  const s = loadState();
+  const order = s.layoutOrder || defaultState().layoutOrder;
+  
+  order.forEach((id, index) => {
+    const el = document.getElementById(id);
+    if (el) el.style.order = index;
+  });
+}
+
+document.getElementById('layoutBtn').onclick = () => {
+  isEditingLayout = !isEditingLayout;
+  document.body.classList.toggle('edit-layout');
+  const btn = document.getElementById('layoutBtn');
+  if (isEditingLayout) {
+    btn.textContent = '✔️ Готово';
+    btn.classList.add('edit-active');
+  } else {
+    btn.textContent = '🔀 Подредба';
+    btn.classList.remove('edit-active');
+  }
+};
+
+window.moveSection = (id, direction) => {
+  const s = loadState();
+  const order = s.layoutOrder || defaultState().layoutOrder;
+  const idx = order.indexOf(id);
+  
+  if (idx === -1) return;
+  const newIdx = idx + direction;
+  
+  if (newIdx >= 0 && newIdx < order.length) {
+    const temp = order[idx];
+    order[idx] = order[newIdx];
+    order[newIdx] = temp;
+    
+    s.layoutOrder = order;
+    saveState(s);
+    renderLayout();
+  }
+};
+
+// ========== RENDER ==========
+function render() {
+  renderLayout();
+
+  const s = loadState();
+  const p = calcPortfolio(s);
+  const totalCash = calcWallets(s);
+  const netWorth = p.totalAssetValue + totalCash;
+
+  document.getElementById('heroNetWorth').textContent = fmtEur(netWorth);
+  document.getElementById('heroCash').textContent = fmtEur(totalCash);
+  document.getElementById('heroInvest').textContent = fmtEur(p.totalAssetValue);
+
+  const mExp = getMonthlyExpense(s);
+  document.getElementById('currentExpenseLbl').textContent = `${fmtEur(mExp)}/мес${s.autoExpense ? ' (авто)' : ''}`;
+  
+  const totalMonths = mExp > 0 ? (netWorth / mExp) : 0;
+  const cashMonths = mExp > 0 ? (totalCash / mExp) : 0;
+
+  const heroMonthsEl = document.getElementById('heroMonths');
+  heroMonthsEl.innerHTML = `${totalMonths.toFixed(1)} <span>мес.</span>`;
+  heroMonthsEl.style.color = totalMonths >= 6 ? 'var(--green)' : totalMonths >= 3 ? 'var(--yellow)' : 'var(--red)';
+  
+  const heroMonthsBar = document.getElementById('heroMonthsBar');
+  heroMonthsBar.style.width = Math.min((totalMonths / 12) * 100, 100) + '%';
+  heroMonthsBar.className = 'runway-fill ' + (totalMonths >= 6 ? 'bg-green' : totalMonths >= 3 ? 'bg-yellow' : 'bg-red');
+
+  const heroCashEl = document.getElementById('heroCashMonths');
+  heroCashEl.innerHTML = `${cashMonths.toFixed(1)} <span>мес.</span>`;
+  heroCashEl.style.color = cashMonths >= 3 ? 'var(--green)' : cashMonths >= 1 ? 'var(--yellow)' : 'var(--red)';
+  document.getElementById('heroCashMonthsBar').style.width = Math.min((cashMonths / 6) * 100, 100) + '%';
+
+  s.transactions.forEach(t => {
+    const list = t.type === 'income' ? INCOME_CATEGORIES : t.type === 'expense' ? CATEGORIES : null;
+    if (list && !list[t.category]) list[t.category] = { label: t.category, icon: '📦' };
+  });
+  renderWallets(s, totalCash);
+  renderPockets(s);
+  renderStatistics(s);
+  renderBudgets(s);
+  renderAssets(s, p.details, p.totalAssetValue, mExp);
+  renderTax(s);
+  syncTaxNotifications(s);
+  renderAllocationChart(s, p.details, p.totalAssetValue);
+  renderRecurring(s);
+  renderTransactions(s);
+  renderWishlist(s);
+  renderChart(s);
+}
+
+function renderWallets(s, totalCash) {
+  const el = document.getElementById('walletsList');
+  if (s.wallets.length === 0) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:14px;">Няма добавени сметки.</div>';
+    return;
+  }
+
+  const sorted = walletsInOrder(s);
+  const card = w => {
+    const inPockets = s.pockets.filter(p => p.walletId === w.id).reduce((sum, p) => sum + p.balance, 0);
+    const available = w.balance - inPockets;
+
+    return `
+      <div class="wallet-card" onclick="openWalletModal('${w.id}')">
+        <div class="wallet-info">
+          <div class="wallet-icon">${esc(w.icon)}</div>
+          <div>
+            <div class="wallet-name">${esc(w.name)}</div>
+            <div class="wallet-pct">Достъпни: ${fmtEur2(available)} <br>В джобове: ${fmtEur2(inPockets)}</div>
+          </div>
+        </div>
+        <div class="wallet-move" onclick="event.stopPropagation()">
+          <button class="btn-sm" aria-label="Нагоре" onclick="moveWallet('${w.id}', -1)">▲</button>
+          <button class="btn-sm" aria-label="Надолу" onclick="moveWallet('${w.id}', 1)">▼</button>
+        </div>
+        <div class="wallet-amount" style="color:${w.balance < 0 ? 'var(--red)' : 'var(--text)'}">
+          ${fmtEur2(w.balance)}
+        </div>
+      </div>
+    `;
+  };
+
+  el.innerHTML = Object.entries(WALLET_GROUPS).map(([g, meta]) => {
+    const list = sorted.filter(w => walletGroup(w) === g);
+    if (!list.length) return '';
+    const total = list.reduce((a, w) => a + w.balance, 0);
+    const full = list.filter(w => Math.abs(w.balance) >= 0.005), empty = list.filter(w => Math.abs(w.balance) < 0.005);
+    return `
+      <details class="grp" data-k="w:${g}" ${openAttr('w:' + g)}>
+        <summary><span><span class="chev">▶</span>${meta.icon} ${meta.label}<span class="cnt">${list.length}</span></span>
+          <span class="sum" style="color:${total < 0 ? 'var(--red)' : 'var(--text)'}">${fmtEur2(total)}</span></summary>
+        ${full.map(card).join('')}
+        ${empty.length ? `
+          <details class="grp" data-k="w:${g}:0" ${openAttr('w:' + g + ':0')}>
+            <summary><span><span class="chev">▶</span>+ още ${empty.length} ${empty.length === 1 ? 'празна' : 'празни'}</span></summary>
+            ${empty.map(card).join('')}
+          </details>` : ''}
+      </details>`;
+  }).join('');
+}
+
+const WALLET_GROUPS = {
+  bank: { label: 'Банки', icon: '🏦' },
+  crypto: { label: 'Крипто и брокери', icon: '📈' },
+  cash: { label: 'Кеш', icon: '💵' },
+  debt: { label: 'Дългове', icon: '🔻' }
+};
+function walletGroup(w) {
+  if (WALLET_GROUPS[w.group]) return w.group;
+  const n = (w.name || '').toLowerCase();
+  if (/кеш|cash|в брой/.test(n)) return 'cash';
+  if (/кредит|credit|loan|дълг|заем/.test(n)) return 'debt';
+  if (/bitget|strike|usgc|usdc|binance|kraken|coinbase|bybit|trading|трейдинг|212|крипто|crypto|broker|брокер|scalable|ibkr/.test(n)) return 'crypto';
+  return 'bank';
+}
+
+// Кои групи са отворени: помни се на устройството (не влиза в бекъпа).
+// Ключовете с "s:" се помнят само докато страницата е отворена.
+const OPEN_KEY = 'finance_open';
+let openSet = {};
+try { openSet = JSON.parse(localStorage.getItem(OPEN_KEY)) || {}; } catch {}
+const sessionOpen = {};
+function openAttr(k, def = false) {
+  const store = k.startsWith('s:') ? sessionOpen : openSet;
+  return (k in store ? store[k] : def) ? 'open' : '';
+}
+document.addEventListener('toggle', e => {
+  const d = e.target, k = d.dataset?.k;
+  if (d.tagName !== 'DETAILS' || !k) return;
+  if (k.startsWith('s:')) { sessionOpen[k] = d.open; return; }
+  if (openSet[k] === d.open) return;
+  openSet[k] = d.open;
+  try { localStorage.setItem(OPEN_KEY, JSON.stringify(openSet)); } catch {}
+}, true);
+
+function openGroup(k) {
+  openSet[k] = true;
+  try { localStorage.setItem(OPEN_KEY, JSON.stringify(openSet)); } catch {}
+}
+
+function walletsInOrder(s) {
+  return s.walletsOrdered ? [...s.wallets] : [...s.wallets].sort((a, b) => b.balance - a.balance);
+}
+window.moveWallet = (id, dir) => {
+  const s = loadState(), list = walletsInOrder(s);
+  const i = list.findIndex(w => w.id === id);
+  if (i < 0) return;
+  const g = walletGroup(list[i]);
+  let j = i + dir;
+  while (j >= 0 && j < list.length && walletGroup(list[j]) !== g) j += dir;
+  if (j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  s.wallets = list; s.walletsOrdered = true;
+  saveState(s); render();
+};
+
+function renderPockets(s) {
+  const el = document.getElementById('pocketsList');
+  if (!s.pockets || s.pockets.length === 0) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:14px;">Няма добавени джобове.</div>';
+    return;
+  }
+
+  el.innerHTML = s.pockets.map(p => {
+    const wallet = s.wallets.find(w => w.id === p.walletId);
+    const pct = p.target > 0 ? (p.balance / p.target * 100) : 0;
+    const rem = p.target - p.balance;
+
+    return `
+      <div class="pocket-card">
+        <div class="pocket-header">
+          <div class="pocket-info">
+            <div class="pocket-icon">${esc(p.icon)}</div>
+            <div>
+              <div class="pocket-name">${esc(p.name)}</div>
+              <div class="pocket-wallet">в ${wallet ? esc(wallet.icon + ' ' + wallet.name) : '?'}</div>
+            </div>
+          </div>
+          <div>
+            <div class="pocket-amount">${fmtEur2(p.balance)}</div>
+            <div class="pocket-target">от ${fmtEur2(p.target)}</div>
+          </div>
+        </div>
+        <div class="pocket-bar-wrap">
+          <div class="pocket-bar-fill" style="width:${Math.min(pct, 100)}%"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted);">
+          <span>${pct.toFixed(1)}% събрани</span>
+          <span>${rem > 0 ? 'Остават: ' + fmtEur2(rem) : 'Целта е постигната! 🎉'}</span>
+        </div>
+        <div class="pocket-actions">
+          <button class="btn-sm" onclick="openPocketActionModal('${p.id}', 'add')">➕ Добави</button>
+          <button class="btn-sm" onclick="openPocketActionModal('${p.id}', 'remove')">➖ Изтегли</button>
+          <button class="btn-sm" style="margin-left:auto; border-color:transparent;" onclick="openPocketModal('${p.id}')">✎</button>
+          <button class="btn-sm" style="border-color:transparent; color:var(--red);" onclick="delPocket('${p.id}')">×</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+let expenseChart, incomeChart;
+const centerTotal = total => ({
+  id: 'centerTotal',
+  afterDraw(chart) {
+    const { ctx, chartArea: a } = chart, x = (a.left + a.right) / 2, y = (a.top + a.bottom) / 2;
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#7d8590'; ctx.font = '12px Inter, sans-serif'; ctx.fillText('Общо', x, y - 14);
+    ctx.fillStyle = '#e6edf3'; ctx.font = '700 20px Inter, sans-serif'; ctx.fillText(fmtEur2(total), x, y + 8);
+    ctx.restore();
+  }
+});
+window.openCatModal = (type, key) => {
+  const s = loadState();
+  const list = filterData(s.transactions, 'date', currentStatFilter, currentStatMonth)
+    .filter(t => t.type === type && t.category === key).sort((a, b) => b.date.localeCompare(a.date));
+  openTxModal();
+  const typeEl = document.getElementById('txType');
+  typeEl.value = type; typeEl.dispatchEvent(new Event('change'));
+  document.getElementById('txCategory').value = key;
+  const last = list[0];
+  if (last) document.getElementById('txWalletPocket').value = last.pocketId ? `p_${last.pocketId}` : `w_${last.walletId}`;
+  modalTitle.textContent = `Нов запис: ${(type === 'income' ? INCOME_CATEGORIES : CATEGORIES)[key]?.label || key}`;
+  modalBody.insertAdjacentHTML('beforeend', `
+    <div style="font-size:13px;color:var(--muted);margin-top:22px;">Досега за периода: <b>${fmtEur2(list.reduce((a, t) => a + t.amount, 0))}</b></div>
+    <div class="history-list">${list.map(t => `<div class="history-row"><span>${esc(t.date)} · ${storeIcon(t.name)} ${esc(t.name)}</span><b style="white-space:nowrap">${fmtEur2(t.amount)}</b></div>`).join('')}</div>`);
+};
+function renderStatistics(s) {
+  const expCanvas = document.getElementById('expenseChart');
+  const incCanvas = document.getElementById('incomeChart');
+  if (!expCanvas || !incCanvas) return;
+
+  const filteredTxs = filterData(s.transactions, 'date', currentStatFilter, currentStatMonth);
+  
+  // === EXPENSES ===
+  const expenses = {};
+  let totalExp = 0;
+  filteredTxs.filter(tx => tx.type === 'expense').forEach(tx => {
+    if (!expenses[tx.category]) expenses[tx.category] = 0;
+    expenses[tx.category] += tx.amount;
+    totalExp += tx.amount;
+  });
+
+  const expData = Object.entries(expenses).map(([k, v]) => {
+    const cat = CATEGORIES[k] || { label: k, icon: '📦' };
+    return { key: k, label: cat.label, icon: cat.icon, value: v };
+  }).sort((a,b) => b.value - a.value);
+
+  const expLegend = document.getElementById('expenseLegend');
+  if (expData.length === 0 || totalExp === 0) {
+    if (expenseChart) { expenseChart.destroy(); expenseChart = null; }
+    expLegend.innerHTML = '<div style="color:var(--muted);text-align:center;">Няма разходи.</div>';
+  } else {
+    expLegend.innerHTML = expData.map((d, i) => `
+      <div data-i="${i}" style="display:flex;justify-content:space-between;margin-bottom:6px;cursor:pointer;">
+        <span>${d.icon} ${d.label}</span>
+        <span style="font-weight:600">${fmtEur(d.value)} <span style="color:var(--muted);font-size:11px">(${(d.value/totalExp*100).toFixed(1)}%)</span></span>
+      </div>
+    `).join('');
+    expLegend.querySelectorAll('[data-i]').forEach(el => el.onclick = () => openCatModal('expense', expData[el.dataset.i].key));
+
+    if (expenseChart) expenseChart.destroy();
+    expenseChart = new Chart(expCanvas.getContext('2d'), {
+      type: 'doughnut',
+      plugins: [centerTotal(totalExp)],
+      data: {
+        labels: expData.map(x => x.label),
+        datasets: [{ data: expData.map(x => x.value), backgroundColor: expData.map((x, i) => `hsl(${i * 47 % 360} 65% 55%)`), borderWidth: 0 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '70%',
+        onClick: (e, els) => { if (els.length) openCatModal('expense', expData[els[0].index].key); },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${fmtEur(c.parsed)}` } } }
+      }
+    });
+  }
+
+  // === INCOMES ===
+  const incomes = {};
+  let totalInc = 0;
+  filteredTxs.filter(tx => tx.type === 'income').forEach(tx => {
+    if (!incomes[tx.category]) incomes[tx.category] = 0;
+    incomes[tx.category] += tx.amount;
+    totalInc += tx.amount;
+  });
+
+  const incData = Object.entries(incomes).map(([k, v]) => {
+    const cat = INCOME_CATEGORIES[k] || { label: k, icon: '📦' };
+    return { key: k, label: cat.label, icon: cat.icon, value: v };
+  }).sort((a,b) => b.value - a.value);
+
+  const incLegend = document.getElementById('incomeLegend');
+  if (incData.length === 0 || totalInc === 0) {
+    if (incomeChart) { incomeChart.destroy(); incomeChart = null; }
+    incLegend.innerHTML = '<div style="color:var(--muted);text-align:center;">Няма приходи.</div>';
+  } else {
+    incLegend.innerHTML = incData.map((d, i) => `
+      <div data-i="${i}" style="display:flex;justify-content:space-between;margin-bottom:6px;cursor:pointer;">
+        <span>${d.icon} ${d.label}</span>
+        <span style="font-weight:600">${fmtEur(d.value)} <span style="color:var(--muted);font-size:11px">(${(d.value/totalInc*100).toFixed(1)}%)</span></span>
+      </div>
+    `).join('');
+    incLegend.querySelectorAll('[data-i]').forEach(el => el.onclick = () => openCatModal('income', incData[el.dataset.i].key));
+
+    if (incomeChart) incomeChart.destroy();
+    const colors = ['#10b981', '#34d399', '#059669', '#a7f3d0', '#047857'];
+    incomeChart = new Chart(incCanvas.getContext('2d'), {
+      type: 'doughnut',
+      plugins: [centerTotal(totalInc)],
+      data: {
+        labels: incData.map(x => x.label),
+        datasets: [{ data: incData.map(x => x.value), backgroundColor: colors.slice(0, incData.length), borderWidth: 0 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '70%',
+        onClick: (e, els) => { if (els.length) openCatModal('income', incData[els[0].index].key); },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${fmtEur(c.parsed)}` } } }
+      }
+    });
+  }
+}
+
+function renderBudgets(s) {
+  const el = document.getElementById('budgetsList');
+  if (Object.keys(s.budgets).length === 0) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:14px;">Няма зададени бюджети.</div>';
+    return;
+  }
+
+  let html = '', over = 0, warn = 0;
+  for (const [catId, b] of Object.entries(s.budgets)) {
+    const cat = CATEGORIES[catId] || { label: catId, icon: '📦' };
+    const periodStart = getPeriodStart(b.period);
+    
+    let spent = 0;
+    s.transactions.forEach(tx => {
+      if (tx.type === 'expense' && tx.category === catId && tx.date >= periodStart) spent += tx.amount;
+    });
+
+    const pct = (spent / b.amount) * 100;
+    let colorClass = 'bg-green';
+    if (pct >= 80) colorClass = 'bg-yellow';
+    if (pct >= 100) colorClass = 'bg-red';
+    if (pct >= 100) over++; else if (pct >= 80) warn++;
+
+    const rem = b.amount - spent;
+    const periodLbl = b.period === 'weekly' ? 'седмично' : b.period === 'monthly' ? 'месечно' : 'годишно';
+
+    let calcText = '';
+    if (b.period === 'weekly') {
+      calcText = `≈ ${fmtEur(b.amount * 4.33)} / месец  ·  ${fmtEur(b.amount * 52)} / година`;
+    } else if (b.period === 'monthly') {
+      calcText = `≈ ${fmtEur(b.amount / 4.33)} / седмица  ·  ${fmtEur(b.amount * 12)} / година`;
+    } else if (b.period === 'yearly') {
+      calcText = `≈ ${fmtEur(b.amount / 12)} / месец  ·  ${fmtEur(b.amount / 52)} / седмица`;
+    }
+
+    html += `
+      <div class="budget-item">
+        <div class="budget-header">
+          <div class="budget-name">
+            ${cat.icon} ${esc(cat.label)} <span style="font-size:11px;color:var(--muted);font-weight:normal;">(${periodLbl})</span>
+            <div class="action-btns">
+              <button class="icon-btn" onclick="openBudgetModal('${catId}')">✎</button>
+              <button class="icon-btn" onclick="delBudget('${catId}')">×</button>
+            </div>
+          </div>
+          <div class="budget-amounts">${fmtEur(spent)} / ${fmtEur(b.amount)}</div>
+        </div>
+        <div class="budget-bar">
+          <div class="budget-fill ${colorClass}" style="width:${Math.min(pct, 100)}%"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--muted)">
+          <span>${pct.toFixed(1)}% изразходвани</span>
+          <span>${rem >= 0 ? 'Остават: ' + fmtEur(rem) : 'Надхвърлен с: ' + fmtEur(Math.abs(rem))}</span>
+        </div>
+        <div style="font-size:10px; color:var(--muted2); margin-top:4px; text-align:right;">${calcText}</div>
+      </div>
+    `;
+  }
+  const n = Object.keys(s.budgets).length;
+  const status = over ? `<span style="color:var(--red)">${over} над лимита</span>`
+    : warn ? `<span style="color:var(--yellow)">${warn} близо до лимита</span>`
+    : `<span style="color:var(--green)">всичко е наред</span>`;
+  el.innerHTML = `
+    <details class="grp soft" data-k="bud" ${openAttr('bud')}>
+      <summary><span><span class="chev">▶</span>🎯 ${n} ${n === 1 ? 'бюджет' : 'бюджета'}</span><span class="sum">${status}</span></summary>
+      <div style="padding-top:6px">${html}</div>
+    </details>`;
+}
+
+function assetIcon(a) {
+  const sym = a.symbol || '';
+  const url = a.icon || (a.type === 'crypto'
+    ? `https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/svg/color/${encodeURIComponent(sym.toLowerCase())}.svg`
+    : `https://financialmodelingprep.com/image-stock/${encodeURIComponent(sym.toUpperCase())}.png`);
+  return `<span class="a-icon">${esc(sym.slice(0, 1))}<img src="${esc(url)}" alt="" onerror="this.remove()" onload="this.parentNode.classList.add('ok')"></span>`;
+}
+
+function renderAssets(s, details, totalNW, mExp) {
+  const el = document.getElementById('assetsList');
+  const taxMap = Object.fromEntries(cryptoTax(s).coins.map(c => [c.asset.id, c]));
+  if (s.assets.length === 0) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:14px;">Няма добавени активи.</div>';
+    return;
+  }
+
+  const groups = {};
+  s.assets.forEach(a => {
+    if (!groups[a.type]) groups[a.type] = [];
+    groups[a.type].push(a);
+  });
+
+  let html = '';
+  for (const [type, assets] of Object.entries(groups)) {
+    const typeMeta = ASSET_TYPES[type] || { label: type, icon: '💼' };
+    const groupTotal = assets.reduce((sum, a) => sum + details[a.id].currentValue, 0);
+    
+    html += `<details class="grp" data-k="a:${esc(type)}" ${openAttr('a:' + type)}>
+      <summary><span><span class="chev">▶</span><span class="asset-group-icon">${typeMeta.icon}</span> ${typeMeta.label}<span class="cnt">${assets.length}</span></span>
+        <span class="sum">${fmtEur(groupTotal)}</span></summary>`;
+      
+    assets.forEach(a => {
+      const d = details[a.id];
+      const hasTxs = s.assetTxs.some(tx => tx.assetId === a.id);
+      if (d.qty <= 0 && hasTxs) return; 
+      
+      const pnlClass = d.pnl >= 0 ? 'color:var(--green)' : 'color:var(--red)';
+      const pctOfPortfolio = totalNW > 0 ? (d.currentValue / totalNW) * 100 : 0;
+      const assetMonths = mExp > 0 ? (d.currentValue / mExp) : 0;
+      
+      let valueHtml = '';
+      if (d.qty === 0) {
+        valueHtml = `
+          <div class="asset-total" style="color:var(--muted)">0 €</div>
+          <div class="asset-pnl" style="color:var(--muted); font-size:11px;">Няма покупки</div>
+        `;
+      } else {
+        valueHtml = `
+          <div class="asset-total">${fmtEur(d.currentValue)}</div>
+          <div class="asset-pnl" style="${pnlClass}">
+            ${d.pnl >= 0 ? '▲' : '▼'} ${fmtEur(Math.abs(d.pnl))} (${d.pnlPct.toFixed(1)}%)
+          </div>
+          <div style="font-size:11px; color:var(--muted); margin-top:2px;">${pctOfPortfolio.toFixed(1)}% от порт.</div>
+          <div style="font-size:11px; color:var(--accent); font-weight:600; margin-top:2px;">⏳ ~${assetMonths.toFixed(1)} мес.</div>
+        `;
+      }
+      
+      html += `
+        <div class="asset-card" onclick="openAssetDetails('${a.id}')">
+          <div class="asset-info">
+            <div class="asset-name">${assetIcon(a)}${esc(a.name)}</div>
+            <div class="asset-qty">
+              ${fmtNum(d.qty)} бр. · Текуща: ${fmtEur2(a.currentPrice || 0)}<br>
+              <span style="font-size:11px;">Ср. цена: ${fmtEur2(d.avgPrice)}</span>
+              ${taxStatusLine(taxMap[a.id])}
+            </div>
+          </div>
+          <div class="asset-value">
+            ${valueHtml}
+          </div>
+        </div>
+      `;
+    });
+    html += `</details>`;
+  }
+  el.innerHTML = html;
+}
+
+let allocationChart;
+function renderAllocationChart(s, details, totalAssetValue) {
+  const canvas = document.getElementById('allocationChart');
+  if (!canvas) return;
+
+  const data = s.assets
+    .map(a => ({ name: a.name, value: details[a.id].currentValue }))
+    .filter(x => x.value > 0)
+    .sort((a, b) => b.value - a.value);
+
+  const empty = data.length === 0 || totalAssetValue <= 0;
+  canvas.parentElement.style.display = empty ? 'none' : '';
+  if (empty) {
+    if (allocationChart) { allocationChart.destroy(); allocationChart = null; }
+    return;
+  }
+
+  if (allocationChart) allocationChart.destroy();
+  
+  const colors = ['#8b5cf6', '#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#ec4899', '#14b8a6', '#f97316'];
+  
+  allocationChart = new Chart(canvas.getContext('2d'), {
+    type: 'doughnut',
+    data: {
+      labels: data.map(x => x.name),
+      datasets: [{ data: data.map(x => x.value), backgroundColor: colors.slice(0, data.length), borderWidth: 0 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '70%',
+      plugins: {
+        legend: { position: 'right', labels: { color: '#7d8590', font: {family: 'Inter', size: 10}, boxWidth: 10 } },
+        tooltip: { callbacks: { label: c => ` ${c.label}: ${fmtEur(c.parsed)} (${((c.parsed/totalAssetValue)*100).toFixed(1)}%)` } }
+      }
+    }
+  });
+}
+
+const STORES = `Amazon:amazon.de Edeka:edeka.de Aldi:aldi-sued.de Lidl:lidl.de Kaufland:kaufland.de Netto:netto-online.de Rewe:rewe.de Penny:penny.de Norma:norma-online.de Globus:globus.de Marktkauf:marktkauf.de Nahkauf:nahkauf.de tegut:tegut.com Denns:biomarkt.de Alnatura:alnatura.de dm:dm.de Rossmann:rossmann.de Müller:mueller.de Action:action.com TEDi:tedi.com Woolworth:woolworth.de KiK:kik.de Takko:takko.com Deichmann:deichmann.com C&A:c-and-a.com H&M:hm.com Zalando:zalando.de Otto:otto.de eBay:ebay.de Temu:temu.com MediaMarkt:mediamarkt.de Saturn:saturn.de Conrad:conrad.de Expert:expert.de IKEA:ikea.com Poco:poco.de XXXLutz:xxxlutz.de JYSK:jysk.de OBI:obi.de Bauhaus:bauhaus.info Hornbach:hornbach.de Toom:toom.de Hagebau:hagebau.de Fressnapf:fressnapf.de Decathlon:decathlon.de Thalia:thalia.de Aral:aral.de Shell:shell.de Esso:esso.de JET:jet-tankstellen.de TotalEnergies:totalenergies.de ATU:atu.de McDonald's:mcdonalds.de Burger_King:burgerking.de KFC:kfc.de Subway:subway.com Starbucks:starbucks.de Lieferando:lieferando.de Apotheke:aponet.de DocMorris:docmorris.de Shop_Apotheke:shop-apotheke.com Telekom:telekom.de Vodafone:vodafone.de O2:o2online.de 1&1:1und1.de Netflix:netflix.com Spotify:spotify.com Apple:apple.com Google:google.com PayPal:paypal.com DHL:dhl.de Deutsche_Bahn:bahn.de`.split(' ').map(x => {
+  const [n, domain] = x.split(':'), name = n.replace(/_/g, ' ');
+  const re = new RegExp(`(^|[^\\p{L}\\p{N}])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}\\p{N}])`, 'iu');
+  return { name, domain, re };
+});
+function storeIcon(text) {
+  const st = STORES.find(x => x.re.test(text || ''));
+  return st ? `<img class="store-icon" src="https://www.google.com/s2/favicons?domain=${st.domain}&sz=64" alt="${esc(st.name)}" onerror="this.remove()">` : '';
+}
+
+function renderTransactions(s) {
+  const el = document.getElementById('transactionsList');
+  
+  const filteredTxs = filterData(s.transactions, 'date', currentTxFilter, currentTxMonth);
+  const txs = filteredTxs.sort((a,b) => new Date(b.date) - new Date(a.date));
+  
+  if (txs.length === 0) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:14px;">Няма записи за този период.</div>';
+    return;
+  }
+
+  const row = tx => {
+    const isInc = tx.type === 'income';
+    const isTrf = tx.type === 'transfer';
+    
+    const allCats = { ...CATEGORIES, ...INCOME_CATEGORIES };
+    const cat = allCats[tx.category] || { label: tx.category, icon: '📦' };
+    
+    let title = esc(tx.name);
+    let icon = '';
+    let color = 'var(--text)';
+    let sign = '-';
+
+    if (isInc) { icon = '🟢'; color = 'var(--green)'; sign = '+'; }
+    else if (isTrf) { icon = '🔁'; color = 'var(--accent)'; sign = ''; }
+    else { icon = '🔴 ' + cat.icon; color = 'var(--text)'; sign = '-'; }
+
+    let walletStr = '';
+    if (tx.pocketId) {
+      const p = s.pockets.find(x => x.id === tx.pocketId);
+      const w = s.wallets.find(x => x.id === tx.walletId);
+      if (p) walletStr = `от 💼 ${esc(p.name)} (${esc(w ? w.name : '')})`;
+    } else if (tx.walletId) {
+      const w = s.wallets.find(x => x.id === tx.walletId);
+      if (w) walletStr = `от ${esc(w.icon)} ${esc(w.name)}`;
+    }
+    
+    if (isTrf) {
+      const fw = s.wallets.find(x => x.id === tx.fromWalletId);
+      const tw = s.wallets.find(x => x.id === tx.toWalletId);
+      walletStr = `${esc(fw?.icon||'')} ${esc(fw?.name||'')} ➔ ${esc(tw?.icon||'')} ${esc(tw?.name||'')}`;
+    }
+
+    return `
+      <div class="tx-row">
+        <div class="tx-info">
+          <div class="tx-desc">${storeIcon(tx.name)}${title} <span style="font-size:11px;color:var(--muted)">${isInc ? cat.icon : icon}</span></div>
+          <div class="tx-date">${walletStr || esc(tx.date)}</div>
+        </div>
+        <div class="tx-right">
+          <div class="tx-amount" style="color:${color}">
+            ${sign}${fmtEur2(tx.amount)}
+          </div>
+          <div class="action-btns">
+            ${isTrf ? '' : `<button class="icon-btn" onclick="openTxModal('${tx.id}')">✎</button>`}
+            <button class="icon-btn" onclick="delTx('${tx.id}')">×</button>
+          </div>
+        </div>
+      </div>
+    `;
+  };
+
+  const days = {};
+  txs.forEach(t => (days[t.date] ||= []).push(t));
+  const keys = Object.keys(days).sort().reverse();
+  const today = todayStr(), yest = localDate(new Date(Date.now() - 864e5));
+  const dayLabel = d => d === today ? 'Днес' : d === yest ? 'Вчера'
+    : new Date(d + 'T12:00').toLocaleDateString('bg-BG', { weekday: 'short', day: 'numeric', month: 'short', year: d.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric' });
+
+  el.innerHTML = keys.slice(0, txDaysShown).map((d, i) => {
+    const list = days[d];
+    const out = list.filter(t => t.type === 'expense').reduce((a, t) => a + t.amount, 0);
+    const inc = list.filter(t => t.type === 'income').reduce((a, t) => a + t.amount, 0);
+    return `
+      <details class="grp soft" data-k="s:d:${d}" ${openAttr('s:d:' + d, i < 3)}>
+        <summary><span><span class="chev">▶</span>${dayLabel(d)}<span class="cnt">${list.length}</span></span>
+          <span class="sum">${inc ? `<span style="color:var(--green)">+${fmtEur2(inc)}</span>` : ''}${inc && out ? ' · ' : ''}${out ? `−${fmtEur2(out)}` : ''}</span></summary>
+        ${list.map(row).join('')}
+      </details>`;
+  }).join('') + (keys.length > txDaysShown
+    ? `<button class="btn-sm" style="width:100%;margin-top:10px;padding:10px" onclick="txDaysShown += TX_PAGE; renderTransactions(loadState())">Покажи още (${keys.length - txDaysShown} дни)</button>`
+    : '');
+}
+const TX_PAGE = 14;
+let txDaysShown = TX_PAGE;
+
+function renderWishlist(s) {
+  const el = document.getElementById('wishlistContainer');
+  if (!s.wishlist || s.wishlist.length === 0) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:14px;">Няма добавени желания.</div>';
+    return;
+  }
+
+  const currentBtcPrice = s.btcPrice || 60000;
+
+  el.innerHTML = s.wishlist.map(w => {
+    const sats = (w.priceEur / currentBtcPrice) * 100000000;
+    const btc = sats / 100000000;
+    
+    let changeHtml = '';
+    if (w.history && w.history.length > 1) {
+      const prevSats = w.history[w.history.length - 2].sats;
+      const diff = sats - prevSats;
+      const pct = (diff / prevSats) * 100;
+      if (diff < 0) {
+        changeHtml = `<div class="wish-change" style="color:var(--green)">▼ ${new Intl.NumberFormat('de-DE').format(Math.abs(Math.round(diff)))} sats (${Math.abs(pct).toFixed(1)}%) поевтинява</div>`;
+      } else if (diff > 0) {
+        changeHtml = `<div class="wish-change" style="color:var(--red)">▲ ${new Intl.NumberFormat('de-DE').format(Math.round(diff))} sats (${pct.toFixed(1)}%) поскъпва</div>`;
+      } else {
+        changeHtml = `<div class="wish-change" style="color:var(--muted)">— без промяна</div>`;
+      }
+    }
+
+    return `
+      <div class="wish-card" onclick="openWishDetails('${w.id}')">
+        <div class="wish-info">
+          <div class="wish-name">${esc(w.name)}</div>
+          <div class="wish-price-eur">${fmtEur2(w.priceEur)}</div>
+          ${changeHtml}
+        </div>
+        <div class="wish-sats">
+          <div class="wish-sats-val">${new Intl.NumberFormat('de-DE').format(Math.round(sats))} sats</div>
+          <div class="wish-sats-btc">${btc.toFixed(6)} BTC</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+let lineChart;
+function renderChart(s) {
+  const canvas = document.getElementById('chart');
+  const empty = !s.history || s.history.length === 0;
+  document.getElementById('chartEmpty').style.display = empty ? 'block' : 'none';
+  canvas.parentElement.style.display = empty ? 'none' : 'block';
+  if (empty) {
+    if (lineChart) { lineChart.destroy(); lineChart = null; }
+    document.getElementById('runwayHistoryList').innerHTML = '';
+    return;
+  }
+
+  const ctx = document.getElementById('chart').getContext('2d');
+  const labels = s.history.map(h => h.date);
+  
+  let dataPoints, lineColor, bgColor, labelTxt;
+  
+  if (currentChartMode === 'networth') {
+    dataPoints = s.history.map(h => h.netWorth);
+    lineColor = '#8b5cf6'; bgColor = 'rgba(139,92,246,.15)';
+    labelTxt = 'Нетно богатство (€)';
+  } else {
+    dataPoints = s.history.map(h => h.months || 0);
+    lineColor = '#10b981'; bgColor = 'rgba(16,185,129,.15)';
+    labelTxt = 'Месеци живот';
+  }
+
+  if (lineChart) lineChart.destroy();
+  lineChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: labelTxt, data: dataPoints,
+        borderColor: lineColor, backgroundColor: bgColor,
+        fill: true, tension: .3, borderWidth: 2, pointRadius: 3
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#5c6570' }, grid: { display: false } },
+        y: { ticks: { color: '#5c6570' }, grid: { color: '#161d29' } }
+      }
+    }
+  });
+
+  const histEl = document.getElementById('runwayHistoryList');
+  const revHistory = [...s.history].reverse(); 
+  histEl.innerHTML = revHistory.map((h, i) => {
+    let diffHtml = '';
+    if (i < revHistory.length - 1) {
+      const prev = revHistory[i+1].months;
+      const diff = h.months - prev;
+      if (diff > 0) diffHtml = `<span style="color:var(--green)">▲ +${diff.toFixed(2)}</span>`;
+      else if (diff < 0) diffHtml = `<span style="color:var(--red)">▼ ${diff.toFixed(2)}</span>`;
+      else diffHtml = `<span style="color:var(--muted)">— 0.00</span>`;
+    }
+    return `
+      <div class="history-row">
+        <div>${esc(h.date)}</div>
+        <div style="font-weight:600; color:var(--accent)">${(h.months || 0).toFixed(2)} мес. ${diffHtml}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// Filter Event Listeners
+document.getElementById('statFilters').addEventListener('click', (e) => {
+  if (e.target.classList.contains('filter-btn') && e.target.tagName === 'BUTTON') {
+    document.querySelectorAll('#statFilters .filter-btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+    currentStatFilter = e.target.dataset.period;
+    currentStatMonth = '';
+    document.getElementById('statMonthPicker').value = '';
+    document.getElementById('statMonthPicker').classList.remove('active');
+    renderStatistics(loadState());
+  }
+});
+
+document.getElementById('statMonthPicker').addEventListener('change', (e) => {
+  if (e.target.value) {
+    currentStatMonth = e.target.value;
+    document.querySelectorAll('#statFilters .filter-btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+  } else {
+    currentStatMonth = '';
+    e.target.classList.remove('active');
+    document.querySelector('#statFilters .filter-btn[data-period="monthly"]').classList.add('active');
+    currentStatFilter = 'monthly';
+  }
+  renderStatistics(loadState());
+});
+
+document.getElementById('txFilters').addEventListener('click', (e) => {
+  if (e.target.classList.contains('filter-btn') && e.target.tagName === 'BUTTON') {
+    document.querySelectorAll('#txFilters .filter-btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+    currentTxFilter = e.target.dataset.period;
+    txDaysShown = TX_PAGE;
+    currentTxMonth = '';
+    document.getElementById('txMonthPicker').value = '';
+    document.getElementById('txMonthPicker').classList.remove('active');
+    renderTransactions(loadState());
+  }
+});
+
+document.getElementById('txMonthPicker').addEventListener('change', (e) => {
+  if (e.target.value) {
+    currentTxMonth = e.target.value;
+    txDaysShown = TX_PAGE;
+    document.querySelectorAll('#txFilters .filter-btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+  } else {
+    txDaysShown = TX_PAGE;
+    currentTxMonth = '';
+    e.target.classList.remove('active');
+    document.querySelector('#txFilters .filter-btn[data-period="monthly"]').classList.add('active');
+    currentTxFilter = 'monthly';
+  }
+  renderTransactions(loadState());
+});
+
+document.getElementById('chartFilters').addEventListener('click', (e) => {
+  if (e.target.classList.contains('filter-btn') && e.target.tagName === 'BUTTON') {
+    document.querySelectorAll('#chartFilters .filter-btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+    currentChartMode = e.target.dataset.mode;
+    renderChart(loadState());
+  }
+});
+
+// ========== MODALS ==========
+const modal = document.getElementById('modal');
+const modalTitle = document.getElementById('modalTitle');
+const modalBody = document.getElementById('modalBody');
+const modalClose = document.getElementById('modalClose');
+
+function closeModal() { modal.classList.remove('show'); modalBody.innerHTML = ''; }
+modalClose.onclick = closeModal;
+modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+
+function openModal(title, html) {
+  modalTitle.textContent = title;
+  modalBody.innerHTML = html;
+  modal.classList.add('show');
+}
+
+// --- POCKETS ---
+window.openPocketModal = (editId = null) => {
+  const s = loadState();
+  const p = editId ? s.pockets.find(x => x.id === editId) : null;
+  
+  if (s.wallets.length === 0) return toast('Първо си добави сметка!', 'error');
+
+  openModal(p ? 'Редакция на джоб' : 'Нов джоб', `
+    <div class="field">
+      <label>Име на джоба</label>
+      <input type="text" id="pName" value="${esc(p ? p.name : '')}" placeholder="напр. Почивка, Нова кола, Телефон">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Иконка (Емоджи)</label>
+        <input type="text" id="pIcon" value="${esc(p ? p.icon : '🌴')}" placeholder="🌴">
+      </div>
+      <div class="field">
+        <label>Целева сума (€)</label>
+        <input type="number" step="0.01" id="pTarget" value="${p ? p.target : ''}" placeholder="1000.00">
+      </div>
+    </div>
+    <div class="field">
+      <label>Към коя сметка е вързан?</label>
+      <select id="pWallet">
+        ${s.wallets.map(w => `<option value="${w.id}" ${p && p.walletId === w.id ? 'selected' : ''}>${esc(w.icon)} ${esc(w.name)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="savePocket('${editId || ''}')">Запази</button>
+      ${p ? `<button class="btn-danger" onclick="delPocket('${p.id}')">Изтрий</button>` : ''}
+    </div>
+  `);
+};
+
+window.savePocket = (editId) => {
+  const s = loadState();
+  const name = document.getElementById('pName').value;
+  const icon = document.getElementById('pIcon').value || '💼';
+  const target = parseFloat(document.getElementById('pTarget').value);
+  const walletId = document.getElementById('pWallet').value;
+  
+  if (!name || !target || target <= 0) return toast('Попълни име и цел', 'error');
+  
+  if (editId) {
+    const idx = s.pockets.findIndex(x => x.id === editId);
+    if(idx > -1) s.pockets[idx] = { ...s.pockets[idx], name, icon, target, walletId };
+  } else {
+    s.pockets.push({ id: uid(), name, icon, target, walletId, balance: 0 });
+  }
+  saveState(s); closeModal(); render(); toast('Джоб запазен', 'success');
+};
+
+window.delPocket = (id) => {
+  if(!confirm('Изтрий този джоб? Парите вътре ще се "освободят".')) return;
+  const s = loadState();
+  s.pockets = s.pockets.filter(x => x.id !== id);
+  saveState(s); closeModal(); render(); toast('Изтрито', 'success');
+};
+
+window.openPocketActionModal = (pocketId, action) => {
+  const s = loadState();
+  const p = s.pockets.find(x => x.id === pocketId);
+  const w = s.wallets.find(x => x.id === p.walletId);
+  
+  const isAdd = action === 'add';
+  const title = isAdd ? 'Добави пари в джоба' : 'Изтегли пари от джоба';
+
+  openModal(title, `
+    <div class="field">
+      <label>Сума (€)</label>
+      <input type="number" step="0.01" id="paAmount" placeholder="0.00" ${!isAdd ? `max="${p.balance}"` : ''}>
+      ${!isAdd ? `<div style="font-size:11px; color:var(--muted); margin-top:6px;">Налични в джоба: ${fmtEur2(p.balance)}</div>` : ''}
+      ${isAdd ? `<div style="font-size:11px; color:var(--muted); margin-top:6px;">Свободни в ${esc(w.name)}: ${fmtEur2(w.balance - s.pockets.filter(x=>x.walletId===w.id).reduce((sum,x)=>sum+x.balance,0))}</div>` : ''}
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="savePocketAction('${pocketId}', '${action}')">${isAdd ? 'Добави' : 'Изтегли'}</button>
+    </div>
+  `);
+};
+
+window.savePocketAction = (pocketId, action) => {
+  const s = loadState();
+  const p = s.pockets.find(x => x.id === pocketId);
+  const w = s.wallets.find(x => x.id === p.walletId);
+  const amount = parseFloat(document.getElementById('paAmount').value);
+  
+  if (!amount || amount <= 0) return toast('Въведи валидна сума', 'error');
+
+  if (action === 'add') {
+    const inPockets = s.pockets.filter(x => x.walletId === w.id).reduce((sum, x) => sum + x.balance, 0);
+    const available = w.balance - inPockets;
+    if (amount > available) return toast('Няма толкова свободни пари в сметката!', 'error');
+    p.balance += amount;
+  } else {
+    if (amount > p.balance) return toast('Няма толкова пари в джоба!', 'error');
+    p.balance -= amount;
+  }
+
+  saveState(s); closeModal(); render(); toast('Успешно', 'success');
+};
+
+// --- WISHLIST ---
+window.openWishModal = (editId = null) => {
+  const s = loadState();
+  const w = editId ? s.wishlist.find(x => x.id === editId) : null;
+  
+  openModal(w ? 'Редакция на желание' : 'Ново желание', `
+    <div class="field">
+      <label>Име на желанието</label>
+      <input type="text" id="wishName" value="${esc(w ? w.name : '')}" placeholder="напр. iPhone 15, Почивка, Кола">
+    </div>
+    <div class="field">
+      <label>Цена (€)</label>
+      <input type="number" step="0.01" id="wishPrice" value="${w ? w.priceEur : ''}" placeholder="0.00">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveWish('${editId || ''}')">Запази</button>
+      ${w ? `<button class="btn-danger" onclick="delWish('${w.id}')">Изтрий</button>` : ''}
+    </div>
+  `);
+};
+
+window.saveWish = (editId) => {
+  const s = loadState();
+  const name = document.getElementById('wishName').value;
+  const price = parseFloat(document.getElementById('wishPrice').value);
+  if (!name || !price || price <= 0) return toast('Попълни име и цена', 'error');
+  
+  if (editId) {
+    const idx = s.wishlist.findIndex(x => x.id === editId);
+    if(idx > -1) {
+      s.wishlist[idx].name = name;
+      s.wishlist[idx].priceEur = price;
+    }
+  } else {
+    const sats = (price / (s.btcPrice || 60000)) * 100000000;
+    s.wishlist.push({ 
+      id: uid(), 
+      name, 
+      priceEur: price, 
+      history: [{ date: todayStr(), sats: Math.round(sats) }] 
+    });
+  }
+  saveState(s); closeModal(); render(); toast('Желанието е запазено', 'success');
+};
+
+window.delWish = (id) => {
+  if(!confirm('Изтрий това желание?')) return;
+  const s = loadState();
+  s.wishlist = s.wishlist.filter(x => x.id !== id);
+  saveState(s); closeModal(); render(); toast('Изтрито', 'success');
+};
+
+window.openWishDetails = (id) => {
+  const s = loadState();
+  const w = s.wishlist.find(x => x.id === id);
+  if(!w) return;
+
+  const labels = w.history.map(h => h.date);
+  const data = w.history.map(h => h.sats);
+
+  openModal(w.name, `
+    <div style="text-align:center; margin-bottom:15px;">
+      <div style="font-size:13px; color:var(--muted);">Текуща цена в Биткойн</div>
+      <div style="font-size:24px; font-weight:700; color:#f7931a;">${new Intl.NumberFormat('de-DE').format(data[data.length-1] || 0)} sats</div>
+      <div style="font-size:14px; color:var(--muted);">${((data[data.length-1] || 0) / 100000000).toFixed(6)} BTC</div>
+    </div>
+    
+    <div style="font-size:12px; font-weight:600; margin-bottom:8px; color:var(--muted);">История (в сатоши):</div>
+    <div class="history-list" style="margin-bottom:20px;">
+      ${w.history.slice().reverse().map((h, i) => {
+        let diffHtml = '';
+        if (i < w.history.length - 1) {
+          const diff = h.sats - w.history[w.history.length - 2 - i].sats;
+          if (diff > 0) diffHtml = `<span style="color:var(--red)">▲ +${new Intl.NumberFormat('de-DE').format(diff)}</span>`;
+          else if (diff < 0) diffHtml = `<span style="color:var(--green)">▼ ${new Intl.NumberFormat('de-DE').format(diff)}</span>`;
+        }
+        return `<div class="history-row"><span>${esc(h.date)}</span> <span>${new Intl.NumberFormat('de-DE').format(h.sats)} ${diffHtml}</span></div>`;
+      }).join('')}
+    </div>
+    
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="openWishModal('${w.id}')">✎ Редакция</button>
+    </div>
+  `);
+};
+
+// --- WALLETS ---
+window.openWalletModal = (editId = null) => {
+  const s = loadState();
+  const w = editId ? s.wallets.find(x => x.id === editId) : null;
+  
+  openModal(w ? 'Редакция на сметка' : 'Нова сметка', `
+    <div class="field">
+      <label>Име на сметката</label>
+      <input type="text" id="wName" value="${esc(w ? w.name : '')}" placeholder="напр. Revolut, Кеш">
+    </div>
+    <div class="field">
+      <label>Иконка (Емоджи)</label>
+      <input type="text" id="wIcon" value="${esc(w ? w.icon : '💳')}" placeholder="💳">
+    </div>
+    <div class="field">
+      <label>Група</label>
+      <select id="wGroup">
+        ${Object.entries(WALLET_GROUPS).map(([k, g]) => `<option value="${k}" ${(w ? walletGroup(w) : 'bank') === k ? 'selected' : ''}>${g.icon} ${g.label}</option>`).join('')}
+      </select>
+    </div>
+    <div class="field">
+      <label>Текущ баланс (€) - може с минус</label>
+      <input type="number" step="0.01" id="wBalance" value="${w ? w.balance : ''}" placeholder="0.00">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveWallet('${editId || ''}')">Запази</button>
+      ${w ? `<button class="btn-danger" onclick="delWallet('${w.id}')">Изтрий</button>` : ''}
+    </div>
+  `);
+};
+
+window.saveWallet = (editId) => {
+  const s = loadState();
+  const name = document.getElementById('wName').value;
+  const icon = document.getElementById('wIcon').value || '💳';
+  const balance = parseFloat(document.getElementById('wBalance').value) || 0;
+  const group = document.getElementById('wGroup').value;
+
+  if (!name) return toast('Въведи име', 'error');
+
+  if (editId) {
+    const idx = s.wallets.findIndex(x => x.id === editId);
+    if(idx > -1) s.wallets[idx] = { ...s.wallets[idx], name, icon, balance, group };
+  } else {
+    s.wallets.push({ id: uid(), name, icon, balance, group });
+    openGroup('w:' + group);
+  }
+  saveState(s); closeModal(); render(); toast('Сметка запазена', 'success');
+};
+
+window.openBalancesModal = () => {
+  const s = loadState();
+  if (!s.wallets.length) return toast('Първо си добави сметка!', 'error');
+  openModal('Наличности по сметки', `
+    <div style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.5;">Въведи колко има в момента във всяка сметка. Дълг (кредит, карта на минус) се пише <b>с минус</b>.</div>
+    ${walletsInOrder(s).map(w => `
+      <label class="bal-row"><span>${esc(w.icon)} ${esc(w.name)}</span>
+        <input type="number" step="0.01" inputmode="decimal" data-w="${w.id}" value="${Math.round(w.balance * 100) / 100}"></label>`).join('')}
+    <div class="modal-actions"><button class="btn-primary" onclick="saveBalances()">Запази всички</button></div>`);
+};
+window.saveBalances = () => {
+  const s = loadState();
+  document.querySelectorAll('#modalBody [data-w]').forEach(inp => {
+    const w = s.wallets.find(x => x.id === inp.dataset.w);
+    const v = parseFloat(inp.value);
+    if (w && !isNaN(v)) w.balance = v;
+  });
+  saveState(s); closeModal(); render(); toast('Наличностите са записани', 'success');
+};
+
+window.delWallet = (id) => {
+  const s = loadState();
+  const n = s.transactions.filter(t => [t.walletId, t.fromWalletId, t.toWalletId].includes(id)).length
+    + s.assetTxs.filter(t => t.walletId === id).length;
+  if (!confirm(n ? `Изтрий тази сметка?\n${n} записа към нея ще останат в дневника, но без сметка.` : 'Изтрий тази сметка?')) return;
+  s.wallets = s.wallets.filter(x => x.id !== id);
+  s.pockets = s.pockets.filter(x => x.walletId !== id);
+  s.recurring = s.recurring.filter(r => r.walletId !== id);
+  saveState(s); closeModal(); render(); toast('Изтрито', 'success');
+};
+
+window.openTransferModal = () => {
+  const s = loadState();
+  if (s.wallets.length < 2) return toast('Нужни са поне 2 сметки за трансфер', 'error');
+  
+  openModal('Трансфер между сметки', `
+    <div class="field-row">
+      <div class="field">
+        <label>От сметка</label>
+        <select id="tFrom">${s.wallets.map(w => `<option value="${w.id}">${esc(w.icon)} ${esc(w.name)}</option>`).join('')}</select>
+      </div>
+      <div class="field">
+        <label>Към сметка</label>
+        <select id="tTo">${s.wallets.map(w => `<option value="${w.id}">${esc(w.icon)} ${esc(w.name)}</option>`).join('')}</select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Сума (€)</label>
+      <input type="number" step="0.01" id="tAmount" placeholder="0.00">
+    </div>
+    <div class="field">
+      <label>Описание</label>
+      <input type="text" id="tName" value="Вътрешен трансфер">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveTransfer()">Прехвърли</button>
+    </div>
+  `);
+};
+
+window.saveTransfer = () => {
+  const s = loadState();
+  const fromId = document.getElementById('tFrom').value;
+  const toId = document.getElementById('tTo').value;
+  const amount = parseFloat(document.getElementById('tAmount').value);
+  if (fromId === toId) return toast('Не може към същата сметка', 'error');
+  if (!amount || amount <= 0) return toast('Въведи сума', 'error');
+  
+  const fromW = s.wallets.find(x => x.id === fromId);
+  const toW = s.wallets.find(x => x.id === toId);
+  if (fromW.balance < amount) return toast('Няма достатъчно пари!', 'error');
+
+  fromW.balance -= amount;
+  toW.balance += amount;
+
+  s.transactions.push({
+    id: uid(), type: 'transfer', date: todayStr(),
+    fromWalletId: fromId, toWalletId: toId, amount,
+    name: document.getElementById('tName').value
+  });
+
+  saveState(s); closeModal(); render(); toast('Трансфер успешен', 'success');
+};
+
+// --- TRANSACTIONS ---
+window.openTxModal = (editId = null) => {
+  const s = loadState();
+  const tx = editId ? s.transactions.find(x => x.id === editId) : null;
+  
+  let walletOptions = '<optgroup label="Сметки (Свободни пари)">';
+  s.wallets.forEach(w => {
+    const inPockets = s.pockets.filter(p => p.walletId === w.id).reduce((sum, p) => sum + p.balance, 0);
+    const avail = w.balance - inPockets;
+    walletOptions += `<option value="w_${w.id}" ${tx && tx.walletId === w.id && !tx.pocketId ? 'selected' : ''}>${esc(w.icon)} ${esc(w.name)} (Достъпни: ${fmtEur2(avail)})</option>`;
+  });
+  walletOptions += '</optgroup>';
+
+  if (s.pockets.length > 0) {
+    walletOptions += '<optgroup label="Джобове (Заключени пари)">';
+    s.pockets.forEach(p => {
+      walletOptions += `<option value="p_${p.id}" ${tx && tx.pocketId === p.id ? 'selected' : ''}>💼 ${esc(p.name)} (${fmtEur2(p.balance)})</option>`;
+    });
+    walletOptions += '</optgroup>';
+  }
+
+  const getCatOptions = (type) => {
+    const cats = type === 'income' ? INCOME_CATEGORIES : CATEGORIES;
+    return Object.entries(cats).map(([k,v]) => `<option value="${k}" ${tx?.category === k ? 'selected' : ''}>${v.icon} ${v.label}</option>`).join('');
+  };
+
+  const initialType = tx ? tx.type : 'expense';
+
+  openModal(tx ? 'Редакция на запис' : 'Нов запис', `
+    <div class="field">
+      <label>Тип</label>
+      <select id="txType">
+        <option value="expense" ${initialType === 'expense' ? 'selected' : ''}>🔴 Разход</option>
+        <option value="income" ${initialType === 'income' ? 'selected' : ''}>🟢 Приход</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Дата</label>
+      <input type="date" id="txDate" value="${esc(tx ? tx.date : todayStr())}">
+    </div>
+    <div class="field">
+      <label>От/Към (Сметка или Джоб)</label>
+      <select id="txWalletPocket">${walletOptions}</select>
+    </div>
+    <div class="field">
+      <label>Категория</label>
+      <select id="txCategory">${getCatOptions(initialType)}</select>
+    </div>
+    <div class="field">
+      <label>Описание</label>
+      <input type="text" id="txName" list="storeList" value="${esc(tx ? tx.name : '')}" placeholder="напр. Заплата, Lidl">
+    </div>
+    <div class="field">
+      <label>Сума (€)</label>
+      <input type="number" step="0.01" id="txAmount" value="${tx ? tx.amount : ''}" placeholder="0.00">
+    </div>
+    ${tx ? '' : '<label style="display:flex;gap:8px;font-size:13px;"><input type="checkbox" id="txRepeat"> Повтаряй всеки месец</label>'}
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveTx('${editId || ''}')">Запази</button>
+    </div>
+  `);
+
+  if (tx) {
+    const val = tx.pocketId ? `p_${tx.pocketId}` : `w_${tx.walletId}`;
+    document.getElementById('txWalletPocket').value = val;
+  }
+  
+  document.getElementById('txType').addEventListener('change', (e) => {
+    document.getElementById('txCategory').innerHTML = getCatOptions(e.target.value);
+  });
+};
+
+window.saveTx = (editId) => {
+  const s = loadState();
+  const type = document.getElementById('txType').value;
+  const amount = parseFloat(document.getElementById('txAmount').value);
+  const targetVal = document.getElementById('txWalletPocket').value;
+  
+  if (!amount || amount <= 0) return toast('Въведи валидна сума', 'error');
+  if (!targetVal) return toast('Избери сметка', 'error');
+
+  const [targetType, targetId] = targetVal.split('_');
+  if (targetType === 'p' && type === 'expense') {
+    const p = s.pockets.find(x => x.id === targetId);
+    const old = editId ? s.transactions.find(x => x.id === editId) : null;
+    const back = old && old.type === 'expense' && old.pocketId === targetId ? old.amount : 0;
+    if (!p) return toast('Джобът не съществува', 'error');
+    if (amount > p.balance + back + 1e-9) return toast(`В джоба има само ${fmtEur2(p.balance + back)}`, 'error');
+  }
+  let walletId = null;
+  let pocketId = null;
+
+  if (targetType === 'w') walletId = targetId;
+  else if (targetType === 'p') {
+    pocketId = targetId;
+    const p = s.pockets.find(x => x.id === pocketId);
+    walletId = p.walletId;
+  }
+
+  const data = {
+    type, date: document.getElementById('txDate').value, walletId, pocketId,
+    category: document.getElementById('txCategory').value,
+    name: document.getElementById('txName').value || (type === 'income' ? 'Приход' : 'Разход'),
+    amount
+  };
+
+  if (editId) {
+    const oldTx = s.transactions.find(x => x.id === editId);
+    
+    if (oldTx.type === 'income') {
+      const w = s.wallets.find(w => w.id === oldTx.walletId); if(w) w.balance -= oldTx.amount;
+    } else if (oldTx.type === 'expense') {
+      const w = s.wallets.find(w => w.id === oldTx.walletId); if(w) w.balance += oldTx.amount;
+      if (oldTx.pocketId) {
+        const p = s.pockets.find(p => p.id === oldTx.pocketId); if(p) p.balance += oldTx.amount;
+      }
+    }
+
+    if (type === 'income') {
+      const w = s.wallets.find(w => w.id === walletId); if(w) w.balance += amount;
+    } else if (type === 'expense') {
+      const w = s.wallets.find(w => w.id === walletId); if(w) w.balance -= amount;
+      if (pocketId) {
+        const p = s.pockets.find(p => p.id === pocketId); if(p) p.balance -= amount;
+      }
+    }
+
+    const idx = s.transactions.findIndex(x => x.id === editId);
+    if(idx > -1) s.transactions[idx] = { ...s.transactions[idx], ...data };
+  } else {
+    if (type === 'income') {
+      const w = s.wallets.find(w => w.id === walletId); if(w) w.balance += amount;
+    } else if (type === 'expense') {
+      const w = s.wallets.find(w => w.id === walletId); if(w) w.balance -= amount;
+      if (pocketId) {
+        const p = s.pockets.find(p => p.id === pocketId); if(p) p.balance -= amount;
+      }
+    }
+    s.transactions.push({ id: uid(), ...data });
+    if (document.getElementById('txRepeat')?.checked) {
+      const day = Number(data.date.slice(8, 10));
+      s.recurring.push({ ...data, id: uid(), pocketId: null, day, next: addMonth(data.date, day) });
+    }
+  }
+  
+  saveState(s); closeModal(); render(); toast('Записано', 'success');
+};
+
+window.delTx = (id) => {
+  if(!confirm('Изтрий този запис?')) return;
+  const s = loadState();
+  const tx = s.transactions.find(x => x.id === id);
+  
+  if (tx) {
+    if (tx.type === 'income') { const w = s.wallets.find(w => w.id === tx.walletId); if(w) w.balance -= tx.amount; }
+    else if (tx.type === 'expense') { 
+      const w = s.wallets.find(w => w.id === tx.walletId); if(w) w.balance += tx.amount; 
+      if (tx.pocketId) { const p = s.pockets.find(p => p.id === tx.pocketId); if(p) p.balance += tx.amount; }
+    }
+    else if (tx.type === 'transfer') {
+      const fw = s.wallets.find(w => w.id === tx.fromWalletId); if(fw) fw.balance += tx.amount;
+      const tw = s.wallets.find(w => w.id === tx.toWalletId); if(tw) tw.balance -= tx.amount;
+    }
+  }
+  s.transactions = s.transactions.filter(x => x.id !== id);
+  saveState(s); render(); toast('Изтрито', 'success');
+};
+
+// --- BUDGETS ---
+window.openBudgetModal = (editCatId = null) => {
+  const s = loadState();
+  const b = editCatId ? s.budgets[editCatId] : null;
+  
+  openModal(b ? 'Редакция на бюджет' : 'Нов бюджет', `
+    <div class="field">
+      <label>Категория</label>
+      <select id="bCat" ${b ? 'disabled' : ''}>
+        ${Object.entries(CATEGORIES).map(([k,v]) => `<option value="${k}" ${b && editCatId === k ? 'selected' : ''}>${v.icon} ${v.label}</option>`).join('')}
+      </select>
+    </div>
+    <div class="field">
+      <label>Период</label>
+      <select id="bPeriod">
+        <option value="weekly" ${b?.period === 'weekly' ? 'selected' : ''}>Седмичен</option>
+        <option value="monthly" ${b?.period === 'monthly' ? 'selected' : ''}>Месечен</option>
+        <option value="yearly" ${b?.period === 'yearly' ? 'selected' : ''}>Годишен</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Сума (€)</label>
+      <input type="number" step="0.01" id="bAmount" value="${b ? b.amount : ''}" placeholder="0.00">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveBudget('${editCatId || ''}')">Запази</button>
+    </div>
+  `);
+};
+
+window.saveBudget = (editCatId) => {
+  const s = loadState();
+  const cat = document.getElementById('bCat').value;
+  const period = document.getElementById('bPeriod').value;
+  const amount = parseFloat(document.getElementById('bAmount').value);
+  if (!amount || amount <= 0) return toast('Въведи валидна сума', 'error');
+  
+  s.budgets[editCatId || cat] = { amount, period };
+  saveState(s); closeModal(); render(); toast('Бюджет запазен', 'success');
+};
+
+window.delBudget = (catId) => {
+  if(!confirm('Изтрий този бюджет?')) return;
+  const s = loadState();
+  delete s.budgets[catId];
+  saveState(s); render(); toast('Изтрито', 'success');
+};
+
+// ========== КРИПТО: ДАНЪЧЕН СРОК (§ 23 EStG) ==========
+// Всяка покупка е партида. Продажбите изваждат най-старите партиди (FIFO).
+// Партида е свободна от данък от деня след като се навърши 1 година от покупката.
+const TAX_LIMIT = 1000;
+function taxFreeDate(date) {
+  const [y, m, d] = date.split('-').map(Number);
+  let end = new Date(y + 1, m - 1, d);
+  if (end.getMonth() !== m - 1) end = new Date(y + 1, m, 0); // 29.02 → 28.02
+  end.setDate(end.getDate() + 1);
+  return localDate(end);
+}
+const daysUntil = d => Math.round((new Date(d + 'T12:00') - new Date(todayStr() + 'T12:00')) / 864e5);
+const fmtDate = d => d.split('-').reverse().join('.');
+const daysWord = n => n === 1 ? '1 ден' : `${n} дни`;
+
+function cryptoTax(s) {
+  const today = todayStr(), year = today.slice(0, 4);
+  const coins = [], sales = [];
+  let yearGain = 0;
+  s.assets.filter(a => a.type === 'crypto').forEach(a => {
+    const txs = s.assetTxs.filter(t => t.assetId === a.id)
+      .sort((x, y) => x.date.localeCompare(y.date) || (x.type === 'buy' ? -1 : 1));
+    if (!txs.length) return;
+    const lots = [];
+    txs.forEach(t => {
+      if (t.type === 'buy') { lots.push({ date: t.date, qty: t.qty, price: t.price, free: taxFreeDate(t.date) }); return; }
+      const sale = { txId: t.id, coin: a.name, date: t.date, qty: t.qty, lockedQty: 0, lockedGain: 0, nextFree: null };
+      let left = t.qty;
+      while (left > 1e-12 && lots.length) {
+        const lot = lots[0], q = Math.min(left, lot.qty);
+        if (t.date < lot.free) {
+          sale.lockedQty += q;
+          sale.lockedGain += q * (t.price - lot.price);
+          if (!sale.nextFree) sale.nextFree = lot.free;
+        }
+        lot.qty -= q; left -= q;
+        if (lot.qty <= 1e-12) lots.shift();
+      }
+      if (t.date.startsWith(year)) yearGain += sale.lockedGain;
+      sales.push(sale);
+    });
+    const price = a.currentPrice || 0;
+    const free = lots.filter(l => l.free <= today), locked = lots.filter(l => l.free > today);
+    const sum = (arr, f) => arr.reduce((x, l) => x + f(l), 0);
+    coins.push({
+      asset: a, lots, locked,
+      freeQty: sum(free, l => l.qty), lockedQty: sum(locked, l => l.qty),
+      freeValue: sum(free, l => l.qty * price), lockedValue: sum(locked, l => l.qty * price),
+      lockedGain: sum(locked, l => l.qty * (price - l.price)),
+      next: locked[0] || null
+    });
+  });
+  return { coins, sales, yearGain, year };
+}
+
+function taxStatusLine(c) {
+  if (!c || (c.freeQty + c.lockedQty) <= 1e-12) return '';
+  const parts = [];
+  if (c.freeQty > 1e-12) parts.push(`<span style="color:var(--green)">✅ ${fmtNum(c.freeQty)} свободни</span>`);
+  if (c.next) parts.push(`<span style="color:var(--yellow)">⏳ ${fmtNum(c.lockedQty)} · следващи след ${daysWord(daysUntil(c.next.free))}</span>`);
+  return `<div class="tax-status">${parts.join(' · ')}</div>`;
+}
+
+function taxLotsHtml(c, inModal = false) {
+  if (!c || (c.freeQty + c.lockedQty) <= 1e-12) return '';
+  const price = c.asset.currentPrice || 0;
+  const lotRow = l => {
+    const g = l.qty * (price - l.price), n = daysUntil(l.free);
+    return `<div class="tax-lot">
+      <span>⏳ ${fmtNum(l.qty)} · купени ${fmtDate(l.date)}<br>
+        <span style="color:var(--muted)">печалба сега: <span style="color:${g >= 0 ? 'var(--green)' : 'var(--red)'}">${fmtEur2(g)}</span></span></span>
+      <span style="text-align:right">свободни от <b>${fmtDate(l.free)}</b><br>
+        <span style="color:${n <= 30 ? 'var(--green)' : 'var(--yellow)'}">след ${daysWord(n)}</span></span>
+    </div>`;
+  };
+  const shown = c.locked.slice(0, 5), rest = c.locked.slice(5);
+  return `<div class="tax-coin"${inModal ? ' style="margin-bottom:20px"' : ''}>
+    <div class="tax-head"><span style="display:flex;align-items:center">${inModal ? '🧾 Данъчен срок' : assetIcon(c.asset) + esc(c.asset.name)}</span>
+      <span style="font-size:12px;font-weight:500;text-align:right">
+        <span style="color:var(--green)">✅ ${fmtNum(c.freeQty)}</span> · <span style="color:var(--yellow)">⏳ ${fmtNum(c.lockedQty)}</span></span></div>
+    ${c.freeQty > 1e-12 ? `<div class="tax-lot"><span style="color:var(--green)">✅ Свободни от данък</span><b>${fmtNum(c.freeQty)} · ${fmtEur(c.freeValue)}</b></div>` : ''}
+    ${shown.map(lotRow).join('')}
+    ${rest.length ? `<details class="grp soft" data-k="s:lots:${c.asset.id}" ${openAttr('s:lots:' + c.asset.id)} style="margin:4px 0 0">
+      <summary><span><span class="chev">▶</span>+ още ${rest.length} партиди</span></summary>${rest.map(lotRow).join('')}</details>` : ''}
+  </div>`;
+}
+
+function renderTax(s) {
+  const el = document.getElementById('taxBox');
+  const t = cryptoTax(s);
+  const coins = t.coins.filter(c => c.freeQty + c.lockedQty > 1e-12);
+  if (!coins.length && !t.sales.length) { el.innerHTML = ''; return; }
+  const fv = coins.reduce((a, c) => a + c.freeValue, 0), lv = coins.reduce((a, c) => a + c.lockedValue, 0);
+  const g = t.yearGain, pct = Math.max(0, g) / TAX_LIMIT * 100;
+  const barCls = g >= TAX_LIMIT ? 'bg-red' : pct >= 80 ? 'bg-yellow' : 'bg-green';
+  el.innerHTML = `
+    <details class="grp" data-k="tax" ${openAttr('tax')}>
+      <summary><span><span class="chev">▶</span>🧾 Данъчен срок</span>
+        <span class="sum"><span style="color:var(--green)">✅ ${fmtEur(fv)}</span> · <span style="color:var(--yellow)">⏳ ${fmtEur(lv)}</span></span></summary>
+      ${coins.map(c => taxLotsHtml(c)).join('')}
+      <div style="font-size:12px;color:var(--muted);margin-top:12px;display:flex;justify-content:space-between;gap:10px">
+        <span>Печалба от продажби в срок (${t.year})</span>
+        <b style="color:${g >= TAX_LIMIT ? 'var(--red)' : 'var(--text)'};white-space:nowrap">${fmtEur2(g)} / ${fmtEur(TAX_LIMIT)}</b></div>
+      <div class="budget-bar" style="margin-top:6px;height:8px"><div class="budget-fill ${barCls}" style="width:${Math.min(pct, 100)}%"></div></div>
+      ${g >= TAX_LIMIT ? `<div style="font-size:12px;color:var(--red);margin-top:6px;">⚠️ Над границата: облага се цялата печалба от продажбите в срок.</div>` : ''}
+      <div style="font-size:11px;color:var(--muted2);margin:8px 0 14px;line-height:1.5">Монетата е свободна от данък от деня след като навърши 1 година (FIFO: първо се продават най-старите). Границата от 1000 € важи общо за всички частни продажби през годината, не само за крипто. Обмяна крипто→крипто също е продажба. Стейкинг и лендинг не са включени. Само ориентир, не данъчен съвет.</div>
+    </details>`;
+}
+
+// В iOS приложението: известие в 9:00 в деня, в който партида се освобождава.
+let lastNotifyKey = '';
+function syncTaxNotifications(s) {
+  if (!window.webkit?.messageHandlers?.finance) return;
+  const byDate = {};
+  cryptoTax(s).coins.forEach(c => c.locked.forEach(l => {
+    (byDate[l.free] ||= []).push(`${fmtNum(l.qty)} ${c.asset.symbol || c.asset.name} (от ${fmtDate(l.date)})`);
+  }));
+  const items = Object.keys(byDate).sort().slice(0, 60).map(d => ({
+    id: d, date: d, title: '🎉 Освободени от данък', body: byDate[d].join(', ') + ' вече може да се продадат без данък.'
+  }));
+  const key = JSON.stringify(items);
+  if (key === lastNotifyKey) return;
+  lastNotifyKey = key;
+  window.webkit.messageHandlers.finance.postMessage({ type: 'notify', items });
+}
+
+function checkTaxFreed() {
+  const KEY = 'finance_tax_seen', today = todayStr();
+  const last = localStorage.getItem(KEY);
+  if (!last) { localStorage.setItem(KEY, today); return; }
+  const freed = [];
+  cryptoTax(loadState()).coins.forEach(c => c.lots.forEach(l => {
+    if (l.free > last && l.free <= today && l.qty > 1e-12) freed.push(`${fmtNum(l.qty)} ${esc(c.asset.symbol || c.asset.name)} (от ${fmtDate(l.date)})`);
+  }));
+  if (!freed.length) { localStorage.setItem(KEY, today); return; }
+  document.getElementById('taxNoteText').innerHTML = `🎉 Освободени от данък: ${freed.join(', ')}`;
+  document.getElementById('taxNote').hidden = false;
+}
+window.dismissTaxNote = () => {
+  localStorage.setItem('finance_tax_seen', todayStr());
+  document.getElementById('taxNote').hidden = true;
+};
+
+// --- ASSETS ---
+window.openAssetModal = (editId = null) => {
+  const s = loadState();
+  const a = editId ? s.assets.find(x => x.id === editId) : null;
+
+  openModal(a ? 'Редакция на актив' : 'Нов актив', `
+    <div class="field">
+      <label>Тип</label>
+      <select id="aType">
+        ${Object.entries(ASSET_TYPES).map(([k,v]) => `<option value="${k}" ${a?.type === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+      </select>
+    </div>
+    <div class="field">
+      <label>Име</label>
+      <input type="text" id="aName" value="${esc(a ? a.name : '')}" placeholder="Bitcoin, SAP">
+    </div>
+    <div class="field">
+      <label>Символ (за теглене)</label>
+      <input type="text" id="aSymbol" value="${esc(a ? a.symbol : '')}" placeholder="BTC, SAP.DE, ICP">
+    </div>
+    <div class="field">
+      <label>Икона (линк към картинка, по желание)</label>
+      <input type="url" id="aIcon" value="${esc(a?.icon || '')}" placeholder="https://...">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveAsset('${editId || ''}')">${a ? 'Запази' : 'Добави'}</button>
+    </div>
+  `);
+};
+
+window.saveAsset = (editId) => {
+  const s = loadState();
+  const name = document.getElementById('aName').value;
+  const symbol = document.getElementById('aSymbol').value.toUpperCase();
+  if (!name || !symbol) return toast('Попълни име и символ', 'error');
+  
+  const data = { type: document.getElementById('aType').value, name, symbol, icon: document.getElementById('aIcon').value.trim() };
+
+  if (editId) {
+    const idx = s.assets.findIndex(x => x.id === editId);
+    if(idx > -1) s.assets[idx] = { ...s.assets[idx], ...data };
+    saveState(s); closeModal(); render(); toast('Актив запазен', 'success');
+  } else {
+    const newId = uid();
+    s.assets.push({ id: newId, ...data, currentPrice: 0 });
+    openGroup('a:' + data.type);
+    saveState(s); closeModal(); render(); toast('Актив добавен', 'success');
+    setTimeout(() => openAssetTxModal(newId), 300);
+  }
+};
+
+window.openAssetDetails = (assetId) => {
+  const s = loadState();
+  const a = s.assets.find(x => x.id === assetId);
+  const txs = s.assetTxs.filter(x => x.assetId === assetId).sort((a,b) => new Date(b.date) - new Date(a.date));
+  const p = calcPortfolio(s).details[assetId];
+
+  const txHtml = txs.map(tx => {
+    const w = s.wallets.find(x => x.id === tx.walletId);
+    return `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;">
+      <div>
+        <span style="color:${tx.type==='buy'?'var(--green)':'var(--red)'};font-weight:600;">${tx.type==='buy'?'Купил':'Продал'}</span> 
+        ${fmtNum(tx.qty)} бр. на ${fmtEur2(tx.price)} (${esc(tx.date)})<br>
+        <span style="font-size:11px;color:var(--muted)">${w ? esc(w.icon + ' ' + w.name) : '📦 без сметка'}</span>
+      </div>
+      <div class="action-btns">
+        <button class="icon-btn" onclick="openAssetTxModal('${assetId}', '${tx.id}')">✎</button>
+        <button class="icon-btn" onclick="delAssetTx('${tx.id}', '${assetId}')">×</button>
+      </div>
+    </div>
+  `}).join('') || '<div style="color:var(--muted);font-size:13px;">Няма сделки.</div>';
+
+  openModal(a.name, `
+    <div style="margin-bottom:20px; text-align:center;">
+      <div style="font-size:12px; color:var(--muted)">Текуща цена</div>
+      <div style="font-size:24px; font-weight:700;">${fmtEur2(a.currentPrice || 0)}</div>
+      <div style="font-size:13px; color:var(--muted); margin-top:8px;">
+        Имаш: <b>${fmtNum(p.qty)} бр.</b> · Ср. цена: <b>${fmtEur2(p.avgPrice)}</b>
+      </div>
+    </div>
+
+    ${a.type === 'crypto' ? taxLotsHtml(cryptoTax(s).coins.find(c => c.asset.id === assetId), true) : ''}
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h4 style="font-size:14px;">История на сделките</h4>
+      <button class="btn-sm" onclick="openAssetTxModal('${assetId}')">+ Сделка</button>
+    </div>
+    <div style="max-height:150px; overflow-y:auto; margin-bottom:20px;">${txHtml}</div>
+
+    <div class="modal-actions">
+      <button class="btn-primary" style="background:var(--surface2); color:var(--text); border:1px solid var(--border);" onclick="openAssetModal('${assetId}')">✎ Редакция</button>
+      <button class="btn-danger" onclick="delAsset('${assetId}')">Изтрий</button>
+    </div>
+  `);
+};
+
+window.openAssetTxModal = (assetId, editTxId = null) => {
+  const s = loadState();
+  const tx = editTxId ? s.assetTxs.find(x => x.id === editTxId) : null;
+  const walletOptions = s.wallets.map(w => `<option value="${w.id}">${esc(w.icon)} ${esc(w.name)}</option>`).join('')
+    + '<option value="">📦 Без сметка (вече го притежавам)</option>';
+
+  openModal(tx ? 'Редакция на сделка' : 'Нова сделка', `
+    <div class="field-row">
+      <div class="field">
+        <label>Тип</label>
+        <select id="txAssetType">
+          <option value="buy" ${tx?.type === 'buy' ? 'selected' : ''}>Купи</option>
+          <option value="sell" ${tx?.type === 'sell' ? 'selected' : ''}>Продай</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Дата</label>
+        <input type="date" id="txAssetDate" value="${esc(tx ? tx.date : todayStr())}">
+      </div>
+    </div>
+    <div class="field">
+      <label>От/Към сметка</label>
+      <select id="txAssetWallet">${walletOptions}</select>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Количество</label>
+        <input type="number" step="0.0001" id="txAssetQty" value="${tx ? tx.qty : ''}" placeholder="0.00">
+      </div>
+      <div class="field">
+        <label>Цена за 1 бр. (€)</label>
+        <input type="number" step="0.01" id="txAssetPrice" value="${tx ? tx.price : ''}" placeholder="0.00">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveAssetTx('${assetId}', '${editTxId || ''}')">Запази</button>
+    </div>
+  `);
+
+  if (tx) document.getElementById('txAssetWallet').value = tx.walletId || '';
+};
+
+window.saveAssetTx = (assetId, editTxId) => {
+  const s = loadState();
+  const qty = parseFloat(document.getElementById('txAssetQty').value);
+  const price = parseFloat(document.getElementById('txAssetPrice').value);
+  const type = document.getElementById('txAssetType').value;
+  const date = document.getElementById('txAssetDate').value;
+  const walletId = document.getElementById('txAssetWallet').value;
+
+  if (!qty || qty <= 0 || !price || price <= 0) return toast('Въведи валидни числа', 'error');
+  
+  const totalCost = qty * price;
+  const wallet = s.wallets.find(w => w.id === walletId);
+  const oldT = editTxId ? s.assetTxs.find(x => x.id === editTxId) : null;
+
+  if (type === 'sell') {
+    let held = calcPortfolio(s).details[assetId]?.qty || 0;
+    if (oldT) held += oldT.type === 'buy' ? -oldT.qty : oldT.qty;
+    if (qty > held + 1e-9) return toast(`Имаш само ${fmtNum(Math.max(held, 0))} бр.`, 'error');
+  }
+  if (type === 'sell' && s.assets.find(x => x.id === assetId)?.type === 'crypto') {
+    const sim = structuredClone(s);
+    sim.assetTxs = sim.assetTxs.filter(x => x.id !== editTxId);
+    sim.assetTxs.push({ id: '__sim', assetId, type, date, qty, price, walletId });
+    const res = cryptoTax(sim), sale = res.sales.find(x => x.txId === '__sim');
+    if (sale && sale.lockedQty > 1e-12) {
+      const yearLine = date.startsWith(res.year)
+        ? `\nПечалба от продажби в срок за ${res.year}: ${fmtEur2(res.yearGain)} (граница ${fmtEur(TAX_LIMIT)}).${res.yearGain >= TAX_LIMIT ? '\n⚠️ Над границата: облага се ЦЯЛАТА печалба!' : ''}`
+        : '';
+      if (!confirm(`⏳ ${fmtNum(sale.lockedQty)} от тези ${fmtNum(qty)} са купени преди по-малко от година.\nПечалба от тях: ${fmtEur2(sale.lockedGain)}.${yearLine}${sale.nextFree ? `\nАко изчакаш до ${fmtDate(sale.nextFree)}, следващата партида ще е свободна.` : ''}\n\nПродължи?`)) return;
+    }
+  }
+  if (type === 'buy' && wallet) {
+    let avail = wallet.balance;
+    if (oldT && oldT.walletId === walletId) avail += (oldT.type === 'buy' ? 1 : -1) * oldT.qty * oldT.price;
+    if (avail < totalCost && !confirm(`В ${wallet.name} има ${fmtEur2(avail)}, а сделката е ${fmtEur2(totalCost)}.\nСметката ще отиде на минус. Продължи?`)) return;
+  }
+
+  if (editTxId) {
+    const oldTx = s.assetTxs.find(x => x.id === editTxId);
+    if (oldTx.type === 'buy') { const w = s.wallets.find(w=>w.id===oldTx.walletId); if(w) w.balance += (oldTx.qty*oldTx.price); }
+    else if (oldTx.type === 'sell') { const w = s.wallets.find(w=>w.id===oldTx.walletId); if(w) w.balance -= (oldTx.qty*oldTx.price); }
+    
+    if (type === 'buy') { if(wallet) wallet.balance -= totalCost; }
+    else if (type === 'sell') { if(wallet) wallet.balance += totalCost; }
+
+    const idx = s.assetTxs.findIndex(x => x.id === editTxId);
+    if(idx > -1) s.assetTxs[idx] = { ...s.assetTxs[idx], type, date, qty, price, walletId };
+  } else {
+    if (type === 'buy') { if(wallet) wallet.balance -= totalCost; }
+    else if (type === 'sell') { if(wallet) wallet.balance += totalCost; }
+    s.assetTxs.push({ id: uid(), assetId, type, date, qty, price, walletId });
+  }
+
+  const at = s.assets.find(x => x.id === assetId);
+  if (at) openGroup('a:' + at.type);
+  saveState(s); closeModal(); render(); toast('Сделка запазена', 'success');
+  setTimeout(() => openAssetDetails(assetId), 100);
+};
+
+window.delAssetTx = (txId, assetId) => {
+  if(!confirm('Изтрий тази сделка?')) return;
+  const s = loadState();
+  const tx = s.assetTxs.find(x => x.id === txId);
+  if (tx) {
+    if (tx.type === 'buy') { const w = s.wallets.find(w=>w.id===tx.walletId); if(w) w.balance += (tx.qty*tx.price); }
+    else if (tx.type === 'sell') { const w = s.wallets.find(w=>w.id===tx.walletId); if(w) w.balance -= (tx.qty*tx.price); }
+  }
+  s.assetTxs = s.assetTxs.filter(x => x.id !== txId);
+  saveState(s); render(); toast('Изтрито', 'success');
+  setTimeout(() => openAssetDetails(assetId), 100);
+};
+
+window.delAsset = (assetId) => {
+  if(!confirm('Изтрий целия актив и неговите сделки?')) return;
+  const s = loadState();
+  s.assets = s.assets.filter(x => x.id !== assetId);
+  s.assetTxs = s.assetTxs.filter(x => x.assetId !== assetId);
+  saveState(s); closeModal(); render(); toast('Актив изтрит', 'success');
+};
+
+// ========== PRICES FETCHING ==========
+document.getElementById('fetchPricesBtn').onclick = async () => {
+  const btn = document.getElementById('fetchPricesBtn');
+  const originalText = btn.textContent;
+  btn.textContent = '⏳...'; btn.disabled = true;
+
+  const s = loadState();
+  let ok = 0, fail = 0;
+  let btcPriceFetched = null;
+
+  const cgMap = { 
+    'BTC':'bitcoin', 'ETH':'ethereum', 'SOL':'solana', 'ICP':'internet-computer', 
+    'ADA':'cardano', 'XRP':'ripple', 'DOGE':'dogecoin', 'LINK':'chainlink',
+    'DOT':'polkadot', 'MATIC':'matic-network', 'LTC':'litecoin', 'BCH':'bitcoin-cash',
+    'UNI':'uniswap', 'ATOM':'cosmos', 'XLM':'stellar', 'NEAR':'near', 'APT':'aptos'
+  };
+
+  const cgId = a => cgMap[a.symbol.toUpperCase()] || a.symbol.toLowerCase();
+  const ids = [...new Set(['bitcoin', ...s.assets.filter(a => a.type === 'crypto').map(cgId)])];
+  let cg = {};
+  try {
+    cg = await (await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids.map(encodeURIComponent).join(',')}&vs_currencies=eur`)).json();
+    if (cg.bitcoin?.eur) {
+      s.btcPrice = cg.bitcoin.eur;
+      btcPriceFetched = cg.bitcoin.eur;
+    }
+  } catch { console.warn('Failed to fetch crypto prices'); }
+
+  let fx = null;
+  try { fx = (await (await fetch('https://api.frankfurter.dev/v1/latest?base=EUR')).json()).rates; }
+  catch { console.warn('Failed to fetch FX rates'); }
+
+  for (const a of s.assets) {
+    try {
+      let finalPrice = 0;
+      if (a.type === 'crypto') {
+        const id = cgId(a);
+        if (cg[id]?.eur) finalPrice = cg[id].eur;
+        else throw new Error();
+      } else {
+        const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(a.symbol)}?range=1d&interval=1d`;
+        const r = onServer ? await srvFetch(`/yahoo/${encodeURIComponent(a.symbol)}`) : await fetch(`https://proxy.cors.dev/${url}`);
+        const d = await r.json();
+        const meta = d?.chart?.result?.[0]?.meta;
+        if (meta?.regularMarketPrice) {
+          finalPrice = meta.regularMarketPrice;
+          let cur = meta.currency || 'EUR';
+          if (cur === 'GBp' || cur === 'GBX') { finalPrice /= 100; cur = 'GBP'; }
+          if (cur !== 'EUR') {
+            if (!fx?.[cur]) throw new Error('no rate');
+            finalPrice /= fx[cur];
+          }
+        } else throw new Error();
+      }
+      a.currentPrice = finalPrice;
+      ok++;
+    } catch {
+      fail++;
+    }
+    if (a.type !== 'crypto') await new Promise(r => setTimeout(r, 300));
+  }
+  
+  saveState(s); 
+  if (ok > 0 || btcPriceFetched) saveDailySnapshot(s);
+  
+  render();
+  btn.textContent = originalText; btn.disabled = false;
+  toast(`Обновени: ${ok} ${fail > 0 ? '| Грешки: ' + fail : ''}. Записана история.`, fail ? 'error' : 'success');
+};
+
+// ========== SNAPSHOTS & IMPORT/EXPORT ==========
+document.getElementById('snapBtn').onclick = () => {
+  const s = loadState();
+  saveDailySnapshot(s);
+  render(); toast('Ръчен запис запазен', 'success');
+};
+
+document.getElementById('exportBtn').onclick = () => {
+  const s = loadState();
+  if (IN_APP) {
+    window.webkit.messageHandlers.finance.postMessage({ type: 'export', name: `finance-${todayStr()}.json`, json: JSON.stringify(s, null, 2) });
+    localStorage.setItem('finance_last_export', Date.now());
+    document.getElementById('backupNote').hidden = true;
+    return;
+  }
+  const blob = new Blob([JSON.stringify(s, null, 2)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `finance-${todayStr()}.json`;
+  a.click();
+  localStorage.setItem('finance_last_export', Date.now());
+  document.getElementById('backupNote').hidden = true;
+};
+
+document.getElementById('importBtn').onclick = () => document.getElementById('importFile').click();
+document.getElementById('importFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!data.assets || !data.transactions || !data.wallets) throw new Error();
+      applyImport(data); toast('Импортирано', 'success');
+    } catch { toast('Невалиден файл', 'error'); }
+    e.target.value = '';
+  };
+  reader.readAsText(f);
+};
+
+function applyImport(data) {
+  storageBroken = false;
+  saveState({ ...defaultState(), ...data });
+  document.getElementById('serverNote').hidden = true;
+  render();
+}
+
+// ========== SERVER SYNC (Umbrel) ==========
+async function fetchLatest() {
+  const r = await srvFetch('/latest', { cache: 'no-store' });
+  if (!r.ok) throw new Error();
+  const raw = await r.text(), stamp = r.headers.get('X-Stamp') || '';
+  const data = JSON.parse(raw);
+  if (!data.wallets || !data.assets || !data.transactions) throw new Error();
+  return { raw, data, stamp };
+}
+function stampDate(stamp) {
+  const m = stamp.match(/^(\d{4})-(\d\d)-(\d\d)_(\d\d)-(\d\d)-(\d\d)$/);
+  return m ? new Date(m[1], m[2] - 1, m[3], m[4], m[5], m[6]) : null;
+}
+const stampLabel = stamp => { const d = stampDate(stamp); return d ? d.toLocaleString('bg-BG') : stamp; };
+async function restoreFromServer() {
+  try {
+    const { data, stamp } = await fetchLatest();
+    if (!confirm(`Зареди бекъпа от сървъра (${stampLabel(stamp)}, ${data.transactions.length} записа)?\nДанните на това устройство ще бъдат заменени.`)) return;
+    applyImport(data); toast('Заредено от сървъра', 'success');
+  } catch { toast('Няма бекъп на сървъра', 'error'); }
+}
+async function checkServer() {
+  if (IN_APP) document.getElementById('serverSetBtn').hidden = false;
+  if (!onServer) return;
+  document.getElementById('serverBtn').hidden = false;
+  try {
+    const { raw, stamp } = await fetchLatest();
+    const when = stampDate(stamp), local = localStorage.getItem(STORAGE_KEY);
+    const lastSave = Number(localStorage.getItem('finance_last_save') || 0);
+    if (raw !== local && when && when.getTime() > lastSave + 5000) {
+      document.getElementById('serverNoteTime').textContent = stampLabel(stamp);
+      document.getElementById('serverNote').hidden = false;
+    }
+  } catch {}
+}
+
+document.getElementById('resetBtn').onclick = () => {
+  if (!confirm('Нулирай ВСИЧКО?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  storageBroken = false;
+  render();
+};
+
+// ========== TOAST ==========
+let toastTimer;
+function toast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ========== MONTHLY EXPENSE ==========
+window.openExpenseModal = () => {
+  const s = loadState();
+  openModal('Месечен разход', `
+    <div class="field"><label>Сума на месец (€)</label>
+      <input type="number" step="0.01" id="exAmount" value="${s.monthlyExpense}"></div>
+    <label style="display:flex;gap:8px;font-size:13px;"><input type="checkbox" id="exAuto" ${s.autoExpense ? 'checked' : ''}> Смятай средно от последните 3 пълни месеца</label>
+    <div class="modal-actions"><button class="btn-primary" onclick="saveExpense()">Запази</button></div>`);
+};
+window.saveExpense = () => {
+  const s = loadState();
+  const v = parseFloat(document.getElementById('exAmount').value);
+  if (!v || v <= 0) return toast('Въведи валидна сума', 'error');
+  s.monthlyExpense = v; s.autoExpense = document.getElementById('exAuto').checked;
+  saveState(s); closeModal(); render(); toast('Запазено', 'success');
+};
+
+// ========== RECURRING ==========
+function addMonth(date, day) {
+  const [y, m] = date.split('-').map(Number);
+  const last = new Date(y, m + 1, 0).getDate();
+  return localDate(new Date(y, m, Math.min(day, last)));
+}
+function runRecurring() {
+  const s = loadState(); let added = 0;
+  s.recurring.forEach(r => {
+    const w = s.wallets.find(x => x.id === r.walletId);
+    while (w && r.next <= todayStr()) {
+      w.balance += r.type === 'income' ? r.amount : -r.amount;
+      s.transactions.push({ id: uid(), type: r.type, date: r.next, walletId: r.walletId, pocketId: null, category: r.category, name: r.name, amount: r.amount });
+      r.next = addMonth(r.next, r.day); added++;
+    }
+  });
+  if (added) saveState(s);
+}
+function renderRecurring(s) {
+  const el = document.getElementById('recurringList');
+  if (!s.recurring.length) { el.innerHTML = ''; return; }
+  const exp = s.recurring.filter(r => r.type === 'expense').reduce((a, r) => a + r.amount, 0);
+  const inc = s.recurring.filter(r => r.type === 'income').reduce((a, r) => a + r.amount, 0);
+  el.innerHTML = `
+    <details class="grp soft" data-k="rec" ${openAttr('rec')} style="margin-bottom:12px">
+      <summary><span><span class="chev">▶</span>🔁 Повтарящи се<span class="cnt">${s.recurring.length}</span></span>
+        <span class="sum">${inc ? `<span style="color:var(--green)">+${fmtEur2(inc)}</span>` : ''}${inc && exp ? ' · ' : ''}${exp ? `−${fmtEur2(exp)}` : ''}/мес</span></summary>
+      ${s.recurring.map(r => `
+        <div class="history-row"><span>${r.type === 'income' ? '🟢' : '🔴'} ${esc(r.name)}: ${fmtEur2(r.amount)}, следващ ${esc(r.next)}</span>
+        <button class="icon-btn" onclick="delRecurring('${r.id}')">×</button></div>`).join('')}
+    </details>`;
+}
+window.delRecurring = id => {
+  if (!confirm('Спри това повторение?')) return;
+  const s = loadState(); s.recurring = s.recurring.filter(r => r.id !== id); saveState(s); render();
+};
+
+// ========== COLLAPSE ==========
+const COLLAPSE_KEY = 'finance_collapsed';
+let collapsed = [];
+try { collapsed = JSON.parse(localStorage.getItem(COLLAPSE_KEY)) || []; } catch {}
+document.querySelectorAll('section.card').forEach(sec => {
+  const h = sec.querySelector('.section-head h2');
+  h.style.cursor = 'pointer'; h.title = 'Свий / разгъни'; h.tabIndex = 0;
+  sec.classList.toggle('collapsed', collapsed.includes(sec.id));
+  h.onclick = () => {
+    sec.classList.toggle('collapsed');
+    collapsed = [...document.querySelectorAll('section.collapsed')].map(x => x.id);
+    localStorage.setItem(COLLAPSE_KEY, JSON.stringify(collapsed));
+  };
+  h.onkeydown = e => { if (e.key === 'Enter') h.click(); };
+});
+
+// INIT
+document.getElementById('storeList').innerHTML = STORES.map(x => `<option value="${esc(x.name)}">`).join('');
+runRecurring();
+{
+  const s0 = loadState();
+  if (!storageBroken && (s0.wallets.length || s0.assets.length) && !s0.history.some(h => h.date === todayStr())) saveState(s0);
+  else scheduleBackup();
+}
+render();
+checkTaxFreed();
+checkServer();
+if (loadState().wallets.length && Date.now() - Number(localStorage.getItem('finance_last_export') || 0) > 14 * 864e5)
+  document.getElementById('backupNote').hidden = false;
+</script>
+</body>
+</html>

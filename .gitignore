@@ -1,0 +1,16 @@
+# Никога не качвай финансови данни тук
+finance-*.json
+*.json.bak
+
+# Генерирани
+FinanceApp.xcodeproj/
+Support/Info.plist
+build/
+*.ipa
+*.dSYM.zip
+*.mobileprovision
+fastlane/report.xml
+fastlane/README.md
+Gemfile.lock
+FinanceApp/Web/chart.umd.js
+.DS_Store

@@ -1,1 +1,36 @@
-# FinanceApp
+# 💸 FinanceApp
+
+iOS приложение за личното финансово табло. Страницата е `FinanceApp/Web/index.html`
+(същата като на Umbrel), а около нея има:
+
+- **Face ID** при отваряне и след повече от минута във фонов режим
+- **Известия** в 9:00 в деня, в който крипто партида навършва година (без данък)
+- **Синхронизация с Umbrel** (`🔗 Сървър` в приложението, по подразбиране `http://umbrel.local:8088`)
+- **Експорт** през менюто за споделяне
+
+Билдва се изцяло в GitHub Actions, без Mac, със същите тайни като Loop (Browser Build).
+
+## Тайни (от организацията)
+
+`TEAMID`, `FASTLANE_ISSUER_ID`, `FASTLANE_KEY_ID`, `FASTLANE_KEY`, `GH_PAT`, `MATCH_PASSWORD`
+
+Сертификатите се четат от `<организация>/Match-Secrets`. Тук никога не се правят nuke;
+подновяването им остава на Loop.
+
+## Първоначална настройка (еднократно)
+
+1. **Actions → 1. Validate Secrets → Run workflow**: проверява тайните и достъпа до Match-Secrets.
+2. **Actions → 2. Add Identifiers → Run workflow**: регистрира `com.<TEAMID>.finance`.
+3. **App Store Connect → Apps → + → New App**
+   - Platform: iOS, Name: каквото искаш (трябва да е уникално в App Store, напр. „Финанси <име>“)
+   - Bundle ID: `com.<TEAMID>.finance`, SKU: `finance`
+4. **Actions → 3. Create Certificates → Run workflow**: прави профила за подписване.
+5. **Actions → 4. Build FinanceApp → Run workflow**: билд и качване в TestFlight.
+6. **App Store Connect → приложението → TestFlight → Internal Testing**: добави себе си.
+
+После билдът тръгва сам всеки месец, за да не изтече в TestFlight (90 дни).
+
+## Данните
+
+Данните стоят само на телефона и на Umbrel. **Никога не качвай бекъпи (`finance-*.json`) в това репо**:
+то е публично (тайните на организацията работят само с публични репа при безплатния план).
