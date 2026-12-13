@@ -8,11 +8,11 @@ enum AppTab: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .home: return "Начало"
-        case .money: return "Пари"
-        case .stats: return "Анализ"
-        case .invest: return "Портфолио"
-        case .journal: return "Дневник"
+        case .home: return L10n.t("Начало")
+        case .money: return L10n.t("Пари")
+        case .stats: return L10n.t("Анализ")
+        case .invest: return L10n.t("Портфолио")
+        case .journal: return L10n.t("Дневник")
         }
     }
 
@@ -43,6 +43,15 @@ final class AppModel: ObservableObject {
     @Published var scheme: ColorScheme = .dark
     /// Роля „само преглед“: без бутона ＋
     @Published var readonly = false
+    /// Език от таблото: "bg" / "de" / "en"
+    @Published var lang = L10n.current
+
+    func setLang(_ value: String?) {
+        guard let value, ["bg", "de", "en"].contains(value), value != lang else { return }
+        L10n.current = value
+        UserDefaults.standard.set(value, forKey: L10n.key)
+        lang = value
+    }
 
     weak var webView: WKWebView?
     private var pageReady = false

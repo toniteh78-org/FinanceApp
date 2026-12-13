@@ -67,9 +67,9 @@ struct BottomBar: View {
 
             if !model.readonly {
             Menu {
-                Button { model.quickAdd("expense") } label: { Label("Разход", systemImage: "minus.circle") }
-                Button { model.quickAdd("income") } label: { Label("Приход", systemImage: "plus.circle") }
-                Button { model.quickAdd("transfer") } label: { Label("Трансфер", systemImage: "arrow.left.arrow.right") }
+                Button { model.quickAdd("expense") } label: { Label(L10n.t("Разход"), systemImage: "minus.circle") }
+                Button { model.quickAdd("income") } label: { Label(L10n.t("Приход"), systemImage: "plus.circle") }
+                Button { model.quickAdd("transfer") } label: { Label(L10n.t("Трансфер"), systemImage: "arrow.left.arrow.right") }
             } label: {
                 Image(systemName: "plus")
                     .font(.system(size: 22, weight: .semibold))
@@ -78,7 +78,7 @@ struct BottomBar: View {
                     .contentShape(Circle())
                     .glassCircle(tint: model.accent)
             }
-            .accessibilityLabel("Нов запис")
+            .accessibilityLabel(L10n.t("Нов запис"))
             }
         }
     }

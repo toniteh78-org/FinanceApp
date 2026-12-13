@@ -59,6 +59,8 @@ struct FinanceWebView: UIViewRepresentable {
                 if let data = body["data"] as? [String: Any] { WidgetSync.update(data) }
             case "theme":
                 AppModel.shared.applyTheme(body)
+            case "lang":
+                AppModel.shared.setLang(body["value"] as? String)
             case "readonly":
                 AppModel.shared.readonly = (body["value"] as? Bool) ?? false
             case "tab":
@@ -102,7 +104,7 @@ struct FinanceWebView: UIViewRepresentable {
         func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
                      initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
             let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "Отказ", style: .cancel) { _ in completionHandler(false) })
+            alert.addAction(UIAlertAction(title: L10n.t("Отказ"), style: .cancel) { _ in completionHandler(false) })
             alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler(true) })
             if !Self.present(alert) { completionHandler(false) }
         }
@@ -117,7 +119,7 @@ struct FinanceWebView: UIViewRepresentable {
                 field.autocorrectionType = .no
                 field.clearButtonMode = .whileEditing
             }
-            alert.addAction(UIAlertAction(title: "Отказ", style: .cancel) { _ in completionHandler(nil) })
+            alert.addAction(UIAlertAction(title: L10n.t("Отказ"), style: .cancel) { _ in completionHandler(nil) })
             alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler(alert.textFields?.first?.text ?? "") })
             if !Self.present(alert) { completionHandler(nil) }
         }
@@ -173,7 +175,7 @@ final class NetBridge: NSObject, WKScriptMessageHandlerWithReply {
               let urlString = body["url"] as? String,
               let url = URL(string: urlString),
               let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else {
-            replyHandler(nil, "Невалиден адрес")
+            replyHandler(nil, L10n.t("Невалиден адрес"))
             return
         }
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)

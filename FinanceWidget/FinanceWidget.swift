@@ -45,7 +45,7 @@ struct FinanceWidgetView: View {
             if let data = entry.data {
                 content(data)
             } else {
-                Text("Отвори Финанси")
+                Text(L10n.t("Отвори Финанси"))
                     .font(.caption)
                     .multilineTextAlignment(.center)
             }
@@ -99,7 +99,7 @@ struct FinanceWidgetView: View {
 
     private func circular(_ d: WidgetData) -> some View {
         Gauge(value: gaugeMonths(d.months), in: 0...12) {
-            Text("мес")
+            Text(L10n.t("мес"))
         } currentValueLabel: {
             Text(Fmt.months(d.months)).privacySensitive()
         }
@@ -116,7 +116,7 @@ struct FinanceWidgetView: View {
                 .minimumScaleFactor(0.6)
                 .privacySensitive()
                 .widgetAccentable()
-            Text("⏳ \(Fmt.months(d.months)) мес · 💵 \(Fmt.months(d.cashMonths))")
+            Text("⏳ " + Fmt.months(d.months) + " " + L10n.t("мес") + " · 💵 " + Fmt.months(d.cashMonths))
                 .font(.caption)
                 .lineLimit(1)
                 .privacySensitive()
@@ -128,7 +128,7 @@ struct FinanceWidgetView: View {
     }
 
     private func inline(_ d: WidgetData) -> some View {
-        Text("💸 \(Fmt.short(d.netWorth)) · \(Fmt.months(d.months)) мес").privacySensitive()
+        Text("💸 " + Fmt.short(d.netWorth) + " · " + Fmt.months(d.months) + " " + L10n.t("мес")).privacySensitive()
     }
 
     #if os(watchOS)
@@ -138,7 +138,7 @@ struct FinanceWidgetView: View {
             .privacySensitive()
             .widgetLabel {
                 Gauge(value: gaugeMonths(d.months), in: 0...12) {
-                    Text("мес")
+                    Text(L10n.t("мес"))
                 } currentValueLabel: {
                     Text(Fmt.months(d.months))
                 } minimumValueLabel: {
@@ -156,7 +156,7 @@ struct FinanceWidgetView: View {
     #if os(iOS)
     private func small(_ d: WidgetData) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("НЕТНО БОГАТСТВО")
+            Text(L10n.t("НЕТНО БОГАТСТВО"))
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(.secondary)
             Text(Fmt.eur(d.netWorth))
@@ -166,8 +166,8 @@ struct FinanceWidgetView: View {
                 .privacySensitive()
                 .widgetAccentable()
             Spacer(minLength: 0)
-            stat("⏳", Fmt.months(d.months) + " мес", levelColor(d.months))
-            stat("💵", Fmt.months(d.cashMonths) + " мес", levelColor(d.cashMonths, good: 3, ok: 1))
+            stat("⏳", Fmt.months(d.months) + " " + L10n.t("мес"), levelColor(d.months))
+            stat("💵", Fmt.months(d.cashMonths) + " " + L10n.t("мес"), levelColor(d.cashMonths, good: 3, ok: 1))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .foregroundStyle(renderingMode == .fullColor ? Color.white : Color.primary)
@@ -177,9 +177,9 @@ struct FinanceWidgetView: View {
         HStack(alignment: .top, spacing: 16) {
             small(d)
             VStack(alignment: .leading, spacing: 6) {
-                row("💳 Сметки", Fmt.eur(d.cash))
-                row("📈 Инвестиции", Fmt.eur(d.invest))
-                row("🧾 Без данък", Fmt.eur(d.taxFreeValue))
+                row(L10n.t("💳 Сметки"), Fmt.eur(d.cash))
+                row(L10n.t("📈 Инвестиции"), Fmt.eur(d.invest))
+                row(L10n.t("🧾 Без данък"), Fmt.eur(d.taxFreeValue))
                 Spacer(minLength: 0)
                 if let line = d.taxLine(at: entry.date) {
                     Text(line)
@@ -218,8 +218,8 @@ struct FinanceWidget: Widget {
         StaticConfiguration(kind: kind, provider: FinanceProvider()) { entry in
             FinanceWidgetView(entry: entry)
         }
-        .configurationDisplayName("Финанси")
-        .description("Нетно богатство, месеци живот и данъчен срок.")
+        .configurationDisplayName(L10n.t("Финанси", WidgetData.load()?.lang))
+        .description(L10n.t("Нетно богатство, месеци живот и данъчен срок.", WidgetData.load()?.lang))
         .supportedFamilies(Self.families)
     }
 

@@ -30,6 +30,7 @@ struct WidgetData: Codable, Equatable {
     var nextFreeSymbol: String? = nil
     var nextFreeDate: String? = nil   // YYYY-MM-DD
     var updated: Date? = nil
+    var lang: String? = nil           // "bg" / "de" / "en" — езикът от таблото
 
     private static let key = "widgetData"
 
@@ -41,8 +42,10 @@ struct WidgetData: Codable, Equatable {
     static var store: UserDefaults? { UserDefaults(suiteName: appGroup) }
 
     static func load() -> WidgetData? {
-        guard let raw = store?.data(forKey: key) else { return nil }
-        return try? JSONDecoder().decode(WidgetData.self, from: raw)
+        guard let raw = store?.data(forKey: key),
+              let value = try? JSONDecoder().decode(WidgetData.self, from: raw) else { return nil }
+        if let l = value.lang { L10n.current = l }
+        return value
     }
 
     static func save(_ value: WidgetData) {
@@ -72,12 +75,7 @@ struct WidgetData: Codable, Equatable {
     /// "⏳ 0,001 BTC след 12 дни"
     func taxLine(at now: Date = Date()) -> String? {
         guard let qty = nextFreeQty, let sym = nextFreeSymbol, let days = daysUntilFree(from: now) else { return nil }
-        let when: String
-        switch days {
-        case ...0: when = "свободни днес"
-        case 1: when = "след 1 ден"
-        default: when = "след \(days) дни"
-        }
+        let when = days <= 0 ? L10n.t("свободни днес", lang) : L10n.inDays(days, lang)
         return "⏳ \(Fmt.qty(qty)) \(sym) \(when)"
     }
 }

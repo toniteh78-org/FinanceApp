@@ -42,6 +42,7 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
               let value = try? JSONDecoder().decode(WidgetData.self, from: raw) else { return }
         if let current = WidgetData.load(), let a = current.updated, let b = value.updated, a > b { return }
         WidgetData.save(value)
+        if let l = value.lang { L10n.current = l }
         WidgetCenter.shared.reloadAllTimelines()
         DispatchQueue.main.async { self.data = value }
     }
@@ -55,7 +56,7 @@ struct WatchHome: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Нетно богатство").font(.caption2).foregroundStyle(.secondary)
+                        Text(L10n.t("Нетно богатство")).font(.caption2).foregroundStyle(.secondary)
                         Text(Fmt.eur(d.netWorth))
                             .font(.title3.bold())
                             .lineLimit(1)
@@ -63,8 +64,8 @@ struct WatchHome: View {
                             .privacySensitive()
                     }
 
-                    gauge("⏳ Месеци живот", d.months, levelColor(d.months))
-                    gauge("💵 Само с кеш", d.cashMonths, levelColor(d.cashMonths, good: 3, ok: 1))
+                    gauge(L10n.t("⏳ Месеци живот"), d.months, levelColor(d.months))
+                    gauge(L10n.t("💵 Само с кеш"), d.cashMonths, levelColor(d.cashMonths, good: 3, ok: 1))
 
                     HStack {
                         stat("💳", Fmt.short(d.cash))
@@ -78,13 +79,13 @@ struct WatchHome: View {
                             .foregroundStyle(.yellow)
                     }
                     if d.taxFreeValue > 0 {
-                        Text("✅ Без данък: \(Fmt.eur(d.taxFreeValue))")
+                        Text(L10n.t("✅ Без данък") + ": " + Fmt.eur(d.taxFreeValue))
                             .font(.footnote)
                             .foregroundStyle(.green)
                     }
 
                     if let updated = d.updated {
-                        Text("Обновено \(updated, style: .relative)")
+                        (Text(L10n.t("Обновено") + " ") + Text(updated, style: .relative))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
@@ -94,7 +95,7 @@ struct WatchHome: View {
         } else {
             VStack(spacing: 8) {
                 Text("💸").font(.largeTitle)
-                Text("Отвори Финанси на iPhone, за да дойдат данните.")
+                Text(L10n.t("Отвори Финанси на iPhone, за да дойдат данните."))
                     .font(.footnote)
                     .multilineTextAlignment(.center)
             }
@@ -106,7 +107,7 @@ struct WatchHome: View {
             HStack {
                 Text(title).font(.caption2)
                 Spacer()
-                Text("\(Fmt.months(months)) мес").font(.caption2.bold()).foregroundStyle(color)
+                Text(Fmt.months(months) + " " + L10n.t("мес")).font(.caption2.bold()).foregroundStyle(color)
             }
             Gauge(value: gaugeMonths(months), in: 0...12) { EmptyView() }
                 .gaugeStyle(.accessoryLinearCapacity)

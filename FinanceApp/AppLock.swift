@@ -38,7 +38,7 @@ final class AppLock: ObservableObject {
             return
         }
         authenticating = true
-        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Отключи финансите") { ok, _ in
+        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: L10n.t("Отключи финансите")) { ok, _ in
             DispatchQueue.main.async {
                 self.authenticating = false
                 if ok { withAnimation(.easeOut(duration: 0.2)) { self.locked = false } }
@@ -61,12 +61,12 @@ struct LockView: View {
 
             VStack(spacing: 16) {
                 Text("💸").font(.system(size: 60))
-                Text("Финанси").font(.title2.bold())
+                Text(L10n.t("Финанси")).font(.title2.bold())
                 if showButton {
                     Button {
                         lock.unlock()
                     } label: {
-                        Label("Отключи", systemImage: "faceid")
+                        Label(L10n.t("Отключи"), systemImage: "faceid")
                             .font(.headline)
                             .foregroundStyle(.white)
                             .padding(.horizontal, 28).padding(.vertical, 14)
