@@ -100,7 +100,8 @@ struct FinanceWebView: UIViewRepresentable {
             case "checkUpdate":
                 Task { @MainActor [weak self] in
                     let fresh = await WebSource.refresh(force: true)
-                    self?.webView?.evaluateJavaScript(fresh ? "window.appUpdateReady && appUpdateReady()" : "window.appNoUpdate && appNoUpdate()", completionHandler: nil)
+                    let why = WebSource.lastStatus.replacingOccurrences(of: "\\", with: "").replacingOccurrences(of: "'", with: "’")
+                    self?.webView?.evaluateJavaScript(fresh ? "window.appUpdateReady && appUpdateReady(true)" : "window.appNoUpdate && appNoUpdate('\(why)')", completionHandler: nil)
                 }
             case "lang":
                 AppModel.shared.setLang(body["value"] as? String)

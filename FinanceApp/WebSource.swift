@@ -7,7 +7,7 @@ import Foundation
 /// <meta name="finance-build" content="ГГГГММДДЧЧММ">. Ако нещо се обърка, връща вграденото.
 enum WebSource {
     private static let serversKey = "webServers"
-    private static let disabledKey = "webRemoteDisabled"
+    private static let disabledKey = "webRemoteDisabled2"
     private static let checkedKey = "webLastCheck"
 
     static var bundleDir: URL? {
@@ -34,6 +34,12 @@ enum WebSource {
     }
 
     static var remoteDisabled: Bool { UserDefaults.standard.bool(forKey: disabledKey) }
+
+    /// Какво стана при последната проверка (показва се при „провери“)
+    static var lastStatus = ""
+
+    /// „Провери“ на ръка: пускаме Umbrel-режима отново, ако е бил спрян
+    static func enable() { UserDefaults.standard.set(false, forKey: disabledKey) }
 
     /// Коя страница да се зареди сега: (файл, папка с достъп, от Umbrel ли е)
     static func page() -> (URL, URL, Bool)? {
@@ -64,27 +70,35 @@ enum WebSource {
 
     /// Проверява Umbrel за по-ново табло. Връща true, ако е изтеглено ново.
     static func refresh(force: Bool = false) async -> Bool {
-        guard !remoteDisabled else { return false }
+        if force { enable() }
+        guard !remoteDisabled else { lastStatus = L10n.t("Таблото от Umbrel е спряно"); return false }
         let now = Date().timeIntervalSince1970
-        if !force, now - UserDefaults.standard.double(forKey: checkedKey) < 300 { return false }
+        // при всяко отваряне, но не по-често от веднъж на 30 сек
+        if !force, now - UserDefaults.standard.double(forKey: checkedKey) < 30 { return false }
         UserDefaults.standard.set(now, forKey: checkedKey)
 
         let servers = UserDefaults.standard.stringArray(forKey: serversKey) ?? []
+        if servers.isEmpty { lastStatus = L10n.t("Няма зададен адрес на Umbrel"); return false }
         let current = max(build(at: bundleDir?.appendingPathComponent("index.html")) ?? "", build(at: cachedIndex) ?? "")
+        var answered = false
         for base in servers {
             guard let url = URL(string: base + "/") else { continue }
             var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 6)
             req.httpMethod = "GET"
             guard let result = try? await URLSession.shared.data(for: req) else { continue }
             let data = result.0, resp = result.1
+            answered = true
             guard (resp as? HTTPURLResponse)?.statusCode == 200,
                   data.count < 8_000_000,
                   let html = String(data: data, encoding: .utf8),
-                  html.contains("window.FINANCE_APP") || html.contains("FINANCE_APP"),
+                  html.contains("FINANCE_APP"),
                   let b = build(of: html) else { continue }
-            if b <= current { return false }
-            return save(html)
+            if b <= current { lastStatus = ""; return false }
+            if save(html) { lastStatus = ""; return true }
+            lastStatus = L10n.t("Не можах да запиша новото табло")
+            return false
         }
+        lastStatus = answered ? L10n.t("Umbrel не върна таблото") : L10n.t("Umbrel не отговаря")
         return false
     }
 

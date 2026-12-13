@@ -53,6 +53,14 @@ iOS приложение за личното финансово табло. Ст
 Преди всяко качване на нов index.html: `python3 tools/stamp.py`.
 Билд в TestFlight трябва само при промени в iOS частта (лента, уиджети, часовник, Face ID).
 
+## Автоматични обновявания (от v2.7)
+
+- **Таблото:** Umbrel сваля `FinanceApp/Web/index.html` от `main` веднъж на час (само ако е по-ново, по `finance-build`) в `finance-data/web/`. Изключване: създай файл `finance-data/web/off`.
+- **Приложението:** проверява Umbrel при всяко отваряне; ако няма отворен прозорец, презарежда само.
+- **Сървърът (`server.py`) — само на ръка:** `bash ~/umbrel/home/finance-app/src/update.sh`.
+- **Билд:** пуш с промени по Swift/джаджи/часовник/`project.yml` пуска „4. Build FinanceApp“ сам. Промени само по `FinanceApp/Web/` не пускат билд.
+- На iPhone: TestFlight → Финанси → Automatic Updates.
+
 ## След обновяване на umbrelOS
 Данните (`~/umbrel/home/finance-data`) и файловете (`~/umbrel/home/finance-app`) са в домашната папка и остават.
 Ако сървърът не тръгне след обновяване: `bash ~/umbrel/home/finance-app/src/install.sh`.

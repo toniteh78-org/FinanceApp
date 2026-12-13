@@ -1,12 +1,29 @@
 name: 4. Build FinanceApp
 on:
   workflow_dispatch:
+  # Сам билд при промяна по приложението (Swift, джаджи, часовник). Таблото (Web) и Umbrel не пускат билд.
+  push:
+    branches: [main]
+    paths:
+      - "FinanceApp/**"
+      - "Shared/**"
+      - "FinanceWidget/**"
+      - "FinanceWatch/**"
+      - "project.yml"
+      - "fastlane/**"
+      - "Gemfile*"
+      - "!FinanceApp/Web/**"
   # Всеки месец нов билд, за да не изтече в TestFlight (90 дни)
   schedule:
     - cron: "17 4 1 * *"
 
 permissions:
   contents: write
+
+# По един билд наведнъж (два пуша един след друг → вторият чака)
+concurrency:
+  group: build-financeapp
+  cancel-in-progress: false
 
 jobs:
   build:

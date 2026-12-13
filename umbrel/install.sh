@@ -28,6 +28,12 @@ DATA_DIR = os.environ.get('DATA_DIR', '/data')
 BACKUP_DIR = os.environ.get('BACKUP_DIR', '/backups')
 PORT = int(os.environ.get('PORT', '8088'))
 DB_PATH = os.path.join(DATA_DIR, 'finance.db')
+# 🧩 Таблото се обновява само от GitHub (само index.html; сървърът — на ръка с install.sh)
+WEB_DIR = os.path.join(DATA_DIR, 'web')
+WEB_URL = os.environ.get('FINANCE_WEB_URL', 'https://raw.githubusercontent.com/toniteh78-org/FinanceApp/main/FinanceApp/Web/index.html')
+WEB_AUTO = os.environ.get('FINANCE_AUTO_UPDATE', '1') != '0'
+WEB_EVERY = 3600
+web_state = {'checked': 0, 'result': ''}
 
 KEEP_LAST = 50          # JSON бекъпи: последните N
 KEEP_DAYS = 90          # + по един на ден
@@ -357,7 +363,7 @@ class H(BaseHTTPRequestHandler):
         query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
         try:
             if path in ('/', '/index.html'):
-                with open(os.path.join(APP_DIR, 'index.html'), 'rb') as f:
+                with open(index_path(), 'rb') as f:
                     return self.reply(200, f.read(), 'text/html; charset=utf-8')
             if path == '/latest':
                 files = json_backups()
@@ -371,7 +377,9 @@ class H(BaseHTTPRequestHandler):
                 return self.yahoo(m[1])
             if path == '/api/status':
                 n = db().execute('SELECT COUNT(*) FROM users').fetchone()[0]
-                return self.json(200, {'setup': n > 0, 'version': 4})
+                return self.json(200, {'setup': n > 0, 'version': 5, 'web': build_of_file(index_path()),
+                                       'webAuto': WEB_AUTO and not os.path.exists(os.path.join(WEB_DIR, 'off')),
+                                       'webChecked': web_state['checked'], 'webResult': web_state['result']})
             if path == '/api/me':
                 uid, _ = self.auth()
                 return self.json(200, user_payload(uid))
@@ -846,10 +854,66 @@ class H(BaseHTTPRequestHandler):
         return self.json(200, {'now': cursor, 'records': out, 'role': role, 'readonly': role == 'viewer' and bool(changes)})
 
 
+def build_of(data):
+    m = re.search(rb'name="finance-build" content="(\d{8,14})"', data or b'')
+    return m[1].decode() if m else ''
+
+
+def build_of_file(path):
+    try:
+        with open(path, 'rb') as f:
+            return build_of(f.read())
+    except OSError:
+        return ''
+
+
+def index_path():
+    """По-новото от двете: каченото с install.sh или изтегленото от GitHub"""
+    own, pulled = os.path.join(APP_DIR, 'index.html'), os.path.join(WEB_DIR, 'index.html')
+    return pulled if build_of_file(pulled) > build_of_file(own) else own
+
+
+def web_update_once():
+    if os.path.exists(os.path.join(WEB_DIR, 'off')):
+        web_state['result'] = 'изключено'
+        return
+    req = urllib.request.Request(WEB_URL, headers={'User-Agent': 'FinanceApp-Umbrel', 'Cache-Control': 'no-cache'})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        data = r.read(8_000_001)
+    if len(data) > 8_000_000 or b'FINANCE_APP' not in data or b'</html>' not in data[-200:]:
+        raise ValueError('файлът не прилича на таблото')
+    new, cur = build_of(data), build_of_file(index_path())
+    if not new:
+        raise ValueError('няма маркер за версия')
+    if new <= cur:
+        web_state['result'] = f'най-новото ({cur})'
+        return
+    os.makedirs(WEB_DIR, mode=0o700, exist_ok=True)
+    tmp = os.path.join(WEB_DIR, 'index.html.tmp')
+    with open(tmp, 'wb') as f:
+        f.write(data)
+    os.replace(tmp, os.path.join(WEB_DIR, 'index.html'))
+    web_state['result'] = f'обновено до {new}'
+    print(f'web: обновено до {new}', flush=True)
+
+
+def web_update_loop():
+    time.sleep(60)
+    while True:
+        try:
+            web_update_once()
+        except Exception as e:      # няма интернет, GitHub не отговаря и т.н. — опитваме пак след час
+            web_state['result'] = f'грешка: {e}'[:200]
+        web_state['checked'] = int(time.time())
+        time.sleep(WEB_EVERY)
+
+
 def main():
     os.makedirs(BACKUP_DIR, exist_ok=True)
     init_db()
     threading.Thread(target=db_backup_loop, daemon=True).start()
+    if WEB_AUTO:
+        threading.Thread(target=web_update_loop, daemon=True).start()
     print(f'FinanceApp server on :{PORT}', flush=True)
     ThreadingHTTPServer(('0.0.0.0', PORT), H).serve_forever()
 
@@ -885,4 +949,20 @@ for i in 1 2 3 4 5 6 7 8 9 10; do
 done
 echo "Готово! Отвори http://umbrel.local:8088"
 echo "Базата: $DATA   Бекъпи: $BACKUP"
+# Обнови сървъра от GitHub (на ръка, когато ти кажа): bash ~/umbrel/home/finance-app/src/update.sh
+cat > "$APP/src/update.sh" <<'UPD'
+#!/bin/bash
+# Сваля последните install.sh и index.html от GitHub и ги пуска
+set -e
+T="$(mktemp -d)"
+R=https://raw.githubusercontent.com/toniteh78-org/FinanceApp/main
+curl -fsSL "$R/umbrel/install.sh" -o "$T/install.sh"
+curl -fsSL "$R/FinanceApp/Web/index.html" -o "$T/index.html"
+grep -q "FinanceApp за Umbrel" "$T/install.sh" || { echo "Файлът не прилича на инсталатора"; exit 1; }
+bash "$T/install.sh"
+rm -rf "$T"
+UPD
+chmod +x "$APP/src/update.sh"
+echo "Таблото се обновява само от GitHub (веднъж на час)."
+echo "Сървърът — на ръка: bash $APP/src/update.sh"
 echo "След обновяване на umbrelOS: bash $APP/src/install.sh"
