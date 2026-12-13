@@ -293,6 +293,9 @@ class H(BaseHTTPRequestHandler):
             if path == '/api/members':
                 uid, _ = self.auth()
                 return self.members(uid, query.get('household', [''])[0])
+            if path == '/api/preview':
+                uid, _ = self.auth()
+                return self.preview(uid, query.get('household', [''])[0], query.get('user', [''])[0])
             if path == '/api/sessions':
                 uid, sid = self.auth()
                 rows = db().execute('SELECT id, device, created, last_seen FROM sessions WHERE user=? ORDER BY last_seen DESC', (uid,)).fetchall()
@@ -440,6 +443,27 @@ class H(BaseHTTPRequestHandler):
                             (household,)).fetchall()
         hh = db().execute('SELECT name FROM households WHERE id=?', (household,)).fetchone()
         return self.json(200, {'household': {'id': household, 'name': hh['name']}, 'members': [dict(r) for r in rows]})
+
+    def preview(self, uid, household, who):
+        """Админ: какво вижда друг член (или нов член) — БЕЗ неговите лични записи."""
+        self.require_admin(uid, household)
+        c = db()
+        if who != 'new' and not membership(who, household):
+            raise ApiError(404, 'Няма такъв член')
+        rows = c.execute('SELECT * FROM records WHERE household=? AND deleted=0', (household,)).fetchall()
+        out, hidden = [], 0
+        for r in rows:
+            if who == 'new':
+                ok = r['vis'] == 'household'
+            else:
+                ok = can_see(r['vis'], r['owner'], who)
+                # неговите собствени записи — само ако и админът ги вижда (общи / споделени с него)
+                if ok and r['owner'] == who and not can_see(r['vis'], r['owner'], uid):
+                    ok, hidden = False, hidden + 1
+            if ok:
+                out.append({'coll': r['coll'], 'id': r['id'], 'data': json.loads(r['data']), 'vis': r['vis'],
+                            'owner': r['owner'], 'by': r['by']})
+        return self.json(200, {'records': out, 'hidden': hidden})
 
     def household_rename(self):
         uid, _ = self.auth()
