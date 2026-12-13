@@ -3705,7 +3705,7 @@ function renderSummary(s) {
 window.openSettings = async () => {
   const item = (ic, title, sub, js, cls = '') => `<button class="set-item ${cls}" onclick="${js}"><span class="ic">${ic}</span><span>${title}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
   openModal('⚙️ Настройки', `<div class="set-list">
-    ${await accountItems()}
+    <div id="setAccount">${onServer ? '<div class="set-sep">Акаунт</div><div style="font-size:12px;color:var(--muted);padding:6px 4px">Зарежда…</div>' : ''}</div>
     <div class="set-sep">Изглед</div>
     ${item('🎨', 'Тема', 'режим, цвят, стъкло' + (IN_APP ? ', иконка' : ''), 'openThemeModal()')}
     ${item('🏷️', 'Категории и тагове', 'преименуване, сливане, иконки, цветове', 'openCatManager()')}
@@ -3718,6 +3718,9 @@ window.openSettings = async () => {
     <div class="set-sep">Опасна зона</div>
     ${item('🗑️', 'Нулирай всичко', 'изтрива данните на това устройство', "closeModal();document.getElementById('resetBtn').click()", 'danger')}
   </div>`);
+  const acc = await accountItems();
+  const box = document.getElementById('setAccount');
+  if (box) box.innerHTML = acc;
 };
 
 // ========== 🏷️ КАТЕГОРИИ И ТАГОВЕ ==========
@@ -4064,6 +4067,7 @@ function readShareField() {
 
 // ----- вход / регистрация -----
 function signedIn(res, { push }) {
+  SETUP_KNOWN = true;
   const prevLocal = localStorage.getItem(STORAGE_KEY);
   AUTH = { token: res.token || AUTH?.token, user: res.user, households: res.households,
     household: res.joined || res.households[0]?.id, role: null, cursor: 0, members: [] };
@@ -4685,6 +4689,7 @@ window.saveOnboard = async (skip = false) => {
   if (!skip) toast('Готово! 🎉', 'success');
 };
 
+let SETUP_KNOWN = null;
 async function accountItems() {
   if (!onServer) return '';
   const item = (ic, title, sub, js) => `<button class="set-item" onclick="${js}"><span class="ic">${ic}</span><span>${title}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
@@ -4701,8 +4706,12 @@ async function accountItems() {
       ${item('🔒', 'Смяна на парола', '', 'openPassword()')}
       ${item('🚪', 'Изход', '', 'doLogout()')}`;
   }
-  let setup = true;
-  try { setup = (await api('/api/status')).setup; } catch {}
+  // Не чакаме сървъра повече от 4 сек и помним отговора
+  let setup = SETUP_KNOWN ?? true;
+  if (SETUP_KNOWN === null) {
+    try { setup = SETUP_KNOWN = (await Promise.race([api('/api/status'), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4000))])).setup; }
+    catch { return `<div class="set-sep">Акаунт</div><div style="font-size:12px;color:var(--muted);padding:6px 4px">⚠️ Сървърът не отговаря. Провери връзката (Tailscale / домашна мрежа) или ⚙️ → Сървър.</div>`; }
+  }
   return `<div class="set-sep">Акаунт</div>
     ${setup ? item('🔑', 'Вход', 'синхронизация между устройствата', 'openLogin()') : item('👨‍👩‍👧', 'Създай семеен акаунт', 'ти ставаш админ', 'openSetup()')}
     ${setup ? item('🎟️', 'Имам покана', 'присъедини се към домакинство', 'openJoin()') : ''}`;
