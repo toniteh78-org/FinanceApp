@@ -250,7 +250,7 @@ final class NetBridge: NSObject, WKScriptMessageHandlerWithReply {
 /// Местни известия по групи: tax (данък), pay (плащания), debt (стари дългове), nudge (подсещане).
 /// Всяка група подменя само своите. Елемент: id, date (ГГГГ-ММ-ДД), title, body, по желание hour и now.
 enum TaxNotifications {
-    private static let limits = ["tax": 30, "pay": 20, "debt": 5, "nudge": 5]
+    private static let limits = ["tax": 20, "pay": 15, "debt": 5, "nudge": 5, "cancel": 10, "remind": 7]
 
     static func schedule(_ items: [[String: Any]], group: String = "tax") {
         let prefix = "\(group)-"
@@ -273,6 +273,7 @@ enum TaxNotifications {
                     var when = DateComponents()
                     when.year = parts[0]; when.month = parts[1]; when.day = parts[2]
                     when.hour = (item["hour"] as? Int) ?? 9
+                    when.minute = (item["minute"] as? Int) ?? 0
 
                     let content = UNMutableNotificationContent()
                     content.title = title

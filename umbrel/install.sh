@@ -309,6 +309,9 @@ class H(BaseHTTPRequestHandler):
             if path == '/api/members':
                 uid, _ = self.auth()
                 return self.members(uid, query.get('household', [''])[0])
+            if path == '/api/receipt':
+                uid, _ = self.auth()
+                return self.receipt_get(uid, query.get('household', [''])[0], query.get('tx', [''])[0])
             if path == '/api/preview':
                 uid, _ = self.auth()
                 return self.preview(uid, query.get('household', [''])[0], query.get('user', [''])[0])
@@ -331,6 +334,7 @@ class H(BaseHTTPRequestHandler):
                 '/api/members/update': self.member_update, '/api/members/remove': self.member_remove,
                 '/api/sessions/revoke': self.session_revoke, '/api/password': self.password,
                 '/api/household/rename': self.household_rename, '/api/profile': self.profile,
+                '/api/receipt': self.receipt_put, '/api/receipt/delete': self.receipt_delete,
             }
             fn = routes.get(path)
             if not fn:
@@ -459,6 +463,61 @@ class H(BaseHTTPRequestHandler):
                             (household,)).fetchall()
         hh = db().execute('SELECT name FROM households WHERE id=?', (household,)).fetchone()
         return self.json(200, {'household': {'id': household, 'name': hh['name']}, 'members': [dict(r) for r in rows]})
+
+    # ----- снимки на бележки: файлове в DATA_DIR/receipts/<домакинство>/<запис>.jpg -----
+
+    def receipt_path(self, household, tx):
+        if not re.fullmatch(r'[A-Za-z0-9_-]{1,40}', household or '') or not re.fullmatch(r'[A-Za-z0-9_-]{1,60}', tx or ''):
+            raise ApiError(400, 'Невалиден запис')
+        return os.path.join(DATA_DIR, 'receipts', household, tx + '.jpg')
+
+    def receipt_allowed(self, uid, household, tx, write=False):
+        role = membership(uid, household)
+        if not role or (write and role == 'viewer'):
+            raise ApiError(403, 'Нямаш достъп')
+        row = db().execute('SELECT owner, vis, deleted FROM records WHERE household=? AND coll=? AND id=?',
+                           (household, 'transactions', tx)).fetchone()
+        # още несинхронизиран запис може да получи снимка; иначе трябва да го виждаш
+        if row and not row['deleted'] and not can_see(row['vis'], row['owner'], uid):
+            raise ApiError(403, 'Нямаш достъп до този запис')
+        if not write and not row:
+            raise ApiError(404, 'Няма такъв запис')
+
+    def receipt_put(self):
+        uid, _ = self.auth()
+        d = self.body_json()
+        hid, tx = str(d.get('household', '')), str(d.get('tx', ''))
+        self.receipt_allowed(uid, hid, tx, write=True)
+        try:
+            raw = base64.b64decode(str(d.get('data', '')), validate=True)
+        except Exception:
+            raise ApiError(400, 'Невалидна снимка')
+        if not raw.startswith(b'\xff\xd8') or len(raw) > 3_000_000:
+            raise ApiError(400, 'Снимката трябва да е JPEG до 3 MB')
+        path = self.receipt_path(hid, tx)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path + '.tmp', 'wb') as f:
+            f.write(raw)
+        os.replace(path + '.tmp', path)
+        return self.json(200, {'ok': True, 'size': len(raw)})
+
+    def receipt_get(self, uid, household, tx):
+        self.receipt_allowed(uid, household, tx)
+        path = self.receipt_path(household, tx)
+        if not os.path.exists(path):
+            raise ApiError(404, 'Няма снимка')
+        with open(path, 'rb') as f:
+            return self.json(200, {'data': base64.b64encode(f.read()).decode()})
+
+    def receipt_delete(self):
+        uid, _ = self.auth()
+        d = self.body_json()
+        hid, tx = str(d.get('household', '')), str(d.get('tx', ''))
+        self.receipt_allowed(uid, hid, tx, write=True)
+        path = self.receipt_path(hid, tx)
+        if os.path.exists(path):
+            os.remove(path)
+        return self.json(200, {'ok': True})
 
     def preview(self, uid, household, who):
         """Админ: какво вижда друг член (или нов член) — БЕЗ неговите лични записи."""
@@ -644,7 +703,7 @@ class H(BaseHTTPRequestHandler):
                         if coll in BALANCE_COLLS and 'delta' in ch and row and not row['deleted'] and row['data']:
                             try:
                                 old = json.loads(row['data'])
-                                data['balance'] = round(float(old.get('balance') or 0) + float(ch['delta']), 2)
+                                data['balance'] = round(float(old.get('balance') or 0) + float(ch['delta']), 8)
                             except (ValueError, TypeError):
                                 pass
                         payload = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
