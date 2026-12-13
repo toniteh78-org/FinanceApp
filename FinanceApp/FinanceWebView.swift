@@ -54,6 +54,8 @@ struct FinanceWebView: UIViewRepresentable {
                 if let data = body["data"] as? [String: Any] { WidgetSync.update(data) }
             case "theme":
                 AppModel.shared.applyTheme(body)
+            case "tab":
+                AppModel.shared.tabFromPage(body["tab"] as? String)
             case "icon":
                 AppModel.shared.setIcon(body["name"] as? String)
             default:

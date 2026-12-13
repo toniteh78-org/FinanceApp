@@ -54,6 +54,12 @@ final class AppModel: ObservableObject {
         run("window.appShowTab && appShowTab('\(tab.rawValue)')")
     }
 
+    /// Таблото сменя раздела само (напр. карта в „Накратко“)
+    func tabFromPage(_ name: String?) {
+        guard let name, let t = AppTab(rawValue: name), t != tab else { return }
+        tab = t
+    }
+
     func quickAdd(_ kind: String) {
         run("window.appQuickAdd && appQuickAdd('\(kind)')")
     }
