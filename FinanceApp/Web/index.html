@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-build" content="202612131931">
+<meta name="finance-build" content="202612132000">
 <link rel="apple-touch-icon" href="https://emojicdn.elk.sh/💸?style=apple">
 <link rel="icon" type="image/png" href="https://emojicdn.elk.sh/💸?style=apple">
 
@@ -3114,7 +3114,12 @@ const CG_MAP = {
   'BTC':'bitcoin', 'ETH':'ethereum', 'SOL':'solana', 'ICP':'internet-computer',
   'ADA':'cardano', 'XRP':'ripple', 'DOGE':'dogecoin', 'LINK':'chainlink',
   'DOT':'polkadot', 'MATIC':'matic-network', 'LTC':'litecoin', 'BCH':'bitcoin-cash',
-  'UNI':'uniswap', 'ATOM':'cosmos', 'XLM':'stellar', 'NEAR':'near', 'APT':'aptos'
+  'UNI':'uniswap', 'ATOM':'cosmos', 'XLM':'stellar', 'NEAR':'near', 'APT':'aptos',
+  'USDC':'usd-coin', 'USDT':'tether', 'EURC':'euro-coin', 'DAI':'dai', 'BNB':'binancecoin', 'AVAX':'avalanche-2',
+  'TRX':'tron', 'TON':'the-open-network', 'SUI':'sui', 'SHIB':'shiba-inu', 'PEPE':'pepe', 'ARB':'arbitrum',
+  'OP':'optimism', 'POL':'polygon-ecosystem-token', 'KAS':'kaspa', 'XMR':'monero', 'HBAR':'hedera-hashgraph',
+  'FIL':'filecoin', 'INJ':'injective-protocol', 'RENDER':'render-token', 'BGB':'bitget-token', 'ETC':'ethereum-classic',
+  'AAVE':'aave', 'ALGO':'algorand', 'VET':'vechain', 'TAO':'bittensor', 'ONDO':'ondo-finance', 'WLD':'worldcoin-wld'
 };
 const cgIdOf = a => CG_MAP[(a.symbol || '').toUpperCase()] || (a.symbol || '').toLowerCase();
 const PRICES_AT = 'finance_prices_at';
@@ -3150,12 +3155,12 @@ async function refreshPrices(silent = false) {
     for (const a of assets) {
       try {
         let price = 0;
-        if (a.type === 'crypto') {
-          price = cg[cgIdOf(a)]?.eur;
-          if (!price) throw new Error();
-        } else {
-          const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(a.symbol)}?range=1d&interval=1d`;
-          const r = onServer ? await srvFetch(`/yahoo/${encodeURIComponent(a.symbol)}`) : await fetch(`https://proxy.cors.dev/${url}`);
+        if (a.type === 'crypto') price = cg[cgIdOf(a)]?.eur;
+        if (!price) {
+          // крипто, което CoinGecko не позна → Yahoo като „USDC-EUR“
+          const sym = a.type === 'crypto' && !/-/.test(a.symbol) ? `${a.symbol.toUpperCase()}-EUR` : a.symbol;
+          const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=1d&interval=1d`;
+          const r = onServer ? await srvFetch(`/yahoo/${encodeURIComponent(sym)}`) : await fetch(`https://proxy.cors.dev/${url}`);
           const meta = (await r.json())?.chart?.result?.[0]?.meta;
           if (!meta?.regularMarketPrice) throw new Error();
           price = meta.regularMarketPrice;
