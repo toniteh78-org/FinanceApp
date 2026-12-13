@@ -4,7 +4,7 @@
 вход, домакинства, роли, покани и синхронизация запис по запис (SQLite).
 Само стандартната библиотека на Python.
 """
-import base64, datetime, glob, hashlib, hmac, json, os, re, secrets, shutil, sqlite3, threading, time, urllib.parse, urllib.request
+import base64, datetime, glob, hashlib, hmac, json, os, re, secrets, shutil, sqlite3, threading, time, urllib.error, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 APP_DIR = os.environ.get('APP_DIR', '/app')
@@ -48,6 +48,77 @@ CREATE INDEX IF NOT EXISTS records_updated ON records(household, updated);
 
 
 # ---------- помощни ----------
+
+# ===================== 🔑 БРОКЕРИ (ключове само за четене) =====================
+# Ключовете стоят само тук: DATA_DIR/brokers/<потребител>.json (права 600). Към приложението не се връщат.
+BROKER_DIR = os.path.join(DATA_DIR, 'brokers')
+BROKERS = {'t212': ('key', 'secret'), 'bitget': ('key', 'secret', 'passphrase'), 'strike': ('key',)}
+
+
+def broker_keys(uid):
+    try:
+        with open(os.path.join(BROKER_DIR, uid + '.json')) as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def broker_save(uid, data):
+    os.makedirs(BROKER_DIR, exist_ok=True)
+    os.chmod(BROKER_DIR, 0o700)
+    path = os.path.join(BROKER_DIR, uid + '.json')
+    with open(path + '.tmp', 'w') as f:
+        json.dump(data, f)
+    os.chmod(path + '.tmp', 0o600)
+    os.replace(path + '.tmp', path)
+
+
+def http_json(url, headers):
+    req = urllib.request.Request(url, headers={**headers, 'Accept': 'application/json', 'User-Agent': 'FinanceApp'})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return json.loads(r.read() or b'null')
+    except urllib.error.HTTPError as e:
+        raise ApiError(502, f'{e.code} {"ключът е невалиден или няма права" if e.code in (401, 403) else "грешка при брокера"}')
+    except urllib.error.URLError:
+        raise ApiError(502, 'няма връзка')
+
+
+def fetch_t212(k):
+    auth = base64.b64encode(f"{k['key']}:{k['secret']}".encode()).decode()
+    rows = http_json('https://live.trading212.com/api/v0/equity/portfolio', {'Authorization': 'Basic ' + auth}) or []
+    return [{'kind': 'stock', 'ticker': r.get('ticker'), 'qty': r.get('quantity'), 'avg': r.get('averagePrice'),
+             'price': r.get('currentPrice')} for r in rows if r.get('quantity')]
+
+
+def fetch_bitget(k):
+    path, ts = '/api/v2/spot/account/assets', str(int(time.time() * 1000))
+    sign = base64.b64encode(hmac.new(k['secret'].encode(), (ts + 'GET' + path).encode(), hashlib.sha256).digest()).decode()
+    r = http_json('https://api.bitget.com' + path, {'ACCESS-KEY': k['key'], 'ACCESS-SIGN': sign, 'ACCESS-TIMESTAMP': ts,
+                                                   'ACCESS-PASSPHRASE': k['passphrase'], 'locale': 'en-US'}) or {}
+    if str(r.get('code', '00000')) != '00000':
+        raise ApiError(502, r.get('msg') or 'грешка при Bitget')
+    out = []
+    for a in r.get('data') or []:
+        q = sum(float(a.get(x) or 0) for x in ('available', 'frozen', 'locked'))
+        if q > 0:
+            out.append({'kind': 'crypto', 'ticker': (a.get('coin') or '').upper(), 'qty': q})
+    return out
+
+
+def fetch_strike(k):
+    rows = http_json('https://api.strike.me/v1/balances', {'Authorization': 'Bearer ' + k['key']}) or []
+    out = []
+    for b in rows:
+        q = float(b.get('total') or b.get('current') or 0)
+        if q:
+            cur = (b.get('currency') or '').upper()
+            out.append({'kind': 'crypto' if cur in ('BTC', 'USDT') else 'cash', 'ticker': cur, 'qty': q})
+    return out
+
+
+BROKER_FETCH = {'t212': fetch_t212, 'bitget': fetch_bitget, 'strike': fetch_strike}
+
 
 def now_ms():
     """Строго нарастващо време в ms (курсор за синхронизацията)."""
@@ -284,7 +355,7 @@ class H(BaseHTTPRequestHandler):
                 return self.yahoo(m[1])
             if path == '/api/status':
                 n = db().execute('SELECT COUNT(*) FROM users').fetchone()[0]
-                return self.json(200, {'setup': n > 0, 'version': 3})
+                return self.json(200, {'setup': n > 0, 'version': 4})
             if path == '/api/me':
                 uid, _ = self.auth()
                 return self.json(200, user_payload(uid))
@@ -293,6 +364,21 @@ class H(BaseHTTPRequestHandler):
             if path == '/api/members':
                 uid, _ = self.auth()
                 return self.members(uid, query.get('household', [''])[0])
+            if path == '/api/brokers':
+                uid, _ = self.auth()
+                keys = broker_keys(uid)
+                return self.json(200, {'brokers': {b: b in keys for b in BROKERS}})
+            if path == '/api/brokers/holdings':
+                uid, _ = self.auth()
+                keys, out = broker_keys(uid), []
+                for b, k in keys.items():
+                    try:
+                        out.append({'broker': b, 'holdings': BROKER_FETCH[b](k)})
+                    except ApiError as e:
+                        out.append({'broker': b, 'error': e.msg})
+                    except Exception:
+                        out.append({'broker': b, 'error': 'неочакван отговор'})
+                return self.json(200, {'results': out})
             if path == '/api/receipt':
                 uid, _ = self.auth()
                 return self.receipt_get(uid, query.get('household', [''])[0], query.get('tx', [''])[0])
@@ -319,6 +405,7 @@ class H(BaseHTTPRequestHandler):
                 '/api/sessions/revoke': self.session_revoke, '/api/password': self.password,
                 '/api/household/rename': self.household_rename, '/api/profile': self.profile,
                 '/api/receipt': self.receipt_put, '/api/receipt/delete': self.receipt_delete,
+                '/api/brokers/save': self.brokers_save, '/api/brokers/remove': self.brokers_remove,
             }
             fn = routes.get(path)
             if not fn:
@@ -447,6 +534,31 @@ class H(BaseHTTPRequestHandler):
                             (household,)).fetchall()
         hh = db().execute('SELECT name FROM households WHERE id=?', (household,)).fetchone()
         return self.json(200, {'household': {'id': household, 'name': hh['name']}, 'members': [dict(r) for r in rows]})
+
+    # ----- 🔑 брокери -----
+
+    def brokers_save(self):
+        uid, _ = self.auth()
+        d = self.body_json()
+        b = str(d.get('broker', ''))
+        if b not in BROKERS:
+            raise ApiError(400, 'Непознат брокер')
+        k = {f: str(d.get(f, '')).strip()[:500] for f in BROKERS[b]}
+        if not all(k.values()):
+            raise ApiError(400, 'Попълни всички полета')
+        BROKER_FETCH[b](k)            # проверка, че ключът работи, преди да го запазим
+        keys = broker_keys(uid)
+        keys[b] = k
+        broker_save(uid, keys)
+        return self.json(200, {'ok': True})
+
+    def brokers_remove(self):
+        uid, _ = self.auth()
+        b = str(self.body_json().get('broker', ''))
+        keys = broker_keys(uid)
+        keys.pop(b, None)
+        broker_save(uid, keys)
+        return self.json(200, {'ok': True})
 
     # ----- снимки на бележки: файлове в DATA_DIR/receipts/<домакинство>/<запис>.jpg -----
 

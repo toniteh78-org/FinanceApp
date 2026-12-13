@@ -52,3 +52,9 @@ iOS приложение за личното финансово табло. Ст
 от двете — по `<meta name="finance-build">`. Ако страницата от Umbrel не тръгне до 12 сек, се връща вградената.
 Преди всяко качване на нов index.html: `python3 tools/stamp.py`.
 Билд в TestFlight трябва само при промени в iOS частта (лента, уиджети, часовник, Face ID).
+
+## След обновяване на umbrelOS
+Данните (`~/umbrel/home/finance-data`) и файловете (`~/umbrel/home/finance-app`) са в домашната папка и остават.
+Ако сървърът не тръгне след обновяване: `bash ~/umbrel/home/finance-app/src/install.sh`.
+За напълно автоматично пускане: инсталирай Dockge от App Store на Umbrel и създай стек от `~/umbrel/home/finance-app/docker-compose.yml`
+(първо `sudo docker rm -f finance`).
