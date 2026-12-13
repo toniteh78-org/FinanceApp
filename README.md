@@ -39,3 +39,10 @@ iOS приложение за личното финансово табло. Ст
 
 Данните стоят само на телефона и на Umbrel. **Никога не качвай бекъпи (`finance-*.json`) в това репо**:
 то е публично (тайните на организацията работят само с публични репа при безплатния план).
+
+## Umbrel (сървър)
+
+`umbrel/install.sh` + `FinanceApp/Web/index.html` в една папка на Umbrel → `bash install.sh`.
+Сървърът (`umbrel/server.py`, само стандартна Python библиотека) пази семейните акаунти и записите в SQLite
+(`~/umbrel/home/finance-data`), прави нощно копие на базата и JSON бекъпи в `Downloads/finance-backups`.
+Отвън: само през Tailscale.

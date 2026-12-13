@@ -54,6 +54,8 @@ struct FinanceWebView: UIViewRepresentable {
                 if let data = body["data"] as? [String: Any] { WidgetSync.update(data) }
             case "theme":
                 AppModel.shared.applyTheme(body)
+            case "readonly":
+                AppModel.shared.readonly = (body["value"] as? Bool) ?? false
             case "tab":
                 AppModel.shared.tabFromPage(body["tab"] as? String)
             case "icon":

@@ -41,6 +41,8 @@ final class AppModel: ObservableObject {
     @Published var accent = Color(red: 139 / 255, green: 92 / 255, blue: 246 / 255)
     @Published var background = appBackground
     @Published var scheme: ColorScheme = .dark
+    /// Роля „само преглед“: без бутона ＋
+    @Published var readonly = false
 
     weak var webView: WKWebView?
     private var pageReady = false

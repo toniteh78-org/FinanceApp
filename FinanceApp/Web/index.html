@@ -333,6 +333,19 @@ html[data-glass="on"] .ct-row{background:rgba(var(--surface2-rgb),.5);border-col
 .cm-row .n small{font-size:11px;color:var(--muted)}
 .cm-row .st-ico{width:32px;height:32px;font-size:15px}
 
+/* ========== АКАУНТИ ========== */
+.who{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;font-size:10px;font-weight:800;color:#fff;margin-left:6px;vertical-align:1px;flex:none}
+.view-seg{max-width:320px;margin:0 auto 16px;position:relative;z-index:2}
+.sync-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted2);margin-left:6px;vertical-align:middle}
+.sync-dot.ok{background:var(--green)}.sync-dot.busy{background:var(--yellow)}.sync-dot.err{background:var(--red)}
+.acc-card{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--surface2);margin-bottom:8px}
+.acc-card .av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex:none}
+.acc-card .n{flex:1;min-width:0}.acc-card .n b{display:block}.acc-card .n small{color:var(--muted);font-size:11px}
+.code-box{font-family:ui-monospace,Menlo,monospace;font-size:22px;letter-spacing:.12em;text-align:center;padding:14px;border:1px dashed var(--accent);border-radius:12px;margin:10px 0;user-select:all;-webkit-user-select:all}
+body.readonly .btn-add,body.readonly .icon-btn,body.readonly .pocket-actions,body.readonly .btn-danger,body.readonly [data-st-edit],
+body.readonly #fetchPricesBtn,body.readonly .wallet-move,body.readonly .modal-actions .btn-primary{display:none!important}
+.ro-note{font-size:12px;text-align:center;color:var(--yellow);margin-bottom:12px}
+
 /* ========== СТАТИСТИКА ========== */
 .seg{display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:3px;gap:3px;margin-bottom:12px}
 html[data-glass="on"] .seg{background:rgba(var(--surface2-rgb),.55);border-color:var(--glass-border)}
@@ -417,7 +430,7 @@ matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => {
 <div class="bg-blobs" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1>💸 Моят dashboard</h1>
+    <h1>💸 Моят dashboard<span id="syncDot" class="sync-dot" hidden title="Синхронизация"></span></h1>
     <div class="actions">
       <button id="settingsBtn" onclick="openSettings()" aria-label="Настройки">⚙️ Настройки</button>
       <button onclick="openThemeModal()">🎨 Тема</button>
@@ -447,6 +460,7 @@ matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => {
       <button onclick="moveSection('sec-hero', -1)">⬆️ Нагоре</button>
       <button onclick="moveSection('sec-hero', 1)">⬇️ Надолу</button>
     </div>
+    <div id="viewSeg"></div>
     <div class="hero-label">Общо нетно богатство</div>
     <div class="hero-value" id="heroNetWorth">0 €</div>
     <div class="hero-sub">
@@ -752,7 +766,8 @@ function saveState(s, opts = {}) {
   if (s.wallets.length || s.assets.length) takeSnapshot(s);
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); localStorage.setItem('finance_last_save', Date.now()); }
   catch { alert('Данните не можаха да се запишат. Направи експорт.'); }
-  if (!opts.noBackup) scheduleBackup();
+  if (!opts.noBackup && !AUTH) scheduleBackup();
+  if (AUTH && !opts.fromSync) scheduleSync();
 }
 // ========== СЪРВЪР (Umbrel) ==========
 // В браузъра: същият сървър, от който е заредена страницата.
@@ -765,6 +780,9 @@ function serverBase() {
   return v && v !== 'none' ? v : null;
 }
 const SERVER = serverBase();
+// Акаунт (ако е влязъл): { token, user, household, households, members, role, cursor }
+let AUTH = null;
+try { AUTH = JSON.parse(localStorage.getItem('finance_auth') || 'null'); } catch {}
 const onServer = SERVER !== null;
 async function srvFetch(path, opts = {}) {
   if (!IN_APP) return fetch(SERVER + path, opts);
@@ -951,7 +969,7 @@ window.moveSection = (id, direction) => {
 function render() {
   renderLayout();
 
-  const s = loadState();
+  const s = viewOf(loadState());
   const p = calcPortfolio(s);
   const totalCash = calcWallets(s);
   const netWorth = p.totalAssetValue + totalCash;
@@ -997,6 +1015,8 @@ function render() {
   renderRecurring(s);
   renderContracts(s);
   renderSummary(s);
+  renderViewSeg();
+  if (AUTH) setSyncDot(syncError ? 'err' : lastSyncOk ? 'ok' : 'busy');
   renderTransactions(s);
   renderWishlist(s);
   renderChart(s);
@@ -1559,7 +1579,7 @@ function renderTransactions(s) {
     return `
       <div class="tx-row">
         <div class="tx-info">
-          <div class="tx-desc">${storeIcon((tx.tags || []).join(' ') + ' ' + tx.name)}${title} <span style="font-size:11px;color:var(--muted)">${isTrf ? icon : catInfo(s, tx.type, tx.category).icon}</span>${tx.name ? (tx.tags || []).map(t => `<span class="tag" onclick="event.stopPropagation();searchTag(decodeURIComponent('${encodeURIComponent(t)}'))">${esc(t)}</span>`).join('') : ''}</div>
+          <div class="tx-desc">${storeIcon((tx.tags || []).join(' ') + ' ' + tx.name)}${title}${whoChip(tx)} <span style="font-size:11px;color:var(--muted)">${isTrf ? icon : catInfo(s, tx.type, tx.category).icon}</span>${tx.name ? (tx.tags || []).map(t => `<span class="tag" onclick="event.stopPropagation();searchTag(decodeURIComponent('${encodeURIComponent(t)}'))">${esc(t)}</span>`).join('') : ''}</div>
           <div class="tx-date">${walletStr || esc(tx.date)}</div>
         </div>
         <div class="tx-right">
@@ -2007,6 +2027,7 @@ window.openWalletModal = (editId = null) => {
         ${Object.entries(WALLET_GROUPS).map(([k, g]) => `<option value="${k}" ${(w ? walletGroup(w) : 'bank') === k ? 'selected' : ''}>${g.icon} ${g.label}</option>`).join('')}
       </select>
     </div>
+    ${shareField(w)}
     <div class="field">
       <label>Текущ баланс (€) - може с минус</label>
       <input type="number" step="0.01" id="wBalance" value="${w ? w.balance : ''}" placeholder="0.00">
@@ -2024,14 +2045,15 @@ window.saveWallet = (editId) => {
   const icon = document.getElementById('wIcon').value || '💳';
   const balance = parseFloat(document.getElementById('wBalance').value) || 0;
   const group = document.getElementById('wGroup').value;
+  const share = readShareField();
 
   if (!name) return toast('Въведи име', 'error');
 
   if (editId) {
     const idx = s.wallets.findIndex(x => x.id === editId);
-    if(idx > -1) s.wallets[idx] = { ...s.wallets[idx], name, icon, balance, group };
+    if(idx > -1) s.wallets[idx] = { ...s.wallets[idx], name, icon, balance, group, ...(share !== undefined ? { share } : {}) };
   } else {
-    s.wallets.push({ id: uid(), name, icon, balance, group });
+    s.wallets.push({ id: uid(), name, icon, balance, group, ...(share !== undefined ? { share } : {}) });
     openGroup('w:' + group);
   }
   saveState(s); closeModal(); render(); toast('Сметка запазена', 'success');
@@ -2904,7 +2926,7 @@ async function restoreFromServer() {
 }
 async function checkServer() {
   if (IN_APP) document.getElementById('serverSetBtn').hidden = false;
-  if (!onServer) return;
+  if (!onServer || AUTH) return;
   document.getElementById('serverBtn').hidden = false;
   try {
     const { raw, stamp } = await fetchLatest();
@@ -3630,17 +3652,19 @@ function renderSummary(s) {
 }
 
 // ========== ⚙️ НАСТРОЙКИ ==========
-window.openSettings = () => {
+window.openSettings = async () => {
   const item = (ic, title, sub, js, cls = '') => `<button class="set-item ${cls}" onclick="${js}"><span class="ic">${ic}</span><span>${title}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
   openModal('⚙️ Настройки', `<div class="set-list">
+    ${await accountItems()}
+    <div class="set-sep">Изглед</div>
     ${item('🎨', 'Тема', 'режим, цвят, стъкло' + (IN_APP ? ', иконка' : ''), 'openThemeModal()')}
     ${item('🏷️', 'Категории и тагове', 'преименуване, сливане, иконки, цветове', 'openCatManager()')}
     <div class="set-sep">Данни</div>
     ${item('⬆️', 'Импорт', 'бекъп (.json) или Excel (.xlsx)', "closeModal();document.getElementById('importFile').click()")}
     ${item('⬇️', 'Експорт', 'бекъп на всичко (.json)', "closeModal();document.getElementById('exportBtn').click()")}
-    ${onServer ? item('☁️', 'Зареди от сървъра', 'последния бекъп на Umbrel', 'closeModal();restoreFromServer()') : ''}
+    ${onServer && !AUTH ? item('☁️', 'Зареди от сървъра', 'последния бекъп на Umbrel', 'closeModal();restoreFromServer()') : ''}
     ${IN_APP ? item('🔗', 'Сървър', esc(SERVER || 'няма'), 'closeModal();setServer()') : ''}
-    ${!IN_APP ? `<div class="set-sep">Изглед</div>${item('🔀', 'Подредба на секциите', 'нагоре / надолу', "closeModal();document.getElementById('layoutBtn').click()")}` : ''}
+    ${!IN_APP ? item('🔀', 'Подредба на секциите', 'нагоре / надолу', "closeModal();document.getElementById('layoutBtn').click()") : ''}
     <div class="set-sep">Опасна зона</div>
     ${item('🗑️', 'Нулирай всичко', 'изтрива данните на това устройство', "closeModal();document.getElementById('resetBtn').click()", 'danger')}
   </div>`);
@@ -3745,6 +3769,458 @@ window.searchTag = tag => {
   renderTransactions(loadState());
 };
 
+// ========== 👨‍👩‍👧 АКАУНТИ И СИНХРОНИЗАЦИЯ ==========
+// Данните са на Umbrel (SQLite). Всяко устройство пази копие и праща само промените (запис по запис).
+const SYNC_COLLS = ['wallets', 'pockets', 'assets', 'assetTxs', 'transactions', 'wishlist', 'history', 'recurring', 'contracts'];
+const USER_KEYS = ['monthlyExpense', 'autoExpense', 'btcPrice', 'contractIgnore', 'layoutOrder', 'layoutV', 'walletsOrdered', 'tagsV'];
+const SYNC_BASE = 'finance_sync_base';
+let syncTimer = null, syncing = false, syncAgain = false, lastSyncOk = 0, syncError = '';
+
+const saveAuth = () => { if (AUTH) localStorage.setItem('finance_auth', JSON.stringify(AUTH)); else localStorage.removeItem('finance_auth'); };
+const me = () => AUTH?.user?.id;
+const deviceName = () => {
+  const ua = navigator.userAgent;
+  const kind = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : 'Компютър';
+  return `${kind} · ${IN_APP ? 'приложение' : 'браузър'}`;
+};
+async function api(path, body) {
+  const opts = { method: body === undefined ? 'GET' : 'POST', headers: { 'Content-Type': 'application/json' } };
+  if (AUTH?.token) opts.headers.Authorization = `Bearer ${AUTH.token}`;
+  if (body !== undefined) opts.body = JSON.stringify(body);
+  const r = await srvFetch(path, opts);
+  let data = {};
+  try { data = await r.json(); } catch {}
+  if (r.status === 401 && AUTH?.token && !path.startsWith('/api/login')) { signedOut('Сесията е изтекла. Влез отново.'); }
+  if (!r.ok) throw new Error(data.error || `Грешка ${r.status}`);
+  return data;
+}
+
+const BASE_SEP = '\u241e';
+const parseVis = v => typeof v === 'string' && v.startsWith('[') ? JSON.parse(v) : (v || 'private');
+const baseKey = (o, vis) => stable(o) + BASE_SEP + stable(vis);
+// Стабилен JSON (еднакъв ред на ключовете), без служебните полета „_…“
+const clean = o => o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.entries(o).filter(([k]) => !k.startsWith('_'))) : o;
+function stable(v) {
+  if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).filter(k => v[k] !== undefined && !k.startsWith('_')).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}';
+  return JSON.stringify(v ?? null);
+}
+
+function toRecords(s) {
+  const r = {}, uidp = me();
+  SYNC_COLLS.forEach(c => (s[c] || []).forEach(o => {
+    const id = c === 'history' ? `${uidp}:${o.date}` : o.id;
+    if (id) r[`${c}/${id}`] = o;
+  }));
+  Object.entries(s.budgets || {}).forEach(([k, b]) => r[`budgets/${k}`] = { ...b, cat: k });
+  const u = {}; USER_KEYS.forEach(k => { if (s[k] !== undefined) u[k] = s[k]; });
+  u.walletOrder = s.wallets.map(w => w.id);
+  r[`settings/user:${uidp}`] = u;
+  r['settings/household'] = { catMeta: s.catMeta || {} };
+  return r;
+}
+function fromRecords(r) {
+  const s = defaultState(), uidp = me();
+  SYNC_COLLS.forEach(c => s[c] = []);
+  s.budgets = {};
+  let order = null;
+  for (const [k, o] of Object.entries(r)) {
+    const i = k.indexOf('/'), coll = k.slice(0, i), id = k.slice(i + 1);
+    if (SYNC_COLLS.includes(coll)) s[coll].push(o);
+    else if (coll === 'budgets') { const { cat, ...b } = o; s.budgets[cat || id] = b; }
+    else if (coll === 'settings' && id === 'household') s.catMeta = o.catMeta || {};
+    else if (coll === 'settings' && id === `user:${uidp}`) { USER_KEYS.forEach(key => { if (o[key] !== undefined) s[key] = o[key]; }); order = o.walletOrder; }
+  }
+  if (order) s.wallets.sort((a, b) => (order.indexOf(a.id) + 1 || 1e9) - (order.indexOf(b.id) + 1 || 1e9));
+  s.history.sort((a, b) => a.date.localeCompare(b.date));
+  s.transactions.sort((a, b) => a.date.localeCompare(b.date));
+  return s;
+}
+
+// Кой вижда записа: следва сметката (лична / обща / с избрани)
+function walletVis(s, wid) {
+  const w = s.wallets.find(x => x.id === wid);
+  if (!w) return 'private';
+  if (w.share === 'household') return 'household';
+  if (Array.isArray(w.share) && w.share.length) return w.share;
+  return 'private';
+}
+function visOf(s, coll, id, o) {
+  switch (coll) {
+    case 'wallets': return walletVis(s, o.id);
+    case 'pockets': case 'recurring': case 'contracts': return walletVis(s, o.walletId);
+    case 'transactions':
+      if (o.type === 'transfer') { const a = walletVis(s, o.fromWalletId); return a !== 'private' ? a : walletVis(s, o.toWalletId); }
+      return walletVis(s, o.walletId);
+    case 'budgets': return 'household';
+    case 'settings': return id === 'household' ? 'household' : 'private';
+    default: return 'private';
+  }
+}
+
+function scheduleSync(ms = 1500) {
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(syncNow, ms);
+}
+function setSyncDot(state) {
+  const d = document.getElementById('syncDot');
+  if (!d) return;
+  d.hidden = !AUTH;
+  d.className = 'sync-dot ' + state;
+  d.title = state === 'ok' ? 'Синхронизирано' : state === 'busy' ? 'Синхронизира…' : state === 'err' ? `Няма връзка: ${syncError}` : '';
+}
+async function syncNow() {
+  if (!AUTH?.token || !onServer || storageBroken) return;
+  if (syncing) { syncAgain = true; return; }
+  syncing = true; setSyncDot('busy');
+  try {
+    const base = JSON.parse(localStorage.getItem(SYNC_BASE) || '{}');
+    const s0 = loadState(), cur = toRecords(s0), sent = {};
+    // Видимостта също е част от записа: сметка стане обща → записите ѝ се пращат пак с новата видимост.
+    // За чужди записи видимостта я решава собственикът, затова сравняваме с неговата.
+    const visFor = (coll, id, o) => o._owner && o._owner !== me() ? parseVis(o._vis) : visOf(s0, coll, id, o);
+    const changes = [];
+    if (AUTH.role !== 'viewer') {
+      for (const [k, o] of Object.entries(cur)) {
+        const i = k.indexOf('/'), coll = k.slice(0, i), id = k.slice(i + 1);
+        const vis = visFor(coll, id, o);
+        const js = baseKey(o, vis);
+        if (base[k] === js) continue;
+        const ch = { coll, id, data: clean(o), vis };
+        if ((coll === 'wallets' || coll === 'pockets') && base[k]) {
+          const prev = JSON.parse(base[k].split(BASE_SEP)[0]);
+          ch.delta = Math.round(((o.balance || 0) - (prev.balance || 0)) * 100) / 100;
+        }
+        changes.push(ch); sent[k] = js;
+      }
+      for (const k of Object.keys(base)) if (!(k in cur)) {
+        const i = k.indexOf('/'); changes.push({ coll: k.slice(0, i), id: k.slice(i + 1), delete: true }); sent[k] = null;
+      }
+    }
+    const res = await api('/api/sync', { household: AUTH.household, since: AUTH.cursor || 0, changes });
+
+    // Сливане: промените, направени ДОКАТО е вървяла заявката, остават за следващия път
+    const now = toRecords(loadState());
+    const merged = { ...now }, newBase = { ...base };
+    for (const [k, js] of Object.entries(sent)) { if (js === null) delete newBase[k]; else newBase[k] = js; }
+    for (const r of res.records) {
+      const k = `${r.coll}/${r.id}`;
+      if (stable(now[k] ?? null) !== stable(cur[k] ?? null)) continue;
+      if (r.deleted) { delete merged[k]; delete newBase[k]; }
+      else { merged[k] = { ...r.data, _by: r.by, _owner: r.owner, _vis: r.vis }; newBase[k] = baseKey(r.data, parseVis(r.vis)); }
+    }
+    // Нов човек в домакинството → обнови списъка с членове
+    if (res.records.some(r => r.by && !memberOf(r.by))) refreshMembers();
+    if (res.records.length) {
+      saveState(fromRecords(merged), { noBackup: true, fromSync: true });
+    }
+    localStorage.setItem(SYNC_BASE, JSON.stringify(newBase));
+    AUTH.cursor = res.now; AUTH.role = res.role; saveAuth();
+    lastSyncOk = Date.now(); syncError = '';
+    document.body.classList.toggle('readonly', AUTH.role === 'viewer');
+    window.webkit?.messageHandlers?.finance?.postMessage({ type: 'readonly', value: AUTH.role === 'viewer' });
+    setSyncDot('ok');
+    if (res.records.length) render();
+  } catch (e) {
+    syncError = e.message || 'грешка'; setSyncDot('err');
+  } finally {
+    syncing = false;
+    if (syncAgain) { syncAgain = false; scheduleSync(300); }
+  }
+}
+setInterval(() => { if (AUTH && document.visibilityState === 'visible') syncNow(); }, 30_000);
+document.addEventListener('visibilitychange', () => { if (AUTH && document.visibilityState === 'visible') syncNow(); });
+
+// Членове на домакинството (за „кой е платил“ и споделяне)
+async function refreshMembers() {
+  if (!AUTH) return;
+  try {
+    const r = await api(`/api/members?household=${encodeURIComponent(AUTH.household)}`);
+    AUTH.members = r.members; AUTH.householdName = r.household.name;
+    AUTH.role = r.members.find(m => m.id === me())?.role || AUTH.role;
+    saveAuth(); render();
+  } catch {}
+}
+const memberOf = id => (AUTH?.members || []).find(m => m.id === id);
+const initials = n => (n || '?').trim().split(/\s+/).map(x => x[0]).join('').slice(0, 2).toUpperCase();
+function whoChip(t) {
+  if (!AUTH || (AUTH.members || []).length < 2 || !t._by) return '';
+  const m = memberOf(t._by);
+  return m ? `<span class="who" style="background:${m.color}" title="${esc(m.name)}">${esc(initials(m.name)[0])}</span>` : '';
+}
+
+// Изглед: 🏠 Домакинство (само общото) или 👤 Аз (всичко, което виждам)
+const VIEW_KEY = 'finance_view';
+function viewOf(s) {
+  if (!AUTH || localStorage.getItem(VIEW_KEY) !== 'household') return s;
+  const v = { ...s };
+  const shared = (coll, o) => visOf(s, coll, o.id, o) !== 'private';
+  ['wallets', 'pockets', 'transactions', 'recurring', 'contracts'].forEach(c => v[c] = (s[c] || []).filter(o => shared(c, o)));
+  v.assets = []; v.assetTxs = []; v.wishlist = [];
+  return v;
+}
+function renderViewSeg() {
+  const el = document.getElementById('viewSeg');
+  if (!el) return;
+  const s = loadState();
+  const hasShared = s.wallets.some(w => w.share && w.share !== 'private');
+  if (!AUTH || (AUTH.members || []).length < 2 || !hasShared) { el.innerHTML = ''; return; }
+  const v = localStorage.getItem(VIEW_KEY) === 'household' ? 'household' : 'me';
+  el.innerHTML = `<div class="seg view-seg">
+    <button class="${v === 'household' ? 'on' : ''}" onclick="setView('household')">🏠 ${esc(AUTH.householdName || 'Домакинство')}</button>
+    <button class="${v === 'me' ? 'on' : ''}" onclick="setView('me')">👤 Аз</button></div>`;
+}
+window.setView = v => { localStorage.setItem(VIEW_KEY, v); render(); };
+
+// Видимост в прозореца на сметката
+function shareField(w) {
+  if (!AUTH || (AUTH.members || []).length < 2) return '';
+  const owner = w?._owner && w._owner !== me() ? memberOf(w._owner) : null;
+  if (owner) return `<div class="field"><label>Видимост</label><div style="font-size:13px;color:var(--muted)">Собственик: ${esc(owner.name)} · ${w.share === 'household' ? '🏠 Обща' : '👥 Споделена с теб'}</div></div>`;
+  const sh = w?.share || 'private';
+  const others = AUTH.members.filter(m => m.id !== me());
+  return `<div class="field"><label>Видимост</label>
+    <select id="wShare" onchange="document.getElementById('wShareWho').style.display=this.value==='some'?'':'none'">
+      <option value="private" ${sh === 'private' ? 'selected' : ''}>👤 Лична — виждам само аз</option>
+      <option value="household" ${sh === 'household' ? 'selected' : ''}>🏠 Обща — цялото домакинство</option>
+      <option value="some" ${Array.isArray(sh) ? 'selected' : ''}>👥 Само с избрани</option>
+    </select>
+    <div id="wShareWho" style="display:${Array.isArray(sh) ? '' : 'none'};margin-top:8px">
+      ${others.map(m => `<label style="display:flex;gap:8px;font-size:14px;padding:4px 0"><input type="checkbox" value="${m.id}" ${Array.isArray(sh) && sh.includes(m.id) ? 'checked' : ''}> ${esc(m.name)}</label>`).join('')}
+    </div>
+    <div style="font-size:11px;color:var(--muted2);margin-top:6px">Записите от сметката (разходи, приходи, джобове, договори) се виждат от същите хора.</div></div>`;
+}
+function readShareField() {
+  const sel = document.getElementById('wShare');
+  if (!sel) return undefined;
+  if (sel.value === 'some') {
+    const ids = [...document.querySelectorAll('#wShareWho input:checked')].map(x => x.value);
+    return ids.length ? ids : 'private';
+  }
+  return sel.value;
+}
+
+// ----- вход / регистрация -----
+function signedIn(res, { push }) {
+  const prevLocal = localStorage.getItem(STORAGE_KEY);
+  AUTH = { token: res.token || AUTH?.token, user: res.user, households: res.households,
+    household: res.joined || res.households[0]?.id, role: null, cursor: 0, members: [] };
+  saveAuth();
+  if (push) {
+    localStorage.setItem(SYNC_BASE, '{}');       // всичко от устройството се качва
+  } else {
+    if (prevLocal) localStorage.setItem('finance_prelogin_backup', prevLocal);
+    localStorage.removeItem(STORAGE_KEY);         // данните идват от сървъра
+    localStorage.setItem(SYNC_BASE, '{}');
+  }
+  closeModal(); render();
+  refreshMembers().then(syncNow);
+  toast(`Здравей, ${res.user.name}!`, 'success');
+}
+function signedOut(msg) {
+  AUTH = null; saveAuth();
+  localStorage.removeItem(SYNC_BASE);
+  setSyncDot('');
+  document.body.classList.remove('readonly');
+  if (msg) toast(msg, 'error');
+  render();
+}
+const authField = (id, label, type = 'text', extra = '') => `<div class="field"><label>${label}</label><input type="${type}" id="${id}" ${extra}></div>`;
+const authErr = () => `<div id="authErr" style="color:var(--red);font-size:13px;min-height:18px;margin-bottom:6px"></div>`;
+const showAuthErr = e => { const el = document.getElementById('authErr'); if (el) el.textContent = e.message || String(e); };
+const hasLocalData = () => { const s = loadState(); return s.wallets.length + s.transactions.length + s.assets.length > 0; };
+
+window.openSetup = () => openModal('👨‍👩‍👧 Създай семеен акаунт', `
+  <div style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:12px">Ти ставаш админ. Данните от това устройство се качват на Umbrel като твои лични — после избираш кои сметки са общи.</div>
+  ${authField('suName', 'Твоето име', 'text', 'autocomplete="name"')}
+  ${authField('suEmail', 'Имейл', 'email', 'autocomplete="email"')}
+  ${authField('suPw', 'Парола (поне 8 знака)', 'password', 'autocomplete="new-password"')}
+  ${authField('suHh', 'Име на домакинството', 'text', 'placeholder="напр. Николови"')}
+  ${authErr()}
+  <div class="modal-actions"><button class="btn-primary" onclick="doSetup()">Създай</button></div>`);
+window.doSetup = async () => {
+  try {
+    const v = id => document.getElementById(id).value;
+    const res = await api('/api/setup', { name: v('suName'), email: v('suEmail'), password: v('suPw'), household: v('suHh'), device: deviceName() });
+    signedIn(res, { push: true });
+    setTimeout(() => toast('Отвори всяка сметка и избери „🏠 Обща“ за тези, които делите', 'success'), 2500);
+  } catch (e) { showAuthErr(e); }
+};
+window.openLogin = () => openModal('🔑 Вход', `
+  ${authField('liEmail', 'Имейл', 'email', 'autocomplete="email"')}
+  ${authField('liPw', 'Парола', 'password', 'autocomplete="current-password"')}
+  ${hasLocalData() ? `<div style="font-size:12px;color:var(--yellow);line-height:1.5;margin-bottom:8px">Данните на това устройство ще бъдат заменени с тези от сървъра (пази се резервно копие).</div>` : ''}
+  ${authErr()}
+  <div class="modal-actions"><button class="btn-primary" onclick="doLogin()">Влез</button></div>`);
+window.doLogin = async () => {
+  try {
+    const res = await api('/api/login', { email: document.getElementById('liEmail').value, password: document.getElementById('liPw').value, device: deviceName() });
+    signedIn(res, { push: false });
+  } catch (e) { showAuthErr(e); }
+};
+window.openJoin = async (code = '') => {
+  openModal('🎟️ Покана', `
+    ${authField('jnCode', 'Код от поканата', 'text', `value="${esc(code)}" autocapitalize="off" autocomplete="off"`)}
+    <div id="jnInfo" style="font-size:13px;color:var(--muted);margin-bottom:10px"></div>
+    ${AUTH ? '' : `${authField('jnName', 'Твоето име', 'text', 'autocomplete="name"')}
+    ${authField('jnEmail', 'Имейл', 'email', 'autocomplete="email"')}
+    ${authField('jnPw', 'Парола (поне 8 знака)', 'password', 'autocomplete="new-password"')}
+    ${hasLocalData() ? `<label style="display:flex;gap:8px;font-size:13px;margin-bottom:8px"><input type="checkbox" id="jnKeep"> Качи данните от това устройство като мои лични</label>` : ''}`}
+    ${authErr()}
+    <div class="modal-actions"><button class="btn-primary" onclick="doJoin()">Присъедини се</button></div>`);
+  const check = async () => {
+    const c = document.getElementById('jnCode').value.trim();
+    if (c.length < 6) return;
+    try {
+      const i = await api(`/api/invite?code=${encodeURIComponent(c)}`);
+      const el = document.getElementById('jnInfo');
+      if (el) el.innerHTML = `Домакинство <b>${esc(i.household)}</b> · роля: <b>${ROLE_NAMES[i.role]}</b>`;
+    } catch (e) { const el = document.getElementById('jnInfo'); if (el) el.textContent = e.message; }
+  };
+  document.getElementById('jnCode').addEventListener('change', check);
+  if (code) check();
+};
+window.doJoin = async () => {
+  try {
+    const v = id => document.getElementById(id)?.value || '';
+    const code = v('jnCode').trim().replace(/.*#join=/, '');
+    if (AUTH) {
+      const res = await api('/api/join', { code });
+      AUTH.households = res.households; AUTH.household = res.joined; AUTH.cursor = 0;
+      localStorage.removeItem(STORAGE_KEY); localStorage.setItem(SYNC_BASE, '{}'); saveAuth();
+      closeModal(); render(); refreshMembers().then(syncNow); toast('Присъедини се', 'success');
+      return;
+    }
+    const res = await api('/api/join', { code, name: v('jnName'), email: v('jnEmail'), password: v('jnPw'), device: deviceName() });
+    signedIn(res, { push: !!document.getElementById('jnKeep')?.checked });
+  } catch (e) { showAuthErr(e); }
+};
+window.doLogout = async () => {
+  const wipe = confirm('Изход. Да изтрия ли данните от това устройство?\n(Препоръчително, ако устройството не е само твое. На сървъра всичко остава.)');
+  try { await api('/api/logout', {}); } catch {}
+  signedOut();
+  if (wipe) { localStorage.removeItem(STORAGE_KEY); render(); }
+  closeModal(); toast('Излезе', 'success');
+};
+
+// ----- семейство, устройства -----
+const ROLE_NAMES = { admin: 'Админ', member: 'Член', viewer: 'Само преглед' };
+window.openFamily = async () => {
+  await refreshMembers();
+  const isAdmin = AUTH.role === 'admin';
+  const fmtSeen = t => t ? new Date(t).toLocaleString('bg-BG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
+  openModal(`👨‍👩‍👧 ${AUTH.householdName || 'Домакинство'}`, `
+    ${(AUTH.members || []).map(m => `<div class="acc-card">
+      <span class="av" style="background:${m.color}">${esc(initials(m.name))}</span>
+      <span class="n"><b>${esc(m.name)}${m.id === me() ? ' (ти)' : ''}</b>
+        <small>${ROLE_NAMES[m.role]}${m.expires ? ` · до ${new Date(m.expires).toLocaleDateString('bg-BG')}` : ''} · последно ${fmtSeen(m.last_seen)}</small></span>
+      ${isAdmin && m.id !== me() ? `<button class="btn-sm" onclick="openMember('${m.id}')">✎</button>` : ''}</div>`).join('')}
+    ${isAdmin ? `<div class="modal-actions" style="flex-wrap:wrap">
+      <button class="btn-primary" onclick="openInvite()">＋ Покани</button>
+      <button class="btn-sm" onclick="renameHousehold()">✎ Име на домакинството</button></div>` : ''}
+    <div style="font-size:11px;color:var(--muted2);margin-top:12px;line-height:1.5">Общите сметки и записите от тях се виждат от всички. Личните — само от собственика. Видимостта се избира в прозореца на всяка сметка.</div>`);
+};
+window.openInvite = () => openModal('＋ Покани', `
+  <div class="field"><label>Роля</label><select id="ivRole" onchange="document.getElementById('ivDaysF').style.display=this.value==='viewer'?'':'none'">
+    <option value="member">Член — вижда и редактира общото + своето</option>
+    <option value="viewer">Само преглед — вижда общото, без промени</option>
+    <option value="admin">Админ — като теб</option></select></div>
+  <div class="field" id="ivDaysF" style="display:none"><label>Достъп за (дни, празно = без край)</label><input type="number" id="ivDays" min="1" placeholder="напр. 90"></div>
+  <div id="ivOut"></div>
+  <div class="modal-actions"><button class="btn-primary" onclick="makeInvite()">Създай покана</button></div>`);
+window.makeInvite = async () => {
+  try {
+    const r = await api('/api/invite', { household: AUTH.household, role: document.getElementById('ivRole').value, accessDays: Number(document.getElementById('ivDays').value) || 0 });
+    const link = `${SERVER || location.origin}/#join=${r.code}`;
+    document.getElementById('ivOut').innerHTML = `
+      <div style="font-size:13px;color:var(--muted)">Код (валиден 7 дни, еднократен):</div>
+      <div class="code-box">${esc(r.code)}</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.5;word-break:break-all">Линк за браузъра: ${esc(link)}<br>
+      В приложението: ⚙️ → „Имам покана“ → кода.</div>
+      <button class="btn-sm" style="margin-top:8px" onclick="shareInvite('${esc(r.code)}','${esc(link)}')">📤 Сподели</button>`;
+  } catch (e) { toast(e.message, 'error'); }
+};
+window.shareInvite = (code, link) => {
+  const text = `Покана за „${AUTH.householdName || 'домакинството'}“ във Финанси.\nКод: ${code}\n${link}`;
+  if (navigator.share) navigator.share({ text }).catch(() => {});
+  else navigator.clipboard?.writeText(text).then(() => toast('Копирано', 'success'));
+};
+window.openMember = id => {
+  const m = memberOf(id); if (!m) return;
+  openModal(m.name, `
+    <div class="field"><label>Роля</label><select id="mbRole">${Object.entries(ROLE_NAMES).map(([k, l]) => `<option value="${k}" ${m.role === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <div class="field"><label>Достъп за още (дни, празно = без край)</label><input type="number" id="mbDays" min="1"></div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveMember('${id}')">Запази</button>
+      <button class="btn-danger" onclick="removeMember('${id}')">Махни</button></div>
+    <div style="font-size:11px;color:var(--muted2);margin-top:10px">При махане личните му записи в домакинството се изтриват. Общите остават.</div>`);
+};
+window.saveMember = async id => {
+  try { await api('/api/members/update', { household: AUTH.household, user: id, role: document.getElementById('mbRole').value, accessDays: Number(document.getElementById('mbDays').value) || 0 }); openFamily(); }
+  catch (e) { toast(e.message, 'error'); }
+};
+window.removeMember = async id => {
+  if (!confirm(`Да махна ли ${memberOf(id)?.name} от домакинството?`)) return;
+  try { await api('/api/members/remove', { household: AUTH.household, user: id }); openFamily(); }
+  catch (e) { toast(e.message, 'error'); }
+};
+window.renameHousehold = async () => {
+  const n = prompt('Име на домакинството:', AUTH.householdName || ''); if (!n) return;
+  try { await api('/api/household/rename', { household: AUTH.household, name: n }); await refreshMembers(); openFamily(); }
+  catch (e) { toast(e.message, 'error'); }
+};
+window.openDevices = async () => {
+  try {
+    const r = await api('/api/sessions');
+    openModal('📱 Устройства', r.sessions.map(x => `<div class="acc-card">
+      <span class="av" style="background:var(--surface)">${/iPhone|iPad/.test(x.device) ? '📱' : '💻'}</span>
+      <span class="n"><b>${esc(x.device)}${x.current ? ' (това)' : ''}</b><small>последно ${new Date(x.last_seen).toLocaleString('bg-BG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></span>
+      ${x.current ? '' : `<button class="btn-sm" style="color:var(--red)" onclick="revokeSession('${x.id}')">Изхвърли</button>`}</div>`).join('') +
+      `<div style="font-size:11px;color:var(--muted2);margin-top:10px">Ако загубиш телефон, изхвърли го оттук. Смяната на паролата изхвърля всички други устройства.</div>`);
+  } catch (e) { toast(e.message, 'error'); }
+};
+window.revokeSession = async id => { try { await api('/api/sessions/revoke', { id }); openDevices(); } catch (e) { toast(e.message, 'error'); } };
+window.openPassword = () => openModal('🔒 Смяна на парола', `
+  ${authField('pwOld', 'Сегашна парола', 'password', 'autocomplete="current-password"')}
+  ${authField('pwNew', 'Нова парола (поне 8 знака)', 'password', 'autocomplete="new-password"')}
+  ${authErr()}
+  <div class="modal-actions"><button class="btn-primary" onclick="doPassword()">Смени</button></div>`);
+window.doPassword = async () => {
+  try { await api('/api/password', { old: document.getElementById('pwOld').value, new: document.getElementById('pwNew').value }); closeModal(); toast('Паролата е сменена', 'success'); }
+  catch (e) { showAuthErr(e); }
+};
+window.switchHousehold = id => {
+  if (!AUTH || id === AUTH.household) return;
+  AUTH.household = id; AUTH.cursor = 0; AUTH.members = []; saveAuth();
+  localStorage.removeItem(STORAGE_KEY); localStorage.setItem(SYNC_BASE, '{}');
+  closeModal(); render(); refreshMembers().then(syncNow);
+};
+async function accountItems() {
+  if (!onServer) return '';
+  const item = (ic, title, sub, js) => `<button class="set-item" onclick="${js}"><span class="ic">${ic}</span><span>${title}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
+  if (AUTH) {
+    const ago = lastSyncOk ? Math.round((Date.now() - lastSyncOk) / 1000) : null;
+    return `<div class="set-sep">Акаунт</div>
+      ${item('👤', esc(AUTH.user.name), `${esc(AUTH.user.email)} · ${ROLE_NAMES[AUTH.role] || ''} · ${syncError ? '⚠️ ' + esc(syncError) : ago !== null ? `синхронизирано преди ${ago < 60 ? ago + ' сек' : Math.round(ago / 60) + ' мин'}` : 'синхронизира…'}`, 'syncNow();closeModal()')}
+      ${item('👨‍👩‍👧', 'Семейство', 'членове, покани, роли', 'openFamily()')}
+      ${(AUTH.households || []).length > 1 ? item('🏠', 'Домакинство', esc(AUTH.householdName || ''), 'openHouseholds()') : ''}
+      ${item('🎟️', 'Имам покана', 'за друго домакинство', 'openJoin()')}
+      ${item('📱', 'Устройства', 'къде си влязъл', 'openDevices()')}
+      ${item('🔒', 'Смяна на парола', '', 'openPassword()')}
+      ${item('🚪', 'Изход', '', 'doLogout()')}`;
+  }
+  let setup = true;
+  try { setup = (await api('/api/status')).setup; } catch {}
+  return `<div class="set-sep">Акаунт</div>
+    ${setup ? item('🔑', 'Вход', 'синхронизация между устройствата', 'openLogin()') : item('👨‍👩‍👧', 'Създай семеен акаунт', 'ти ставаш админ', 'openSetup()')}
+    ${setup ? item('🎟️', 'Имам покана', 'присъедини се към домакинство', 'openJoin()') : ''}`;
+}
+window.openHouseholds = () => openModal('🏠 Домакинства', (AUTH.households || []).map(x =>
+  `<button class="set-item" onclick="switchHousehold('${x.id}')"><span class="ic">${x.id === AUTH.household ? '✅' : '🏠'}</span><span>${esc(x.name)}<small>${ROLE_NAMES[x.role]}</small></span></button>`).join(''));
+
+// Линк за покана: …/#join=КОД
+if (/^#join=/.test(location.hash)) setTimeout(() => openJoin(decodeURIComponent(location.hash.slice(6))), 400);
+
 // ========== ТЕМА: панел ==========
 const APP_ICONS = [
   { id: '', name: 'Виолет', color: '#8b5cf6' },
@@ -3840,6 +4316,7 @@ migrateTags();
 render();
 checkTaxFreed();
 checkServer();
+if (AUTH) { document.body.classList.toggle('readonly', AUTH.role === 'viewer'); refreshMembers(); syncNow(); }
 if (loadState().wallets.length && Date.now() - Number(localStorage.getItem('finance_last_export') || 0) > 14 * 864e5)
   document.getElementById('backupNote').hidden = false;
 </script>

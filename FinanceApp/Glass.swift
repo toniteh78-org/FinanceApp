@@ -65,6 +65,7 @@ struct BottomBar: View {
             .padding(5)
             .glassCapsule()
 
+            if !model.readonly {
             Menu {
                 Button { model.quickAdd("expense") } label: { Label("Разход", systemImage: "minus.circle") }
                 Button { model.quickAdd("income") } label: { Label("Приход", systemImage: "plus.circle") }
@@ -78,6 +79,7 @@ struct BottomBar: View {
                     .glassCircle(tint: model.accent)
             }
             .accessibilityLabel("Нов запис")
+            }
         }
     }
 
