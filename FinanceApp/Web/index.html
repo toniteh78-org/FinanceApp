@@ -783,21 +783,35 @@ function saveState(s, opts = {}) {
 // В iOS приложението: адресът от „🔗 Сървър“ (по подразбиране umbrel.local:8088),
 // а заявките минават през приложението (без CORS).
 const IN_APP = !!(window.FINANCE_APP && window.webkit?.messageHandlers?.net);
+// Два адреса: вкъщи (umbrel.local) и отвън (Tailscale). Ползва се този, който отговаря.
+const normUrl = v => (v || '').trim().replace(/\/+$/, '');
+const HOME_SRV = () => { const v = normUrl(localStorage.getItem('finance_server') ?? 'http://umbrel.local:8088'); return v && v !== 'none' ? v : null; };
+const REMOTE_SRV = () => normUrl(localStorage.getItem('finance_server_remote')) || null;
 function serverBase() {
   if (!IN_APP) return location.protocol.startsWith('http') ? '' : null;
-  const v = (localStorage.getItem('finance_server') ?? 'http://umbrel.local:8088').trim().replace(/\/+$/, '');
-  return v && v !== 'none' ? v : null;
+  const home = HOME_SRV(), remote = REMOTE_SRV(), last = localStorage.getItem('finance_server_active');
+  if (!home && !remote) return null;
+  return last && [home, remote].includes(last) ? last : home || remote;
 }
-const SERVER = serverBase();
+let SERVER = serverBase();
 // Акаунт (ако е влязъл): { token, user, household, households, members, role, cursor }
 let AUTH = null;
 try { AUTH = JSON.parse(localStorage.getItem('finance_auth') || 'null'); } catch {}
 const onServer = SERVER !== null;
 async function srvFetch(path, opts = {}) {
   if (!IN_APP) return fetch(SERVER + path, opts);
-  const r = await window.webkit.messageHandlers.net.postMessage({
-    url: SERVER + path, method: opts.method || 'GET', headers: opts.headers || {}, body: opts.body ?? null
-  });
+  const call = (base, ms) => Promise.race([
+    window.webkit.messageHandlers.net.postMessage({ url: base + path, method: opts.method || 'GET', headers: opts.headers || {}, body: opts.body ?? null }),
+    new Promise((_, rej) => setTimeout(() => rej(new Error('няма отговор')), ms))]);
+  let r;
+  try { r = await call(SERVER, 6000); }
+  catch (e) {
+    // Не отговаря → пробвай другия адрес (вкъщи ↔ Tailscale)
+    const other = [HOME_SRV(), REMOTE_SRV()].find(x => x && x !== SERVER);
+    if (!other) throw e;
+    r = await call(other, 8000);
+    SERVER = other; localStorage.setItem('finance_server_active', other);
+  }
   return {
     ok: r.status >= 200 && r.status < 300, status: r.status,
     headers: { get: k => r.headers[k.toLowerCase()] ?? null },
@@ -805,10 +819,20 @@ async function srvFetch(path, opts = {}) {
   };
 }
 window.setServer = () => {
-  const cur = localStorage.getItem('finance_server') ?? 'http://umbrel.local:8088';
-  const v = prompt('Адрес на сървъра (Umbrel).\nНапр. http://umbrel.local:8088 или Tailscale адрес.\nПразно = без сървър.', cur === 'none' ? '' : cur);
-  if (v === null) return;
-  localStorage.setItem('finance_server', v.trim() || 'none');
+  const home = localStorage.getItem('finance_server') ?? 'http://umbrel.local:8088';
+  openModal('🔗 Сървър (Umbrel)', `
+    <div class="field"><label>🏠 Вкъщи (Wi-Fi)</label><input type="url" id="srvHome" value="${esc(home === 'none' ? '' : home)}" placeholder="http://umbrel.local:8088" autocapitalize="off"></div>
+    <div class="field"><label>🌍 Отвън (Tailscale)</label><input type="url" id="srvRemote" value="${esc(REMOTE_SRV() || '')}" placeholder="http://100.x.y.z:8088" autocapitalize="off">
+      <div style="font-size:11px;color:var(--muted2);margin-top:4px;line-height:1.5">Адресът на Umbrel в приложението Tailscale (100.…) + <b>:8088</b>. Ако единият не отговаря, приложението само минава на другия.</div></div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Сега се ползва: <b>${esc(SERVER || 'няма')}</b></div>
+    <div class="modal-actions"><button class="btn-primary" onclick="saveServer()">Запази</button></div>`);
+};
+window.saveServer = () => {
+  const fix = v => { v = normUrl(v); return v && !/^https?:\/\//i.test(v) ? 'http://' + v : v; };
+  const home = fix(document.getElementById('srvHome').value), remote = fix(document.getElementById('srvRemote').value);
+  localStorage.setItem('finance_server', home || 'none');
+  if (remote) localStorage.setItem('finance_server_remote', remote); else localStorage.removeItem('finance_server_remote');
+  localStorage.removeItem('finance_server_active');
   location.reload();
 };
 
@@ -3722,7 +3746,7 @@ window.openSettings = async () => {
     ${item('⬆️', 'Импорт', 'бекъп (.json) или Excel (.xlsx)', "closeModal();document.getElementById('importFile').click()")}
     ${item('⬇️', 'Експорт', 'бекъп на всичко (.json)', "closeModal();document.getElementById('exportBtn').click()")}
     ${onServer && !AUTH ? item('☁️', 'Зареди от сървъра', 'последния бекъп на Umbrel', 'closeModal();restoreFromServer()') : ''}
-    ${IN_APP ? item('🔗', 'Сървър', esc(SERVER || 'няма'), 'closeModal();setServer()') : ''}
+    ${IN_APP ? item('🔗', 'Сървър', esc(SERVER || 'няма') + (REMOTE_SRV() ? ' · + Tailscale' : ''), 'closeModal();setServer()') : ''}
     ${!IN_APP ? item('🔀', 'Подредба на секциите', 'нагоре / надолу', "closeModal();document.getElementById('layoutBtn').click()") : ''}
     <div class="set-sep">Опасна зона</div>
     ${item('🗑️', 'Нулирай всичко', 'изтрива данните на това устройство', "closeModal();document.getElementById('resetBtn').click()", 'danger')}
@@ -4719,7 +4743,13 @@ async function accountItems() {
   let setup = SETUP_KNOWN ?? true;
   if (SETUP_KNOWN === null) {
     try { setup = SETUP_KNOWN = (await Promise.race([api('/api/status'), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4000))])).setup; }
-    catch { return `<div class="set-sep">Акаунт</div><div style="font-size:12px;color:var(--muted);padding:6px 4px">⚠️ Сървърът не отговаря. Провери връзката (Tailscale / домашна мрежа) или ⚙️ → Сървър.</div>`; }
+    catch (e) {
+      const old = /404/.test(e.message);
+      return `<div class="set-sep">Акаунт</div><div style="font-size:12px;color:var(--muted);padding:6px 4px;line-height:1.5">
+        ${old ? '⚠️ Сървърът на Umbrel е стара версия. Качи новия index.html + install.sh и пусни <b>bash install.sh</b>.'
+          : `⚠️ Няма връзка с <b>${esc(SERVER || '')}</b> (${esc(e.message)}).<br>Вкъщи: същата Wi-Fi мрежа. Отвън: включи Tailscale и въведи адреса му в 🔗 Сървър.`}</div>
+        <button class="set-item" onclick="openSettings()"><span class="ic">🔄</span><span>Опитай пак</span></button>`;
+    }
   }
   return `<div class="set-sep">Акаунт</div>
     ${setup ? item('🔑', 'Вход', 'синхронизация между устройствата', 'openLogin()') : item('👨‍👩‍👧', 'Създай семеен акаунт', 'ти ставаш админ', 'openSetup()')}
