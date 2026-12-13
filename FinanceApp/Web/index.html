@@ -299,6 +299,7 @@ body.edit-layout header .actions > #layoutBtn{display:flex!important}
 
 /* Начало: карти „Накратко“ */
 .sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sum-grid .sum-card:last-child:nth-child(odd){grid-column:span 2}
 .sum-card{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:13px;cursor:pointer;min-width:0}
 html[data-glass="on"] .sum-card{background:rgba(var(--surface2-rgb),.5);border-color:var(--glass-border)}
 .sum-card .l{font-size:11px;color:var(--muted);font-weight:600}
@@ -978,7 +979,8 @@ function render() {
   document.getElementById('heroCash').textContent = fmtEur(totalCash);
   document.getElementById('heroInvest').textContent = fmtEur(p.totalAssetValue);
 
-  const mExp = getMonthlyExpense(s);
+  const sv = shareView(s);   // само твоят дял, без уреждания
+  const mExp = getMonthlyExpense(sv);
   document.getElementById('currentExpenseLbl').textContent = `${fmtEur(mExp)}/мес${s.autoExpense ? ' (авто)' : ''}`;
   
   const totalMonths = mExp > 0 ? (netWorth / mExp) : 0;
@@ -1003,10 +1005,11 @@ function render() {
   });
   renderWallets(s, totalCash);
   renderPockets(s);
-  renderStatistics(s);
+  renderStatistics(sv);
   renderStats(s);
-  document.getElementById('tagList').innerHTML = allTags(s).map(t => `<option value="${esc(t)}">`).join('');
-  renderBudgets(s);
+  const hiddenTags = new Set(s.hiddenTags || []);
+  document.getElementById('tagList').innerHTML = allTags(s).filter(t => !hiddenTags.has(t)).map(t => `<option value="${esc(t)}">`).join('');
+  renderBudgets(sv);
   renderAssets(s, p.details, p.totalAssetValue, mExp);
   renderTax(s);
   syncTaxNotifications(s);
@@ -1014,7 +1017,7 @@ function render() {
   renderAllocationChart(s, p.details, p.totalAssetValue);
   renderRecurring(s);
   renderContracts(s);
-  renderSummary(s);
+  renderSummary(sv);
   renderViewSeg();
   if (AUTH) setSyncDot(syncError ? 'err' : lastSyncOk ? 'ok' : 'busy');
   renderTransactions(s);
@@ -1581,6 +1584,7 @@ function renderTransactions(s) {
         <div class="tx-info">
           <div class="tx-desc">${storeIcon((tx.tags || []).join(' ') + ' ' + tx.name)}${title}${whoChip(tx)} <span style="font-size:11px;color:var(--muted)">${isTrf ? icon : catInfo(s, tx.type, tx.category).icon}</span>${tx.name ? (tx.tags || []).map(t => `<span class="tag" onclick="event.stopPropagation();searchTag(decodeURIComponent('${encodeURIComponent(t)}'))">${esc(t)}</span>`).join('') : ''}</div>
           <div class="tx-date">${walletStr || esc(tx.date)}</div>
+          ${splitBadge(s, tx)}
         </div>
         <div class="tx-right">
           <div class="tx-amount" style="color:${color}">
@@ -1608,8 +1612,8 @@ function renderTransactions(s) {
   })() : '';
   el.innerHTML = summary + keys.slice(0, txDaysShown).map((d, i) => {
     const list = days[d];
-    const out = list.filter(t => t.type === 'expense').reduce((a, t) => a + t.amount, 0);
-    const inc = list.filter(t => t.type === 'income').reduce((a, t) => a + t.amount, 0);
+    const out = list.filter(t => t.type === 'expense' && !isSettle(t)).reduce((a, t) => a + t.amount, 0);
+    const inc = list.filter(t => t.type === 'income' && !isSettle(t)).reduce((a, t) => a + t.amount, 0);
     return `
       <details class="grp soft" data-k="s:d:${d}" ${found ? 'open' : openAttr('s:d:' + d, i < 3)}>
         <summary><span><span class="chev">▶</span>${dayLabel(d)}<span class="cnt">${list.length}</span></span>
@@ -2164,10 +2168,7 @@ window.openTxModal = (editId = null) => {
     walletOptions += '</optgroup>';
   }
 
-  const getCatOptions = (type) => {
-    const cats = type === 'income' ? INCOME_CATEGORIES : CATEGORIES;
-    return Object.entries(cats).map(([k,v]) => `<option value="${k}" ${tx?.category === k ? 'selected' : ''}>${v.icon} ${v.label}</option>`).join('');
-  };
+  const getCatOptions = type => catOptions(s, type, tx?.type === type ? tx.category : undefined);
 
   const initialType = tx ? tx.type : 'expense';
 
@@ -2203,6 +2204,8 @@ window.openTxModal = (editId = null) => {
       <label>Сума (€)</label>
       <input type="number" step="0.01" id="txAmount" value="${tx ? tx.amount : ''}" placeholder="0.00">
     </div>
+    <div id="txSplitWrap" style="${initialType === 'expense' ? '' : 'display:none'}">${tx && isSettle(tx) ? '' : splitField(s, tx)}</div>
+    <input type="hidden" id="txModalEdit" value="${esc(editId || '')}">
     ${tx ? '' : '<label style="display:flex;gap:8px;font-size:13px;"><input type="checkbox" id="txRepeat"> Повтаряй всеки месец</label>'}
     <div class="modal-actions">
       <button class="btn-primary" onclick="saveTx('${editId || ''}')">Запази</button>
@@ -2214,10 +2217,29 @@ window.openTxModal = (editId = null) => {
     document.getElementById('txWalletPocket').value = val;
   }
   
+  const catSel = document.getElementById('txCategory');
+  watchNewCat(catSel, () => document.getElementById('txType').value);
   document.getElementById('txType').addEventListener('change', (e) => {
-    document.getElementById('txCategory').innerHTML = getCatOptions(e.target.value);
+    catSel.innerHTML = getCatOptions(e.target.value);
+    document.getElementById('txSplitWrap').style.display = e.target.value === 'expense' ? '' : 'none';
+    suggestSplit();
   });
+  // Делене: от записа, или по правило за новите
+  const spSel = document.getElementById('txSplit');
+  if (spSel) {
+    spSel.addEventListener('change', () => { spSel.dataset.touched = '1'; spSel.dataset.why = ''; splitUi(); });
+    if (tx) setSplitUi(splitOf(tx), tx.amount); else suggestSplit();
+    catSel.addEventListener('change', suggestSplit);
+    document.getElementById('txTags').addEventListener('change', suggestSplit);
+    document.getElementById('txAmount').addEventListener('input', () => { if (spSel.value && spSel.value !== 'custom') setSplitUi(readSplitFromMode(), parseFloat(document.getElementById('txAmount').value) || 0, spSel.dataset.why); else splitUi(); if (!spSel.dataset.touched && !tx) suggestSplit(); });
+  }
 };
+// При смяна на сумата половинката/цялото се смятат наново
+function readSplitFromMode() {
+  const sel = document.getElementById('txSplit'), amount = parseFloat(document.getElementById('txAmount').value) || 0;
+  const [mode, id] = (sel?.value || '').split(':');
+  return mode === 'half' ? { [id]: r2(amount / 2) } : mode === 'all' ? { [id]: amount } : null;
+}
 
 window.saveTx = (editId) => {
   const s = loadState();
@@ -2227,6 +2249,11 @@ window.saveTx = (editId) => {
   
   if (!amount || amount <= 0) return toast('Въведи валидна сума', 'error');
   if (!targetVal) return toast('Избери сметка', 'error');
+  if (document.getElementById('txCategory').value === '__new') return toast('Избери категория', 'error');
+  const hasSplitUi = !!document.getElementById('txSplit');
+  const split = hasSplitUi && type === 'expense' ? readSplit(amount) : null;
+  if (split && Object.values(split).reduce((a, v) => a + v, 0) > amount + 0.004) return toast('Деловете са повече от сумата', 'error');
+  if (hasSplitUi && split && !editId) rememberSplitRule(s, split, amount);
 
   const [targetType, targetId] = targetVal.split('_');
   if (targetType === 'p' && type === 'expense') {
@@ -2253,6 +2280,7 @@ window.saveTx = (editId) => {
     tags: parseTags(document.getElementById('txTags').value),
     amount
   };
+  if (hasSplitUi || type !== 'expense') data.split = split || undefined;
 
   if (editId) {
     const oldTx = s.transactions.find(x => x.id === editId);
@@ -2276,7 +2304,7 @@ window.saveTx = (editId) => {
     }
 
     const idx = s.transactions.findIndex(x => x.id === editId);
-    if(idx > -1) s.transactions[idx] = { ...s.transactions[idx], ...data };
+    if(idx > -1) { s.transactions[idx] = { ...s.transactions[idx], ...data }; if (!s.transactions[idx].split) delete s.transactions[idx].split; }
   } else {
     if (type === 'income') {
       const w = s.wallets.find(w => w.id === walletId); if(w) w.balance += amount;
@@ -2286,6 +2314,7 @@ window.saveTx = (editId) => {
         const p = s.pockets.find(p => p.id === pocketId); if(p) p.balance -= amount;
       }
     }
+    if (!data.split) delete data.split;
     s.transactions.push({ id: uid(), ...data });
     if (document.getElementById('txRepeat')?.checked) {
       const day = Number(data.date.slice(8, 10));
@@ -2985,7 +3014,9 @@ function runRecurring() {
     const w = s.wallets.find(x => x.id === r.walletId);
     while (w && r.next <= todayStr()) {
       w.balance += r.type === 'income' ? r.amount : -r.amount;
-      s.transactions.push({ id: uid(), type: r.type, date: r.next, walletId: r.walletId, pocketId: null, category: r.category, name: r.name, amount: r.amount });
+      const ct = r.contractId && (s.contracts || []).find(c => c.id === r.contractId);
+      const sp = r.type === 'expense' && ct?.split && AUTH ? pctToSplit(ct.split, r.amount) : null;
+      s.transactions.push({ id: uid(), type: r.type, date: r.next, walletId: r.walletId, pocketId: null, category: r.category, name: r.name, amount: r.amount, ...(sp ? { split: sp } : {}) });
       for (let k = 0; k < (r.period === 'yearly' ? 12 : r.period === 'quarterly' ? 3 : 1); k++) r.next = addMonth(r.next, r.day);
       added++;
     }
@@ -3039,7 +3070,7 @@ function hasOwnLook(s, type, key) {
 function catInfo(s, type, key) {
   const base = (type === 'income' ? INCOME_CATEGORIES : CATEGORIES)[key];
   const meta = s.catMeta?.[`${type}:${key}`] || {};
-  const label = base?.label || key || 'Други';
+  const label = meta.owner && AUTH && meta.owner !== me() ? `Други на ${memberName(meta.owner, s)}` : base?.label || key || 'Други';
   let { icon, color } = meta;
   if (!icon || !color) {
     const hit = CAT_DEFAULTS.find(([re]) => re.test(label));
@@ -3148,9 +3179,11 @@ function stLabel([s0, e0]) {
 }
 const sumAmt = list => list.reduce((a, t) => a + t.amount, 0);
 
-function renderStats(s) {
+function renderStats(s0) {
   const el = document.getElementById('statsBox');
   if (!el) return;
+  const splits = AUTH && hasSplits(s0);
+  const s = shareView(s0, splits ? (ST.share || 'mine') : 'all');
   const today = todayStr();
   const range = stRange(), prevRange = stRange(stShifted(-1));
   const [from, to] = range.map(localDate), [pf, pt] = prevRange.map(localDate);
@@ -3162,10 +3195,12 @@ function renderStats(s) {
   const total = sumAmt(list), prevTotal = sumAmt(prev);
 
   const byCat = {}, prevByCat = {};
-  list.forEach(t => (byCat[t.category] ||= []).push(t));
-  prev.forEach(t => prevByCat[t.category] = (prevByCat[t.category] || 0) + t.amount);
+  // Личните категории на другите се събират в „Други на …“
+  const gk = t => othersPersonalCat(s, ST.type, t.category) ? `~${catOwner(s, ST.type, t.category)}` : t.category;
+  list.forEach(t => (byCat[gk(t)] ||= []).push(t));
+  prev.forEach(t => prevByCat[gk(t)] = (prevByCat[gk(t)] || 0) + t.amount);
   const rows = Object.entries(byCat)
-    .map(([key, txs]) => ({ key, txs, total: sumAmt(txs), info: catInfo(s, ST.type, key) }))
+    .map(([key, txs]) => ({ key, txs, total: sumAmt(txs), info: key.startsWith('~') ? { label: `Други на ${memberName(key.slice(1), s)}`, icon: '👤', color: memberColor(key.slice(1)) } : catInfo(s, ST.type, key) }))
     .sort((a, b) => b.total - a.total);
 
   const endAvg = to < today ? to : today;
@@ -3182,7 +3217,7 @@ function renderStats(s) {
   const months = [];
   for (let i = 11; i >= 0; i--) months.push(localDate(new Date(range[1].getFullYear(), range[1].getMonth() - i, 1)).slice(0, 7));
   const spark = key => {
-    const vals = months.map(m => sumAmt(s.transactions.filter(t => t.type === ST.type && t.category === key && t.date.startsWith(m))));
+    const vals = months.map(m => sumAmt(s.transactions.filter(t => t.type === ST.type && gk(t) === key && t.date.startsWith(m))));
     const max = Math.max(...vals, 1);
     const pts = vals.map((v, i) => `${(i / 11 * 100).toFixed(1)},${(34 - v / max * 30).toFixed(1)}`).join(' ');
     return `<svg class="st-spark" viewBox="0 0 100 36" preserveAspectRatio="none" aria-label="12 месеца">
@@ -3213,8 +3248,9 @@ function renderStats(s) {
   el.innerHTML = `
     <div class="seg">${[['expense', 'РАЗХОДИ'], ['income', 'ПРИХОДИ']].map(([k, l]) =>
       `<button class="${ST.type === k ? 'on' : ''}" data-st-type="${k}">${l}</button>`).join('')}</div>
-    ${isExp && (s.contracts || []).length ? `<div style="display:flex;justify-content:center;margin:-4px 0 8px">
-      <button class="chip ${ST.noFixed ? 'on' : ''}" data-st-nofixed="1">📑 ${ST.noFixed ? 'Без фиксираните ✓' : 'Без фиксираните'}</button></div>` : ''}
+    ${(isExp && (s.contracts || []).length) || splits ? `<div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:-4px 0 8px">
+      ${isExp && (s.contracts || []).length ? `<button class="chip ${ST.noFixed ? 'on' : ''}" data-st-nofixed="1">📑 ${ST.noFixed ? 'Без фиксираните ✓' : 'Без фиксираните'}</button>` : ''}
+      ${splits ? `<button class="chip ${(ST.share || 'mine') === 'mine' ? 'on' : ''}" data-st-share="1">➗ ${(ST.share || 'mine') === 'mine' ? 'Моят дял' : 'Цялата сума'}</button>` : ''}</div>` : ''}
     <div class="filters" style="justify-content:center">${[['week', 'Седмица'], ['month', 'Месец'], ['year', 'Година'], ['custom', 'Период']].map(([k, l]) =>
       `<button class="filter-btn ${ST.period === k ? 'active' : ''}" data-st-period="${k}">${l}</button>`).join('')}</div>
     ${ST.period === 'custom' ? `<div class="field-row">
@@ -3247,7 +3283,7 @@ function renderStats(s) {
             <div class="st-meta" style="margin-top:0"><span>Последните 12 месеца</span><span>Ø ${fmtEur2(r.total / days)} на ден</span></div>
             ${budgetLine(r.key)}
             <div style="margin-top:6px">${tagRows(r.key, r.txs)}</div>
-            <div class="st-meta"><button class="btn-sm" data-st-edit="${esc(r.key)}">✎ Иконка и цвят</button></div>
+            ${r.key.startsWith('~') ? '' : `<div class="st-meta"><button class="btn-sm" data-st-edit="${esc(r.key)}">✎ Иконка и цвят</button></div>`}
           </div>
         </details>`;
       }).join('') : `<div class="st-empty">Няма ${isExp ? 'разходи' : 'приходи'} за този период.</div>`}
@@ -3255,10 +3291,11 @@ function renderStats(s) {
 }
 
 document.getElementById('statsBox').addEventListener('click', e => {
-  const b = e.target.closest('[data-st-type],[data-st-period],[data-st-shift],[data-st-tag],[data-st-edit],[data-st-nofixed]');
+  const b = e.target.closest('[data-st-type],[data-st-period],[data-st-shift],[data-st-tag],[data-st-edit],[data-st-nofixed],[data-st-share]');
   if (!b || b.disabled) return;
   const d = b.dataset;
-  if (d.stNofixed) ST.noFixed = !ST.noFixed;
+  if (d.stShare) ST.share = (ST.share || 'mine') === 'mine' ? 'all' : 'mine';
+  else if (d.stNofixed) ST.noFixed = !ST.noFixed;
   else if (d.stType) ST.type = d.stType;
   else if (d.stPeriod) { ST.period = d.stPeriod; ST.anchor = new Date(); if (d.stPeriod === 'custom' && !ST.from) { ST.from = localDate(new Date(new Date().getFullYear(), new Date().getMonth(), 1)); ST.to = todayStr(); } }
   else if (d.stShift) Object.assign(ST, stShifted(Number(d.stShift)));
@@ -3274,13 +3311,14 @@ document.getElementById('statsBox').addEventListener('change', e => {
 });
 
 window.openStatTx = (cat, tag) => {
-  const s = loadState();
+  const s0 = loadState(), s = shareView(s0, AUTH && hasSplits(s0) ? (ST.share || 'mine') : 'all');
   const [from, to] = stRange().map(localDate);
+  const inCat = t => cat.startsWith('~') ? catOwner(s, ST.type, t.category) === cat.slice(1) && othersPersonalCat(s, ST.type, t.category) : t.category === cat;
   const list = s.transactions
-    .filter(t => t.type === ST.type && t.category === cat && t.date >= from && t.date <= to)
+    .filter(t => t.type === ST.type && inCat(t) && t.date >= from && t.date <= to)
     .filter(t => tag ? (t.tags || []).includes(tag) : !(t.tags || []).length)
     .sort((a, b) => b.date.localeCompare(a.date));
-  const c = catInfo(s, ST.type, cat);
+  const c = cat.startsWith('~') ? { icon: '👤', label: `Други на ${memberName(cat.slice(1), s)}` } : catInfo(s, ST.type, cat);
   openModal(`${c.icon} ${c.label}${tag ? ' · ' + tag : ' · без етикети'}`, `
     <div style="text-align:center;margin-bottom:12px"><div style="font-size:12px;color:var(--muted)">${stLabel(stRange())} · ${list.length} ${list.length === 1 ? 'запис' : 'записа'}</div>
       <div style="font-size:26px;font-weight:800">${fmtEur2(sumAmt(list))}</div></div>
@@ -3425,7 +3463,7 @@ const contractKey = (category, amount) => `${category}|${Math.round(amount)}`;
 function detectContracts(s) {
   const since = localDate(new Date(new Date().getFullYear(), new Date().getMonth() - 13, 1));
   const byCat = {};
-  s.transactions.filter(t => t.type === 'expense' && t.date >= since).forEach(t => (byCat[t.category] ||= []).push(t));
+  s.transactions.filter(t => t.type === 'expense' && t.date >= since && !isSettle(t)).forEach(t => (byCat[t.category] ||= []).push(t));
   const out = [];
   for (const [cat, txs] of Object.entries(byCat)) {
     const perMonth = Object.values(txs.reduce((m, t) => (m[t.date.slice(0, 7)] = (m[t.date.slice(0, 7)] || 0) + 1, m), {}));
@@ -3487,6 +3525,7 @@ function renderContracts(s) {
     && !list.some(c => c.category === d.category && Math.abs(c.amount - d.amount) / c.amount <= 0.07));
   const loose = (s.recurring || []).filter(r => !r.contractId);
   const monthly = list.reduce((a, c) => a + monthlyOf(c), 0);
+  const mineMonthly = list.reduce((a, c) => a + monthlyOf(c) * (inFamily() ? myPctOf(c) : 1), 0);
 
   const row = c => {
     const info = catInfo(s, 'expense', c.category), due = nextDue(c), last = lastPaid(s, c);
@@ -3496,12 +3535,12 @@ function renderContracts(s) {
     return `<div class="ct-row" onclick="openContractModal('${c.id}')">
       <span class="st-ico" style="background:${info.color}">${info.icon}</span>
       <span class="n"><b>${esc(c.name)}${c.recurringId ? '<span class="badge auto">🔁 авто</span>' : ''}${change}</b>
-        <small>${esc(info.label)} · ${periodText(c)}, на ${c.day}-о${w ? ' · ' + esc(w.name) : ''}</small></span>
+        <small>${esc(info.label)} · ${periodText(c)}, на ${c.day}-о${w ? ' · ' + esc(w.name) : ''}</small>${contractShareLine(s, c, last)}</span>
       <span class="r"><b>${fmtEur2(c.amount)}</b><small>${dueText(due)}</small></span></div>`;
   };
   el.innerHTML = `
     ${list.length ? `<div class="ct-total"><div><div style="font-size:12px;color:var(--muted)">Фиксирани разходи</div><b>${fmtEur2(monthly)} <span style="font-size:14px;color:var(--muted);font-weight:600">/мес</span></b></div>
-      <div style="font-size:13px;color:var(--muted);text-align:right">${fmtEur(monthly * 12)} /год<br>${list.length} ${list.length === 1 ? 'договор' : 'договора'}</div></div>` : ''}
+      <div style="font-size:13px;color:var(--muted);text-align:right">${Math.abs(mineMonthly - monthly) > 0.004 ? `твоят дял <b style="color:var(--text)">${fmtEur2(mineMonthly)}</b>` : `${fmtEur(monthly * 12)} /год`}<br>${list.length} ${list.length === 1 ? 'договор' : 'договора'}</div></div>` : ''}
     ${[...list].sort((a, b) => nextDue(a) - nextDue(b)).map(row).join('')}
     ${loose.map(r => `<div class="ct-row" onclick="contractFromRecurring('${r.id}')">
       <span class="st-ico" style="background:${catInfo(s, r.type, r.category).color}">${catInfo(s, r.type, r.category).icon}</span>
@@ -3549,7 +3588,7 @@ window.contractFromRecurring = id => {
 
 window.openContractModal = (id = null) => {
   const s = loadState(), c = id ? s.contracts.find(x => x.id === id) : null;
-  const cats = Object.entries(CATEGORIES).map(([k, v]) => `<option value="${esc(k)}" ${c?.category === k ? 'selected' : ''}>${catInfo(s, 'expense', k).icon} ${esc(v.label)}</option>`).join('');
+  const cats = catOptions(s, 'expense', c?.category);
   const history = c ? s.transactions.filter(t => matchesContract(c, t)).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12) : [];
   openModal(c ? `${catInfo(s, 'expense', c.category).icon} ${c.name}` : 'Нов договор', `
     <div class="field"><label>Име</label><input type="text" id="ctName" value="${esc(c?.name || '')}" placeholder="напр. Наем, Хафлихт, Netflix"></div>
@@ -3563,6 +3602,7 @@ window.openContractModal = (id = null) => {
       <div class="field"><label>Следващо / последно плащане</label><input type="date" id="ctStart" value="${esc(c?.start || todayStr())}"></div>
     </div>
     <div class="field"><label>Категория</label><select id="ctCat">${cats}</select></div>
+    ${contractSplitField(s, c)}
     <div class="field"><label>От сметка</label><select id="ctWallet">${walletsInOrder(s).map(w => `<option value="${w.id}" ${c?.walletId === w.id ? 'selected' : ''}>${esc(w.icon)} ${esc(w.name)}</option>`).join('')}</select></div>
     <label style="display:flex;gap:8px;font-size:13px;align-items:flex-start;line-height:1.4"><input type="checkbox" id="ctAuto" ${c?.recurringId ? 'checked' : ''}>
       <span>🔁 Записвай го автоматично в дневника<br><small style="color:var(--muted)">и го вади от наличността на сметката в деня на плащане</small></span></label>
@@ -3573,6 +3613,7 @@ window.openContractModal = (id = null) => {
       ${c ? `<button class="btn-danger" onclick="stopContract('${c.id}')">Спри</button>` : ''}
     </div>`);
   if (c) document.getElementById('ctCat').value = c.category;
+  watchNewCat(document.getElementById('ctCat'), 'expense');
 };
 window.saveContract = id => {
   const s = loadState();
@@ -3581,7 +3622,9 @@ window.saveContract = id => {
   if (!v('ctName').trim() || !amount || amount <= 0) return toast('Попълни име и сума', 'error');
   let c = id ? s.contracts.find(x => x.id === id) : null;
   if (!c) { c = { id: uid(), active: true }; (s.contracts ||= []).push(c); }
+  if (v('ctCat') === '__new') return toast('Избери категория', 'error');
   Object.assign(c, { name: v('ctName').trim(), amount, day, period: v('ctPeriod'), category: v('ctCat'), walletId: v('ctWallet'), start: v('ctStart') || todayStr() });
+  if (document.querySelector('[data-ct-split]')) { const sp = readContractSplit(); if (sp && Object.values(sp).reduce((a, p) => a + p, 0) > 100) return toast('Деловете са над 100%', 'error'); if (sp) c.split = sp; else delete c.split; }
   c.key = contractKey(c.category, c.amount);
   const auto = document.getElementById('ctAuto').checked;
   let r = c.recurringId && s.recurring.find(x => x.id === c.recurringId);
@@ -3616,8 +3659,15 @@ function renderSummary(s) {
   if (!el) return;
   const cards = [];
   const list = (s.contracts || []).filter(c => c.active !== false);
+  const debts = Object.entries(ledger(loadState())).filter(([, e]) => Math.abs(e.net) > 0.004);
+  if (debts.length) {
+    const net = r2(debts.reduce((a, [, e]) => a + e.net, 0));
+    const [o, e] = debts.sort((a, b) => Math.abs(b[1].net) - Math.abs(a[1].net))[0];
+    cards.push(['__debts', '', '🤝 Дългове', net >= 0 ? `+${fmtEur(net)}` : `−${fmtEur(-net)}`,
+      debts.length === 1 ? (e.net > 0 ? `${memberName(o)} ти дължи` : `дължиш на ${memberName(o)}`) : `${debts.length} души`]);
+  }
   if (list.length) {
-    const monthly = list.reduce((a, c) => a + monthlyOf(c), 0);
+    const monthly = list.reduce((a, c) => a + monthlyOf(c) * (inFamily() ? myPctOf(c) : 1), 0);
     const next = [...list].sort((a, b) => nextDue(a) - nextDue(b))[0];
     cards.push(['money', 'sec-contracts', '📑 Фиксирани', `${fmtEur(monthly)}/мес`, `${list.length} договора`]);
     cards.push(['money', 'sec-contracts', '📅 Следващо теглене', fmtEur2(next.amount), `${next.name} · ${dueText(nextDue(next))}`]);
@@ -3648,7 +3698,7 @@ function renderSummary(s) {
     cards.push(['stats', 'sec-stats', '💰 Приходи', fmtEur(inc), 'този месец']);
   }
   el.innerHTML = cards.map(([tab, sec, l, v, sub]) =>
-    `<div class="sum-card" onclick="goTo('${tab}','${sec}')"><div class="l">${l}</div><div class="v">${esc(v)}</div><div class="s">${esc(sub)}</div></div>`).join('');
+    `<div class="sum-card" onclick="${tab === '__debts' ? 'openDebts()' : `goTo('${tab}','${sec}')`}"><div class="l">${l}</div><div class="v">${esc(v)}</div><div class="s">${esc(sub)}</div></div>`).join('');
 }
 
 // ========== ⚙️ НАСТРОЙКИ ==========
@@ -3681,27 +3731,32 @@ window.openCatManager = (tab = CM) => {
     s.transactions.forEach(t => (t.tags || []).forEach(g => { count[g] = (count[g] || 0) + 1; total[g] = (total[g] || 0) + (t.type === 'expense' ? t.amount : 0); }));
     const tags = Object.keys(count).sort((a, b) => count[b] - count[a]);
     body = tags.length ? tags.map(g => `<div class="cm-row"><span style="width:32px;text-align:center">${storeIcon(g) || '<span class="hash" style="color:var(--muted2);font-weight:700">#</span>'}</span>
-      <span class="n"><b>${esc(g)}</b><small>${count[g]} записа · ${fmtEur(total[g])}</small></span>
+      <span class="n" style="${(s.hiddenTags || []).includes(g) ? 'opacity:.45' : ''}"><b>${esc(g)}</b><small>${count[g]} записа · ${fmtEur(total[g])}</small></span>
+      <button class="btn-sm" onclick="toggleTagHidden(decodeURIComponent('${encodeURIComponent(g)}'))" aria-label="Скрий">${(s.hiddenTags || []).includes(g) ? '🙈' : '👁'}</button>
       <button class="btn-sm" onclick="renameTag(decodeURIComponent('${encodeURIComponent(g)}'))">✎</button>
       <button class="btn-sm" onclick="mergeModal('tag', decodeURIComponent('${encodeURIComponent(g)}'))">⇢</button>
       <button class="btn-sm" style="color:var(--red)" onclick="deleteTag(decodeURIComponent('${encodeURIComponent(g)}'))">🗑</button></div>`).join('')
       : `<div class="st-empty">Още няма тагове.</div>`;
   } else {
-    const keys = [...new Set([...Object.keys(tab === 'income' ? INCOME_CATEGORIES : CATEGORIES), ...s.transactions.filter(t => t.type === tab).map(t => t.category)])];
+    const keys = [...new Set([...Object.keys(tab === 'income' ? INCOME_CATEGORIES : CATEGORIES), ...Object.keys(s.catMeta || {}).filter(k => k.startsWith(tab + ':')).map(k => k.slice(tab.length + 1)),
+      ...s.transactions.filter(t => t.type === tab).map(t => t.category)])].filter(k => !othersPersonalCat(s, tab, k));
+    const hid = new Set(s.hiddenCats || []);
     const rows = keys.map(k => {
-      const txs = s.transactions.filter(t => t.type === tab && t.category === k);
+      const txs = s.transactions.filter(t => t.type === tab && t.category === k && !isSettle(t));
       return { k, n: txs.length, sum: sumAmt(txs), info: catInfo(s, tab, k) };
     }).sort((a, b) => b.n - a.n || a.info.label.localeCompare(b.info.label, 'bg'));
-    body = rows.map(r => `<div class="cm-row">
+    body = rows.map(r => `<div class="cm-row" style="${hid.has(`${tab}:${r.k}`) ? 'opacity:.45' : ''}">
       <button class="st-ico" style="background:${r.info.color};border:none;cursor:pointer" onclick="openCatMeta('${tab}', decodeURIComponent('${encodeURIComponent(r.k)}'))">${r.info.icon}</button>
-      <span class="n"><b>${esc(r.info.label)}</b><small>${r.n ? `${r.n} записа · ${fmtEur(r.sum)}` : 'неизползвана'}</small></span>
+      <span class="n"><b>${esc(r.info.label)}${catOwner(s, tab, r.k) === me() && AUTH ? ' <span class="badge auto">👤 лична</span>' : ''}</b><small>${r.n ? `${r.n} записа · ${fmtEur(r.sum)}` : 'неизползвана'}</small></span>
+      <button class="btn-sm" onclick="toggleCatHidden('${tab}', decodeURIComponent('${encodeURIComponent(r.k)}'))" aria-label="Скрий">${hid.has(`${tab}:${r.k}`) ? '🙈' : '👁'}</button>
+      ${inFamily() ? `<button class="btn-sm" onclick="toggleCatPersonal('${tab}', decodeURIComponent('${encodeURIComponent(r.k)}'))" aria-label="Лична или обща">${catOwner(s, tab, r.k) ? '👤' : '🏠'}</button>` : ''}
       <button class="btn-sm" onclick="renameCat('${tab}', decodeURIComponent('${encodeURIComponent(r.k)}'))">✎</button>
       ${r.n ? `<button class="btn-sm" onclick="mergeModal('${tab}', decodeURIComponent('${encodeURIComponent(r.k)}'))">⇢</button>` : ''}</div>`).join('');
   }
   openModal('🏷️ Категории и тагове', `
     <div class="seg">${[['expense', 'Разходи'], ['income', 'Приходи'], ['tags', 'Тагове']].map(([k, l]) =>
       `<button class="${tab === k ? 'on' : ''}" onclick="openCatManager('${k}')">${l}</button>`).join('')}</div>
-    <div style="font-size:11px;color:var(--muted);margin-bottom:6px">✎ преименувай · ⇢ слей с друга · ${tab === 'tags' ? '🗑 махни от всички записи' : 'кръгчето: иконка и цвят'}</div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:6px;line-height:1.5">${tab === 'tags' ? '👁 скрий от предложенията' : `👁 скрий от списъците (само при теб)${inFamily() ? ' · 🏠 обща / 👤 лична' : ''}`} · ✎ преименувай · ⇢ слей с друга · ${tab === 'tags' ? '🗑 махни от всички записи' : 'кръгчето: иконка и цвят'}</div>
     ${body}`);
 };
 
@@ -3772,7 +3827,8 @@ window.searchTag = tag => {
 // ========== 👨‍👩‍👧 АКАУНТИ И СИНХРОНИЗАЦИЯ ==========
 // Данните са на Umbrel (SQLite). Всяко устройство пази копие и праща само промените (запис по запис).
 const SYNC_COLLS = ['wallets', 'pockets', 'assets', 'assetTxs', 'transactions', 'wishlist', 'history', 'recurring', 'contracts'];
-const USER_KEYS = ['monthlyExpense', 'autoExpense', 'btcPrice', 'contractIgnore', 'layoutOrder', 'layoutV', 'walletsOrdered', 'tagsV'];
+const USER_KEYS = ['monthlyExpense', 'autoExpense', 'btcPrice', 'contractIgnore', 'layoutOrder', 'layoutV', 'walletsOrdered', 'tagsV',
+  'nicknames', 'hiddenCats', 'hiddenTags', 'onboarded', 'splitRules', 'settleSeen'];
 const SYNC_BASE = 'finance_sync_base';
 let syncTimer = null, syncing = false, syncAgain = false, lastSyncOk = 0, syncError = '';
 
@@ -3849,9 +3905,14 @@ function visOf(s, coll, id, o) {
   switch (coll) {
     case 'wallets': return walletVis(s, o.id);
     case 'pockets': case 'recurring': case 'contracts': return walletVis(s, o.walletId);
-    case 'transactions':
+    case 'transactions': {
       if (o.type === 'transfer') { const a = walletVis(s, o.fromWalletId); return a !== 'private' ? a : walletVis(s, o.toWalletId); }
-      return walletVis(s, o.walletId);
+      const v = walletVis(s, o.walletId);
+      // Деленето и уреждането се виждат и от участниците, дори сметката да е лична
+      const who = [...Object.keys(o.split || {}), o.settle?.from, o.settle?.to].filter(x => x && x !== me());
+      if (!who.length || v === 'household') return v;
+      return [...new Set([...(Array.isArray(v) ? v : []), ...who])].sort();
+    }
     case 'budgets': return 'household';
     case 'settings': return id === 'household' ? 'household' : 'private';
     default: return 'private';
@@ -3921,6 +3982,7 @@ async function syncNow() {
     window.webkit?.messageHandlers?.finance?.postMessage({ type: 'readonly', value: AUTH.role === 'viewer' });
     setSyncDot('ok');
     if (res.records.length) render();
+    maybeOnboard();
   } catch (e) {
     syncError = e.message || 'грешка'; setSyncDot('err');
   } finally {
@@ -3946,13 +4008,13 @@ const initials = n => (n || '?').trim().split(/\s+/).map(x => x[0]).join('').sli
 function whoChip(t) {
   if (!AUTH || (AUTH.members || []).length < 2 || !t._by) return '';
   const m = memberOf(t._by);
-  return m ? `<span class="who" style="background:${m.color}" title="${esc(m.name)}">${esc(initials(m.name)[0])}</span>` : '';
+  return m ? `<span class="who" style="background:${m.color}" title="${esc(memberName(m.id))}">${esc(initials(memberName(m.id))[0])}</span>` : '';
 }
 
 // Изглед: 🏠 Домакинство (само общото) или 👤 Аз (всичко, което виждам)
 const VIEW_KEY = 'finance_view';
 function viewOf(s) {
-  if (!AUTH || localStorage.getItem(VIEW_KEY) !== 'household') return s;
+  if (!AUTH || curView() !== 'household') return s;
   const v = { ...s };
   const shared = (coll, o) => visOf(s, coll, o.id, o) !== 'private';
   ['wallets', 'pockets', 'transactions', 'recurring', 'contracts'].forEach(c => v[c] = (s[c] || []).filter(o => shared(c, o)));
@@ -3965,7 +4027,7 @@ function renderViewSeg() {
   const s = loadState();
   const hasShared = s.wallets.some(w => w.share && w.share !== 'private');
   if (!AUTH || (AUTH.members || []).length < 2 || !hasShared) { el.innerHTML = ''; return; }
-  const v = localStorage.getItem(VIEW_KEY) === 'household' ? 'household' : 'me';
+  const v = curView() === 'household' ? 'household' : 'me';
   el.innerHTML = `<div class="seg view-seg">
     <button class="${v === 'household' ? 'on' : ''}" onclick="setView('household')">🏠 ${esc(AUTH.householdName || 'Домакинство')}</button>
     <button class="${v === 'me' ? 'on' : ''}" onclick="setView('me')">👤 Аз</button></div>`;
@@ -3976,7 +4038,7 @@ window.setView = v => { localStorage.setItem(VIEW_KEY, v); render(); };
 function shareField(w) {
   if (!AUTH || (AUTH.members || []).length < 2) return '';
   const owner = w?._owner && w._owner !== me() ? memberOf(w._owner) : null;
-  if (owner) return `<div class="field"><label>Видимост</label><div style="font-size:13px;color:var(--muted)">Собственик: ${esc(owner.name)} · ${w.share === 'household' ? '🏠 Обща' : '👥 Споделена с теб'}</div></div>`;
+  if (owner) return `<div class="field"><label>Видимост</label><div style="font-size:13px;color:var(--muted)">Собственик: ${esc(memberName(owner.id))} · ${w.share === 'household' ? '🏠 Обща' : '👥 Споделена с теб'}</div></div>`;
   const sh = w?.share || 'private';
   const others = AUTH.members.filter(m => m.id !== me());
   return `<div class="field"><label>Видимост</label>
@@ -3986,7 +4048,7 @@ function shareField(w) {
       <option value="some" ${Array.isArray(sh) ? 'selected' : ''}>👥 Само с избрани</option>
     </select>
     <div id="wShareWho" style="display:${Array.isArray(sh) ? '' : 'none'};margin-top:8px">
-      ${others.map(m => `<label style="display:flex;gap:8px;font-size:14px;padding:4px 0"><input type="checkbox" value="${m.id}" ${Array.isArray(sh) && sh.includes(m.id) ? 'checked' : ''}> ${esc(m.name)}</label>`).join('')}
+      ${others.map(m => `<label style="display:flex;gap:8px;font-size:14px;padding:4px 0"><input type="checkbox" value="${m.id}" ${Array.isArray(sh) && sh.includes(m.id) ? 'checked' : ''}> ${esc(memberName(m.id))}</label>`).join('')}
     </div>
     <div style="font-size:11px;color:var(--muted2);margin-top:6px">Записите от сметката (разходи, приходи, джобове, договори) се виждат от същите хора.</div></div>`;
 }
@@ -4111,14 +4173,15 @@ window.openFamily = async () => {
   const fmtSeen = t => t ? new Date(t).toLocaleString('bg-BG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
   openModal(`👨‍👩‍👧 ${AUTH.householdName || 'Домакинство'}`, `
     ${(AUTH.members || []).map(m => `<div class="acc-card">
-      <span class="av" style="background:${m.color}">${esc(initials(m.name))}</span>
-      <span class="n"><b>${esc(m.name)}${m.id === me() ? ' (ти)' : ''}</b>
-        <small>${ROLE_NAMES[m.role]}${m.expires ? ` · до ${new Date(m.expires).toLocaleDateString('bg-BG')}` : ''} · последно ${fmtSeen(m.last_seen)}</small></span>
-      ${isAdmin && m.id !== me() ? `<button class="btn-sm" onclick="openMember('${m.id}')">✎</button>` : ''}</div>`).join('')}
+      <span class="av" style="background:${m.color}">${esc(initials(memberName(m.id)))}</span>
+      <span class="n"><b>${esc(memberName(m.id))}${m.id === me() ? ' (ти)' : ''}</b>
+        <small>${m.id !== me() && memberName(m.id) !== m.name ? `${esc(m.name)} · ` : ''}${ROLE_NAMES[m.role]}${m.expires ? ` · до ${new Date(m.expires).toLocaleDateString('bg-BG')}` : ''} · последно ${fmtSeen(m.last_seen)}</small></span>
+      ${m.id === me() ? `<button class="btn-sm" onclick="editMyName()" aria-label="Моето име">✎</button>` : `<button class="btn-sm" onclick="nickMember('${m.id}')" aria-label="Как го наричам">🏷</button>`}
+      ${isAdmin && m.id !== me() ? `<button class="btn-sm" onclick="openMember('${m.id}')" aria-label="Роля">⚙︎</button>` : ''}</div>`).join('')}
     ${isAdmin ? `<div class="modal-actions" style="flex-wrap:wrap">
       <button class="btn-primary" onclick="openInvite()">＋ Покани</button>
       <button class="btn-sm" onclick="renameHousehold()">✎ Име на домакинството</button></div>` : ''}
-    <div style="font-size:11px;color:var(--muted2);margin-top:12px;line-height:1.5">Общите сметки и записите от тях се виждат от всички. Личните — само от собственика. Видимостта се избира в прозореца на всяка сметка.</div>`);
+    <div style="font-size:11px;color:var(--muted2);margin-top:12px;line-height:1.5">🏷 = как го виждаш ти (само при теб). ✎ = твоето име за другите.<br>Общите сметки и записите от тях се виждат от всички. Личните — само от собственика. Видимостта се избира в прозореца на всяка сметка.</div>`);
 };
 window.openInvite = () => openModal('＋ Покани', `
   <div class="field"><label>Роля</label><select id="ivRole" onchange="document.getElementById('ivDaysF').style.display=this.value==='viewer'?'':'none'">
@@ -4147,7 +4210,7 @@ window.shareInvite = (code, link) => {
 };
 window.openMember = id => {
   const m = memberOf(id); if (!m) return;
-  openModal(m.name, `
+  openModal(memberName(m.id), `
     <div class="field"><label>Роля</label><select id="mbRole">${Object.entries(ROLE_NAMES).map(([k, l]) => `<option value="${k}" ${m.role === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     <div class="field"><label>Достъп за още (дни, празно = без край)</label><input type="number" id="mbDays" min="1"></div>
     <div class="modal-actions">
@@ -4160,7 +4223,7 @@ window.saveMember = async id => {
   catch (e) { toast(e.message, 'error'); }
 };
 window.removeMember = async id => {
-  if (!confirm(`Да махна ли ${memberOf(id)?.name} от домакинството?`)) return;
+  if (!confirm(`Да махна ли ${memberName(id)} от домакинството?`)) return;
   try { await api('/api/members/remove', { household: AUTH.household, user: id }); openFamily(); }
   catch (e) { toast(e.message, 'error'); }
 };
@@ -4195,6 +4258,433 @@ window.switchHousehold = id => {
   localStorage.removeItem(STORAGE_KEY); localStorage.setItem(SYNC_BASE, '{}');
   closeModal(); render(); refreshMembers().then(syncNow);
 };
+// ========== 👥 ИМЕНА, ДЕЛЕНИЯ И ДЪЛГОВЕ ==========
+// Имената не са в кода: всеки си въвежда своето, а за другите може да си сложи свой прякор (вижда го само той).
+const r2 = n => Math.round(n * 100) / 100;
+const inFamily = () => !!AUTH && (AUTH.members || []).length > 1;
+const othersList = () => (AUTH?.members || []).filter(m => m.id !== me());
+function memberName(id, s) {
+  if (!id) return '';
+  if (id === me()) return AUTH?.user?.name || 'Аз';
+  const nick = (s || loadState()).nicknames?.[id];
+  if (nick) return nick;
+  const m = memberOf(id);
+  if (m?.name) return m.name;
+  const i = (AUTH?.members || []).findIndex(x => x.id === id);
+  return `Член ${i >= 0 ? i + 1 : ''}`.trim();
+}
+const memberColor = id => memberOf(id)?.color || 'var(--muted2)';
+
+window.editMyName = async () => {
+  const n = prompt('Твоето име (така те виждат другите):', AUTH?.user?.name || '');
+  if (!n || !n.trim()) return;
+  try { const u = await api('/api/profile', { name: n.trim() }); AUTH.user = u.user || u; saveAuth(); await refreshMembers(); toast('Името е сменено', 'success'); openSettings(); }
+  catch (e) { toast(e.message, 'error'); }
+};
+window.nickMember = id => {
+  const s = loadState(), cur = s.nicknames?.[id] || '';
+  const n = prompt(`Как да виждаш ${memberOf(id)?.name || 'този член'}? (само при теб; празно = неговото име)`, cur);
+  if (n === null) return;
+  s.nicknames = { ...(s.nicknames || {}) };
+  if (n.trim()) s.nicknames[id] = n.trim(); else delete s.nicknames[id];
+  saveState(s); render(); openFamily();
+};
+
+// ----- кой колко дели -----
+// t.split = { <id>: сума }  → колко дължи всеки на платилия (собственика на записа)
+// c.split = { <id>: % }     → дял в договора; правилата: s.splitRules
+const payerOf = t => t._owner || me();
+const splitOf = t => t && t.split && typeof t.split === 'object' && Object.keys(t.split).length ? t.split : null;
+const isSettle = t => !!(t.settle || t.settleOf);
+function myAmount(t) {
+  const sp = splitOf(t);
+  if (!sp || !AUTH) return t.amount;
+  const others = Object.entries(sp).reduce((a, [k, v]) => a + (k === payerOf(t) ? 0 : v), 0);
+  if (payerOf(t) === me()) return r2(t.amount - others);
+  if (sp[me()] != null) return sp[me()];
+  return r2(t.amount - others);
+}
+// Сметки за статистика: без уреждания, а при делене — само твоят дял (или цялата сума)
+function shareView(s, mode = 'mine') {
+  const tx = s.transactions.filter(t => !isSettle(t));
+  if (mode === 'all' || !AUTH) return { ...s, transactions: tx };
+  return { ...s, transactions: tx.map(t => splitOf(t) ? { ...t, amount: myAmount(t), _full: t.amount } : t).filter(t => t.type !== 'expense' || t.amount > 0.004) };
+}
+const hasSplits = s => s.transactions.some(t => splitOf(t));
+const pctToSplit = (pct, amount) => pct ? Object.fromEntries(Object.entries(pct).filter(([, p]) => p > 0).map(([k, p]) => [k, r2(amount * p / 100)])) : null;
+const myPctOf = c => 1 - Object.values(c.split || {}).reduce((a, p) => a + p, 0) / 100;
+
+// Правило: договор → таг → категория
+function ruleFor(s, { type, category, tags = [], amount }) {
+  if (type !== 'expense' || !inFamily()) return null;
+  const ok = pct => pct && Object.keys(pct).every(k => memberOf(k)) ? pct : null;
+  const c = (s.contracts || []).find(c => c.active !== false && c.split && matchesContract(c, { type, category, amount: amount || c.amount }));
+  if (c && ok(c.split)) return { pct: c.split, why: `договор „${c.name}“` };
+  const rules = s.splitRules || [];
+  const rt = rules.find(r => r.kind === 'tag' && tags.some(g => g.toLowerCase() === r.key.toLowerCase()));
+  if (rt && ok(rt.split)) return { pct: rt.split, why: `таг „${rt.key}“` };
+  const rc = rules.find(r => r.kind === 'cat' && r.key === category);
+  if (rc && ok(rc.split)) return { pct: rc.split, why: `категория „${catInfo(s, 'expense', category).label}“` };
+  return null;
+}
+
+// Поле „➗ Делене“ в прозореца на записа
+function splitField(s, tx) {
+  if (!inFamily()) return '';
+  if (tx && tx._owner && tx._owner !== me()) {
+    const sp = splitOf(tx);
+    return `<div class="field"><label>➗ Делене</label><div style="font-size:13px;color:var(--muted)">Платено от <b>${esc(memberName(tx._owner, s))}</b>${sp ? ` · твоят дял <b>${fmtEur2(myAmount(tx))}</b>` : ''}</div></div>`;
+  }
+  const others = othersList();
+  return `<div class="field"><label>➗ Делене</label>
+    <select id="txSplit" onchange="splitUi()">
+      <option value="">👤 Само мое</option>
+      ${others.map(m => `<option value="half:${m.id}">½ 50/50 с ${esc(memberName(m.id, s))}</option>`).join('')}
+      ${others.map(m => `<option value="all:${m.id}">🎁 Изцяло за ${esc(memberName(m.id, s))}</option>`).join('')}
+      <option value="custom">✏️ По суми…</option></select>
+    <div id="txSplitCustom" style="display:none;margin-top:8px">
+      ${others.map(m => `<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span style="flex:1;font-size:13px">${esc(memberName(m.id, s))} ми дължи</span>
+        <input type="number" step="0.01" min="0" data-split-u="${m.id}" style="width:110px" placeholder="0.00"></div>`).join('')}</div>
+    <div id="txSplitHint" style="font-size:12px;color:var(--muted);margin-top:6px"></div>
+    <div id="txSplitRemember" style="display:none;margin-top:6px"><select id="txSplitRule"></select></div></div>`;
+}
+function splitModeOf(sp, amount) {
+  if (!sp) return '';
+  const e = Object.entries(sp);
+  if (e.length === 1 && Math.abs(e[0][1] - amount / 2) < 0.011) return `half:${e[0][0]}`;
+  if (e.length === 1 && Math.abs(e[0][1] - amount) < 0.011) return `all:${e[0][0]}`;
+  return 'custom';
+}
+function setSplitUi(sp, amount, why = '') {
+  const sel = document.getElementById('txSplit'); if (!sel) return;
+  sel.value = splitModeOf(sp, amount);
+  document.querySelectorAll('[data-split-u]').forEach(i => i.value = sp?.[i.dataset.splitU] ?? '');
+  sel.dataset.why = why;
+  splitUi();
+}
+window.splitUi = () => {
+  const sel = document.getElementById('txSplit'); if (!sel) return;
+  const amount = parseFloat(document.getElementById('txAmount')?.value) || 0;
+  document.getElementById('txSplitCustom').style.display = sel.value === 'custom' ? '' : 'none';
+  const sp = readSplit(amount);
+  const mine = r2(amount - Object.values(sp || {}).reduce((a, v) => a + v, 0));
+  document.getElementById('txSplitHint').innerHTML = sp
+    ? `Твоят дял: <b>${fmtEur2(mine)}</b> · ${Object.entries(sp).map(([k, v]) => `${esc(memberName(k))} ти дължи ${fmtEur2(v)}`).join(', ')}${sel.dataset.why ? `<br>по правило: ${esc(sel.dataset.why)}` : ''}`
+    : '';
+  // „Запомни“ — само за нови разходи
+  const rem = document.getElementById('txSplitRemember');
+  const isNew = !document.getElementById('txModalEdit')?.value;
+  const type = document.getElementById('txType')?.value;
+  if (rem) {
+    const show = isNew && type === 'expense' && sel.value && sel.value !== 'custom' && !sel.dataset.why;
+    rem.style.display = show ? '' : 'none';
+    if (show) {
+      const s = loadState(), cat = document.getElementById('txCategory').value, tag = parseTags(document.getElementById('txTags').value)[0];
+      document.getElementById('txSplitRule').innerHTML = `<option value="">Само този път</option>
+        <option value="cat">Винаги така за „${esc(catInfo(s, 'expense', cat).label)}“</option>
+        ${tag ? `<option value="tag">Винаги така за таг „${esc(tag)}“</option>` : ''}`;
+    }
+  }
+};
+function readSplit(amount) {
+  const sel = document.getElementById('txSplit');
+  if (!sel || !sel.value || !amount) return null;
+  const [mode, id] = sel.value.split(':');
+  if (mode === 'half') return { [id]: r2(amount / 2) };
+  if (mode === 'all') return { [id]: r2(amount) };
+  const sp = {};
+  document.querySelectorAll('[data-split-u]').forEach(i => { const v = parseFloat(i.value); if (v > 0) sp[i.dataset.splitU] = r2(v); });
+  return Object.keys(sp).length ? sp : null;
+}
+function rememberSplitRule(s, sp, amount) {
+  const kind = document.getElementById('txSplitRule')?.value;
+  if (!kind || !sp || !amount) return;
+  const key = kind === 'cat' ? document.getElementById('txCategory').value : parseTags(document.getElementById('txTags').value)[0];
+  if (!key) return;
+  const pct = Object.fromEntries(Object.entries(sp).map(([k, v]) => [k, Math.round(v / amount * 1000) / 10]));
+  s.splitRules = (s.splitRules || []).filter(r => !(r.kind === kind && r.key === key));
+  s.splitRules.push({ id: uid(), kind, key, split: pct });
+}
+function suggestSplit() {
+  const sel = document.getElementById('txSplit');
+  if (!sel || document.getElementById('txModalEdit')?.value || sel.dataset.touched) return;
+  const s = loadState();
+  const amount = parseFloat(document.getElementById('txAmount').value) || 0;
+  const q = { type: document.getElementById('txType').value, category: document.getElementById('txCategory').value,
+    tags: parseTags(document.getElementById('txTags').value), amount };
+  const r = ruleFor(s, q);
+  setSplitUi(r ? pctToSplit(r.pct, amount) : null, amount, r?.why || '');
+}
+
+// ----- дългове -----
+// Ключ на дълг: <запис>|<длъжник>. Уреждането (t.settle) изрежда кои ключове покрива.
+function ledger(s) {
+  const u = me(), covered = new Set(), per = {};
+  if (!AUTH) return per;
+  s.transactions.forEach(t => (t.settle?.items || []).forEach(k => covered.add(k)));
+  s.transactions.forEach(t => {
+    const sp = splitOf(t);
+    if (!sp || isSettle(t)) return;
+    const P = payerOf(t);
+    Object.entries(sp).forEach(([d, amt]) => {
+      if (!amt || d === P || (d !== u && P !== u)) return;
+      const k = `${t.id}|${d}`;
+      if (covered.has(k)) return;
+      const o = d === u ? P : d, sign = P === u ? 1 : -1;   // + → дължи ми
+      const e = per[o] ||= { net: 0, items: [] };
+      e.net = r2(e.net + sign * amt);
+      e.items.push({ t, k, amt, sign });
+    });
+  });
+  return per;
+}
+// Приход/разход, който съвпада с дълга → вероятно е връщането
+function settleGuesses(s, o, e) {
+  if (!e.net) return [];
+  const oldest = e.items.reduce((a, x) => x.t.date < a ? x.t.date : a, '9999');
+  const type = e.net > 0 ? 'income' : 'expense';
+  const want = [{ amt: Math.abs(e.net), items: e.items.map(x => x.k) },
+    ...e.items.filter(x => Math.sign(x.sign) === Math.sign(e.net)).map(x => ({ amt: x.amt, items: [x.k] }))];
+  const out = [], used = new Set();
+  s.transactions.filter(t => t.type === type && !isSettle(t) && !splitOf(t) && payerOf(t) === me() && t.date >= oldest)
+    .sort((a, b) => a.date.localeCompare(b.date)).forEach(t => {
+      const w = want.find(x => Math.abs(x.amt - t.amount) < 0.011);
+      if (w && !used.has(t.id) && out.length < 3) { used.add(t.id); out.push({ t, items: w.items }); }
+    });
+  return out;
+}
+const debtText = (o, net, s) => net > 0 ? `${esc(memberName(o, s))} ти дължи ${fmtEur2(net)}` : net < 0 ? `Дължиш на ${esc(memberName(o, s))} ${fmtEur2(-net)}` : `Квит с ${esc(memberName(o, s))} ✓`;
+
+window.openDebts = () => {
+  const s = loadState(), L = ledger(s);
+  const seen = new Set(s.settleSeen || []);
+  const mirrored = new Set(s.transactions.filter(t => t.settleOf).map(t => t.settleOf));
+  const pending = s.transactions.filter(t => t.settle && payerOf(t) !== me() && (t.settle.from === me() || t.settle.to === me())
+    && t.amount > 0 && !mirrored.has(t.id) && !seen.has(t.id));
+  const people = othersList();
+  const cards = people.map(m => {
+    const e = L[m.id] || { net: 0, items: [] };
+    const guesses = settleGuesses(s, m.id, e);
+    const k = `s:debt:${m.id}`;
+    return `<div class="acc-card" style="display:block">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="av" style="background:${memberColor(m.id)}">${esc(initials(memberName(m.id, s)))}</span>
+        <span class="n" style="flex:1"><b style="color:${e.net > 0 ? 'var(--green)' : e.net < 0 ? 'var(--red)' : 'var(--text)'}">${debtText(m.id, e.net, s)}</b>
+          <small>${e.items.length ? `${e.items.length} неуредени` : 'няма неуредени'}</small></span>
+        ${e.items.length ? `<button class="btn-sm" onclick="openSettle('${m.id}')">🤝 Уреди</button>` : ''}</div>
+      ${guesses.map(g => `<div style="font-size:12px;margin-top:8px;padding:8px;border-radius:10px;background:var(--surface)">
+        💡 ${g.t.type === 'income' ? 'Приход' : 'Разход'} ${fmtEur2(g.t.amount)} на ${fmtDate(g.t.date)}${g.t.name || g.t.tags?.length ? ` („${esc(txTitle(g.t))}“)` : ''} — ${g.t.type === 'income' ? `връщане от ${esc(memberName(m.id, s))}` : `плащане към ${esc(memberName(m.id, s))}`} ли е?
+        <button class="btn-sm" style="margin-left:6px" onclick="acceptGuess('${m.id}','${g.t.id}','${g.items.join(',')}')">Да</button></div>`).join('')}
+      ${e.items.length ? `<details class="grp soft" data-k="${k}" ${openAttr(k)} style="margin-top:6px"><summary><span><span class="chev">▶</span>Какво</span></summary>
+        ${e.items.sort((a, b) => b.t.date.localeCompare(a.t.date)).map(x => `<div class="history-row" style="cursor:pointer" onclick="openTxModal('${x.t.id}')">
+          <span>${fmtDate(x.t.date)} · ${esc(txTitle(x.t))}<br><small style="color:var(--muted)">платено от ${esc(memberName(payerOf(x.t), s))} · общо ${fmtEur2(x.t.amount)}</small></span>
+          <b style="color:${x.sign > 0 ? 'var(--green)' : 'var(--red)'}">${x.sign > 0 ? '+' : '−'}${fmtEur2(x.amt)}</b></div>`).join('')}</details>` : ''}
+    </div>`;
+  }).join('');
+  const rules = (s.splitRules || []).filter(r => Object.keys(r.split || {}).some(k => memberOf(k)));
+  const ctSplit = (s.contracts || []).filter(c => c.active !== false && c.split && Object.keys(c.split).length);
+  const pctTxt = sp => Object.entries(sp).map(([k, p]) => `${esc(memberName(k, s))} ${p}%`).join(', ');
+  const history = s.transactions.filter(t => t.settle).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
+  openModal('🤝 Делене и дългове', `
+    ${pending.map(t => `<div class="acc-card" style="display:block;border-color:var(--accent)">
+      <div style="font-size:13px;line-height:1.5">🔔 <b>${esc(memberName(payerOf(t), s))}</b> отбеляза уреждане: ${t.settle.to === me() ? `ти получаваш <b>${fmtEur2(t.amount)}</b>` : `ти плащаш <b>${fmtEur2(t.amount)}</b>`} на ${fmtDate(t.date)}.</div>
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+        <select id="mir_${t.id}" style="flex:1;min-width:150px">${walletsInOrder(s).filter(w => payerOf(w) === me()).map(w => `<option value="${w.id}">${esc(w.icon)} ${esc(w.name)}</option>`).join('')}</select>
+        <button class="btn-sm" onclick="mirrorSettle('${t.id}')">Отрази в сметката</button>
+        <button class="btn-sm" onclick="mirrorSettle('${t.id}', true)">Вече е записано</button></div></div>`).join('')}
+    ${people.length ? cards : `<div class="st-empty">Покани някого от ⚙️ → Семейство, за да делите разходи.</div>`}
+    <div class="set-sep" style="margin-top:14px">Правила</div>
+    ${ctSplit.map(c => `<div class="history-row" style="cursor:pointer" onclick="openContractModal('${c.id}')"><span>📑 ${esc(c.name)}</span><small>${pctTxt(c.split)}</small></div>`).join('')}
+    ${rules.map(r => `<div class="history-row"><span>${r.kind === 'tag' ? '#' + esc(r.key) : `${catInfo(s, 'expense', r.key).icon} ${esc(catInfo(s, 'expense', r.key).label)}`}</span>
+      <span style="display:flex;gap:8px;align-items:center"><small>${pctTxt(r.split)}</small><button class="btn-sm" onclick="delSplitRule('${r.id}')">🗑</button></span></div>`).join('')}
+    ${!rules.length && !ctSplit.length ? `<div style="font-size:12px;color:var(--muted);line-height:1.5">Няма правила. При запис избери „➗ Делене“ и „Винаги така за…“, или задай делене в договора.</div>` : ''}
+    ${history.length ? `<div class="set-sep" style="margin-top:14px">Уреждания</div>
+      ${history.map(t => `<div class="history-row" style="cursor:pointer" onclick="openTxModal('${t.id}')"><span>${fmtDate(t.date)} · ${esc(memberName(t.settle.from, s))} → ${esc(memberName(t.settle.to, s))}</span><b>${fmtEur2(t.amount)}</b></div>`).join('')}` : ''}
+    <div style="font-size:11px;color:var(--muted2);margin-top:12px;line-height:1.5">Връщанията не се броят за приход, а уредените разходи — само с твоя дял. Плащате ли от обща сметка, делене не трябва.</div>`);
+};
+window.delSplitRule = id => { const s = loadState(); s.splitRules = (s.splitRules || []).filter(r => r.id !== id); saveState(s); openDebts(); };
+
+window.openSettle = o => {
+  const s = loadState(), e = ledger(s)[o]; if (!e) return;
+  const net = e.net, recv = net >= 0;
+  openModal('🤝 Уреждане', `
+    <div style="text-align:center;margin-bottom:12px"><div style="font-size:13px;color:var(--muted)">${net === 0 ? 'Сметките се изравняват' : recv ? `${esc(memberName(o, s))} ти плаща` : `Плащаш на ${esc(memberName(o, s))}`}</div>
+      <div style="font-size:28px;font-weight:800">${fmtEur2(Math.abs(net))}</div>
+      <div style="font-size:12px;color:var(--muted)">${e.items.length} ${e.items.length === 1 ? 'запис' : 'записа'} се отбелязват като уредени</div></div>
+    ${net ? `<div class="field"><label>${recv ? 'Парите влязоха в' : 'Парите излязоха от'}</label><select id="stlWallet">
+      ${walletsInOrder(s).filter(w => payerOf(w) === me()).map(w => `<option value="${w.id}">${esc(w.icon)} ${esc(w.name)}</option>`).join('')}
+      <option value="">— без сметка (вече го имам записано)</option></select></div>
+      <div class="field"><label>Дата</label><input type="date" id="stlDate" value="${todayStr()}"></div>` : ''}
+    <div class="modal-actions"><button class="btn-primary" onclick="doSettle('${o}')">Уредено</button></div>`);
+};
+window.doSettle = o => {
+  const s = loadState(), e = ledger(s)[o]; if (!e) return;
+  const net = e.net, recv = net >= 0;
+  const walletId = document.getElementById('stlWallet')?.value || null;
+  const amount = Math.abs(net);
+  const t = { id: uid(), type: recv ? 'income' : 'expense', date: document.getElementById('stlDate')?.value || todayStr(),
+    walletId, pocketId: null, category: recv ? 'debt' : 'other', name: `Уреждане с ${memberName(o, s)}`, tags: [], amount,
+    settle: { from: recv ? o : me(), to: recv ? me() : o, items: e.items.map(x => x.k) } };
+  const w = walletId && s.wallets.find(x => x.id === walletId);
+  if (w) w.balance = r2(w.balance + (recv ? amount : -amount));
+  s.transactions.push(t);
+  saveState(s); render(); openDebts(); toast('Уредено ✓', 'success');
+};
+window.acceptGuess = (o, txId, items) => {
+  const s = loadState(), t = s.transactions.find(x => x.id === txId); if (!t) return;
+  t.settle = t.type === 'income' ? { from: o, to: me(), items: items.split(',') } : { from: me(), to: o, items: items.split(',') };
+  saveState(s); render(); openDebts(); toast('Отбелязано като връщане', 'success');
+};
+window.mirrorSettle = (id, skip = false) => {
+  const s = loadState(), st = s.transactions.find(x => x.id === id); if (!st) return;
+  if (skip) { s.settleSeen = [...(s.settleSeen || []), id].slice(-200); saveState(s); return openDebts(); }
+  const walletId = document.getElementById('mir_' + id)?.value;
+  const w = s.wallets.find(x => x.id === walletId);
+  if (!w) return toast('Избери сметка', 'error');
+  const recv = st.settle.to === me();
+  w.balance = r2(w.balance + (recv ? st.amount : -st.amount));
+  s.transactions.push({ id: uid(), type: recv ? 'income' : 'expense', date: st.date, walletId, pocketId: null, category: recv ? 'debt' : 'other',
+    name: `Уреждане с ${memberName(payerOf(st), s)}`, tags: [], amount: st.amount, settleOf: st.id });
+  saveState(s); render(); openDebts(); toast('Отразено', 'success');
+};
+
+// Ред в дневника: делене / уреждане
+function splitBadge(s, t) {
+  if (!AUTH) return '';
+  if (t.settle) return `<div class="tx-date">🤝 ${esc(memberName(t.settle.from, s))} → ${esc(memberName(t.settle.to, s))} · не е ${t.type === 'income' ? 'приход' : 'разход'}</div>`;
+  if (t.settleOf) return `<div class="tx-date">🤝 отразено уреждане</div>`;
+  const sp = splitOf(t); if (!sp) return '';
+  const P = payerOf(t);
+  return `<div class="tx-date">➗ ${P === me() ? `твоят дял ${fmtEur2(myAmount(t))} · ${Object.entries(sp).map(([k, v]) => `${esc(memberName(k, s))} ${fmtEur2(v)}`).join(', ')}` : `платено от ${esc(memberName(P, s))} · твоят дял ${fmtEur2(myAmount(t))}`}</div>`;
+}
+// Договор: дял и дали другите са върнали за последното плащане
+function contractShareLine(s, c, last) {
+  if (!inFamily() || !c.split || !Object.keys(c.split).length) return '';
+  const covered = new Set(); s.transactions.forEach(t => (t.settle?.items || []).forEach(k => covered.add(k)));
+  const st = last && splitOf(last) ? Object.entries(splitOf(last)).map(([k, v]) => covered.has(`${last.id}|${k}`)
+    ? `<span style="color:var(--green)">${esc(memberName(k, s))} върна ✓</span>`
+    : `<span style="color:var(--yellow)">${esc(memberName(k, s))}: чака ${fmtEur2(v)}</span>`).join(' · ') : '';
+  return `<small>твоят дял ${fmtEur2(c.amount * myPctOf(c))}${st ? ' · ' + st : ''}</small>`;
+}
+function contractSplitField(s, c) {
+  if (!inFamily()) return '';
+  const sp = c?.split || {};
+  return `<div class="field"><label>➗ Делене (в %)</label>
+    ${othersList().map(m => `<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span style="flex:1;font-size:13px">${esc(memberName(m.id, s))} плаща</span>
+      <input type="number" min="0" max="100" step="1" data-ct-split="${m.id}" value="${sp[m.id] ?? ''}" placeholder="0" style="width:80px"> %</div>`).join('')}
+    <div style="font-size:11px;color:var(--muted2)">напр. 50 → всяко плащане се дели наполовина и се появява в „🤝 Дългове“</div></div>`;
+}
+function readContractSplit() {
+  const sp = {};
+  document.querySelectorAll('[data-ct-split]').forEach(i => { const v = parseFloat(i.value); if (v > 0) sp[i.dataset.ctSplit] = Math.min(100, v); });
+  return Object.keys(sp).length ? sp : null;
+}
+
+// ----- категории: лични и скрити -----
+const catOwner = (s, type, key) => s.catMeta?.[`${type}:${key}`]?.owner || null;
+const othersPersonalCat = (s, type, key) => { const o = catOwner(s, type, key); return !!(o && AUTH && o !== me()); };
+const catHidden = (s, type, key) => (s.hiddenCats || []).includes(`${type}:${key}`) || othersPersonalCat(s, type, key);
+function catOptions(s, type, current) {
+  const base = type === 'income' ? INCOME_CATEGORIES : CATEGORIES;
+  const keys = [...new Set([...Object.keys(base), ...Object.keys(s.catMeta || {}).filter(k => k.startsWith(type + ':')).map(k => k.slice(type.length + 1)),
+    ...s.transactions.filter(t => t.type === type).map(t => t.category)])].filter(k => k && (k === current || !catHidden(s, type, k)));
+  const used = {}; s.transactions.forEach(t => { if (t.type === type) used[t.category] = (used[t.category] || 0) + 1; });
+  return keys.map(k => ({ k, i: catInfo(s, type, k) })).sort((a, b) => (a.k === 'other') - (b.k === 'other') || (used[b.k] || 0) - (used[a.k] || 0) || a.i.label.localeCompare(b.i.label, 'bg'))
+    .map(x => `<option value="${esc(x.k)}" ${x.k === current ? 'selected' : ''}>${x.i.icon} ${esc(x.i.label)}</option>`).join('')
+    + `<option value="__new">＋ Нова категория…</option>`;
+}
+// Избрано „＋ Нова категория…“ в падащо меню
+function watchNewCat(sel, typeArg) {
+  let prev = sel.value === '__new' ? '' : sel.value;
+  sel.addEventListener('change', () => {
+    if (sel.value !== '__new') { prev = sel.value; return; }
+    const name = prompt('Име на новата категория:');
+    if (!name || !name.trim()) { sel.value = prev; return; }
+    const key = name.trim(), s = loadState(), type = typeof typeArg === 'function' ? typeArg() : typeArg;
+    const personal = inFamily() && confirm(`„${key}“ лична ли е?\n\nOK = само за теб (другите я виждат като „Други на ${memberName(me(), s)}“)\nОтказ = обща за домакинството`);
+    s.catMeta = { ...(s.catMeta || {}) };
+    const look = catInfo(s, type, key);
+    s.catMeta[`${type}:${key}`] = { icon: look.icon, color: look.color, ...(personal ? { owner: me() } : {}) };
+    saveState(s);
+    sel.innerHTML = catOptions(loadState(), type, key);
+    sel.value = key; prev = key;
+    sel.dispatchEvent(new Event('change'));
+  });
+}
+window.toggleCatHidden = (type, key) => {
+  const s = loadState(), k = `${type}:${key}`;
+  const h = new Set(s.hiddenCats || []);
+  h.has(k) ? h.delete(k) : h.add(k);
+  s.hiddenCats = [...h]; saveState(s); render(); openCatManager(type);
+};
+window.toggleCatPersonal = (type, key) => {
+  const s = loadState(), k = `${type}:${key}`;
+  s.catMeta = { ...(s.catMeta || {}) };
+  const look = catInfo(s, type, key), cur = s.catMeta[k] || { icon: look.icon, color: look.color };
+  if (cur.owner && cur.owner !== me()) return;
+  s.catMeta[k] = cur.owner ? (({ owner, ...r }) => r)(cur) : { ...cur, owner: me() };
+  saveState(s); render(); openCatManager(type);
+};
+window.toggleTagHidden = tag => {
+  const s = loadState(), h = new Set(s.hiddenTags || []);
+  h.has(tag) ? h.delete(tag) : h.add(tag);
+  s.hiddenTags = [...h]; saveState(s); render(); openCatManager('tags');
+};
+
+// ----- изглед по подразбиране: членовете виждат общото -----
+const curView = () => localStorage.getItem(VIEW_KEY) || (AUTH && AUTH.role !== 'admin' ? 'household' : 'me');
+
+// ----- съветник при първо влизане -----
+let onboardShown = false;
+function maybeOnboard() {
+  if (onboardShown || !AUTH || AUTH.role === 'viewer' || !lastSyncOk || storageBroken) return;
+  const s = loadState();
+  if (s.onboarded) return;
+  const mine = x => !x._owner || x._owner === me();
+  if (s.wallets.some(mine) || s.transactions.some(mine)) {   // вече си има свое → без съветник
+    s.onboarded = true; saveState(s, { noBackup: true }); return;
+  }
+  onboardShown = true;
+  openOnboard();
+}
+window.openOnboard = () => {
+  const s = loadState();
+  const cats = [...new Set([...Object.keys(CATEGORIES), ...s.transactions.filter(t => t.type === 'expense').map(t => t.category)])]
+    .filter(k => k !== 'other' && !othersPersonalCat(s, 'expense', k)).map(k => ({ k, i: catInfo(s, 'expense', k) }));
+  const hidden = new Set(s.hiddenCats || []);
+  openModal('👋 Добре дошъл!', `
+    <div style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:12px">Няколко неща, за да е твое. Всичко се сменя после от ⚙️.</div>
+    <div class="field"><label>1 · Твоето име (така те виждат другите)</label><input type="text" id="obName" value="${esc(AUTH.user.name || '')}" autocomplete="name"></div>
+    <div class="field"><label>2 · Твоя лична сметка (по желание)</label>
+      <div class="field-row"><input type="text" id="obWallet" placeholder="напр. Моята карта"><input type="number" step="0.01" id="obBal" placeholder="наличност €"></div>
+      <div style="font-size:11px;color:var(--muted2);margin-top:4px">Личните сметки и разходите от тях виждаш само ти.</div></div>
+    <div class="field"><label>3 · Кои категории ти трябват? (махни излишните)</label>
+      <div class="chips" id="obCats">${cats.map(c => `<button type="button" class="chip ${hidden.has('expense:' + c.k) ? '' : 'on'}" data-k="${esc(c.k)}" onclick="this.classList.toggle('on')">${c.i.icon} ${esc(c.i.label)}</button>`).join('')}</div>
+      <div style="font-size:11px;color:var(--muted2);margin-top:4px">Скритите не се предлагат при запис. Нищо не се трие.</div></div>
+    <div class="field"><label>4 · Какво да виждаш в началото</label><select id="obView">
+      <option value="household" ${curView() === 'household' ? 'selected' : ''}>🏠 Общото на домакинството</option>
+      <option value="me" ${curView() === 'me' ? 'selected' : ''}>👤 Всичко, което виждам (общо + мое)</option></select></div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:8px">🎨 Тема и иконка: ⚙️ → Тема. ➗ Делене на разходи: при всеки запис.</div>
+    <div class="modal-actions"><button class="btn-primary" onclick="saveOnboard()">Готово</button><button class="btn-sm" onclick="saveOnboard(true)">По-късно</button></div>`);
+};
+window.saveOnboard = async (skip = false) => {
+  const s = loadState();
+  s.onboarded = true;
+  if (!skip) {
+    const name = document.getElementById('obName').value.trim();
+    if (name && name !== AUTH.user.name) {
+      try { const u = await api('/api/profile', { name }); AUTH.user = u.user || u; saveAuth(); refreshMembers(); } catch (e) { toast(e.message, 'error'); }
+    }
+    const wn = document.getElementById('obWallet').value.trim();
+    if (wn) s.wallets.push({ id: uid(), name: wn, icon: '💳', balance: parseFloat(document.getElementById('obBal').value) || 0, group: 'bank', share: 'private' });
+    const off = [...document.querySelectorAll('#obCats .chip:not(.on)')].map(b => 'expense:' + b.dataset.k);
+    s.hiddenCats = [...new Set([...(s.hiddenCats || []).filter(k => !k.startsWith('expense:')), ...off])];
+    localStorage.setItem(VIEW_KEY, document.getElementById('obView').value);
+  }
+  saveState(s); closeModal(); render();
+  if (!skip) toast('Готово! 🎉', 'success');
+};
+
 async function accountItems() {
   if (!onServer) return '';
   const item = (ic, title, sub, js) => `<button class="set-item" onclick="${js}"><span class="ic">${ic}</span><span>${title}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
@@ -4202,7 +4692,9 @@ async function accountItems() {
     const ago = lastSyncOk ? Math.round((Date.now() - lastSyncOk) / 1000) : null;
     return `<div class="set-sep">Акаунт</div>
       ${item('👤', esc(AUTH.user.name), `${esc(AUTH.user.email)} · ${ROLE_NAMES[AUTH.role] || ''} · ${syncError ? '⚠️ ' + esc(syncError) : ago !== null ? `синхронизирано преди ${ago < 60 ? ago + ' сек' : Math.round(ago / 60) + ' мин'}` : 'синхронизира…'}`, 'syncNow();closeModal()')}
-      ${item('👨‍👩‍👧', 'Семейство', 'членове, покани, роли', 'openFamily()')}
+      ${item('✏️', 'Моето име', 'така те виждат другите', 'editMyName()')}
+      ${item('👨‍👩‍👧', 'Семейство', 'членове, покани, роли, прякори', 'openFamily()')}
+      ${inFamily() ? item('🤝', 'Делене и дългове', 'кой на кого дължи, правила', 'openDebts()') : ''}
       ${(AUTH.households || []).length > 1 ? item('🏠', 'Домакинство', esc(AUTH.householdName || ''), 'openHouseholds()') : ''}
       ${item('🎟️', 'Имам покана', 'за друго домакинство', 'openJoin()')}
       ${item('📱', 'Устройства', 'къде си влязъл', 'openDevices()')}
