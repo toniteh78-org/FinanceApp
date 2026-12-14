@@ -43,6 +43,7 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
         if let current = WidgetData.load(), let a = current.updated, let b = value.updated, a > b { return }
         WidgetData.save(value)
         if let l = value.lang { L10n.current = l }
+        Fmt.hidden = value.privacy ?? false
         WidgetCenter.shared.reloadAllTimelines()
         DispatchQueue.main.async { self.data = value }
     }

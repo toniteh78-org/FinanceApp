@@ -31,6 +31,7 @@ struct WidgetData: Codable, Equatable {
     var nextFreeDate: String? = nil   // YYYY-MM-DD
     var updated: Date? = nil
     var lang: String? = nil           // "bg" / "de" / "en" — езикът от таблото
+    var privacy: Bool? = nil          // 🙈 скриване на сумите (джаджи, часовник, заключен екран)
 
     private static let key = "widgetData"
 
@@ -45,6 +46,7 @@ struct WidgetData: Codable, Equatable {
         guard let raw = store?.data(forKey: key),
               let value = try? JSONDecoder().decode(WidgetData.self, from: raw) else { return nil }
         if let l = value.lang { L10n.current = l }
+        Fmt.hidden = value.privacy ?? false
         return value
     }
 
@@ -81,7 +83,12 @@ struct WidgetData: Codable, Equatable {
 }
 
 enum Fmt {
+    /// 🙈 Скрити суми: всичко става „••••“
+    static var hidden = false
+    static let mask = "••••"
+
     static func eur(_ value: Double) -> String {
+        if hidden { return mask + " €" }
         let f = NumberFormatter()
         f.numberStyle = .currency
         f.currencyCode = "EUR"
@@ -92,6 +99,7 @@ enum Fmt {
 
     /// Кратко: 950 €, 1,2k €, 12k €, 1,3M €
     static func short(_ value: Double) -> String {
+        if hidden { return mask + " €" }
         let a = abs(value), sign = value < 0 ? "−" : ""
         func comma(_ s: String) -> String { s.replacingOccurrences(of: ".", with: ",") }
         if a >= 1_000_000 { return sign + comma(String(format: "%.1fM €", a / 1_000_000)) }
@@ -101,10 +109,12 @@ enum Fmt {
     }
 
     static func months(_ value: Double) -> String {
+        if hidden { return mask }
         String(format: "%.1f", value).replacingOccurrences(of: ".", with: ",")
     }
 
     static func qty(_ value: Double) -> String {
+        if hidden { return mask }
         let f = NumberFormatter()
         f.locale = Locale(identifier: "de_DE")
         f.maximumFractionDigits = 4

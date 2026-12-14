@@ -1,30 +1,31 @@
 import SwiftUI
 import WebKit
 
-enum AppTab: String, CaseIterable, Identifiable {
-    case home, money, stats, invest, journal
+/// Раздел в долната лента. 🏠 Начало е винаги в средата; другите 4 места всеки си ги избира.
+struct AppTab: Identifiable, Equatable {
+    let id: String
+    let titleKey: String
+    let icon: String
 
-    var id: String { rawValue }
+    var title: String { L10n.t(titleKey) }
 
-    var title: String {
-        switch self {
-        case .home: return L10n.t("Начало")
-        case .money: return L10n.t("Пари")
-        case .stats: return L10n.t("Анализ")
-        case .invest: return L10n.t("Портфолио")
-        case .journal: return L10n.t("Дневник")
-        }
-    }
+    static let home = AppTab(id: "home", titleKey: "Начало", icon: "house.fill")
+    static let catalog: [AppTab] = [
+        AppTab(id: "money", titleKey: "Пари", icon: "creditcard.fill"),
+        AppTab(id: "wallets", titleKey: "Сметки", icon: "banknote.fill"),
+        AppTab(id: "pockets", titleKey: "Джобове", icon: "briefcase.fill"),
+        AppTab(id: "stats", titleKey: "Анализ", icon: "chart.pie.fill"),
+        AppTab(id: "invest", titleKey: "Портфолио", icon: "chart.line.uptrend.xyaxis"),
+        AppTab(id: "journal", titleKey: "Дневник", icon: "list.bullet.rectangle.portrait.fill"),
+        AppTab(id: "contracts", titleKey: "Договори", icon: "doc.text.fill"),
+        AppTab(id: "budgets", titleKey: "Бюджети", icon: "target"),
+        AppTab(id: "debts", titleKey: "Дългове", icon: "person.2.fill"),
+        AppTab(id: "bitcoin", titleKey: "Биткойн", icon: "bitcoinsign.circle.fill"),
+        AppTab(id: "tax", titleKey: "Данъци", icon: "doc.plaintext.fill")
+    ]
+    static let defaultSlots = ["money", "stats", "invest", "journal"]
 
-    var icon: String {
-        switch self {
-        case .home: return "house.fill"
-        case .money: return "creditcard.fill"
-        case .stats: return "chart.pie.fill"
-        case .invest: return "chart.line.uptrend.xyaxis"
-        case .journal: return "list.bullet.rectangle.portrait.fill"
-        }
-    }
+    static func find(_ id: String) -> AppTab? { id == "home" ? .home : catalog.first { $0.id == id } }
 }
 
 /// Общо състояние между родния интерфейс и таблото (раздел, тема, иконка).
@@ -32,11 +33,34 @@ enum AppTab: String, CaseIterable, Identifiable {
 final class AppModel: ObservableObject {
     static let shared = AppModel()
 
-    @Published var tab: AppTab = AppTab(rawValue: UserDefaults.standard.string(forKey: "tab") ?? "") ?? .home {
-        didSet {
-            UserDefaults.standard.set(tab.rawValue, forKey: "tab")
-            pushTab()
-        }
+    /// Приложението винаги започва от 🏠 Начало
+    @Published var tab: AppTab = .home {
+        didSet { pushTab() }
+    }
+    /// Четирите избрани места (две вляво и две вдясно от Начало)
+    @Published var slots: [String] = AppModel.loadSlots()
+
+    var barTabs: [AppTab] {
+        let s = slots.compactMap(AppTab.find)
+        return Array(s.prefix(2)) + [.home] + Array(s.dropFirst(2).prefix(2))
+    }
+
+    private static func loadSlots() -> [String] {
+        let saved = UserDefaults.standard.stringArray(forKey: "tabSlots") ?? []
+        return valid(saved) ?? AppTab.defaultSlots
+    }
+
+    private static func valid(_ list: [String]) -> [String]? {
+        let ok = list.filter { $0 != "home" && AppTab.find($0) != nil }
+        return ok.count == 4 && Set(ok).count == 4 ? ok : nil
+    }
+
+    /// Съобщение 'tabs' от таблото (Настройки → Долна лента)
+    func setSlots(_ list: [String]?) {
+        guard let list, let ok = AppModel.valid(list), ok != slots else { return }
+        UserDefaults.standard.set(ok, forKey: "tabSlots")
+        slots = ok
+        if tab.id != "home" && !ok.contains(tab.id) { tab = .home }
     }
     @Published var accent = Color(red: 139 / 255, green: 92 / 255, blue: 246 / 255)
     @Published var background = appBackground
@@ -62,12 +86,12 @@ final class AppModel: ObservableObject {
     }
 
     func pushTab() {
-        run("window.appShowTab && appShowTab('\(tab.rawValue)')")
+        run("window.appShowTab && appShowTab('\(tab.id)')")
     }
 
     /// Таблото сменя раздела само (напр. карта в „Накратко“)
     func tabFromPage(_ name: String?) {
-        guard let name, let t = AppTab(rawValue: name), t != tab else { return }
+        guard let name, let t = AppTab.find(name), t != tab else { return }
         tab = t
     }
 

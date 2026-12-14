@@ -58,7 +58,7 @@ struct BottomBar: View {
     var body: some View {
         HStack(spacing: 10) {
             HStack(spacing: 2) {
-                ForEach(AppTab.allCases) { tab in
+                ForEach(model.barTabs) { tab in
                     tabButton(tab)
                 }
             }
@@ -70,6 +70,7 @@ struct BottomBar: View {
                 Button { model.quickAdd("expense") } label: { Label(L10n.t("Разход"), systemImage: "minus.circle") }
                 Button { model.quickAdd("income") } label: { Label(L10n.t("Приход"), systemImage: "plus.circle") }
                 Button { model.quickAdd("transfer") } label: { Label(L10n.t("Трансфер"), systemImage: "arrow.left.arrow.right") }
+                Button { model.quickAdd("pocket") } label: { Label(L10n.t("В джоб"), systemImage: "briefcase") }
             } label: {
                 Image(systemName: "plus")
                     .font(.system(size: 22, weight: .semibold))

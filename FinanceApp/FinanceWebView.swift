@@ -107,6 +107,8 @@ struct FinanceWebView: UIViewRepresentable {
                 AppModel.shared.setLang(body["value"] as? String)
             case "readonly":
                 AppModel.shared.readonly = (body["value"] as? Bool) ?? false
+            case "tabs":
+                AppModel.shared.setSlots(body["slots"] as? [String])
             case "tab":
                 AppModel.shared.tabFromPage(body["tab"] as? String)
             case "icon":
