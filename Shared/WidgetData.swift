@@ -110,7 +110,7 @@ enum Fmt {
 
     static func months(_ value: Double) -> String {
         if hidden { return mask }
-        String(format: "%.1f", value).replacingOccurrences(of: ".", with: ",")
+        return String(format: "%.1f", value).replacingOccurrences(of: ".", with: ",")
     }
 
     static func qty(_ value: Double) -> String {
