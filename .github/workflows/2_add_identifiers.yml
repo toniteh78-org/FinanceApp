@@ -10,7 +10,7 @@ on:
 
 jobs:
   identifiers:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest   # не трябва Mac — само регистрира в Apple
     # 🔐 Чака твоето „Approve“ в GitHub (Settings → Environments → testflight → Required reviewers)
     environment: testflight
     steps:
