@@ -24,18 +24,26 @@ enum Brokers {
 
     // MARK: Keychain
 
-    /// Кои брокери са свързани (без Face ID: само атрибутите, не ключовете)
+    /// Кои брокери са свързани. Без Face ID: питаме Keychain само „има ли такъв запис“
+    /// (записът е зад Face ID, затова отговорът „иска Face ID“ също значи „има“), плюс бележка в UserDefaults.
+    private static let onKey = "brokersConnected"
+    private static var marked: Set<String> {
+        get { Set(UserDefaults.standard.stringArray(forKey: onKey) ?? []) }
+        set { UserDefaults.standard.set(Array(newValue).sorted(), forKey: onKey) }
+    }
+
     static func connected() -> [String: Bool] {
         var out: [String: Bool] = [:]
-        order.forEach { out[$0] = false }
-        let ctx = LAContext()
-        ctx.interactionNotAllowed = true
-        let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
-                                kSecMatchLimit as String: kSecMatchLimitAll, kSecReturnAttributes as String: true,
-                                kSecUseAuthenticationContext as String: ctx]
-        var res: CFTypeRef?
-        if SecItemCopyMatching(q as CFDictionary, &res) == errSecSuccess, let items = res as? [[String: Any]] {
-            for i in items { if let a = i[kSecAttrAccount as String] as? String, out[a] != nil { out[a] = true } }
+        let m = marked
+        for b in order {
+            let ctx = LAContext()
+            ctx.interactionNotAllowed = true
+            let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
+                                    kSecAttrAccount as String: b, kSecReturnAttributes as String: true,
+                                    kSecUseAuthenticationContext as String: ctx]
+            var res: CFTypeRef?
+            let st = SecItemCopyMatching(q as CFDictionary, &res)
+            out[b] = m.contains(b) || st == errSecSuccess || st == errSecInteractionNotAllowed || st == errSecAuthFailed
         }
         return out
     }
@@ -44,6 +52,7 @@ enum Brokers {
         let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
                                 kSecAttrAccount as String: b]
         SecItemDelete(q as CFDictionary)
+        marked.remove(b)
     }
 
     /// Проверява ключа при брокера и чак тогава го записва (зад Face ID / кода на телефона)
@@ -65,6 +74,7 @@ enum Brokers {
                                   kSecAttrAccount as String: b, kSecAttrAccessControl as String: ac, kSecValueData as String: data]
         let st = SecItemAdd(add as CFDictionary, nil)
         guard st == errSecSuccess else { throw Fail(code: "keychain", detail: "\(st)") }
+        marked.insert(b)
     }
 
     /// Един Face ID за всички брокери → количествата
@@ -117,13 +127,25 @@ enum Brokers {
     static func fetch(_ b: String, _ k: [String: String]) async throws -> [[String: Any]] {
         switch b {
         case "t212":
-            let auth = Data("\(k["key"] ?? ""):\(k["secret"] ?? "")".utf8).base64EncodedString()
-            let rows = try await get("https://live.trading212.com/api/v0/equity/portfolio", ["Authorization": "Basic " + auth]) as? [[String: Any]] ?? []
+            // Новият адрес (/equity/positions: с име и ISIN); ако го няма — старият (/equity/portfolio)
+            let auth = ["Authorization": "Basic " + Data("\(k["key"] ?? ""):\(k["secret"] ?? "")".utf8).base64EncodedString()]
+            var rows: [[String: Any]]
+            do {
+                rows = try await get("https://live.trading212.com/api/v0/equity/positions", auth) as? [[String: Any]] ?? []
+            } catch let f as Fail where f.code == "http" && f.detail == "404" {
+                rows = try await get("https://live.trading212.com/api/v0/equity/portfolio", auth) as? [[String: Any]] ?? []
+            }
             return rows.compactMap { r in
                 let q = num(r["quantity"])
                 guard q != 0 else { return nil }
-                return ["kind": "stock", "ticker": (r["ticker"] as? String) ?? "", "qty": q,
-                        "avg": num(r["averagePrice"]), "price": num(r["currentPrice"])]
+                let inst = r["instrument"] as? [String: Any] ?? [:]
+                var h: [String: Any] = ["kind": "stock", "ticker": (inst["ticker"] as? String) ?? (r["ticker"] as? String) ?? "", "qty": q,
+                                        "avg": num(r["averagePricePaid"]) != 0 ? num(r["averagePricePaid"]) : num(r["averagePrice"]),
+                                        "price": num(r["currentPrice"])]
+                if let n = inst["name"] as? String { h["name"] = n }
+                if let i = (inst["isin"] ?? inst["ISIN"]) as? String { h["isin"] = i }
+                if let c = (inst["currency"] ?? inst["currencyCode"]) as? String { h["currency"] = c.uppercased() }
+                return h
             }
         case "bitget":
             let path = "/api/v2/spot/account/assets", ts = String(Int(Date().timeIntervalSince1970 * 1000))
