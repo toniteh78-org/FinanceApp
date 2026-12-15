@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.9.4">
-<meta name="finance-build" content="202612151708">
+<meta name="finance-version" content="2.10.1">
+<meta name="finance-build" content="202612151818">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -4968,6 +4968,7 @@ window.openSettings = async () => {
     ${item('🤝', 'Делене и дългове', 'кой на кого дължи, външни хора, правила', 'openDebts()')}
     ${item('🔔', 'Известия', 'плащания, дългове, бюджети, договори', 'openNotifySettings()')}
     <div class="set-sep">Данни</div>
+    ${window.FINANCE_ICLOUD ? item('☁️', IC3('Бекъп в iCloud', 'Backup in iCloud', 'Backup in iCloud'), icloudSub(), 'openICloud()') : ''}
     ${item('⬆️', 'Импорт', 'бекъп (.json) или Excel (.xlsx)', "closeModal();document.getElementById('importFile').click()")}
     ${item('⬇️', 'Експорт', 'бекъп на всичко (.json)', "closeModal();document.getElementById('exportBtn').click()")}
     ${item('🧾', 'Крипто данък', 'продажби по години, CSV за декларацията', 'openTaxReport()')}
@@ -7500,7 +7501,7 @@ function maybeHelpIntro() {
 }
 
 // ========== 📜 СЪГЛАСИЕ (за всеки член при първо влизане; при нова версия на текста — пак) ==========
-const CONSENT_V = window.FINANCE_LOCAL ? 'L1' : '1';
+const CONSENT_V = window.FINANCE_LOCAL ? (window.FINANCE_ICLOUD ? 'L2' : 'L1') : '1';
 const CONSENT = {
   title: { bg: 'Преди да започнеш', de: 'Bevor du beginnst', en: 'Before you start' },
   parts: [
@@ -7543,6 +7544,16 @@ if (window.FINANCE_LOCAL) CONSENT.parts.splice(2, 3,
          en: 'Only you, on this phone, behind Face ID if you turn it on. The app’s author has no access to your data.' } },
   { h: { bg: 'Твоите права', de: 'Deine Rechte', en: 'Your rights' },
     p: { bg: 'Данните са изцяло при теб: изнасяш ги или ги изтриваш, когато поискаш.', de: 'Die Daten gehören ganz dir: Du exportierst oder löschst sie, wann du willst.', en: 'The data is entirely yours: export or delete it whenever you like.' } });
+// ☁️ С бекъп в iCloud: казваме го честно
+if (window.FINANCE_ICLOUD) CONSENT.parts.splice(2, 2,
+  { h: { bg: 'Къде са данните ти', de: 'Wo deine Daten liegen', en: 'Where your data is' },
+    p: { bg: 'Данните се пазят в този iPhone. Освен това приложението само прави шифровано копие (бекъп) в твоя iCloud Drive. То е шифровано с ключ в твоя iCloud Keychain, затова нито Apple, нито авторът на приложението могат да го прочетат. Бекъпът може да се изключи от ☁️ Бекъп в iCloud. Нищо не се праща на друг сървър — нито мой, нито чужд. Цените (крипто, акции, валути) се теглят от CoinGecko, Yahoo и Frankfurter; те виждат само кои цени питаш. Ако изключиш бекъпа и загубиш телефона, данните са загубени.',
+         de: 'Die Daten werden auf diesem iPhone gespeichert. Zusätzlich legt die App automatisch eine verschlüsselte Kopie (Backup) in deinem iCloud Drive ab. Sie ist mit einem Schlüssel in deinem iCloud-Schlüsselbund verschlüsselt, daher können weder Apple noch der App-Autor sie lesen. Das Backup lässt sich unter ☁️ Backup in iCloud ausschalten. Nichts geht an einen anderen Server – weder meinen noch einen fremden. Kurse (Krypto, Aktien, Währungen) kommen von CoinGecko, Yahoo und Frankfurter; sie sehen nur, welche Kurse du abfragst. Schaltest du das Backup aus und verlierst das Telefon, sind die Daten weg.',
+         en: 'The data is stored on this iPhone. In addition, the app automatically keeps an encrypted copy (backup) in your iCloud Drive. It is encrypted with a key in your iCloud Keychain, so neither Apple nor the app’s author can read it. The backup can be turned off under ☁️ Backup in iCloud. Nothing is sent to any other server – neither mine nor anyone else’s. Prices (crypto, stocks, currencies) come from CoinGecko, Yahoo and Frankfurter; they only see which prices you ask for. If you turn the backup off and lose the phone, the data is gone.' } },
+  { h: { bg: 'Кой има достъп', de: 'Wer Zugriff hat', en: 'Who has access' },
+    p: { bg: 'Само ти — на този телефон (зад Face ID, ако го включиш) и в твоя iCloud, шифровано. Авторът на приложението няма достъп до данните ти.',
+         de: 'Nur du – auf diesem Telefon (mit Face ID, wenn du es aktivierst) und verschlüsselt in deiner iCloud. Der Entwickler der App hat keinen Zugriff auf deine Daten.',
+         en: 'Only you – on this phone (behind Face ID if you turn it on) and encrypted in your iCloud. The app’s author has no access to your data.' } });
 let MODAL_LOCK = false;
 const consentOk = s => (s || loadState()).consent?.v === CONSENT_V;
 window.showConsent = (viewOnly) => {
@@ -7568,7 +7579,7 @@ window.acceptConsent = () => {
   MODAL_LOCK = false;
   document.getElementById('modalClose').style.visibility = '';
   closeModal();
-  setTimeout(() => { onboardShown = false; maybeOnboard(); HELP_INTRO = false; maybeHelpIntro(); }, 300);
+  setTimeout(() => { onboardShown = false; maybeOnboard(); HELP_INTRO = false; maybeHelpIntro(); if (window.FINANCE_ICLOUD) icloudPost('status'); }, 300);
 };
 
 // ========== 📅 ПЕРИОД: общ избор (ден · седмица · месец · година · по избор) ==========
@@ -8535,7 +8546,118 @@ window.appUpdateReady = (manual) => {
   document.body.appendChild(bar);
 };
 window.appNoUpdate = (why) => why ? toast('⚠️ ' + why, 'error') : toast('Таблото е най-новото ✓', 'success');
-if (loadState().wallets.length && Date.now() - Number(localStorage.getItem('finance_last_export') || 0) > 14 * 864e5)
+// ========== ☁️ БЕКЪП В iCLOUD (Finance Dev, само телефон) ==========
+// Приложението само пази шифровано копие в твоя iCloud Drive. Ключът е в iCloud Keychain.
+let ICLOUD = null, ICLOUD_OFFERED = false, ICLOUD_BUSY = '';
+const IC3 = (bg, de, en) => LANG === 'de' ? de : LANG === 'en' ? en : bg;
+const icloudPost = (action, extra = {}) => window.webkit?.messageHandlers?.finance?.postMessage({ type: 'icloud', action, ...extra });
+const icloudWhen = t => new Date(t).toLocaleString(LOC(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const ICLOUD_ERR = {
+  noicloud: () => IC3('iCloud Drive не е включен за Finance Dev. iPhone Настройки → [твоето име] → iCloud → iCloud Drive → включи го (и Finance Dev, ако е в списъка).',
+    'iCloud Drive ist für Finance Dev nicht aktiv. iPhone-Einstellungen → [dein Name] → iCloud → iCloud Drive → einschalten (auch Finance Dev, falls aufgeführt).',
+    'iCloud Drive is not on for Finance Dev. iPhone Settings → [your name] → iCloud → iCloud Drive → turn it on (and Finance Dev, if listed).'),
+  waitkey: () => IC3('Ключът за бекъпите още не е дошъл от iCloud Keychain. Провери: iPhone Настройки → [твоето име] → iCloud → Пароли и Keychain → включено. После изчакай няколко минути.',
+    'Der Schlüssel für die Backups ist noch nicht aus dem iCloud-Schlüsselbund da. Prüfe: iPhone-Einstellungen → [dein Name] → iCloud → Passwörter & Schlüsselbund → ein. Dann ein paar Minuten warten.',
+    'The backup key has not arrived from iCloud Keychain yet. Check: iPhone Settings → [your name] → iCloud → Passwords & Keychain → on. Then wait a few minutes.'),
+  otherkey: () => IC3('Този бекъп е шифрован с друг ключ и не може да се отвори тук.', 'Dieses Backup ist mit einem anderen Schlüssel verschlüsselt und kann hier nicht geöffnet werden.', 'This backup was encrypted with another key and cannot be opened here.'),
+  keychain: () => IC3('Не мога да запиша ключа в Keychain.', 'Der Schlüssel kann nicht im Schlüsselbund gespeichert werden.', 'Cannot save the key in the Keychain.'),
+  write: () => IC3('Не мога да пиша в iCloud Drive (може да е пълен).', 'Kann nicht in iCloud Drive schreiben (vielleicht voll).', 'Cannot write to iCloud Drive (it may be full).'),
+  download: () => IC3('Бекъпът не се свали от iCloud. Опитай пак с интернет.', 'Das Backup konnte nicht aus iCloud geladen werden. Mit Internet erneut versuchen.', 'The backup could not be downloaded from iCloud. Try again with internet.'),
+  crypto: () => IC3('Бекъпът е повреден или не може да се разшифрова.', 'Das Backup ist beschädigt oder kann nicht entschlüsselt werden.', 'The backup is damaged or cannot be decrypted.')
+};
+const icloudErr = c => (ICLOUD_ERR[c] || ICLOUD_ERR.crypto)();
+function icloudSub() {
+  if (!ICLOUD) return IC3('шифрован, автоматичен', 'verschlüsselt, automatisch', 'encrypted, automatic');
+  if (!ICLOUD.on) return IC3('изключен', 'aus', 'off');
+  if (!ICLOUD.icloud) return '⚠️ ' + IC3('iCloud Drive е изключен', 'iCloud Drive ist aus', 'iCloud Drive is off');
+  if (ICLOUD.error) return '⚠️ ' + IC3('проблем — отвори', 'Problem — öffnen', 'problem — open');
+  return ICLOUD.last ? IC3('последно: ', 'zuletzt: ', 'last: ') + icloudWhen(ICLOUD.last) : IC3('още няма', 'noch keins', 'none yet');
+}
+const icloudOk = () => ICLOUD && ICLOUD.on && ICLOUD.icloud && !ICLOUD.error && ICLOUD.last && Date.now() - ICLOUD.last < 3 * 864e5;
+const icloudLabel = f => f.name === 'latest.fbk' ? IC3('Последното състояние', 'Letzter Stand', 'Latest state') : fmtDate(f.name.slice(0, 10));
+window.icloudReply = (action, data) => {
+  if (action === 'restored') {
+    ICLOUD_BUSY = '';
+    try {
+      applyImport(data.state);
+      closeModal();
+      toast('☁️ ' + IC3('Възстановено от iCloud', 'Aus iCloud wiederhergestellt', 'Restored from iCloud'), 'success');
+    } catch (e) { toast('⚠️ ' + icloudErr('crypto'), 'error'); }
+    return;
+  }
+  if (action === 'restoreError') { ICLOUD_BUSY = ''; toast('⚠️ ' + icloudErr(data), 'error'); if (document.getElementById('icloudBox')) renderICloud(); return; }
+  ICLOUD = data || {};
+  if (action === 'now') { ICLOUD_BUSY = ''; toast(ICLOUD.error ? '⚠️ ' + icloudErr(ICLOUD.error) : '☁️ ' + IC3('Бекъпът е готов', 'Backup erstellt', 'Backup done'), ICLOUD.error ? 'error' : 'success'); }
+  if (action === 'startOver') ICLOUD_BUSY = '';
+  const note = document.getElementById('backupNote');
+  if (note) note.hidden = !(loadState().wallets.length && !icloudOk() && Date.now() - Number(localStorage.getItem('finance_last_export') || 0) > 14 * 864e5);
+  if (document.getElementById('icloudBox')) renderICloud();
+  icloudMaybeOffer();
+};
+// Празно приложение + има бекъп в iCloud → предлага възстановяване (веднъж)
+function icloudMaybeOffer() {
+  if (ICLOUD_OFFERED || !ICLOUD?.files?.length || !consentOk() || MODAL_LOCK || document.activeElement?.matches?.('input,textarea,select')) return;
+  const s = loadState();
+  if (s.wallets.length + s.transactions.length + s.assets.length > 0) return;
+  ICLOUD_OFFERED = true;
+  const f = ICLOUD.files.find(x => x.name === 'latest.fbk') || ICLOUD.files[0];
+  openModal('☁️ ' + IC3('Намерих бекъп в iCloud', 'Backup in iCloud gefunden', 'Found a backup in iCloud'), `
+    <p class="help-p">${IC3('Този телефон е празен, а в iCloud има шифрован бекъп', 'Dieses Telefon ist leer, in iCloud liegt ein verschlüsseltes Backup', 'This phone is empty and there is an encrypted backup in iCloud')}${f.date ? ' (' + icloudWhen(f.date) + ')' : ''}.</p>
+    <div class="modal-actions"><button class="btn-secondary" onclick="closeModal()">${IC3('Не сега', 'Nicht jetzt', 'Not now')}</button>
+      <button class="btn-primary" onclick="icloudRestore('${f.name}', true)">☁️ ${IC3('Възстанови', 'Wiederherstellen', 'Restore')}</button></div>`);
+}
+window.openICloud = () => {
+  closeModal(); closeDrawer?.();
+  openModal('☁️ ' + IC3('Бекъп в iCloud', 'Backup in iCloud', 'Backup in iCloud'), '<div id="icloudBox"></div>');
+  renderICloud();
+  icloudPost('status');
+};
+function renderICloud() {
+  const box = document.getElementById('icloudBox');
+  if (!box) return;
+  const c = ICLOUD || {};
+  const busy = ICLOUD_BUSY ? `<div style="font-size:13px;color:var(--muted);margin:6px 0">⏳ ${ICLOUD_BUSY}</div>` : '';
+  let state;
+  if (!ICLOUD) state = '⏳ ' + IC3('Проверявам…', 'Prüfe…', 'Checking…');
+  else if (!c.on) state = '⏸️ ' + IC3('Бекъпът е изключен. Данните са само в този телефон.', 'Backup ist aus. Die Daten sind nur auf diesem Telefon.', 'Backup is off. The data is only on this phone.');
+  else if (!c.icloud) state = '⚠️ ' + icloudErr('noicloud');
+  else if (c.error) state = '⚠️ ' + icloudErr(c.error);
+  else state = '✅ ' + (c.last ? IC3('Последен бекъп: ', 'Letztes Backup: ', 'Last backup: ') + icloudWhen(c.last) : IC3('Още няма бекъп — направи първия.', 'Noch kein Backup — erstelle das erste.', 'No backup yet — make the first one.'));
+  const files = (c.files || []).slice(0, 12).map(f => `<div class="set-item" style="cursor:default"><span class="ic">${f.name === 'latest.fbk' ? '🕘' : '📅'}</span>
+      <span>${esc(icloudLabel(f))}<small>${f.date ? icloudWhen(f.date) : ''}${f.size ? ' · ' + Math.max(1, Math.round(f.size / 1024)) + ' KB' : ''}${f.local === false ? ' · ☁️ ' + IC3('само в iCloud', 'nur in iCloud', 'iCloud only') : ''}</small></span>
+      <button class="btn-secondary" style="flex:none;padding:6px 10px" onclick="icloudRestore('${esc(f.name)}')" ${ICLOUD_BUSY ? 'disabled' : ''}>${IC3('Възстанови', 'Wiederherstellen', 'Restore')}</button></div>`).join('');
+  box.innerHTML = `
+    <div style="font-size:14px;line-height:1.5;margin-bottom:10px">${state}</div>${busy}
+    <label class="set-item sw-item"><span class="ic">☁️</span><span>${IC3('Автоматичен бекъп', 'Automatisches Backup', 'Automatic backup')}<small>${IC3('след всяка промяна и при излизане', 'nach jeder Änderung und beim Verlassen', 'after every change and when leaving')}</small></span>
+      <input type="checkbox" class="sw" ${c.on !== false ? 'checked' : ''} onchange="icloudSet(this.checked)"></label>
+    <div class="modal-actions" style="margin:10px 0"><button class="btn-primary" onclick="icloudNow()" ${ICLOUD_BUSY || c.on === false ? 'disabled' : ''}>☁️ ${IC3('Направи бекъп сега', 'Jetzt sichern', 'Back up now')}</button></div>
+    ${files ? `<div class="set-sep">${IC3('Бекъпи', 'Backups', 'Backups')}</div><div class="set-list">${files}</div>` : ''}
+    ${c.error === 'waitkey' && c.files?.length ? `<p class="help-p" style="margin-top:10px">${IC3('Ако ключът е изгубен завинаги (на стария телефон iCloud Keychain е бил изключен), старите бекъпи не могат да се отворят. Можеш да започнеш наново с нов ключ — старите бекъпи се изтриват.', 'Ist der Schlüssel für immer verloren (iCloud-Schlüsselbund war auf dem alten Telefon aus), lassen sich die alten Backups nicht öffnen. Du kannst mit einem neuen Schlüssel neu beginnen — die alten Backups werden gelöscht.', 'If the key is lost for good (iCloud Keychain was off on the old phone), the old backups cannot be opened. You can start over with a new key — the old backups are deleted.')}</p>
+      <div class="modal-actions"><button class="btn-secondary" style="color:var(--red)" onclick="icloudStartOver()">🗑️ ${IC3('Започни наново (нов ключ)', 'Neu beginnen (neuer Schlüssel)', 'Start over (new key)')}</button></div>` : ''}
+    <p class="help-p" style="font-size:12px;color:var(--muted);margin-top:12px">🔐 ${IC3('Файловете са в скрита папка на приложението в твоя iCloud Drive, шифровани (AES-256) с ключ в твоя iCloud Keychain. Apple и авторът на приложението не могат да ги прочетат. Нов iPhone със същия Apple ID ги отваря. Пази се по едно копие на ден за 30 дни.',
+      'Die Dateien liegen in einem versteckten App-Ordner in deinem iCloud Drive, verschlüsselt (AES-256) mit einem Schlüssel in deinem iCloud-Schlüsselbund. Weder Apple noch der App-Autor können sie lesen. Ein neues iPhone mit derselben Apple-ID öffnet sie. Pro Tag wird eine Kopie 30 Tage lang aufbewahrt.',
+      'The files are in a hidden app folder in your iCloud Drive, encrypted (AES-256) with a key in your iCloud Keychain. Neither Apple nor the app’s author can read them. A new iPhone with the same Apple ID can open them. One copy per day is kept for 30 days.')}</p>`;
+}
+window.icloudSet = on => { icloudPost('set', { on }); toast(on ? '☁️ ' + IC3('Бекъпът е включен', 'Backup ist an', 'Backup is on') : '⏸️ ' + IC3('Бекъпът е изключен', 'Backup ist aus', 'Backup is off'), 'success'); };
+window.icloudNow = () => { ICLOUD_BUSY = IC3('Правя бекъп…', 'Sichere…', 'Backing up…'); renderICloud(); persistNative(true); setTimeout(() => icloudPost('now'), 300); };
+window.icloudStartOver = () => {
+  if (!confirm(IC3('Да изтрия ли старите бекъпи в iCloud и да започна с нов ключ?\nДанните в телефона остават.', 'Alte Backups in iCloud löschen und mit neuem Schlüssel beginnen?\nDie Daten auf dem Telefon bleiben.', 'Delete the old backups in iCloud and start with a new key?\nThe data on the phone stays.'))) return;
+  ICLOUD_BUSY = IC3('Започвам наново…', 'Beginne neu…', 'Starting over…'); renderICloud(); icloudPost('startOver');
+};
+window.icloudRestore = (name, fromOffer) => {
+  const f = (ICLOUD?.files || []).find(x => x.name === name);
+  const label = f ? icloudLabel(f) + (f.date ? ' (' + icloudWhen(f.date) + ')' : '') : name;
+  if (!fromOffer && !confirm(IC3(`Възстанови бекъпа „${label}“?\nДанните в този телефон ще бъдат заменени с него.`, `Backup „${label}“ wiederherstellen?\nDie Daten auf diesem Telefon werden ersetzt.`, `Restore the backup “${label}”?\nThe data on this phone will be replaced.`))) return;
+  persistNative(true);
+  ICLOUD_BUSY = IC3('Свалям и разшифровам…', 'Lade und entschlüssele…', 'Downloading and decrypting…');
+  if (fromOffer) { closeModal(); toast('☁️ ' + ICLOUD_BUSY, 'success'); } else renderICloud();
+  setTimeout(() => icloudPost('restore', { name }), 300);
+};
+if (window.FINANCE_ICLOUD && IN_APP) {
+  icloudPost('status');
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') icloudPost('status'); });
+}
+if (!window.FINANCE_ICLOUD && loadState().wallets.length && Date.now() - Number(localStorage.getItem('finance_last_export') || 0) > 14 * 864e5)
   document.getElementById('backupNote').hidden = false;
 </script>
 </body>
