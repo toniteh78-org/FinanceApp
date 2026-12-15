@@ -18,8 +18,9 @@ struct FinanceWebView: UIViewRepresentable {
                                        injectionTime: .atDocumentStart, forMainFrameOnly: true))
         // 📱 Само телефон (Finance Dev): режимът и записаното копие на данните
         if LocalStore.enabled {
-            ucc.addUserScript(WKUserScript(source: "window.FINANCE_LOCAL = 1;" + LocalStore.injectScript(),
+            ucc.addUserScript(WKUserScript(source: "window.FINANCE_LOCAL = 1;" + (ICloudBackup.supported ? "window.FINANCE_ICLOUD = 1;" : "") + LocalStore.injectScript(),
                                            injectionTime: .atDocumentStart, forMainFrameOnly: true))
+            ICloudBackup.start()
         }
         // 🧱 Без WebRTC: иначе страница може да изпрати данни покрай мрежовия филтър
         ucc.addUserScript(WKUserScript(source: NetFilter.noRTC, injectionTime: .atDocumentStart, forMainFrameOnly: false))
@@ -87,6 +88,8 @@ struct FinanceWebView: UIViewRepresentable {
                 if let s = body["url"] as? String, let url = URL(string: s), Self.allowedOpen(url) { UIApplication.shared.open(url) }
             case "persist":
                 if let s = body["data"] as? String { LocalStore.save(s) }
+            case "icloud":
+                icloud(body)
             case "webSecurity":
                 WebGuard.shared.openSecurity()
             case "widget":
@@ -137,6 +140,43 @@ struct FinanceWebView: UIViewRepresentable {
             default:
                 break
             }
+        }
+
+        /// ☁️ Бекъп в iCloud: отговорът се връща на страницата като window.icloudReply({...})
+        private func icloud(_ body: [String: Any]) {
+            guard ICloudBackup.supported else { return }
+            let reply: (String, String) -> Void = { [weak self] action, json in
+                let js = "window.icloudReply && icloudReply(\(Self.jsString(action)), \(json))"
+                Task { @MainActor [weak self] in self?.webView?.evaluateJavaScript(js, completionHandler: nil) }
+            }
+            let sendStatus = { (action: String) in ICloudBackup.status { reply(action, $0) } }
+            switch body["action"] as? String ?? "" {
+            case "status":
+                sendStatus("status")
+            case "now":
+                ICloudBackup.backupNow { _ in sendStatus("now") }
+            case "set":
+                ICloudBackup.setOn((body["on"] as? Bool) ?? true)
+                sendStatus("set")
+            case "startOver":
+                ICloudBackup.startOver { _ in sendStatus("startOver") }
+            case "restore":
+                guard let name = body["name"] as? String else { return }
+                ICloudBackup.restore(name) { result in
+                    switch result {
+                    case .success(let text): reply("restored", text)
+                    case .failure(let e): reply("restoreError", Self.jsString(ICloudBackup.code(e)))
+                    }
+                }
+            default: break
+            }
+        }
+
+        /// Текст като JavaScript низ (JSON)
+        nonisolated static func jsString(_ s: String) -> String {
+            let d = (try? JSONSerialization.data(withJSONObject: [s])) ?? Data("[\"\"]".utf8)
+            let a = String(data: d, encoding: .utf8) ?? "[\"\"]"
+            return String(a.dropFirst().dropLast())
         }
 
         /// Сървър извън домашната мрежа и Tailscale → питаме веднъж (иначе подменено табло би пратило данни навън)

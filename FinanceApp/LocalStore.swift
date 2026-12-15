@@ -27,6 +27,17 @@ enum LocalStore {
                 try? fm.copyItem(at: file, to: previous)
             }
             try? data.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            ICloudBackup.changed()
+        }
+    }
+
+    /// Последно записаните данни (за бекъпа в iCloud)
+    static func currentData() -> Data? {
+        queue.sync {
+            for url in [file, previous] {
+                if let d = try? Data(contentsOf: url), (try? JSONSerialization.jsonObject(with: d)) != nil { return d }
+            }
+            return nil
         }
     }
 

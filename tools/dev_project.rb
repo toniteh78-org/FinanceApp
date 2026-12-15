@@ -9,7 +9,19 @@ props = app['info']['properties']
 props['CFBundleDisplayName'] = 'Finance Dev'
 props['FinanceLocal'] = true
 props['AppGroup'] = 'group.com.${TEAMID}.finance.dev'
-app.delete('entitlements')
+# ☁️ iCloud (бекъп в iCloud Drive, после CloudKit за синхронизация и семейство).
+# Контейнерът се създава веднъж на ръка в developer.apple.com (API-то на Apple не може).
+container = 'iCloud.com.${TEAMID}.finance.dev'
+props['ICloudContainer'] = container
+app['entitlements'] = {
+  'path' => 'Support/FinanceDev.entitlements',
+  'properties' => {
+    'com.apple.developer.icloud-container-identifiers' => [container],
+    'com.apple.developer.ubiquity-container-identifiers' => [container],
+    'com.apple.developer.icloud-services' => ['CloudDocuments', 'CloudKit'],
+    'com.apple.developer.icloud-container-environment' => 'Production'
+  }
+}
 base = app['settings']['base']
 base['PRODUCT_BUNDLE_IDENTIFIER'] = 'com.${TEAMID}.finance.dev'
 base['ASSETCATALOG_COMPILER_APPICON_NAME'] = 'AppIcon-Ocean'
