@@ -16,6 +16,11 @@ struct FinanceWebView: UIViewRepresentable {
         ucc.addScriptMessageHandler(NetBridge(), contentWorld: .page, name: "net")
         ucc.addUserScript(WKUserScript(source: "window.FINANCE_APP = true; window.FINANCE_GUARD = 1;",
                                        injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        // 📱 Само телефон (Finance Dev): режимът и записаното копие на данните
+        if LocalStore.enabled {
+            ucc.addUserScript(WKUserScript(source: "window.FINANCE_LOCAL = 1;" + LocalStore.injectScript(),
+                                           injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
         // 🧱 Без WebRTC: иначе страница може да изпрати данни покрай мрежовия филтър
         ucc.addUserScript(WKUserScript(source: NetFilter.noRTC, injectionTime: .atDocumentStart, forMainFrameOnly: false))
 
@@ -80,6 +85,8 @@ struct FinanceWebView: UIViewRepresentable {
             case "open":
                 // само командата „Tailscale Connect“ (Команди) — нищо друго
                 if let s = body["url"] as? String, let url = URL(string: s), Self.allowedOpen(url) { UIApplication.shared.open(url) }
+            case "persist":
+                if let s = body["data"] as? String { LocalStore.save(s) }
             case "webSecurity":
                 WebGuard.shared.openSecurity()
             case "widget":
@@ -279,8 +286,8 @@ final class NetBridge: NSObject, WKScriptMessageHandlerWithReply {
             replyHandler(nil, L10n.t("Невалиден адрес"))
             return
         }
-        // 🧱 Мостът говори само с твоите сървъри
-        guard WebSource.isServerURL(url) else {
+        // 🧱 Мостът говори само с твоите сървъри (и с Yahoo за цените, без Umbrel)
+        guard WebSource.isServerURL(url) || NetFilter.isPriceAPI(url) else {
             replyHandler(nil, L10n.t("Адресът не е твоят сървър"))
             return
         }
@@ -361,6 +368,11 @@ enum NetFilter {
         #"^https://api\.frankfurter\.dev/"#,
         #"^https://cdn\.jsdelivr\.net/gh/spothq/cryptocurrency-icons@master/"#
     ]
+
+    /// Цените от Yahoo директно от телефона (режим „само телефон“)
+    static func isPriceAPI(_ url: URL) -> Bool {
+        url.scheme == "https" && ["query1.finance.yahoo.com", "query2.finance.yahoo.com"].contains(url.host?.lowercased() ?? "")
+    }
 
     static let noRTC = "(()=>{for(const n of ['RTCPeerConnection','webkitRTCPeerConnection','RTCDataChannel','RTCSessionDescription']){try{Object.defineProperty(window,n,{value:undefined,writable:false,configurable:false})}catch(e){}}})();"
 

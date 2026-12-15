@@ -7,6 +7,7 @@ app['dependencies'] = (app['dependencies'] || []).reject { |d| %w[FinanceWidget 
 y['targets'].select! { |k, _| k == 'FinanceApp' }
 props = app['info']['properties']
 props['CFBundleDisplayName'] = 'Finance Dev'
+props['FinanceLocal'] = true
 props['AppGroup'] = 'group.com.${TEAMID}.finance.dev'
 app.delete('entitlements')
 base = app['settings']['base']
