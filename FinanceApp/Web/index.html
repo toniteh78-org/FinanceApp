@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.11.1">
-<meta name="finance-build" content="202612151937">
+<meta name="finance-version" content="2.12.1">
+<meta name="finance-build" content="202612152025">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -364,6 +364,12 @@ html[data-glass="on"] .ct-row{background:rgba(var(--surface2-rgb),.5);border-col
 .view-seg{max-width:320px;margin:0 auto 16px;position:relative;z-index:2}
 .sync-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted2);margin-left:6px;vertical-align:middle}
 .sync-dot.ok{background:var(--green)}.sync-dot.busy{background:var(--yellow)}.sync-dot.err{background:var(--red)}
+.bk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bk-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border:1px solid var(--border);border-radius:14px;background:var(--surface2);color:var(--text);font:inherit;cursor:pointer;text-align:center}
+.bk-tile small{color:var(--muted);font-size:12px}
+.bk-logo{display:inline-grid;place-items:center;border-radius:12px;color:#fff;font-weight:800;letter-spacing:-.5px;vertical-align:middle;flex:none}
+.bk-steps{margin:0 0 6px 18px;padding:0;font-size:13px;line-height:1.55;color:var(--muted)}.bk-steps li{margin-bottom:6px}
+.bk-secret{-webkit-text-security:disc;font-family:monospace}
 .acc-card{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--surface2);margin-bottom:8px}
 .acc-card .av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex:none}
 .acc-card .n{flex:1;min-width:0}.acc-card .n b{display:block}.acc-card .n small{color:var(--muted);font-size:11px}
@@ -566,6 +572,7 @@ matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => {
     </div>
     <div id="entryBanner" class="entry-banner" hidden></div>
     <div id="lowBanner"></div>
+    <div id="brokerBanner"></div>
     <div id="viewSeg"></div>
     <div class="hero-label">Общо нетно богатство</div>
     <div class="hero-value" id="heroNetWorth">0 €</div>
@@ -1390,6 +1397,7 @@ function render() {
   renderRecurring(s);
   renderContracts(s);
   if (typeof renderLowBanners === 'function') renderLowBanners(s);
+  try { renderBrokerBanner(); } catch (e) {}
   renderSummary(sv);
   renderViewSeg();
   if (AUTH) setSyncDot(syncError ? 'err' : lastSyncOk ? 'ok' : 'busy');
@@ -6455,19 +6463,12 @@ function renderEntryBanner(s) {
     <button class="btn-sm" aria-label="Скрий" onclick="localStorage.setItem('finance_entry_banner_off', todayStr()); renderEntryBanner(loadState())">✕</button></span>`;
 }
 
-// ========== 🔑 БРОКЕРИ: ключове само за четене (Trading 212, Bitget, Strike) ==========
-// Ключовете отиват само на Umbrel. Приложението вижда само количествата и сравнява с портфолиото.
-const BROKER_INFO = {
-  t212: { name: 'Trading 212', fields: [['key', 'API Key'], ['secret', 'API Secret']],
-    how: 'Trading 212 → Settings → API (Beta) → Generate API key. Разреши САМО „Portfolio“ (и „Account data“). Без „Orders“.' },
-  bitget: { name: 'Bitget', fields: [['key', 'API Key'], ['secret', 'Secret Key'], ['passphrase', 'Passphrase']],
-    how: 'Bitget → профил → API Management → Create API → права САМО „Read-only“. Без Trade и Withdraw.' },
-  strike: { name: 'Strike', fields: [['key', 'API Key']],
-    how: 'dashboard.strike.me → API keys → нов ключ САМО с „partner.balances.read“.' }
-};
-// 📱 Само телефон: ключовете са в Keychain на iPhone-а (зад Face ID), заявките ги прави приложението
+// ========== 🔑 БРОКЕРИ: каталог, ключове само за четене (Trading 212, Bitget, Strike) ==========
+// 📱 Само телефон: ключовете са в Keychain на iPhone-а (зад Face ID), заявките ги прави приложението.
+// В старото приложение: ключовете са на Umbrel. И в двата случая страницата вижда само количествата.
 const BROKERS_LOCAL = !!(window.FINANCE_LOCAL && window.webkit?.messageHandlers?.brokers);
 const BK3 = (bg, de, en) => LANG === 'de' ? de : LANG === 'en' ? en : bg;
+const L3o = o => o && typeof o === 'object' && !Array.isArray(o) ? (o[LANG] || o.bg) : o;
 function brokerErr(code) {
   const [c, d] = String(code || '').split('|');
   const m = {
@@ -6487,16 +6488,101 @@ async function brokerApi(path, body) {
   try { return await window.webkit.messageHandlers.brokers.postMessage({ action, ...(body || {}) }); }
   catch (e) { throw new Error(brokerErr(e?.message || e)); }
 }
+// Каталогът: всеки брокер е отделен запис. Нов брокер = нов запис тук + как се пита (в приложението / на Umbrel).
+// Логата са наши (инициали и цвят), не на брокерите.
+const BROKER_INFO = {
+  t212: {
+    name: 'Trading 212', mark: '212', color: '#1f6feb', site: 'https://app.trading212.com',
+    fields: [['key', { bg: 'API Key (ID на API ключа)', de: 'API Key (API-Schlüssel-ID)', en: 'API Key (API key ID)' }],
+             ['secret', { bg: 'API Secret (Таен ключ)', de: 'API Secret (Geheimer Schlüssel)', en: 'API Secret (secret key)' }]],
+    steps: {
+      bg: ['Влез от сайта (бутона отдолу), не от приложението на Trading 212 — там тайният ключ не се показва. На iPhone: aA → „Поискай настолен уебсайт“, ако не виждаш вход.',
+           'Settings → API (Beta). Първия път приеми предупреждението за риска.',
+           'Generate API key → име „Финанси“.',
+           'Права: отметни САМО „Portfolio“. Нищо с Orders, Execute или Write. IP ограничение не включвай.',
+           'Копирай API Key и API Secret — тайният ключ се показва само веднъж. Ако го изгубиш, изтрий ключа и направи нов.',
+           'Постави ги отдолу → „Провери и запази“.'],
+      de: ['Melde dich über die Website an (Knopf unten), nicht in der Trading-212-App – dort wird der geheime Schlüssel nicht angezeigt. Auf dem iPhone: aA → „Desktop-Website anfordern“, falls kein Login erscheint.',
+           'Settings → API (Beta). Beim ersten Mal den Risikohinweis akzeptieren.',
+           'Generate API key → Name „Finanzen“.',
+           'Rechte: NUR „Portfolio“ anhaken. Nichts mit Orders, Execute oder Write. Keine IP-Beschränkung.',
+           'API Key und API Secret kopieren – der geheime Schlüssel wird nur einmal angezeigt. Verloren? Schlüssel löschen und neu erstellen.',
+           'Unten einfügen → „Prüfen und speichern“.'],
+      en: ['Sign in on the website (button below), not in the Trading 212 app – the secret is not shown there. On iPhone: aA → “Request Desktop Website” if you see no login.',
+           'Settings → API (Beta). Accept the risk warning the first time.',
+           'Generate API key → name it “Finance”.',
+           'Permissions: tick ONLY “Portfolio”. Nothing with Orders, Execute or Write. No IP restriction.',
+           'Copy the API Key and API Secret – the secret is shown only once. Lost it? Delete the key and make a new one.',
+           'Paste them below → “Check and save”.']
+    }
+  },
+  bitget: {
+    name: 'Bitget', mark: 'BG', color: '#0e9f9a', site: 'https://www.bitget.com/account/newapi',
+    fields: [['key', { bg: 'API Key', de: 'API Key', en: 'API Key' }], ['secret', { bg: 'Secret Key', de: 'Secret Key', en: 'Secret Key' }],
+             ['passphrase', { bg: 'Passphrase (паролата, която си измислил)', de: 'Passphrase (die du festgelegt hast)', en: 'Passphrase (the one you chose)' }]],
+    steps: {
+      bg: ['Трябва да имаш включено двуфакторно (2FA), иначе Bitget не дава ключове.',
+           'Профил → API Key → Create API key → System-generated.',
+           'Измисли Passphrase (8–32 знака, букви и цифри) и го запомни — не може да се възстанови.',
+           'Права: САМО „Read-only“. Без Trade и без Withdraw. IP не ограничавай.',
+           'Копирай API Key и Secret Key — тайният се показва само веднъж.',
+           'Постави трите отдолу → „Провери и запази“.'],
+      de: ['Zwei-Faktor (2FA) muss aktiv sein, sonst gibt Bitget keine Schlüssel.',
+           'Profil → API Key → Create API key → System-generated.',
+           'Passphrase festlegen (8–32 Zeichen, Buchstaben und Ziffern) und merken – sie lässt sich nicht wiederherstellen.',
+           'Rechte: NUR „Read-only“. Kein Trade und kein Withdraw. Keine IP-Beschränkung.',
+           'API Key und Secret Key kopieren – der geheime wird nur einmal angezeigt.',
+           'Alle drei unten einfügen → „Prüfen und speichern“.'],
+      en: ['Two-factor (2FA) must be on, otherwise Bitget gives no keys.',
+           'Profile → API Key → Create API key → System-generated.',
+           'Choose a passphrase (8–32 characters, letters and digits) and remember it – it cannot be recovered.',
+           'Permissions: ONLY “Read-only”. No Trade and no Withdraw. No IP restriction.',
+           'Copy the API Key and Secret Key – the secret is shown only once.',
+           'Paste all three below → “Check and save”.']
+    }
+  },
+  strike: {
+    name: 'Strike', mark: 'S', color: '#7c3aed', site: 'https://dashboard.strike.me',
+    fields: [['key', { bg: 'API Key', de: 'API Key', en: 'API Key' }]],
+    steps: {
+      bg: ['Влез в dashboard.strike.me (бутона отдолу) със Strike акаунта си.',
+           'API Keys → Create API key → име „Финанси“.',
+           'Права: САМО „Read account balances“ (partner.balances.read). Нищо друго.',
+           'Копирай ключа. Strike ключовете не изтичат — изтрий го, ако спреш да го ползваш.',
+           'Постави го отдолу → „Провери и запази“.'],
+      de: ['Bei dashboard.strike.me anmelden (Knopf unten) mit deinem Strike-Konto.',
+           'API Keys → Create API key → Name „Finanzen“.',
+           'Rechte: NUR „Read account balances“ (partner.balances.read). Sonst nichts.',
+           'Schlüssel kopieren. Strike-Schlüssel laufen nicht ab – lösche ihn, wenn du ihn nicht mehr brauchst.',
+           'Unten einfügen → „Prüfen und speichern“.'],
+      en: ['Sign in to dashboard.strike.me (button below) with your Strike account.',
+           'API Keys → Create API key → name it “Finance”.',
+           'Permissions: ONLY “Read account balances” (partner.balances.read). Nothing else.',
+           'Copy the key. Strike keys never expire – delete it when you stop using it.',
+           'Paste it below → “Check and save”.']
+    }
+  }
+};
+const brokerLogo = (b, size = 44) => { const i = BROKER_INFO[b]; return `<span class="bk-logo" style="background:${i.color};width:${size}px;height:${size}px;font-size:${Math.round(size * .32)}px">${esc(i.mark)}</span>`; };
+let BROKER_CONN = {};
+const BROKER_AUTO_KEY = 'finance_broker_auto', BROKER_AT_KEY = 'finance_broker_at', BROKER_LAST_KEY = 'finance_broker_last', BROKER_SEEN_KEY = 'finance_broker_seen';
+const brokerAutoOn = () => localStorage.getItem(BROKER_AUTO_KEY) !== '0';
 window.openBrokers = async () => {
   if (!BROKERS_LOCAL && (!AUTH || !onServer)) return toast('Ключовете се пазят на Umbrel — нужен е семеен акаунт', 'error');
   try {
     const r = await brokerApi('/api/brokers');
-    openModal('🔑 Брокери (само четене)', `
-      ${Object.entries(BROKER_INFO).map(([b, i]) => `<div class="acc-card">
-        <span class="n"><b>${i.name}</b><small>${r.brokers[b] ? '✅ свързан' : 'не е свързан'}</small></span>
-        ${r.brokers[b] ? `<button class="btn-sm" style="color:var(--red)" onclick="removeBroker('${b}')">Махни</button>`
-          : `<button class="btn-sm" onclick="openBrokerForm('${b}')">Свържи</button>`}</div>`).join('')}
-      ${Object.values(r.brokers).some(Boolean) ? `<div class="modal-actions"><button class="btn-primary" onclick="syncBrokers()">🔄 Сравни с портфолиото</button></div>` : ''}
+    BROKER_CONN = r.brokers || {};
+    const any = Object.values(BROKER_CONN).some(Boolean);
+    openModal('🔑 ' + BK3('Брокери (само четене)', 'Broker (nur lesen)', 'Brokers (read-only)'), `
+      <div class="bk-grid">
+        ${Object.entries(BROKER_INFO).map(([b, i]) => `<button class="bk-tile" onclick="openBrokerForm('${b}')">
+          ${brokerLogo(b)}<b>${esc(i.name)}</b><small>${BROKER_CONN[b] ? '✅ ' + BK3('свързан', 'verbunden', 'connected') : BK3('свържи', 'verbinden', 'connect')}</small></button>`).join('')}
+        <button class="bk-tile" onclick="closeModal();importTradesCsv()"><span class="bk-logo" style="background:var(--surface);color:var(--text);width:44px;height:44px;font-size:20px">⬆️</span>
+          <b>${BK3('Други брокери', 'Andere Broker', 'Other brokers')}</b><small>${BK3('с CSV файл', 'per CSV-Datei', 'via CSV file')}</small></button>
+      </div>
+      ${any ? `<div class="modal-actions" style="margin-top:12px"><button class="btn-primary" onclick="syncBrokers()">🔄 ${BK3('Сравни с портфолиото', 'Mit dem Portfolio vergleichen', 'Compare with portfolio')}</button></div>
+        ${BROKERS_LOCAL ? `<label class="set-item sw-item" style="margin-top:8px"><span class="ic">📅</span><span>${BK3('Проверявай веднъж на ден', 'Einmal am Tag prüfen', 'Check once a day')}<small>${BK3('при отваряне, с Face ID', 'beim Öffnen, mit Face ID', 'when opening, with Face ID')}</small></span>
+          <input type="checkbox" class="sw" ${brokerAutoOn() ? 'checked' : ''} onchange="localStorage.setItem('${BROKER_AUTO_KEY}', this.checked ? '1' : '0')"></label>` : ''}` : ''}
       <div style="font-size:11px;color:var(--muted2);margin-top:12px;line-height:1.5">${BROKERS_LOCAL
         ? BK3('🔐 Ключовете стоят само в Keychain на този iPhone и се отварят с Face ID. Не се качват никъде — нито в iCloud, нито в бекъпа. Телефонът пита директно брокера. С ключ само за четене никой не може да купува, продава или тегли.',
               '🔐 Die Schlüssel liegen nur im Schlüsselbund dieses iPhones und werden mit Face ID geöffnet. Sie werden nirgends hochgeladen – weder in iCloud noch ins Backup. Das Telefon fragt den Broker direkt. Mit einem Nur-Lese-Schlüssel kann niemand kaufen, verkaufen oder abheben.',
@@ -6504,21 +6590,42 @@ window.openBrokers = async () => {
         : 'Ключовете стоят само на твоя Umbrel и не се връщат към телефона. С ключ само за четене никой не може да купува, продава или тегли.'}</div>`);
   } catch (e) { toast(e.message, 'error'); }
 };
-window.openBrokerForm = b => {
-  const i = BROKER_INFO[b];
+window.openBrokerForm = (b, change) => {
+  const i = BROKER_INFO[b], on = !!BROKER_CONN[b];
+  const fields = i.fields.map(([f, l]) => `<div class="field"><label>${esc(L3o(l))}</label>
+      <input type="text" id="bk_${f}" class="bk-secret" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-notr></div>`).join('');
   openModal(`🔑 ${i.name}`, `
-    <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:12px">${esc(i.how)}</div>
-    ${i.fields.map(([f, l]) => `<div class="field"><label>${l}</label><input type="password" id="bk_${f}" autocomplete="off" autocapitalize="off"></div>`).join('')}
-    <div class="modal-actions"><button class="btn-primary" onclick="saveBroker('${b}')">Провери и запази</button></div>`);
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">${brokerLogo(b, 36)}<b style="font-size:17px">${esc(i.name)}</b></div>
+    ${on && !change ? `<div class="acc-card"><span class="n"><b>✅ ${BK3('Свързан', 'Verbunden', 'Connected')}</b><small>${BK3('ключ само за четене, в Keychain', 'Nur-Lese-Schlüssel, im Schlüsselbund', 'read-only key, in the Keychain')}</small></span></div>
+      <div class="modal-actions"><button class="btn-primary" onclick="syncBrokers()">🔄 ${BK3('Сравни с портфолиото', 'Mit dem Portfolio vergleichen', 'Compare with portfolio')}</button></div>
+      <div class="modal-actions" style="margin-top:8px"><button class="btn-secondary" onclick="openBrokerForm('${b}', true)">🔁 ${BK3('Смени ключа', 'Schlüssel ändern', 'Change key')}</button>
+        <button class="btn-secondary" style="color:var(--red)" onclick="removeBroker('${b}')">${BK3('Махни', 'Entfernen', 'Remove')}</button></div>`
+    : `<ol class="bk-steps">${(i.steps[LANG] || i.steps.bg).map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+      <div style="font-size:12px;color:var(--red);margin:6px 0 10px;line-height:1.5">⚠️ ${BK3('Никога не давай права за търговия или теглене. Ключът ти трябва само за да се видят количествата.', 'Niemals Handels- oder Auszahlungsrechte geben. Der Schlüssel dient nur dazu, die Mengen zu sehen.', 'Never grant trading or withdrawal rights. The key is only for seeing quantities.')}</div>
+      <div class="modal-actions" style="margin-bottom:12px"><a class="btn-secondary" href="${esc(i.site)}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">🌐 ${BK3('Отвори сайта на', 'Website öffnen:', 'Open website:')} ${esc(i.name)}</a></div>
+      ${fields}
+      <div class="modal-actions"><button class="btn-primary" id="bkSave" onclick="saveBroker('${b}')">${BK3('Провери и запази', 'Prüfen und speichern', 'Check and save')}</button></div>`}
+    <div class="modal-actions" style="margin-top:8px"><button class="btn-sm" onclick="openBrokers()">← ${BK3('Всички брокери', 'Alle Broker', 'All brokers')}</button></div>`);
 };
 window.saveBroker = async b => {
   const body = { broker: b };
   BROKER_INFO[b].fields.forEach(([f]) => body[f] = document.getElementById('bk_' + f).value.trim());
-  try { toast('Проверявам ключа…', 'success'); await brokerApi('/api/brokers/save', body); toast('✅ Свързан', 'success'); openBrokers(); }
-  catch (e) { toast(e.message, 'error'); }
+  if (Object.values(body).some(v => !v)) return toast(brokerErr('fields'), 'error');
+  const btn = document.getElementById('bkSave');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ ' + BK3('Проверявам ключа…', 'Prüfe den Schlüssel…', 'Checking the key…'); }
+  try {
+    await brokerApi('/api/brokers/save', body);
+    BROKER_INFO[b].fields.forEach(([f]) => { const el = document.getElementById('bk_' + f); if (el) el.value = ''; });
+    closeModal();
+    toast('✅ ' + BK3('Свързан', 'Verbunden', 'Connected') + ': ' + BROKER_INFO[b].name, 'success');
+    setTimeout(openBrokers, 250);
+  } catch (e) {
+    toast(e.message, 'error');
+    if (btn) { btn.disabled = false; btn.textContent = BK3('Провери и запази', 'Prüfen und speichern', 'Check and save'); }
+  }
 };
 window.removeBroker = async b => {
-  if (!confirm(`Да махна ли ключа за ${BROKER_INFO[b].name}? Изтрий го и при самия брокер.`)) return;
+  if (!confirm(BK3(`Да махна ли ключа за ${BROKER_INFO[b].name}? Изтрий го и при самия брокер.`, `Schlüssel für ${BROKER_INFO[b].name} entfernen? Lösche ihn auch beim Broker.`, `Remove the key for ${BROKER_INFO[b].name}? Delete it at the broker too.`))) return;
   try { await brokerApi('/api/brokers/remove', { broker: b }); openBrokers(); } catch (e) { toast(e.message, 'error'); }
 };
 // „QDV5d_EQ“ → QDV5 + .DE ; „AAPL_US_EQ“ → AAPL
@@ -6530,65 +6637,119 @@ function t212Symbol(t) {
   return { base: base.toUpperCase(), yahoo: country === 'US' ? base : base + (T212_SUFFIX[ex] || '') };
 }
 const symBase = s => String(s || '').toUpperCase().split('.')[0];
-let BROKER_ROWS = [];
-window.syncBrokers = async () => {
-  try {
-    toast('Питам брокерите…', 'success');
-    const r = await brokerApi('/api/brokers/holdings'), s = loadState(), det = calcPortfolio(s).details;
-    const rows = {}, errors = [], cash = [];
-    r.results.forEach(x => {
-      if (x.error) return errors.push(`${BROKER_INFO[x.broker].name}: ${BROKERS_LOCAL ? brokerErr(x.error) : x.error}`);
-      x.holdings.forEach(hd => {
-        if (hd.kind === 'cash') return cash.push(`${BROKER_INFO[x.broker].name}: ${fmtCur(hd.qty, hd.ticker)}`);
-        const sym = hd.kind === 'stock' ? t212Symbol(hd.ticker) : { base: hd.ticker, yahoo: hd.ticker };
-        const k = hd.kind + ':' + sym.base;
-        const row = rows[k] ||= { kind: hd.kind, base: sym.base, yahoo: sym.yahoo, qty: 0, avg: hd.avg, from: [] };
-        row.qty += Number(hd.qty) || 0;
-        row.from.push(BROKER_INFO[x.broker].name);
-      });
+// Отговорите на брокерите → редове за сравнение с портфолиото
+function brokerRows(results, s) {
+  const det = calcPortfolio(s).details;
+  const rows = {}, errors = [], cash = [];
+  (results || []).forEach(x => {
+    const bn = BROKER_INFO[x.broker]?.name || x.broker;
+    if (x.error) return errors.push(`${bn}: ${BROKERS_LOCAL ? brokerErr(x.error) : x.error}`);
+    (x.holdings || []).forEach(hd => {
+      if (hd.kind === 'cash') return cash.push(`${bn}: ${fmtCur(hd.qty, hd.ticker)}`);
+      const sym = hd.kind === 'stock' ? t212Symbol(hd.ticker) : { base: hd.ticker, yahoo: hd.ticker };
+      const k = hd.kind + ':' + (hd.isin || sym.base);
+      const eurAvg = !hd.currency || hd.currency === 'EUR' ? hd.avg : undefined;
+      const row = rows[k] ||= { kind: hd.kind, base: sym.base, yahoo: sym.yahoo, name: hd.name, isin: hd.isin, qty: 0, avg: eurAvg, from: [] };
+      row.qty += Number(hd.qty) || 0;
+      row.from.push(bn);
     });
-    BROKER_ROWS = Object.values(rows).map(row => {
-      const a = (s.assets || []).find(y => (row.kind === 'crypto') === (y.type === 'crypto') && symBase(y.symbol) === row.base);
-      // ако си записвал „Къде“ — сравняваме само с този брокер
-      const pl = a ? placesOf(s, a.id) : [];
-      const named = pl.some(([k]) => k !== '—');
-      const lc = row.from.map(f => f.toLowerCase());
-      const have = !a ? 0 : named ? pl.filter(([k]) => lc.includes(k.toLowerCase())).reduce((t, [, q]) => t + q, 0) : (det[a.id]?.qty || 0);
-      return { ...row, asset: a, have, named, diff: +(row.qty - have).toFixed(8) };
-    }).sort((x, y) => (Math.abs(y.diff) > 1e-8) - (Math.abs(x.diff) > 1e-8));
-    openModal('🔄 Брокери ↔ портфолио', `
+  });
+  const list = Object.values(rows).map(row => {
+    const a = (s.assets || []).find(y => row.isin && y.isin === row.isin)
+      || (s.assets || []).find(y => (row.kind === 'crypto') === (y.type === 'crypto') && symBase(y.symbol) === row.base);
+    // ако си записвал „Къде“ — сравняваме само с този брокер
+    const pl = a ? placesOf(s, a.id) : [];
+    const named = pl.some(([k]) => k !== '—');
+    const lc = row.from.map(f => f.toLowerCase());
+    const have = !a ? 0 : named ? pl.filter(([k]) => lc.includes(k.toLowerCase())).reduce((t, [, q]) => t + q, 0) : (det[a.id]?.qty || 0);
+    return { ...row, asset: a, have, named, diff: +(row.qty - have).toFixed(8) };
+  }).sort((x, y) => (Math.abs(y.diff) > 1e-8) - (Math.abs(x.diff) > 1e-8));
+  return { rows: list, errors, cash };
+}
+let BROKER_ROWS = [];
+window.syncBrokers = async (cached) => {
+  try {
+    let results = cached;
+    if (!results) {
+      toast(BK3('Питам брокерите…', 'Frage die Broker…', 'Asking the brokers…'), 'success');
+      const r = await brokerApi('/api/brokers/holdings');
+      results = r.results;
+      if (BROKERS_LOCAL) { try { localStorage.setItem(BROKER_LAST_KEY, JSON.stringify({ at: Date.now(), results })); localStorage.setItem(BROKER_SEEN_KEY, ''); } catch {} }
+    }
+    const { rows, errors, cash } = brokerRows(results, loadState());
+    BROKER_ROWS = rows;
+    openModal('🔄 ' + BK3('Брокери ↔ портфолио', 'Broker ↔ Portfolio', 'Brokers ↔ portfolio'), `
       ${errors.map(e => `<div style="font-size:12px;color:var(--red);margin-bottom:6px">⚠️ ${esc(e)}</div>`).join('')}
       ${BROKER_ROWS.map((x, i) => `<div class="history-row" style="align-items:center">
-        <span>${x.kind === 'crypto' ? '₿' : '📈'} <b>${esc(x.asset?.name || x.base)}</b><br>
-          <small style="color:var(--muted)">${esc(x.from.join(' + '))}: ${fmtNum(x.qty)} · в приложението: ${fmtNum(x.have)}</small></span>
-        ${!x.asset ? `<button class="btn-sm" onclick="brokerAdd(${i})">➕ Добави</button>`
+        <span>${x.kind === 'crypto' ? '₿' : '📈'} <b>${esc(x.asset?.name || x.name || x.base)}</b><br>
+          <small style="color:var(--muted)">${esc(x.from.join(' + '))}: ${fmtNum(x.qty)} · ${BK3('в приложението', 'in der App', 'in the app')}: ${fmtNum(x.have)}</small></span>
+        ${!x.asset ? `<button class="btn-sm" onclick="brokerAdd(${i})">➕ ${BK3('Добави', 'Hinzufügen', 'Add')}</button>`
           : Math.abs(x.diff) <= 1e-8 ? `<span style="color:var(--green)">✓</span>`
-          : `<button class="btn-sm" onclick="brokerAdjust(${i})">${x.diff > 0 ? `➕ ${fmtNum(x.diff)}` : `➖ ${fmtNum(-x.diff)}`}</button>`}</div>`).join('') || '<div class="st-empty">Брокерите не върнаха позиции.</div>'}
-      ${cash.length ? `<div style="font-size:12px;color:var(--muted);margin-top:10px">💶 Пари при брокерите: ${esc(cash.join(' · '))}</div>` : ''}
-      <div style="font-size:11px;color:var(--muted2);margin-top:12px;line-height:1.5">➕/➖ записва сделка „без сметка“ по сегашната цена (или средната при Trading 212). После можеш да я поправиш с ✎ в актива. Прехвърляне между борси не е продажба — тогава не натискай ➖.</div>`);
+          : `<button class="btn-sm" onclick="brokerAdjust(${i})">${x.diff > 0 ? `➕ ${fmtNum(x.diff)}` : `➖ ${fmtNum(-x.diff)}`}</button>`}</div>`).join('') || `<div class="st-empty">${BK3('Брокерите не върнаха позиции.', 'Die Broker haben keine Positionen geliefert.', 'The brokers returned no positions.')}</div>`}
+      ${cash.length ? `<div style="font-size:12px;color:var(--muted);margin-top:10px">💶 ${BK3('Пари при брокерите', 'Geld bei den Brokern', 'Cash at the brokers')}: ${esc(cash.join(' · '))}</div>` : ''}
+      <div style="font-size:11px;color:var(--muted2);margin-top:12px;line-height:1.5">${BK3('➕/➖ записва сделка „без сметка“ по сегашната цена (или средната при Trading 212, ако е в евро). После можеш да я поправиш с ✎ в актива. Прехвърляне между борси не е продажба — тогава не натискай ➖.',
+        '➕/➖ bucht eine Transaktion „ohne Konto“ zum aktuellen Preis (bzw. zum Durchschnittspreis bei Trading 212, wenn in Euro). Danach mit ✎ in der Anlage korrigierbar. Ein Transfer zwischen Börsen ist kein Verkauf – dann nicht ➖ drücken.',
+        '➕/➖ records a trade “without account” at the current price (or the average price at Trading 212 if in euros). You can fix it later with ✎ in the asset. A transfer between exchanges is not a sale – then don’t press ➖.')}</div>`);
+    if (BROKERS_LOCAL) { try { localStorage.setItem(BROKER_SEEN_KEY, String(JSON.parse(localStorage.getItem(BROKER_LAST_KEY) || '{}').at || '')); } catch {} renderBrokerBanner(); }
   } catch (e) { toast(e.message, 'error'); }
 };
 function brokerTrade(s, a, qty, price, from) {
   s.assetTxs.push({ id: uid(), assetId: a.id, type: qty > 0 ? 'buy' : 'sell', date: todayStr(), qty: Math.abs(qty), price: price || a.currentPrice || 0, walletId: '', src: 'broker',
     ...(from?.length === 1 ? { place: from[0] } : {}) });
 }
+const brokerRefresh = () => { const d = brokerLast(); d && BROKER_ROWS.length ? syncBrokers(d.results) : syncBrokers(); };
 window.brokerAdd = i => {
   const x = BROKER_ROWS[i]; if (!x) return;
-  const symbol = prompt('Символ за цените (Yahoo). Провери окончанието: .DE Xetra, .MI Милано, .L Лондон', x.yahoo);
+  const symbol = prompt(BK3('Символ за цените (Yahoo). Провери окончанието: .DE Xetra, .MI Милано, .L Лондон', 'Symbol für die Kurse (Yahoo). Endung prüfen: .DE Xetra, .MI Mailand, .L London', 'Symbol for prices (Yahoo). Check the suffix: .DE Xetra, .MI Milan, .L London'), x.yahoo);
   if (!symbol) return;
   const s = loadState();
-  const a = { id: uid(), name: x.base, symbol: symbol.trim(), type: x.kind === 'crypto' ? 'crypto' : 'etf', currentPrice: 0 };
+  const a = { id: uid(), name: x.name || x.base, symbol: symbol.trim(), type: x.kind === 'crypto' ? 'crypto' : 'etf', currentPrice: 0, ...(x.isin ? { isin: x.isin } : {}) };
   s.assets.push(a);
   brokerTrade(s, a, x.qty, x.avg, x.from);
-  saveState(s); render(); toast('Добавено — натисни 🔄 Цени', 'success'); syncBrokers();
+  saveState(s); render(); toast(BK3('Добавено — натисни 🔄 Цени', 'Hinzugefügt – tippe 🔄 Kurse', 'Added – tap 🔄 Prices'), 'success'); brokerRefresh();
 };
 window.brokerAdjust = i => {
   const x = BROKER_ROWS[i]; if (!x?.asset) return;
-  if (!confirm(`${x.diff > 0 ? 'Купени' : 'Продадени'} ${fmtNum(Math.abs(x.diff))} ${x.asset.symbol || x.asset.name}?`)) return;
+  if (!confirm(`${x.diff > 0 ? BK3('Купени', 'Gekauft', 'Bought') : BK3('Продадени', 'Verkauft', 'Sold')} ${fmtNum(Math.abs(x.diff))} ${x.asset.symbol || x.asset.name}?`)) return;
   const s = loadState(), a = s.assets.find(y => y.id === x.asset.id);
+  if (x.isin && !a.isin) a.isin = x.isin;
   brokerTrade(s, a, x.diff, x.diff > 0 ? x.avg : 0, x.from);
-  saveState(s); render(); syncBrokers();
+  saveState(s); render(); brokerRefresh();
 };
+// 📅 Веднъж на ден при отваряне: един Face ID, после лента „Брокерите имат промени“
+const brokerLast = () => { try { return JSON.parse(localStorage.getItem(BROKER_LAST_KEY) || 'null'); } catch { return null; } };
+function renderBrokerBanner() {
+  const el = document.getElementById('brokerBanner');
+  if (!el) return;
+  const d = BROKERS_LOCAL ? brokerLast() : null;
+  if (!d || localStorage.getItem(BROKER_SEEN_KEY) === String(d.at)) { el.innerHTML = ''; return; }
+  const { rows, errors } = brokerRows(d.results, loadState());
+  const n = rows.filter(x => !x.asset || Math.abs(x.diff) > 1e-8).length;
+  if (!n && !errors.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="low-bar"><span>🔑 <b>${BK3('Брокерите имат промени', 'Änderungen bei den Brokern', 'Changes at your brokers')}</b><br>
+    <small>${n ? BK3(`${n} разлики с портфолиото`, `${n} Abweichungen zum Portfolio`, `${n} differences from the portfolio`) : ''}${n && errors.length ? ' · ' : ''}${errors.length ? '⚠️ ' + BK3(`${errors.length} грешки`, `${errors.length} Fehler`, `${errors.length} errors`) : ''}</small></span>
+    <button class="btn-sm" onclick="syncBrokers(brokerLast().results)">${BK3('Прегледай', 'Ansehen', 'Review')}</button>
+    <button class="btn-sm" aria-label="✕" onclick="localStorage.setItem('${BROKER_SEEN_KEY}', '${d.at}'); renderBrokerBanner()">✕</button></div>`;
+}
+let BROKER_CHECKING = false;
+async function brokerDailyCheck() {
+  if (!BROKERS_LOCAL || BROKER_CHECKING || !brokerAutoOn() || document.hidden || !consentOk()) return;
+  if (localStorage.getItem(BROKER_AT_KEY) === todayStr()) return;
+  if (modal.classList.contains('show') || document.activeElement?.matches?.('input,textarea,select')) return;
+  BROKER_CHECKING = true;
+  try {
+    const list = await brokerApi('/api/brokers');
+    if (!Object.values(list.brokers || {}).some(Boolean)) return;
+    localStorage.setItem(BROKER_AT_KEY, todayStr());   // и при отказан Face ID — не питаме пак днес
+    const r = await brokerApi('/api/brokers/holdings');
+    localStorage.setItem(BROKER_LAST_KEY, JSON.stringify({ at: Date.now(), results: r.results }));
+    renderBrokerBanner();
+  } catch (e) {} finally { BROKER_CHECKING = false; }
+}
+if (BROKERS_LOCAL) {
+  setTimeout(brokerDailyCheck, 2500);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(brokerDailyCheck, 2500); });
+}
 
 // ========== 🔁 АВТОМАТИЧНИ ВНОСКИ В ДЖОБОВЕ ==========
 // p.auto = { amount: число | 'need', every: 'monthly'|'weekly', day: 1–28 | 0–6, onShort: 'skip'|'partial', from: дата, last: последната обработена дата }
