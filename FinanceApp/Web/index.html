@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.10.1">
-<meta name="finance-build" content="202612151818">
+<meta name="finance-version" content="2.11.1">
+<meta name="finance-build" content="202612151937">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -4972,7 +4972,7 @@ window.openSettings = async () => {
     ${item('⬆️', 'Импорт', 'бекъп (.json) или Excel (.xlsx)', "closeModal();document.getElementById('importFile').click()")}
     ${item('⬇️', 'Експорт', 'бекъп на всичко (.json)', "closeModal();document.getElementById('exportBtn').click()")}
     ${item('🧾', 'Крипто данък', 'продажби по години, CSV за декларацията', 'openTaxReport()')}
-    ${AUTH && onServer ? item('🔑', 'Брокери', 'Trading 212, Bitget, Strike — само четене', 'openBrokers()') : ''}
+    ${(AUTH && onServer) || BROKERS_LOCAL ? item('🔑', 'Брокери', 'Trading 212, Bitget, Strike — само четене', 'openBrokers()') : ''}
     ${onServer && !AUTH ? item('☁️', 'Зареди от сървъра', 'последния бекъп на Umbrel', 'closeModal();restoreFromServer()') : ''}
     ${IN_APP && window.FINANCE_LOCAL ? (SERVER ? item('🔌', 'Изключи Umbrel', 'данните остават в телефона', 'closeModal();leaveUmbrel()') : item('📥', 'Пренеси от Umbrel', 'еднократно, от старото приложение', 'importFromUmbrel()')) : ''}
     ${IN_APP && !window.FINANCE_LOCAL ? item('🔗', 'Сървър', esc(SERVER || 'няма') + (REMOTE_SRV() ? ' · + Tailscale' : ''), 'closeModal();setServer()') : ''}
@@ -6465,17 +6465,43 @@ const BROKER_INFO = {
   strike: { name: 'Strike', fields: [['key', 'API Key']],
     how: 'dashboard.strike.me → API keys → нов ключ САМО с „partner.balances.read“.' }
 };
+// 📱 Само телефон: ключовете са в Keychain на iPhone-а (зад Face ID), заявките ги прави приложението
+const BROKERS_LOCAL = !!(window.FINANCE_LOCAL && window.webkit?.messageHandlers?.brokers);
+const BK3 = (bg, de, en) => LANG === 'de' ? de : LANG === 'en' ? en : bg;
+function brokerErr(code) {
+  const [c, d] = String(code || '').split('|');
+  const m = {
+    auth: BK3('ключът е невалиден или няма права', 'Schlüssel ungültig oder ohne Rechte', 'the key is invalid or lacks permission'),
+    http: BK3('грешка при брокера', 'Fehler beim Broker', 'broker error'),
+    net: BK3('няма връзка', 'keine Verbindung', 'no connection'),
+    fields: BK3('Попълни всички полета', 'Alle Felder ausfüllen', 'Fill in all fields'),
+    keychain: BK3('Ключът не може да се запише/прочете в Keychain (има ли код на телефона?)', 'Schlüssel kann nicht im Schlüsselbund gespeichert/gelesen werden (ist ein Gerätecode gesetzt?)', 'Cannot save/read the key in the Keychain (is a device passcode set?)'),
+    cancel: BK3('Face ID е отказан', 'Face ID abgebrochen', 'Face ID cancelled'),
+    broker: BK3('отказ от брокера', 'Ablehnung durch den Broker', 'rejected by the broker')
+  }[c] || BK3('грешка', 'Fehler', 'error');
+  return d ? `${m} (${d})` : m;
+}
+async function brokerApi(path, body) {
+  if (!BROKERS_LOCAL) return api(path, body);
+  const action = { '/api/brokers': 'list', '/api/brokers/save': 'save', '/api/brokers/remove': 'remove', '/api/brokers/holdings': 'holdings' }[path];
+  try { return await window.webkit.messageHandlers.brokers.postMessage({ action, ...(body || {}) }); }
+  catch (e) { throw new Error(brokerErr(e?.message || e)); }
+}
 window.openBrokers = async () => {
-  if (!AUTH || !onServer) return toast('Ключовете се пазят на Umbrel — нужен е семеен акаунт', 'error');
+  if (!BROKERS_LOCAL && (!AUTH || !onServer)) return toast('Ключовете се пазят на Umbrel — нужен е семеен акаунт', 'error');
   try {
-    const r = await api('/api/brokers');
+    const r = await brokerApi('/api/brokers');
     openModal('🔑 Брокери (само четене)', `
       ${Object.entries(BROKER_INFO).map(([b, i]) => `<div class="acc-card">
         <span class="n"><b>${i.name}</b><small>${r.brokers[b] ? '✅ свързан' : 'не е свързан'}</small></span>
         ${r.brokers[b] ? `<button class="btn-sm" style="color:var(--red)" onclick="removeBroker('${b}')">Махни</button>`
           : `<button class="btn-sm" onclick="openBrokerForm('${b}')">Свържи</button>`}</div>`).join('')}
       ${Object.values(r.brokers).some(Boolean) ? `<div class="modal-actions"><button class="btn-primary" onclick="syncBrokers()">🔄 Сравни с портфолиото</button></div>` : ''}
-      <div style="font-size:11px;color:var(--muted2);margin-top:12px;line-height:1.5">Ключовете стоят само на твоя Umbrel и не се връщат към телефона. С ключ само за четене никой не може да купува, продава или тегли.</div>`);
+      <div style="font-size:11px;color:var(--muted2);margin-top:12px;line-height:1.5">${BROKERS_LOCAL
+        ? BK3('🔐 Ключовете стоят само в Keychain на този iPhone и се отварят с Face ID. Не се качват никъде — нито в iCloud, нито в бекъпа. Телефонът пита директно брокера. С ключ само за четене никой не може да купува, продава или тегли.',
+              '🔐 Die Schlüssel liegen nur im Schlüsselbund dieses iPhones und werden mit Face ID geöffnet. Sie werden nirgends hochgeladen – weder in iCloud noch ins Backup. Das Telefon fragt den Broker direkt. Mit einem Nur-Lese-Schlüssel kann niemand kaufen, verkaufen oder abheben.',
+              '🔐 The keys live only in this iPhone’s Keychain and open with Face ID. They are never uploaded – not to iCloud, not to the backup. The phone asks the broker directly. With a read-only key nobody can buy, sell or withdraw.')
+        : 'Ключовете стоят само на твоя Umbrel и не се връщат към телефона. С ключ само за четене никой не може да купува, продава или тегли.'}</div>`);
   } catch (e) { toast(e.message, 'error'); }
 };
 window.openBrokerForm = b => {
@@ -6488,12 +6514,12 @@ window.openBrokerForm = b => {
 window.saveBroker = async b => {
   const body = { broker: b };
   BROKER_INFO[b].fields.forEach(([f]) => body[f] = document.getElementById('bk_' + f).value.trim());
-  try { toast('Проверявам ключа…', 'success'); await api('/api/brokers/save', body); toast('✅ Свързан', 'success'); openBrokers(); }
+  try { toast('Проверявам ключа…', 'success'); await brokerApi('/api/brokers/save', body); toast('✅ Свързан', 'success'); openBrokers(); }
   catch (e) { toast(e.message, 'error'); }
 };
 window.removeBroker = async b => {
   if (!confirm(`Да махна ли ключа за ${BROKER_INFO[b].name}? Изтрий го и при самия брокер.`)) return;
-  try { await api('/api/brokers/remove', { broker: b }); openBrokers(); } catch (e) { toast(e.message, 'error'); }
+  try { await brokerApi('/api/brokers/remove', { broker: b }); openBrokers(); } catch (e) { toast(e.message, 'error'); }
 };
 // „QDV5d_EQ“ → QDV5 + .DE ; „AAPL_US_EQ“ → AAPL
 const T212_SUFFIX = { d: '.DE', l: '.L', p: '.PA', a: '.AS', m: '.MI', e: '.MC', s: '.SW', b: '.BR' };
@@ -6508,10 +6534,10 @@ let BROKER_ROWS = [];
 window.syncBrokers = async () => {
   try {
     toast('Питам брокерите…', 'success');
-    const r = await api('/api/brokers/holdings'), s = loadState(), det = calcPortfolio(s).details;
+    const r = await brokerApi('/api/brokers/holdings'), s = loadState(), det = calcPortfolio(s).details;
     const rows = {}, errors = [], cash = [];
     r.results.forEach(x => {
-      if (x.error) return errors.push(`${BROKER_INFO[x.broker].name}: ${x.error}`);
+      if (x.error) return errors.push(`${BROKER_INFO[x.broker].name}: ${BROKERS_LOCAL ? brokerErr(x.error) : x.error}`);
       x.holdings.forEach(hd => {
         if (hd.kind === 'cash') return cash.push(`${BROKER_INFO[x.broker].name}: ${fmtCur(hd.qty, hd.ticker)}`);
         const sym = hd.kind === 'stock' ? t212Symbol(hd.ticker) : { base: hd.ticker, yahoo: hd.ticker };
@@ -7247,7 +7273,7 @@ function drawerHtml() {
       ${it('🏷️', 'Категории и тагове', 'closeDrawer();openCatManager()')}
       ${it('🔔', 'Известия и напомняния', 'closeDrawer();openNotifySettings()')}
       ${AUTH ? it('👨‍👩‍👧', 'Семейство', 'closeDrawer();openFamily()') : ''}
-      ${AUTH && onServer ? it('🔑', 'Брокери', 'closeDrawer();openBrokers()') : ''}
+      ${(AUTH && onServer) || BROKERS_LOCAL ? it('🔑', 'Брокери', 'closeDrawer();openBrokers()') : ''}
       ${it('💶', 'Пари към борса', 'closeDrawer();openExchangeTopUp()')}
       ${it('⬆️', 'Импорт от CSV', 'closeDrawer();importTradesCsv()')}
       ${it('⬇️', 'Бекъп (експорт)', "closeDrawer();document.getElementById('exportBtn').click()")}
@@ -7501,7 +7527,7 @@ function maybeHelpIntro() {
 }
 
 // ========== 📜 СЪГЛАСИЕ (за всеки член при първо влизане; при нова версия на текста — пак) ==========
-const CONSENT_V = window.FINANCE_LOCAL ? (window.FINANCE_ICLOUD ? 'L2' : 'L1') : '1';
+const CONSENT_V = window.FINANCE_LOCAL ? (window.FINANCE_ICLOUD ? 'L3' : 'L1') : '1';
 const CONSENT = {
   title: { bg: 'Преди да започнеш', de: 'Bevor du beginnst', en: 'Before you start' },
   parts: [
@@ -7547,9 +7573,9 @@ if (window.FINANCE_LOCAL) CONSENT.parts.splice(2, 3,
 // ☁️ С бекъп в iCloud: казваме го честно
 if (window.FINANCE_ICLOUD) CONSENT.parts.splice(2, 2,
   { h: { bg: 'Къде са данните ти', de: 'Wo deine Daten liegen', en: 'Where your data is' },
-    p: { bg: 'Данните се пазят в този iPhone. Освен това приложението само прави шифровано копие (бекъп) в твоя iCloud Drive. То е шифровано с ключ в твоя iCloud Keychain, затова нито Apple, нито авторът на приложението могат да го прочетат. Бекъпът може да се изключи от ☁️ Бекъп в iCloud. Нищо не се праща на друг сървър — нито мой, нито чужд. Цените (крипто, акции, валути) се теглят от CoinGecko, Yahoo и Frankfurter; те виждат само кои цени питаш. Ако изключиш бекъпа и загубиш телефона, данните са загубени.',
-         de: 'Die Daten werden auf diesem iPhone gespeichert. Zusätzlich legt die App automatisch eine verschlüsselte Kopie (Backup) in deinem iCloud Drive ab. Sie ist mit einem Schlüssel in deinem iCloud-Schlüsselbund verschlüsselt, daher können weder Apple noch der App-Autor sie lesen. Das Backup lässt sich unter ☁️ Backup in iCloud ausschalten. Nichts geht an einen anderen Server – weder meinen noch einen fremden. Kurse (Krypto, Aktien, Währungen) kommen von CoinGecko, Yahoo und Frankfurter; sie sehen nur, welche Kurse du abfragst. Schaltest du das Backup aus und verlierst das Telefon, sind die Daten weg.',
-         en: 'The data is stored on this iPhone. In addition, the app automatically keeps an encrypted copy (backup) in your iCloud Drive. It is encrypted with a key in your iCloud Keychain, so neither Apple nor the app’s author can read it. The backup can be turned off under ☁️ Backup in iCloud. Nothing is sent to any other server – neither mine nor anyone else’s. Prices (crypto, stocks, currencies) come from CoinGecko, Yahoo and Frankfurter; they only see which prices you ask for. If you turn the backup off and lose the phone, the data is gone.' } },
+    p: { bg: 'Данните се пазят в този iPhone. Освен това приложението само прави шифровано копие (бекъп) в твоя iCloud Drive. То е шифровано с ключ в твоя iCloud Keychain, затова нито Apple, нито авторът на приложението могат да го прочетат. Бекъпът може да се изключи от ☁️ Бекъп в iCloud. Нищо не се праща на друг сървър — нито мой, нито чужд. Ако свържеш брокер (Trading 212, Bitget, Strike), телефонът пита директно него с твоя ключ само за четене; ключът стои само в Keychain на телефона, зад Face ID, и не влиза в бекъпа. Цените (крипто, акции, валути) се теглят от CoinGecko, Yahoo и Frankfurter; те виждат само кои цени питаш. Ако изключиш бекъпа и загубиш телефона, данните са загубени.',
+         de: 'Die Daten werden auf diesem iPhone gespeichert. Zusätzlich legt die App automatisch eine verschlüsselte Kopie (Backup) in deinem iCloud Drive ab. Sie ist mit einem Schlüssel in deinem iCloud-Schlüsselbund verschlüsselt, daher können weder Apple noch der App-Autor sie lesen. Das Backup lässt sich unter ☁️ Backup in iCloud ausschalten. Nichts geht an einen anderen Server – weder meinen noch einen fremden. Verbindest du einen Broker (Trading 212, Bitget, Strike), fragt das Telefon ihn direkt mit deinem Nur-Lese-Schlüssel; der Schlüssel liegt nur im Schlüsselbund des Telefons, hinter Face ID, und kommt nicht ins Backup. Kurse (Krypto, Aktien, Währungen) kommen von CoinGecko, Yahoo und Frankfurter; sie sehen nur, welche Kurse du abfragst. Schaltest du das Backup aus und verlierst das Telefon, sind die Daten weg.',
+         en: 'The data is stored on this iPhone. In addition, the app automatically keeps an encrypted copy (backup) in your iCloud Drive. It is encrypted with a key in your iCloud Keychain, so neither Apple nor the app’s author can read it. The backup can be turned off under ☁️ Backup in iCloud. Nothing is sent to any other server – neither mine nor anyone else’s. If you connect a broker (Trading 212, Bitget, Strike), the phone asks it directly with your read-only key; the key stays only in the phone’s Keychain, behind Face ID, and is not in the backup. Prices (crypto, stocks, currencies) come from CoinGecko, Yahoo and Frankfurter; they only see which prices you ask for. If you turn the backup off and lose the phone, the data is gone.' } },
   { h: { bg: 'Кой има достъп', de: 'Wer Zugriff hat', en: 'Who has access' },
     p: { bg: 'Само ти — на този телефон (зад Face ID, ако го включиш) и в твоя iCloud, шифровано. Авторът на приложението няма достъп до данните ти.',
          de: 'Nur du – auf diesem Telefon (mit Face ID, wenn du es aktivierst) und verschlüsselt in deiner iCloud. Der Entwickler der App hat keinen Zugriff auf deine Daten.',
