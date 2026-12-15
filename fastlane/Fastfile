@@ -10,7 +10,7 @@ default_platform(:ios)
 
 TEAMID     = ENV["TEAMID"].to_s.strip
 OWNER      = ENV["GITHUB_REPOSITORY_OWNER"].to_s.strip
-# APP_VARIANT=dev → отделното тестово приложение „Finance Dev“ (клон dev), само за iPhone
+# APP_VARIANT=dev → отделното тестово приложение Finance Dev (клон dev), само за iPhone
 DEV        = ENV["APP_VARIANT"].to_s.strip == "dev"
 BUNDLE_ID  = DEV ? "com.#{TEAMID}.finance.dev" : "com.#{TEAMID}.finance"
 APP_IDS    = DEV ? { BUNDLE_ID => "Finance Dev" } : {
@@ -117,7 +117,7 @@ platform :ios do
       end
     end
     if DEV
-      UI.important("Следва: App Store Connect → Apps → ➕ New App → „Finance Dev“, Bundle ID: #{BUNDLE_ID}")
+      UI.important("Следва: App Store Connect → Apps → ➕ New App → Finance Dev, Bundle ID: #{BUNDLE_ID}")
     else
       UI.important("Следва: в developer.apple.com → Identifiers за всеки от горните 4 → App Groups → Configure → #{APP_GROUP}")
     end
