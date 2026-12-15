@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.9.3">
-<meta name="finance-build" content="202612151533">
+<meta name="finance-version" content="2.9.4">
+<meta name="finance-build" content="202612151708">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -197,6 +197,8 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator {
   background:linear-gradient(to top,var(--surface) 70%,transparent);z-index:5}
 /* В приложението прозорецът стои над долната лента, като лист отдолу */
 body.in-app .modal{align-items:flex-end;padding:10px 10px 104px}
+/* в приложението долната лента е отгоре — съобщенията излизат над нея */
+body.in-app .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 32px);white-space:normal;text-align:center;z-index:2000}
 body.in-app .modal-content{max-height:100%}
 body.in-app .modal-body>.modal-actions:last-child{padding-bottom:18px}
 .btn-primary{background:var(--accent);border:none;color:#fff;padding:12px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;flex:1}
@@ -477,7 +479,8 @@ body.in-app .dr-foot{padding-bottom:110px}
 .pnl-total{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin-bottom:8px;border-radius:12px;background:var(--card2,rgba(127,127,127,.08));font-size:13px}
 .pnl-total .pnl-tag{display:inline;font-size:14px;margin:0}
 .sort-btn{padding:4px 8px;margin-left:6px}
-.sorter{display:flex;flex-direction:column;gap:6px;touch-action:none}
+.sorter{display:flex;flex-direction:column;gap:6px}
+.sort-handle{touch-action:none;padding:6px 8px;margin:-6px -4px -6px -8px;cursor:grab}
 .sort-row{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;background:var(--card2,rgba(127,127,127,.08));transition:box-shadow .15s}
 .sort-row.dragging{box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:2;position:relative;opacity:.95}
 .sort-handle{cursor:grab;font-size:18px;padding:0 6px;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -1311,7 +1314,10 @@ window.moveSection = (id, direction) => {
   const idx = order.indexOf(id);
   
   if (idx === -1) return;
-  const newIdx = idx + direction;
+  // в приложението всеки раздел показва само своите карти — местим спрямо следващата ВИДИМА
+  const shown = k => { const el = document.getElementById(k); return el && getComputedStyle(el).display !== 'none'; };
+  let newIdx = idx + direction;
+  while (newIdx >= 0 && newIdx < order.length && !shown(order[newIdx])) newIdx += direction;
   
   if (newIdx >= 0 && newIdx < order.length) {
     const temp = order[idx];
@@ -6781,8 +6787,20 @@ function initSorterDrag(box) {
     row.classList.add('dragging'); h.setPointerCapture(e.pointerId);
     e.preventDefault();
   });
+  // докато влачиш до горния/долния край, списъкът се превърта сам
+  let scrollT = null, lastY = 0;
+  const scroller = () => box.closest('.modal-content');
+  const autoScroll = () => {
+    const sc = scroller(); if (!row || !sc) { scrollT = null; return; }
+    const r = sc.getBoundingClientRect(), edge = 60;
+    const v = lastY < r.top + edge ? -Math.ceil((r.top + edge - lastY) / 6) : lastY > r.bottom - edge ? Math.ceil((lastY - r.bottom + edge) / 6) : 0;
+    if (v) { const before = sc.scrollTop; sc.scrollTop += v; startY -= sc.scrollTop - before; row.style.transform = `translateY(${lastY - startY}px)`; }
+    scrollT = requestAnimationFrame(autoScroll);
+  };
   box.addEventListener('pointermove', e => {
     if (!row) return;
+    lastY = e.clientY;
+    if (!scrollT) scrollT = requestAnimationFrame(autoScroll);
     row.style.transform = `translateY(${e.clientY - startY}px)`;
     const rows = [...box.querySelectorAll('.sort-row:not(.dragging)')];
     const after = rows.find(r => { const b = r.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; });
@@ -6793,7 +6811,7 @@ function initSorterDrag(box) {
     startY += row.getBoundingClientRect().top - before.top;
     row.style.transform = `translateY(${e.clientY - startY}px)`;
   });
-  const end = () => { if (!row) return; row.classList.remove('dragging'); row.style.transform = ''; row = null; };
+  const end = () => { if (!row) return; row.classList.remove('dragging'); row.style.transform = ''; row = null; if (scrollT) cancelAnimationFrame(scrollT); scrollT = null; };
   box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
 }
 window.saveSorter = () => {
@@ -7112,7 +7130,7 @@ function privReveal() {
   document.addEventListener('touchcancel', cancel, { passive: true });
   // мишка (в браузъра)
   document.addEventListener('mousedown', e => {
-    if (!PRIV_MASK || e.button !== 0 || e.target.closest('input,select,textarea')) return;
+    if (!PRIV_MASK || e.button !== 0 || e.target.closest('input,select,textarea,.sort-handle')) return;
     cancel(); timer = setTimeout(() => { timer = null; privReveal(); }, 600);
   });
   document.addEventListener('mouseup', cancel);
