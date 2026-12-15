@@ -28,6 +28,8 @@ concurrency:
 jobs:
   build:
     runs-on: macos-latest
+    # 🔐 Чака твоето „Approve“ в GitHub (Settings → Environments → testflight → Required reviewers)
+    environment: testflight
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
