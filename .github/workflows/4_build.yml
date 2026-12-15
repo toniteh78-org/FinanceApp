@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   # Сам билд при промяна по приложението (Swift, джаджи, часовник). Таблото (Web) и Umbrel не пускат билд.
   push:
-    branches: [main]
+    branches: [main, dev]
     paths:
       - "FinanceApp/**"
       - "Shared/**"
@@ -22,7 +22,7 @@ permissions:
 
 # По един билд наведнъж (два пуша един след друг → вторият чака)
 concurrency:
-  group: build-financeapp
+  group: build-financeapp-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -70,9 +70,12 @@ jobs:
       - name: Xcode проект
         run: |
           brew install xcodegen
+          # клон dev → отделното приложение „Finance Dev“
+          if [ "$APP_VARIANT" = "dev" ]; then ruby tools/dev_project.rb; fi
           xcodegen generate
         env:
           TEAMID: ${{ secrets.TEAMID }}
+          APP_VARIANT: ${{ github.ref_name == 'dev' && 'dev' || 'main' }}
 
       - name: Билд и TestFlight
         run: bundle exec fastlane build
@@ -83,6 +86,7 @@ jobs:
           FASTLANE_KEY: ${{ secrets.FASTLANE_KEY }}
           GH_PAT: ${{ secrets.GH_PAT }}
           MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          APP_VARIANT: ${{ github.ref_name == 'dev' && 'dev' || 'main' }}
 
       - name: Логове при грешка
         if: failure()

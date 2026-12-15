@@ -10,8 +10,10 @@ default_platform(:ios)
 
 TEAMID     = ENV["TEAMID"].to_s.strip
 OWNER      = ENV["GITHUB_REPOSITORY_OWNER"].to_s.strip
-BUNDLE_ID  = "com.#{TEAMID}.finance"
-APP_IDS    = {
+# APP_VARIANT=dev → отделното тестово приложение „Finance Dev“ (клон dev), само за iPhone
+DEV        = ENV["APP_VARIANT"].to_s.strip == "dev"
+BUNDLE_ID  = DEV ? "com.#{TEAMID}.finance.dev" : "com.#{TEAMID}.finance"
+APP_IDS    = DEV ? { BUNDLE_ID => "Finance Dev" } : {
   BUNDLE_ID                                => "FinanceApp",
   "#{BUNDLE_ID}.widget"                    => "FinanceApp Widget",
   "#{BUNDLE_ID}.watchkitapp"               => "FinanceApp Watch",
@@ -107,13 +109,18 @@ platform :ios do
         bundle = Spaceship::ConnectAPI::BundleId.create(name: name, identifier: id, platform: "IOS")
         UI.success("✅ Регистриран #{id}")
       end
+      next if DEV   # Finance Dev няма App Group
       begin
         bundle.create_capability(Spaceship::ConnectAPI::BundleIdCapability::Type::APP_GROUPS)
       rescue => e
         UI.verbose("App Groups за #{id}: #{e.message}")
       end
     end
-    UI.important("Следва: в developer.apple.com → Identifiers за всеки от горните 4 → App Groups → Configure → #{APP_GROUP}")
+    if DEV
+      UI.important("Следва: App Store Connect → Apps → ➕ New App → „Finance Dev“, Bundle ID: #{BUNDLE_ID}")
+    else
+      UI.important("Следва: в developer.apple.com → Identifiers за всеки от горните 4 → App Groups → Configure → #{APP_GROUP}")
+    end
   end
 
   desc "3. Профил за подписване (ползва съществуващия сертификат от Match-Secrets)"

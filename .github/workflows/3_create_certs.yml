@@ -1,6 +1,12 @@
 name: 3. Create Certificates
 on:
   workflow_dispatch:
+    inputs:
+      variant:
+        description: "main = Финанси, dev = Finance Dev"
+        type: choice
+        options: [main, dev]
+        default: main
 
 jobs:
   certs:
@@ -23,3 +29,4 @@ jobs:
           FASTLANE_KEY: ${{ secrets.FASTLANE_KEY }}
           GH_PAT: ${{ secrets.GH_PAT }}
           MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          APP_VARIANT: ${{ inputs.variant }}
