@@ -9,6 +9,7 @@ struct FinanceApp: App {
     @Environment(\.scenePhase) private var phase
     @StateObject private var lock = AppLock()
     @StateObject private var model = AppModel.shared
+    @StateObject private var webGuard = WebGuard.shared
 
     var body: some Scene {
         WindowGroup {
@@ -28,6 +29,10 @@ struct FinanceApp: App {
             .preferredColorScheme(model.scheme)
             .tint(model.accent)
             .animation(.easeInOut(duration: 0.25), value: model.background)
+            // 🔐 Защита на таблото (не и докато приложението е заключено)
+            .sheet(item: Binding(get: { lock.locked ? nil : webGuard.sheet }, set: { webGuard.sheet = $0 })) { s in
+                WebGuardSheet(guardian: webGuard, sheet: s)
+            }
             .onChange(of: phase) { _, newPhase in lock.handle(newPhase) }
             .task { lock.handle(.active) }
         }

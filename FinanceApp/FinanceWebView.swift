@@ -14,8 +14,10 @@ struct FinanceWebView: UIViewRepresentable {
         let ucc = config.userContentController
         ucc.add(context.coordinator, name: "finance")
         ucc.addScriptMessageHandler(NetBridge(), contentWorld: .page, name: "net")
-        ucc.addUserScript(WKUserScript(source: "window.FINANCE_APP = true;",
+        ucc.addUserScript(WKUserScript(source: "window.FINANCE_APP = true; window.FINANCE_GUARD = 1;",
                                        injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        // 🧱 Без WebRTC: иначе страница може да изпрати данни покрай мрежовия филтър
+        ucc.addUserScript(WKUserScript(source: NetFilter.noRTC, injectionTime: .atDocumentStart, forMainFrameOnly: false))
 
         let webView = WKWebView(frame: .zero, configuration: config)
         // Прозрачен: отзад е цветът на темата (SwiftUI)
@@ -28,7 +30,9 @@ struct FinanceWebView: UIViewRepresentable {
         context.coordinator.webView = webView
         AppModel.shared.webView = webView
 
-        context.coordinator.loadPage()
+        // Страницата се зарежда чак след като мрежовият филтър е включен
+        NetFilter.apply(to: ucc) { [weak coordinator = context.coordinator] in coordinator?.loadPage() }
+        AppModel.shared.reloadPage = { [weak coordinator = context.coordinator] in coordinator?.loadPage() }
         return webView
     }
 
@@ -74,8 +78,10 @@ struct FinanceWebView: UIViewRepresentable {
             case "shareText":
                 if let text = body["text"] as? String { shareText(text) }
             case "open":
-                // напр. shortcuts://… за „Включи Tailscale“
-                if let s = body["url"] as? String, let url = URL(string: s) { UIApplication.shared.open(url) }
+                // само командата „Tailscale Connect“ (Команди) — нищо друго
+                if let s = body["url"] as? String, let url = URL(string: s), Self.allowedOpen(url) { UIApplication.shared.open(url) }
+            case "webSecurity":
+                WebGuard.shared.openSecurity()
             case "widget":
                 if let data = body["data"] as? [String: Any] { WidgetSync.update(data) }
             case "theme":
@@ -89,10 +95,18 @@ struct FinanceWebView: UIViewRepresentable {
                     loadPage()
                 }
             case "servers":
-                WebSource.setServers(body["list"] as? [String] ?? [])
-                Task { @MainActor [weak self] in
-                    if await WebSource.refresh() {
-                        self?.webView?.evaluateJavaScript("window.appUpdateReady && appUpdateReady()", completionHandler: nil)
+                let list = body["list"] as? [String] ?? []
+                confirmServers(list) { [weak self] denied in
+                    let before = WebSource.servers
+                    WebSource.setServers(list, denied: denied)
+                    if WebSource.servers != before, let ucc = self?.webView?.configuration.userContentController {
+                        NetFilter.apply(to: ucc) {}
+                    }
+                    Task { @MainActor [weak self] in
+                        if await WebSource.refresh() {
+                            self?.webView?.evaluateJavaScript("window.appUpdateReady && appUpdateReady()", completionHandler: nil)
+                        }
+                        await WebGuard.shared.autoCheck()
                     }
                 }
             case "reloadPage":
@@ -116,6 +130,38 @@ struct FinanceWebView: UIViewRepresentable {
             default:
                 break
             }
+        }
+
+        /// Сървър извън домашната мрежа и Tailscale → питаме веднъж (иначе подменено табло би пратило данни навън)
+        private var asking = false
+        private func confirmServers(_ list: [String], done: @escaping (Set<String>) -> Void) {
+            let hosts = WebSource.needsConsent(list)
+            guard !hosts.isEmpty, !asking else { return done(asking ? Set(hosts) : []) }
+            asking = true
+            let alert = UIAlertController(title: L10n.t("Нов адрес на сървър"),
+                                          message: L10n.t("Таблото иска да говори с:") + "\n\n" + hosts.joined(separator: "\n") + "\n\n" + L10n.t("Разреши само ако това е твоят Umbrel (напр. през Tailscale)."),
+                                          preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: L10n.t("Не"), style: .cancel) { [weak self] _ in self?.asking = false; done(Set(hosts)) })
+            alert.addAction(UIAlertAction(title: L10n.t("Разреши"), style: .default) { [weak self] _ in
+                self?.asking = false
+                WebSource.allowHosts(hosts)
+                done([])
+            })
+            if !Self.present(alert) { asking = false; done(Set(hosts)) }
+        }
+
+        /// Единственото, което таблото може да отвори извън себе си
+        static func allowedOpen(_ url: URL) -> Bool {
+            guard url.scheme == "shortcuts", url.host == "x-callback-url", url.path == "/run-shortcut",
+                  let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems else { return false }
+            for item in items {
+                switch item.name {
+                case "name": if !(item.value ?? "").lowercased().contains("tailscale") { return false }
+                case "x-success", "x-error": if item.value != "financeapp://back" { return false }
+                default: return false
+                }
+            }
+            return true
         }
 
         private func shareText(_ text: String) {
@@ -178,17 +224,26 @@ struct FinanceWebView: UIViewRepresentable {
             if url.isFileURL || url.scheme == "about" || url.scheme == "blob" || url.scheme == "data" {
                 return decisionHandler(.allow)
             }
+            // Таблото никога не се сменя с чужда страница; връзките се отварят в Safari след потвърждение
             if navigationAction.navigationType == .linkActivated || navigationAction.targetFrame == nil {
-                UIApplication.shared.open(url)
-                return decisionHandler(.cancel)
+                askOpen(url)
             }
-            decisionHandler(.allow)
+            decisionHandler(.cancel)
         }
 
         func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                      for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-            if let url = navigationAction.request.url { UIApplication.shared.open(url) }
+            if let url = navigationAction.request.url { askOpen(url) }
             return nil
+        }
+
+        /// Външна връзка → питаме, показваме адреса
+        private func askOpen(_ url: URL) {
+            guard let scheme = url.scheme?.lowercased(), ["https", "http", "mailto", "tel"].contains(scheme) else { return }
+            let alert = UIAlertController(title: L10n.t("Отвори извън Финанси?"), message: url.host ?? url.absoluteString, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: L10n.t("Отказ"), style: .cancel))
+            alert.addAction(UIAlertAction(title: L10n.t("Отвори"), style: .default) { _ in UIApplication.shared.open(url) })
+            Self.present(alert)
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
@@ -222,6 +277,11 @@ final class NetBridge: NSObject, WKScriptMessageHandlerWithReply {
               let url = URL(string: urlString),
               let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else {
             replyHandler(nil, L10n.t("Невалиден адрес"))
+            return
+        }
+        // 🧱 Мостът говори само с твоите сървъри
+        guard WebSource.isServerURL(url) else {
+            replyHandler(nil, L10n.t("Адресът не е твоят сървър"))
             return
         }
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
@@ -287,6 +347,44 @@ enum TaxNotifications {
                         : UNCalendarNotificationTrigger(dateMatching: when, repeats: false)
                     center.add(UNNotificationRequest(identifier: prefix + id, content: content, trigger: trigger))
                 }
+            }
+        }
+    }
+}
+
+/// 🧱 Мрежов филтър: таблото може да се свързва само с твоите сървъри и с услугите за цени.
+/// Всичко останало се блокира от WebKit, каквото и да пише в страницата.
+enum NetFilter {
+    static let allowed = [
+        #"^https://api\.coingecko\.com/"#,
+        #"^https://query[12]\.finance\.yahoo\.com/"#,
+        #"^https://api\.frankfurter\.dev/"#,
+        #"^https://cdn\.jsdelivr\.net/gh/spothq/cryptocurrency-icons@master/"#
+    ]
+
+    static let noRTC = "(()=>{for(const n of ['RTCPeerConnection','webkitRTCPeerConnection','RTCDataChannel','RTCSessionDescription']){try{Object.defineProperty(window,n,{value:undefined,writable:false,configurable:false})}catch(e){}}})();"
+
+    static func rules() -> String {
+        var list: [[String: Any]] = [
+            ["trigger": ["url-filter": "^https?://"], "action": ["type": "block"]],
+            ["trigger": ["url-filter": "^wss?://"], "action": ["type": "block"]]
+        ]
+        let servers = WebSource.serverHosts.map { "^https?://" + NSRegularExpression.escapedPattern(for: $0) + "[:/]" }
+        for f in allowed + servers {
+            list.append(["trigger": ["url-filter": f], "action": ["type": "ignore-previous-rules"]])
+        }
+        let data = (try? JSONSerialization.data(withJSONObject: list)) ?? Data("[]".utf8)
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    /// Компилира и слага филтъра; `ready` се вика винаги (и при грешка — тогава мостът пак пази)
+    @MainActor
+    static func apply(to ucc: WKUserContentController, ready: @escaping () -> Void) {
+        WKContentRuleListStore.default().compileContentRuleList(forIdentifier: "financeNet", encodedContentRuleList: rules()) { list, error in
+            DispatchQueue.main.async {
+                ucc.removeAllContentRuleLists()
+                if let list { ucc.add(list) } else { print("NetFilter:", error?.localizedDescription ?? "?") }
+                ready()
             }
         }
     }

@@ -79,6 +79,8 @@ final class AppModel: ObservableObject {
 
     weak var webView: WKWebView?
     private var pageReady = false
+    /// Презарежда таблото (след одобрено ново табло)
+    var reloadPage: (() -> Void)?
 
     func pageLoaded() {
         pageReady = true

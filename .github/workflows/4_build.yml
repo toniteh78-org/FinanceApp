@@ -55,6 +55,9 @@ jobs:
           curl -fsSL https://cdn.jsdelivr.net/npm/chart.js@4 -o FinanceApp/Web/chart.umd.js
           grep -q 'src="https://cdn.jsdelivr.net/npm/chart.js"' FinanceApp/Web/index.html
           sed -i '' 's#src="https://cdn.jsdelivr.net/npm/chart.js"#src="chart.umd.js"#' FinanceApp/Web/index.html
+          # Excel експорт: също вътре (мрежовият филтър в приложението спира CDN-а)
+          curl -fsSL https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js -o FinanceApp/Web/xlsx.full.min.js
+          test -s FinanceApp/Web/xlsx.full.min.js
 
       - name: Най-новият Xcode 26 (за Liquid Glass)
         run: |

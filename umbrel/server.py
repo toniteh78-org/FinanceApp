@@ -17,6 +17,11 @@ WEB_DIR = os.path.join(DATA_DIR, 'web')
 WEB_URL = os.environ.get('FINANCE_WEB_URL', 'https://raw.githubusercontent.com/toniteh78-org/FinanceApp/main/FinanceApp/Web/index.html')
 WEB_AUTO = os.environ.get('FINANCE_AUTO_UPDATE', '1') != '0'
 WEB_EVERY = 3600
+# В браузъра: таблото може да говори само с Umbrel и с услугите за цени (дори да е подменено)
+CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/; "
+       "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/; "
+       "font-src 'self' data:; connect-src 'self' https://api.coingecko.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://api.frankfurter.dev; "
+       "frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'")
 web_state = {'checked': 0, 'result': ''}
 
 KEEP_LAST = 50          # JSON бекъпи: последните N
@@ -348,7 +353,15 @@ class H(BaseHTTPRequestHandler):
         try:
             if path in ('/', '/index.html'):
                 with open(index_path(), 'rb') as f:
-                    return self.reply(200, f.read(), 'text/html; charset=utf-8')
+                    return self.reply(200, f.read(), 'text/html; charset=utf-8', {'Content-Security-Policy': CSP})
+            if path == '/api/web/state':
+                return self.json(200, web_state_payload())
+            if path == '/api/web/pending.html':
+                try:
+                    with open(os.path.join(WEB_DIR, 'pending.html'), 'rb') as f:
+                        return self.reply(200, f.read(), 'text/plain; charset=utf-8')
+                except OSError:
+                    return self.reply(404, b'', 'text/plain')
             if path == '/latest':
                 files = json_backups()
                 if not files:
@@ -361,7 +374,7 @@ class H(BaseHTTPRequestHandler):
                 return self.yahoo(m[1])
             if path == '/api/status':
                 n = db().execute('SELECT COUNT(*) FROM users').fetchone()[0]
-                return self.json(200, {'setup': n > 0, 'version': 5, 'web': build_of_file(index_path()),
+                return self.json(200, {'setup': n > 0, 'version': 6, 'web': build_of_file(index_path()), 'webSigned': bool(approved_file()[0]),
                                        'webAuto': WEB_AUTO and not os.path.exists(os.path.join(WEB_DIR, 'off')),
                                        'webChecked': web_state['checked'], 'webResult': web_state['result']})
             if path == '/api/me':
@@ -414,6 +427,10 @@ class H(BaseHTTPRequestHandler):
                 '/api/household/rename': self.household_rename, '/api/profile': self.profile,
                 '/api/receipt': self.receipt_put, '/api/receipt/delete': self.receipt_delete,
                 '/api/brokers/save': self.brokers_save, '/api/brokers/remove': self.brokers_remove,
+                '/api/web/register': lambda: self.json(200, web_register(self.ip(), self.body_json())),
+                '/api/web/approve': lambda: self.json(200, web_approve(self.body_json())),
+                '/api/web/key-request': lambda: self.json(200, web_key_request(self.body_json())),
+                '/api/web/key-approve': lambda: self.json(200, web_key_approve(self.body_json())),
             }
             fn = routes.get(path)
             if not fn:
@@ -851,14 +868,191 @@ def build_of_file(path):
         return ''
 
 
+# ================= 🔐 ПОДПИСАНО ТАБЛО =================
+# Umbrel тегли новото табло от GitHub като „чакащо“. Телефоните получават само „одобреното“:
+# подписано с ключ от Secure Enclave на доверено устройство (ECDSA P-256 / SHA-256).
+# Първият ключ се регистрира с еднократен код, който показва install.sh. Следващите устройства —
+# само с подпис от вече доверено. Нулиране: sudo docker exec finance python /app/server.py web-reset
+WEB_MSG = b'FINANCEAPP-WEB-1\n'          # + sha256 на таблото (hex)
+KEY_MSG = b'FINANCEAPP-KEY-1\n'          # + sha256 на новия публичен ключ (hex)
+CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+web_lock = threading.Lock()
+
+# --- ECDSA P-256: само проверка, на чист Python ---
+_P = 0xFFFFFFFF00000001000000000000000000000000FFFFFFFFFFFFFFFFFFFFFFFF
+_N = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551
+_B = 0x5AC635D8AA3A93E7B3EBBD55769886BC651D06B0CC53B0F63BCE3C3E27D2604B
+_G = (0x6B17D1F2E12C4247F8BCE6E563A440F277037D812DEB33A0F4A13945D898C296,
+      0x4FE342E2FE1A7F9B8EE7EB4A7C0F9E162BCE33576B315ECECBB6406837BF51F5)
+
+
+def _on_curve(pt):
+    x, y = pt
+    return 0 <= x < _P and 0 <= y < _P and (y * y - (x * x * x - 3 * x + _B)) % _P == 0
+
+
+def _add(a, b):
+    if a is None:
+        return b
+    if b is None:
+        return a
+    if a[0] == b[0]:
+        if (a[1] + b[1]) % _P == 0:
+            return None
+        lam = (3 * a[0] * a[0] - 3) * pow(2 * a[1], -1, _P) % _P
+    else:
+        lam = (b[1] - a[1]) * pow(b[0] - a[0], -1, _P) % _P
+    x = (lam * lam - a[0] - b[0]) % _P
+    return (x, (lam * (a[0] - x) - a[1]) % _P)
+
+
+def _mul(k, pt):
+    out = None
+    while k:
+        if k & 1:
+            out = _add(out, pt)
+        pt = _add(pt, pt)
+        k >>= 1
+    return out
+
+
+def parse_pub(raw):
+    """Публичен ключ X9.63 (0x04 || X || Y, 65 байта) → точка; None ако е невалиден"""
+    if not isinstance(raw, (bytes, bytearray)) or len(raw) != 65 or raw[0] != 4:
+        return None
+    pt = (int.from_bytes(raw[1:33], 'big'), int.from_bytes(raw[33:], 'big'))
+    return pt if _on_curve(pt) else None
+
+
+def parse_der_sig(sig):
+    """DER SEQUENCE { INTEGER r, INTEGER s } → (r, s); строго, иначе None"""
+    try:
+        if len(sig) < 8 or sig[0] != 0x30 or sig[1] != len(sig) - 2:
+            return None
+        out, i = [], 2
+        for _ in range(2):
+            if sig[i] != 0x02:
+                return None
+            ln = sig[i + 1]
+            v = sig[i + 2:i + 2 + ln]
+            if ln == 0 or ln > 33 or len(v) != ln or v[0] & 0x80 or (ln > 1 and v[0] == 0 and not v[1] & 0x80):
+                return None
+            out.append(int.from_bytes(v, 'big'))
+            i += 2 + ln
+        return tuple(out) if i == len(sig) else None
+    except IndexError:
+        return None
+
+
+def ecdsa_verify(pub_raw, msg, sig_der):
+    q, rs = parse_pub(pub_raw), parse_der_sig(sig_der)
+    if not q or not rs:
+        return False
+    r, s = rs
+    if not (1 <= r < _N and 1 <= s < _N):
+        return False
+    e = int.from_bytes(hashlib.sha256(msg).digest(), 'big')
+    w = pow(s, -1, _N)
+    pt = _add(_mul(e * w % _N, _G), _mul(r * w % _N, q))
+    return pt is not None and pt[0] % _N == r
+
+
+# --- файлове ---
+def _wp(name):
+    return os.path.join(WEB_DIR, name)
+
+
+def _read_json(name, default):
+    try:
+        with open(_wp(name), encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def _write(name, data):
+    os.makedirs(WEB_DIR, mode=0o700, exist_ok=True)
+    tmp = _wp(name + '.tmp')
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, 'wb') as f:
+        f.write(data if isinstance(data, bytes) else json.dumps(data, ensure_ascii=False, indent=1).encode())
+    os.replace(tmp, _wp(name))
+
+
+def sha_hex(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def version_of(data):
+    m = re.search(rb'name="finance-version" content="([\d.]{1,20})"', data or b'')
+    return m[1].decode() if m else ''
+
+
+def version_of_file(path):
+    try:
+        with open(path, 'rb') as f:
+            return version_of(f.read())
+    except OSError:
+        return ''
+
+
+def web_keys():
+    return _read_json('keys.json', [])
+
+
+def key_fp(raw_b64):
+    """Кратък отпечатък на ключа, за сравнение на екрана: XXXX-XXXX-XXXX"""
+    h = sha_hex(base64.b64decode(raw_b64)).upper()
+    return f'{h[:4]}-{h[4:8]}-{h[8:12]}'
+
+
+def setup_code(new=False):
+    """Еднократният код за първия ключ (само докато няма ключове)"""
+    with web_lock:
+        if web_keys():
+            return ''
+        code = '' if new else (_read_json('setup.json', {}) or {}).get('code', '')
+        if not code:
+            code = ''.join(secrets.choice(CODE_ABC) for _ in range(8))
+            _write('setup.json', {'code': code, 'created': int(time.time())})
+        return code
+
+
+def approved_file():
+    """(путь, мета) на одобреното табло, само ако файлът отговаря на подписа"""
+    meta = _read_json('approved.json', None)
+    if not meta:
+        return None, None
+    try:
+        with open(_wp('approved.html'), 'rb') as f:
+            data = f.read()
+    except OSError:
+        return None, None
+    return (_wp('approved.html'), meta) if sha_hex(data) == meta.get('sha256') else (None, None)
+
+
 def index_path():
-    """По-новото от двете: каченото с install.sh или изтегленото от GitHub"""
-    own, pulled = os.path.join(APP_DIR, 'index.html'), os.path.join(WEB_DIR, 'index.html')
-    return pulled if build_of_file(pulled) > build_of_file(own) else own
+    """Одобреното (подписано) табло; ако още няма — каченото с install.sh"""
+    p, _ = approved_file()
+    return p or os.path.join(APP_DIR, 'index.html')
+
+
+def web_state_payload():
+    _, ap = approved_file()
+    pend = _read_json('pending.json', None)
+    if pend and pend.get('build', '') <= build_of_file(index_path()):
+        pend = None
+    return {'keys': [{'id': k['id'], 'name': k['name'], 'key': k['key'], 'fp': key_fp(k['key']), 'added': k['added'],
+                      'by': k.get('by'), 'sig': k.get('sig')} for k in web_keys()],
+            'approved': ap, 'pending': pend, 'setupOpen': not web_keys(),
+            'requests': [{'key': r['key'], 'name': r['name'], 'fp': key_fp(r['key']), 'at': r['at']}
+                         for r in _read_json('requests.json', [])],
+            'current': {'build': build_of_file(index_path()), 'version': version_of_file(index_path()), 'signed': bool(ap)}}
 
 
 def web_update_once():
-    if os.path.exists(os.path.join(WEB_DIR, 'off')):
+    """Сваля таблото от GitHub. Не го пуска — оставя го „чакащо“ за одобрение."""
+    if os.path.exists(_wp('off')):
         web_state['result'] = 'изключено'
         return
     req = urllib.request.Request(WEB_URL, headers={'User-Agent': 'FinanceApp-Umbrel', 'Cache-Control': 'no-cache'})
@@ -872,13 +1066,139 @@ def web_update_once():
     if new <= cur:
         web_state['result'] = f'най-новото ({cur})'
         return
-    os.makedirs(WEB_DIR, mode=0o700, exist_ok=True)
-    tmp = os.path.join(WEB_DIR, 'index.html.tmp')
-    with open(tmp, 'wb') as f:
-        f.write(data)
-    os.replace(tmp, os.path.join(WEB_DIR, 'index.html'))
-    web_state['result'] = f'обновено до {new}'
-    print(f'web: обновено до {new}', flush=True)
+    with web_lock:
+        old = _read_json('pending.json', None)
+        if old and old.get('sha256') == sha_hex(data):
+            web_state['result'] = f'чака одобрение ({new})'
+            return
+        _write('pending.html', data)
+        _write('pending.json', {'build': new, 'version': version_of(data), 'sha256': sha_hex(data),
+                                'size': len(data), 'fetched': int(time.time())})
+    web_state['result'] = f'чака одобрение ({new})'
+    print(f'web: ново табло {version_of(data) or new} чака одобрение', flush=True)
+
+
+def _b64(d, k, size=None):
+    try:
+        v = base64.b64decode(str(d.get(k, '')), validate=True)
+    except (ValueError, TypeError):
+        raise ApiError(400, 'Невалидни данни')
+    if size and len(v) > size:
+        raise ApiError(400, 'Невалидни данни')
+    return v
+
+
+def web_register(ip, d):
+    """Първи ключ: само с кода от install.sh и само докато няма ключове"""
+    if too_many_fails(ip):
+        raise ApiError(429, 'Твърде много опити. Опитай след 15 минути.')
+    key = _b64(d, 'key', 65)
+    if not parse_pub(key):
+        raise ApiError(400, 'Невалиден ключ')
+    name = str(d.get('name', 'iPhone'))[:40]
+    with web_lock:
+        if web_keys():
+            raise ApiError(409, 'Вече има регистриран ключ. Добави устройството от доверено или нулирай през SSH.')
+        code = (_read_json('setup.json', {}) or {}).get('code', '')
+        given = re.sub(r'[^A-Z0-9]', '', str(d.get('code', '')).upper())
+        if not code or not hmac.compare_digest(given, code):
+            note_fail(ip)
+            raise ApiError(403, 'Грешен код')
+        kb = base64.b64encode(key).decode()
+        _write('keys.json', [{'id': new_id(), 'name': name, 'key': kb, 'added': int(time.time())}])
+        try:
+            os.remove(_wp('setup.json'))
+        except OSError:
+            pass
+    print(f'web: регистриран ключ {key_fp(kb)} ({name})', flush=True)
+    return {'ok': True, 'fp': key_fp(kb)}
+
+
+def _signer(d, msg):
+    """Кой доверен ключ е подписал msg; иначе ApiError"""
+    sig = _b64(d, 'sig', 80)
+    for k in web_keys():
+        if ecdsa_verify(base64.b64decode(k['key']), msg, sig):
+            return k, base64.b64encode(sig).decode()
+    raise ApiError(403, 'Подписът не е от доверено устройство')
+
+
+def web_approve(d):
+    sha = str(d.get('sha256', '')).lower()
+    if not re.fullmatch(r'[0-9a-f]{64}', sha):
+        raise ApiError(400, 'Невалидни данни')
+    k, sig = _signer(d, WEB_MSG + sha.encode())
+    with web_lock:
+        try:
+            with open(_wp('pending.html'), 'rb') as f:
+                data = f.read()
+        except OSError:
+            raise ApiError(404, 'Няма чакащо табло')
+        if sha_hex(data) != sha:
+            raise ApiError(409, 'Чакащото табло се смени — отвори одобрението наново')
+        meta = {'build': build_of(data), 'version': version_of(data), 'sha256': sha, 'sig': sig,
+                'key': k['key'], 'keyName': k['name'], 'at': int(time.time())}
+        _write('approved.html', data)
+        _write('approved.json', meta)
+        for n in ('pending.html', 'pending.json'):
+            try:
+                os.remove(_wp(n))
+            except OSError:
+                pass
+    print(f"web: одобрено {meta['version'] or meta['build']} от {k['name']}", flush=True)
+    return {'ok': True, 'approved': meta}
+
+
+def web_key_request(d):
+    """Ново устройство иска да стане доверено — чака подпис от вече доверено"""
+    key = _b64(d, 'key', 65)
+    if not parse_pub(key):
+        raise ApiError(400, 'Невалиден ключ')
+    kb = base64.b64encode(key).decode()
+    with web_lock:
+        if any(k['key'] == kb for k in web_keys()):
+            return {'ok': True, 'trusted': True}
+        reqs = [r for r in _read_json('requests.json', []) if r['key'] != kb][-4:]
+        reqs.append({'key': kb, 'name': str(d.get('name', 'Устройство'))[:40], 'at': int(time.time())})
+        _write('requests.json', reqs)
+    return {'ok': True, 'fp': key_fp(kb)}
+
+
+def web_key_approve(d):
+    key = _b64(d, 'key', 65)
+    kb = base64.b64encode(key).decode()
+    signer, sig = _signer(d, KEY_MSG + sha_hex(key).encode())
+    with web_lock:
+        reqs = _read_json('requests.json', [])
+        req = next((r for r in reqs if r['key'] == kb), None)
+        if not req:
+            raise ApiError(404, 'Няма такава заявка')
+        keys = web_keys()
+        if not any(k['key'] == kb for k in keys):
+            keys.append({'id': new_id(), 'name': req['name'], 'key': kb, 'added': int(time.time()),
+                         'by': signer['key'], 'sig': sig})
+            _write('keys.json', keys)
+        _write('requests.json', [r for r in reqs if r['key'] != kb])
+    print(f"web: добавено устройство {req['name']} ({key_fp(kb)}) от {signer['name']}", flush=True)
+    return {'ok': True}
+
+
+def web_cli(cmd):
+    """Команди през SSH: web-code (показва кода), web-reset (маха всички ключове и дава нов код)"""
+    if cmd == 'web-reset':
+        with web_lock:
+            for n in ('keys.json', 'requests.json', 'setup.json'):
+                try:
+                    os.remove(_wp(n))
+                except OSError:
+                    pass
+        print('🔐 Ключовете са махнати. Одобреното табло остава.')
+    code = setup_code()
+    if code:
+        print(f'🔐 Код за защита на таблото: {code[:4]}-{code[4:]}')
+        print('   Във Финанси: ☰ → 🔐 Защита на таблото → Регистрирай този iPhone')
+    else:
+        print('🔐 Таблото е защитено: ' + ', '.join(f"{k['name']} ({key_fp(k['key'])})" for k in web_keys()))
 
 
 def web_update_loop():
@@ -895,6 +1215,9 @@ def web_update_loop():
 def main():
     os.makedirs(BACKUP_DIR, exist_ok=True)
     init_db()
+    code = setup_code()
+    if code:
+        print(f'🔐 Код за защита на таблото: {code[:4]}-{code[4:]}', flush=True)
     threading.Thread(target=db_backup_loop, daemon=True).start()
     if WEB_AUTO:
         threading.Thread(target=web_update_loop, daemon=True).start()
@@ -903,4 +1226,8 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] in ('web-code', 'web-reset'):
+        web_cli(sys.argv[1])
+    else:
+        main()

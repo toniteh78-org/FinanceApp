@@ -9,6 +9,43 @@ enum WebSource {
     private static let serversKey = "webServers"
     private static let disabledKey = "webRemoteDisabled2"
     private static let checkedKey = "webLastCheck"
+    private static let cacheShaKey = "webCacheSha"
+    private static let hostsKey = "webApprovedHosts"
+
+    /// Адресите на твоите сървъри (вкъщи / Tailscale)
+    static var servers: [String] { UserDefaults.standard.stringArray(forKey: serversKey) ?? [] }
+
+    /// Хостовете на сървърите (за мрежовия филтър и моста „net“)
+    static var serverHosts: [String] { servers.compactMap { URL(string: $0)?.host?.lowercased() } }
+
+    /// Адрес в домашната мрежа или в Tailscale (100.64.0.0/10) — приема се без питане
+    static func isPrivate(_ host: String) -> Bool {
+        let h = host.lowercased()
+        if h == "localhost" || h.hasSuffix(".local") { return true }
+        let p = h.split(separator: ".").compactMap { Int($0) }
+        guard p.count == 4, h.split(separator: ".").count == 4 else { return false }
+        return p[0] == 10 || p[0] == 127 || (p[0] == 192 && p[1] == 168) || (p[0] == 172 && (16...31).contains(p[1]))
+            || (p[0] == 100 && (64...127).contains(p[1]))
+    }
+
+    /// Сървъри извън домашната мрежа, които още не си разрешил изрично
+    static func needsConsent(_ list: [String]) -> [String] {
+        let ok = Set(UserDefaults.standard.stringArray(forKey: hostsKey) ?? [])
+        return list.compactMap { URL(string: $0)?.host?.lowercased() }.filter { !isPrivate($0) && !ok.contains($0) }
+    }
+
+    static func allowHosts(_ hosts: [String]) {
+        let ok = Set(UserDefaults.standard.stringArray(forKey: hostsKey) ?? []).union(hosts.map { $0.lowercased() })
+        UserDefaults.standard.set(Array(ok).sorted(), forKey: hostsKey)
+    }
+
+    /// Адресът е към един от твоите сървъри (същата схема, хост и порт)
+    static func isServerURL(_ url: URL) -> Bool {
+        servers.contains { base in
+            guard let b = URL(string: base) else { return false }
+            return b.scheme?.lowercased() == url.scheme?.lowercased() && b.host?.lowercased() == url.host?.lowercased() && b.port == url.port
+        }
+    }
 
     static var bundleDir: URL? {
         Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Web")?.deletingLastPathComponent()
@@ -47,16 +84,22 @@ enum WebSource {
         let bundled = dir.appendingPathComponent("index.html")
         if !remoteDisabled,
            let cached = build(at: cachedIndex), let own = build(at: bundled), cached > own {
-            return (cachedIndex, cacheDir, true)
+            // само табло, проверено при свалянето (подписано)
+            if let data = try? Data(contentsOf: cachedIndex),
+               WebTrust.sha256Hex(data) == UserDefaults.standard.string(forKey: cacheShaKey) {
+                return (cachedIndex, cacheDir, true)
+            }
+            drop()
         }
         return (bundled, dir, false)
     }
 
     /// Страницата казва кои са твоите сървъри (вкъщи / Tailscale)
-    static func setServers(_ list: [String]) {
+    static func setServers(_ list: [String], denied: Set<String> = []) {
         let clean = list.compactMap { s -> String? in
             let t = s.trimmingCharacters(in: .whitespaces)
             guard let u = URL(string: t), let scheme = u.scheme?.lowercased(), scheme == "http" || scheme == "https", u.host != nil else { return nil }
+            guard !denied.contains(u.host!.lowercased()) else { return nil }
             return t.hasSuffix("/") ? String(t.dropLast()) : t
         }
         UserDefaults.standard.set(clean, forKey: serversKey)
@@ -77,7 +120,7 @@ enum WebSource {
         if !force, now - UserDefaults.standard.double(forKey: checkedKey) < 30 { return false }
         UserDefaults.standard.set(now, forKey: checkedKey)
 
-        let servers = UserDefaults.standard.stringArray(forKey: serversKey) ?? []
+        let servers = self.servers
         if servers.isEmpty { lastStatus = L10n.t("Няма зададен адрес на Umbrel"); return false }
         let current = max(build(at: bundleDir?.appendingPathComponent("index.html")) ?? "", build(at: cachedIndex) ?? "")
         var answered = false
@@ -94,6 +137,11 @@ enum WebSource {
                   html.contains("FINANCE_APP"),
                   let b = build(of: html) else { continue }
             if b <= current { lastStatus = ""; return false }
+            // 🔐 само подписано от доверено устройство
+            guard let state = await WebTrust.state(), WebTrust.check(html: data, state: state) else {
+                lastStatus = L10n.t("⚠️ Таблото на Umbrel не е одобрено от доверено устройство")
+                return false
+            }
             if save(html) { lastStatus = ""; return true }
             lastStatus = L10n.t("Не можах да запиша новото табло")
             return false
@@ -117,9 +165,11 @@ enum WebSource {
             if fm.fileExists(atPath: tmp.appendingPathComponent("chart.umd.js").path) {
                 page = page.replacingOccurrences(of: "src=\"https://cdn.jsdelivr.net/npm/chart.js\"", with: "src=\"chart.umd.js\"")
             }
-            try page.write(to: tmp.appendingPathComponent("index.html"), atomically: true, encoding: .utf8)
+            let out = Data(page.utf8)
+            try out.write(to: tmp.appendingPathComponent("index.html"), options: .atomic)
             try? fm.removeItem(at: cacheDir)
             try fm.moveItem(at: tmp, to: cacheDir)
+            UserDefaults.standard.set(WebTrust.sha256Hex(out), forKey: cacheShaKey)
             return true
         } catch {
             try? fm.removeItem(at: tmp)
