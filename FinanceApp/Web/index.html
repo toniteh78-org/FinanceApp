@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.12.1">
-<meta name="finance-build" content="202612152025">
+<meta name="finance-version" content="2.13.1">
+<meta name="finance-build" content="202612152108">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -364,6 +364,9 @@ html[data-glass="on"] .ct-row{background:rgba(var(--surface2-rgb),.5);border-col
 .view-seg{max-width:320px;margin:0 auto 16px;position:relative;z-index:2}
 .sync-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted2);margin-left:6px;vertical-align:middle}
 .sync-dot.ok{background:var(--green)}.sync-dot.busy{background:var(--yellow)}.sync-dot.err{background:var(--red)}
+.scan-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.scan-bar button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:1px dashed var(--accent,#8b5cf6);border-radius:12px;background:var(--surface2);color:var(--text);font:inherit;font-size:22px;cursor:pointer}
+.scan-bar button span{font-size:11.5px;color:var(--muted);line-height:1.2}
 .bk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bk-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border:1px solid var(--border);border-radius:14px;background:var(--surface2);color:var(--text);font:inherit;cursor:pointer;text-align:center}
 .bk-tile small{color:var(--muted);font-size:12px}
@@ -2672,6 +2675,7 @@ window.openTxModal = (editId = null) => {
   const initialType = tx ? tx.type : 'expense';
 
   openModal(tx ? 'Редакция на запис' : 'Нов запис', `
+    ${tx && tx.type === 'transfer' ? '' : scanBar(tx ? tx.id : TXNEW)}
     <div class="field">
       <label>Тип</label>
       <select id="txType">
@@ -2815,7 +2819,7 @@ window.saveTx = (editId) => {
       }
     }
     if (!data.split) delete data.split;
-    s.transactions.push({ id: TXNEW || uid(), ...data, ...(TXNEW_RECEIPT ? { receipt: 1 } : {}) });
+    s.transactions.push({ id: TXNEW || uid(), ...data, ...(TXNEW_RECEIPT ? { receipt: TXNEW_RECEIPT === 'pdf' ? 'pdf' : 1 } : {}) });
     TXNEW = null; TXNEW_RECEIPT = false;
     if (document.getElementById('txRepeat')?.checked) {
       const day = Number(data.date.slice(8, 10));
@@ -4027,7 +4031,7 @@ async function refreshPrices(silent = false) {
           // крипто, което CoinGecko не позна → Yahoo като „USDC-EUR“
           const sym = a.type === 'crypto' && !/-/.test(a.symbol) ? `${a.symbol.toUpperCase()}-EUR` : a.symbol;
           // Yahoo — през твоя Umbrel; в приложението без Umbrel — директно (без чужди посредници)
-          const r = onServer ? await srvFetch(`/yahoo/${encodeURIComponent(sym)}`) : await yahooDirect(sym);
+          const r = onServer && !window.FINANCE_LOCAL ? await srvFetch(`/yahoo/${encodeURIComponent(sym)}`) : await yahooDirect(sym);
           const meta = (await r.json())?.chart?.result?.[0]?.meta;
           if (!meta?.regularMarketPrice) throw new Error();
           price = meta.regularMarketPrice;
@@ -6362,8 +6366,11 @@ window.exportTaxCsv = y => {
 };
 
 // ========== 📷 СНИМКА НА БЕЛЕЖКА ==========
-// Смалява до 1600 px, JPEG ~0,72 и я пази на Umbrel (не в базата). Нужен е акаунт.
-const canReceipt = () => !!AUTH && onServer && !PREVIEW;
+// Смалява до 1600 px, JPEG ~0,72. Старото приложение я пази на Umbrel (нужен е акаунт);
+// новото (само телефон) — в приложението и шифровано в iCloud, и може да я разчете (сума, дата, магазин, категория).
+const RC_LOCAL = !!(window.FINANCE_LOCAL && window.webkit?.messageHandlers?.receipts);
+const RC3 = (bg, de, en) => LANG === 'de' ? de : LANG === 'en' ? en : bg;
+const canReceipt = () => RC_LOCAL || (!!AUTH && onServer && !PREVIEW);
 let TXNEW = null, TXNEW_RECEIPT = false;   // ново (още незаписано) id, за да може снимката да се качи преди „Запази“
 function shrinkImage(file) {
   return new Promise((res, rej) => {
@@ -6376,51 +6383,166 @@ function shrinkImage(file) {
       URL.revokeObjectURL(url);
       res(c.toDataURL('image/jpeg', 0.72).split(',')[1]);
     };
-    img.onerror = () => rej(new Error('Снимката не може да се прочете'));
+    img.onerror = () => rej(new Error(RC3('Снимката не може да се прочете', 'Das Bild kann nicht gelesen werden', 'The image cannot be read')));
     img.src = url;
   });
 }
-window.pickReceipt = txId => {
+const fileBase64 = file => new Promise((res, rej) => {
+  const r = new FileReader();
+  r.onload = () => res(String(r.result).split(',')[1]);
+  r.onerror = () => rej(new Error(RC3('Файлът не може да се прочете', 'Die Datei kann nicht gelesen werden', 'The file cannot be read')));
+  r.readAsDataURL(file);
+});
+const rcNative = msg => window.webkit.messageHandlers.receipts.postMessage(msg);
+async function rcSave(txId, data, kind) {
+  if (RC_LOCAL) return rcNative({ action: 'save', tx: txId, data, kind });
+  if (kind !== 'jpg') throw new Error(RC3('PDF само в новото приложение', 'PDF nur in der neuen App', 'PDF only in the new app'));
+  return api('/api/receipt', { household: AUTH.household, tx: txId, data });
+}
+// mode: 'camera' | 'photos' | 'pdf' | undefined (избор) ; scan: попълни формата от бележката
+window.pickReceipt = (txId, mode, scan) => {
   if (!canReceipt()) return toast('Снимките се пазят на Umbrel — нужен е семеен акаунт', 'error');
   const inp = document.createElement('input');
-  inp.type = 'file'; inp.accept = 'image/*';
+  inp.type = 'file';
+  inp.accept = mode === 'pdf' ? 'application/pdf' : 'image/*';
+  if (mode === 'camera') inp.setAttribute('capture', 'environment');
   inp.onchange = async () => {
     const f = inp.files?.[0]; if (!f) return;
     try {
-      toast('Качвам…', 'success');
-      const data = await shrinkImage(f);
-      await api('/api/receipt', { household: AUTH.household, tx: txId, data });
+      const pdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '');
+      if (pdf && f.size > 8e6) throw new Error(RC3('PDF-ът е твърде голям (над 8 MB)', 'Die PDF ist zu groß (über 8 MB)', 'The PDF is too large (over 8 MB)'));
+      toast(scan ? '🔎 ' + RC3('Чета бележката…', 'Lese den Beleg…', 'Reading the receipt…') : RC3('Качвам…', 'Lade hoch…', 'Uploading…'), 'success');
+      const data = pdf ? await fileBase64(f) : await shrinkImage(f), kind = pdf ? 'pdf' : 'jpg';
+      await rcSave(txId, data, kind);
       const s = loadState(), t = s.transactions.find(x => x.id === txId);
-      if (t) { t.receipt = 1; saveState(s); render(); }
-      else if (txId === TXNEW) { TXNEW_RECEIPT = true; const b = document.getElementById('rcBtn'); if (b) b.textContent = '✅ Снимката е качена'; }
-      toast('📷 Бележката е запазена', 'success');
-      if (t && document.getElementById('txModalEdit')?.value === txId) openTxModal(txId);
-    } catch (e) { toast(e.message, 'error'); }
+      if (t) { t.receipt = kind === 'pdf' ? 'pdf' : 1; saveState(s); render(); }
+      else if (txId === TXNEW) TXNEW_RECEIPT = kind === 'pdf' ? 'pdf' : true;
+      const b = document.getElementById('rcBtn'); if (b && txId === TXNEW) b.textContent = '✅ ' + RC3('Бележката е закачена', 'Beleg angehängt', 'Receipt attached');
+      if (scan && RC_LOCAL) {
+        const r = await rcNative({ action: 'scan', data, kind });
+        receiptFill(parseReceipt(r?.lines || []));
+      } else {
+        toast('📷 ' + RC3('Бележката е запазена', 'Beleg gespeichert', 'Receipt saved'), 'success');
+        if (t && document.getElementById('txModalEdit')?.value === txId) openTxModal(txId);
+      }
+    } catch (e) { toast(e.message || String(e), 'error'); }
   };
   inp.click();
 };
 window.showReceipt = async txId => {
   if (!canReceipt()) return toast('Снимките се виждат само с акаунт и връзка с Umbrel', 'error');
   try {
-    const r = await api(`/api/receipt?household=${encodeURIComponent(AUTH.household)}&tx=${encodeURIComponent(txId)}`);
-    openModal('📷 Бележка', `<img src="data:image/jpeg;base64,${r.data}" alt="" style="width:100%;border-radius:12px;display:block">
-      <div class="modal-actions"><button class="btn-sm" onclick="pickReceipt('${txId}')">🔄 Смени</button><button class="btn-danger" onclick="deleteReceipt('${txId}')">Махни</button></div>`);
-  } catch (e) { toast(e.message, 'error'); }
+    let src;
+    if (RC_LOCAL) {
+      toast('⏳ ' + RC3('Отварям…', 'Öffne…', 'Opening…'), 'success');
+      const r = await rcNative({ action: 'get', tx: txId });
+      src = `data:image/jpeg;base64,${r.image}`;
+    } else {
+      const r = await api(`/api/receipt?household=${encodeURIComponent(AUTH.household)}&tx=${encodeURIComponent(txId)}`);
+      src = `data:image/jpeg;base64,${r.data}`;
+    }
+    openModal('📷 ' + RC3('Бележка', 'Beleg', 'Receipt'), `<img src="${src}" alt="" style="width:100%;border-radius:12px;display:block;background:#fff">
+      <div class="modal-actions"><button class="btn-sm" onclick="pickReceipt('${txId}')">🔄 ${RC3('Смени', 'Ersetzen', 'Replace')}</button><button class="btn-danger" onclick="deleteReceipt('${txId}')">${RC3('Махни', 'Entfernen', 'Remove')}</button></div>`);
+  } catch (e) { toast(RC3('Бележката не е намерена (и в iCloud)', 'Beleg nicht gefunden (auch nicht in iCloud)', 'Receipt not found (not in iCloud either)'), 'error'); }
 };
 window.deleteReceipt = async txId => {
   if (!confirm('Да махна ли снимката на бележката?')) return;
   try {
-    await api('/api/receipt/delete', { household: AUTH.household, tx: txId });
+    if (RC_LOCAL) await rcNative({ action: 'delete', tx: txId });
+    else await api('/api/receipt/delete', { household: AUTH.household, tx: txId });
     const s = loadState(), t = s.transactions.find(x => x.id === txId);
     if (t) { delete t.receipt; saveState(s); }
     closeModal(); render(); toast('Махната', 'success');
-  } catch (e) { toast(e.message, 'error'); }
+  } catch (e) { toast(e.message || String(e), 'error'); }
 };
 function receiptField(tx) {
   if (!tx || tx.type === 'transfer' || !canReceipt()) return '';
-  return `<div class="field"><label>📷 Бележка</label>
-    ${tx.receipt ? `<button type="button" class="btn-sm" onclick="showReceipt('${tx.id}')">🧾 Виж снимката</button>`
-      : `<button type="button" class="btn-sm" id="rcBtn" onclick="pickReceipt('${tx.id}')">${tx.id === TXNEW && TXNEW_RECEIPT ? '✅ Снимката е качена' : '📷 Снимай / избери'}</button>`}</div>`;
+  return `<div class="field"><label>📷 ${RC3('Бележка', 'Beleg', 'Receipt')}</label>
+    ${tx.receipt ? `<button type="button" class="btn-sm" onclick="showReceipt('${tx.id}')">🧾 ${RC3('Виж бележката', 'Beleg ansehen', 'View receipt')}</button>`
+      : `<button type="button" class="btn-sm" id="rcBtn" onclick="pickReceipt('${tx.id}')">${tx.id === TXNEW && TXNEW_RECEIPT ? '✅ ' + RC3('Бележката е закачена', 'Beleg angehängt', 'Receipt attached') : '📷 Снимай / избери'}</button>`}</div>`;
+}
+// Най-горе в „Нов запис“: снимай / от снимките / PDF → попълва сама
+function scanBar(txId) {
+  if (!RC_LOCAL) return '';
+  return `<div class="scan-bar">
+    <button type="button" onclick="pickReceipt('${txId}','camera',true)">📸<span>${RC3('Снимай бон', 'Beleg fotografieren', 'Snap receipt')}</span></button>
+    <button type="button" onclick="pickReceipt('${txId}','photos',true)">🖼️<span>${RC3('От снимките', 'Aus Fotos', 'From photos')}</span></button>
+    <button type="button" onclick="pickReceipt('${txId}','pdf',true)">📄<span>${RC3('От файл (PDF)', 'Aus Datei (PDF)', 'From file (PDF)')}</span></button>
+  </div>`;
+}
+// ----- 🔎 Разчитане на бележка: редовете → сума, дата, магазин -----
+function rcNum(t) {
+  // „1.234,56“ / „1,234.56“ / „23,45“ / „23.45“ → число
+  const m = String(t).replace(/\s/g, '').match(/^-?(\d{1,3}(?:[.,]\d{3})*|\d+)[.,](\d{2})$/);
+  if (!m) return NaN;
+  return Number(m[1].replace(/[.,]/g, '') + '.' + m[2]);
+}
+function rcAmounts(line) {
+  return [...String(line).matchAll(/(?<![\d.,])-?\d{1,3}(?:[.,]\d{3})*[.,]\d{2}(?![\d%])|(?<![\d.,])-?\d+[.,]\d{2}(?![\d%])/g)].map(m => rcNum(m[0])).filter(n => isFinite(n) && n > 0 && n < 100000);
+}
+function parseReceipt(lines) {
+  lines = (lines || []).map(x => String(x).trim()).filter(Boolean);
+  const out = { lines: lines.length };
+  // сума: първо „zu zahlen / Summe / Gesamt / Total“, после „Betrag / Karte / Bar“; никога „MwSt / Netto / Rückgeld“
+  const bad = /mwst|ust\b|steuer|netto|rückgeld|ruckgeld|zurück|gegeben|rabatt|ersparnis|gespart|pfand(?!.*summe)|vat|tax|%|ддс/i;
+  const tiers = [/zu\s*zahlen|zahlbetrag|endbetrag|gesamtbetrag|summe\s*eur|^summe|\bsumme\b|gesamt|total|amount\s*due|grand\s*total|обща\s*сума|общо|сума/i,
+                 /betrag|ec[\s-]*karte|girocard|kartenzahlung|visa|mastercard|bar\b|paid|card/i];
+  for (const re of tiers) {
+    for (let i = lines.length - 1; i >= 0 && out.amount == null; i--) {
+      const l = lines[i];
+      if (!re.test(l) || bad.test(l)) continue;
+      let a = rcAmounts(l);
+      if (!a.length && lines[i + 1] && !bad.test(lines[i + 1])) a = rcAmounts(lines[i + 1]);   // сумата на следващия ред
+      if (a.length) out.amount = a[a.length - 1];
+    }
+    if (out.amount != null) break;
+  }
+  if (out.amount == null) {
+    const all = lines.filter(l => !bad.test(l)).flatMap(rcAmounts);
+    if (all.length) { out.amount = Math.max(...all); out.guess = true; }
+  }
+  // дата: ДД.ММ.ГГГГ / ДД.ММ.ГГ / ГГГГ-ММ-ДД — първата, която не е в бъдещето
+  const today = todayStr();
+  for (const l of lines) {
+    let m = l.match(/\b(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})\b/), d = null;
+    if (m) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; d = `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
+    else if ((m = l.match(/\b(20\d{2})-(\d{2})-(\d{2})\b/))) d = `${m[1]}-${m[2]}-${m[3]}`;
+    if (d && !isNaN(new Date(d + 'T12:00')) && d <= today && d >= '2000-01-01') { out.date = d; break; }
+  }
+  // магазин: от познатите магазини, после от твоите тагове
+  const text = lines.join('\n');
+  const known = STORES.find(x => x.re.test(text));
+  if (known) out.store = known.name;
+  else {
+    const s = loadState(), tags = [...new Set(s.transactions.flatMap(t => t.tags || []))].filter(t => t.length >= 3);
+    const hit = tags.find(t => new RegExp(`(^|[^\\p{L}\\p{N}])${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}\\p{N}])`, 'iu').test(text));
+    if (hit) out.store = hit;
+  }
+  // категория: последната ти за този магазин
+  if (out.store) {
+    const s = loadState(), low = out.store.toLowerCase();
+    const last = s.transactions.filter(t => t.type === 'expense' && (t.tags || []).some(g => g.toLowerCase() === low)).sort((a, b) => b.date.localeCompare(a.date))[0];
+    if (last) out.category = last.category;
+    // нов магазин: хранителните вериги → Хранителни, бензиностанции → Транспорт
+    else if (/^(edeka|aldi|lidl|kaufland|netto|rewe|penny|norma|globus|marktkauf|nahkauf|tegut|denns|alnatura|billa|fantastico)$/i.test(out.store)) out.category = 'food';
+    else if (/^(aral|shell|esso|jet|total|totalenergies|omv|avia|star|agip|eni|lukoil)$/i.test(out.store)) out.category = 'transport';
+  }
+  return out;
+}
+function receiptFill(r) {
+  const set = (id, v) => { const el = document.getElementById(id); if (el && v != null && v !== '') { el.value = v; el.dispatchEvent(new Event('change')); } };
+  const type = document.getElementById('txType');
+  if (type && type.value !== 'expense') { type.value = 'expense'; type.dispatchEvent(new Event('change')); }
+  if (r.amount != null) set('txAmount', r.amount.toFixed(2));
+  if (r.date) set('txDate', r.date);
+  if (r.store) {
+    const el = document.getElementById('txTags');
+    if (el && !el.value.split(',').map(x => x.trim().toLowerCase()).includes(r.store.toLowerCase())) el.value = el.value.trim() ? `${el.value.trim()}, ${r.store}` : r.store;
+  }
+  if (r.category) { const c = document.getElementById('txCategory'); if (c && [...c.options].some(o => o.value === r.category)) { c.value = r.category; c.dispatchEvent(new Event('change')); } }
+  const got = [r.amount != null ? fmtEur2(r.amount) : null, r.date ? fmtDate(r.date) : null, r.store, r.category ? (() => { const i = catInfo(loadState(), 'expense', r.category); return i.icon + ' ' + i.label; })() : null].filter(Boolean);
+  if (!got.length) return toast('⚠️ ' + RC3('Не успях да разчета бележката — попълни на ръка. Снимката е закачена.', 'Beleg nicht lesbar – bitte von Hand ausfüllen. Das Foto ist angehängt.', 'Could not read the receipt – fill in by hand. The photo is attached.'), 'error');
+  toast('🔎 ' + got.join(' · ') + ' — ' + RC3('провери и запази', 'prüfen und speichern', 'check and save') + (r.guess ? ' ⚠️ ' + RC3('сумата е предположение', 'Betrag geschätzt', 'amount is a guess') : ''), 'success');
 }
 
 // ========== 📝 НАПОМНЯНЕ ДА ВЪВЕЖДАШ ==========
@@ -6648,7 +6770,7 @@ function brokerRows(results, s) {
       if (hd.kind === 'cash') return cash.push(`${bn}: ${fmtCur(hd.qty, hd.ticker)}`);
       const sym = hd.kind === 'stock' ? t212Symbol(hd.ticker) : { base: hd.ticker, yahoo: hd.ticker };
       const k = hd.kind + ':' + (hd.isin || sym.base);
-      const eurAvg = !hd.currency || hd.currency === 'EUR' ? hd.avg : undefined;
+      const eurAvg = hd.accountCurrency === 'EUR' && hd.avgAccount ? hd.avgAccount : !hd.currency || hd.currency === 'EUR' ? hd.avg : undefined;
       const row = rows[k] ||= { kind: hd.kind, base: sym.base, yahoo: sym.yahoo, name: hd.name, isin: hd.isin, qty: 0, avg: eurAvg, from: [] };
       row.qty += Number(hd.qty) || 0;
       row.from.push(bn);
@@ -6703,10 +6825,13 @@ window.brokerAdd = i => {
   const symbol = prompt(BK3('Символ за цените (Yahoo). Провери окончанието: .DE Xetra, .MI Милано, .L Лондон', 'Symbol für die Kurse (Yahoo). Endung prüfen: .DE Xetra, .MI Mailand, .L London', 'Symbol for prices (Yahoo). Check the suffix: .DE Xetra, .MI Milan, .L London'), x.yahoo);
   if (!symbol) return;
   const s = loadState();
-  const a = { id: uid(), name: x.name || x.base, symbol: symbol.trim(), type: x.kind === 'crypto' ? 'crypto' : 'etf', currentPrice: 0, ...(x.isin ? { isin: x.isin } : {}) };
+  const type = x.kind === 'crypto' ? 'crypto' : brokerGuessType(x);
+  const a = { id: uid(), name: x.name || x.base, symbol: symbol.trim(), type, currentPrice: 0, ...(x.isin ? { isin: x.isin } : {}) };
   s.assets.push(a);
   brokerTrade(s, a, x.qty, x.avg, x.from);
-  saveState(s); render(); toast(BK3('Добавено — натисни 🔄 Цени', 'Hinzugefügt – tippe 🔄 Kurse', 'Added – tap 🔄 Prices'), 'success'); brokerRefresh();
+  saveState(s); render();
+  toast(`${BK3('Добавено като', 'Hinzugefügt als', 'Added as')} ${ASSET_TYPES[type]?.label ? tr(ASSET_TYPES[type].label) : type} — ${BK3('теглих цената', 'Kurs wird geladen', 'fetching the price')}`, 'success');
+  refreshPrices(true).then(() => brokerRefresh());
 };
 window.brokerAdjust = i => {
   const x = BROKER_ROWS[i]; if (!x?.asset) return;
@@ -6716,6 +6841,12 @@ window.brokerAdjust = i => {
   brokerTrade(s, a, x.diff, x.diff > 0 ? x.avg : 0, x.from);
   saveState(s); render(); brokerRefresh();
 };
+// Акция или ETF: фондовете са с ISIN от Ирландия/Люксембург или с име на фондова марка
+function brokerGuessType(x) {
+  const isin = String(x.isin || '').toUpperCase(), n = String(x.name || x.base || '');
+  if (/^(IE|LU)/.test(isin) || /\b(iShares|Vanguard|Xtrackers|Amundi|SPDR|Invesco|WisdomTree|VanEck|Lyxor|UBS ETF|HSBC MSCI|UCITS|ETF|ETC)\b|\((Acc|Dist)\)/i.test(n)) return 'etf';
+  return 'stock';
+}
 // 📅 Веднъж на ден при отваряне: един Face ID, после лента „Брокерите имат промени“
 const brokerLast = () => { try { return JSON.parse(localStorage.getItem(BROKER_LAST_KEY) || 'null'); } catch { return null; } };
 function renderBrokerBanner() {
