@@ -246,6 +246,65 @@ enum ICloudBackup {
         return v?.ubiquitousItemDownloadingStatus == .notDownloaded
     }
 
+    // MARK: Бележки (снимки и PDF) в iCloud — същият ключ, отделна папка
+
+    private static let rcMagic = Data("FBR1".utf8)
+
+    private static func receiptsFolder() -> URL? {
+        guard let base = FileManager.default.url(forUbiquityContainerIdentifier: containerID) else { return nil }
+        let d = base.appendingPathComponent("Receipts", isDirectory: true)
+        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        return d
+    }
+
+    /// Ключът за запис: съществуващият, или нов — само ако още няма никакви бекъпи
+    private static func writeKey() -> SymmetricKey? {
+        if let k = loadKey() { return k }
+        guard let b = folder(), entries(in: b).isEmpty else { return nil }
+        return createKey()
+    }
+
+    /// Шифрова и качва (на фон). kind: "jpg" или "pdf"
+    static func putReceipt(_ tx: String, _ data: Data, kind: String) {
+        guard supported, isOn else { return }
+        queue.async {
+            guard let dir = receiptsFolder(), let key = writeKey() else { return }
+            let payload = Data([kind == "pdf" ? 1 : 0]) + data
+            guard let sealed = try? AES.GCM.seal(payload, using: key).combined else { return }
+            _ = write(rcMagic + keyId(key) + sealed, to: dir.appendingPathComponent(tx + ".fbr"))
+        }
+    }
+
+    /// Сваля и разшифрова (на нов телефон, ако я няма тук)
+    static func getReceipt(_ tx: String) -> (Data, String)? {
+        guard supported, let dir = receiptsFolder(), let key = loadKey() else { return nil }
+        let url = dir.appendingPathComponent(tx + ".fbr")
+        if !FileManager.default.fileExists(atPath: url.path) || isCloudOnly(url) {
+            try? FileManager.default.startDownloadingUbiquitousItem(at: url)
+            for _ in 0..<40 where !FileManager.default.fileExists(atPath: url.path) || isCloudOnly(url) {
+                Thread.sleep(forTimeInterval: 0.5)
+            }
+        }
+        var raw: Data?, err: NSError?
+        NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &err) { u in raw = try? Data(contentsOf: u) }
+        guard let blob = raw, blob.count > 12, blob.prefix(4) == rcMagic, blob.subdata(in: 4..<12) == keyId(key),
+              let box = try? AES.GCM.SealedBox(combined: blob.subdata(in: 12..<blob.count)),
+              let payload = try? AES.GCM.open(box, using: key), payload.count > 1 else { return nil }
+        return (payload.subdata(in: 1..<payload.count), payload[payload.startIndex] == 1 ? "pdf" : "jpg")
+    }
+
+    static func deleteReceipt(_ tx: String) {
+        guard supported else { return }
+        queue.async {
+            guard let dir = receiptsFolder() else { return }
+            let url = dir.appendingPathComponent(tx + ".fbr")
+            var err: NSError?
+            NSFileCoordinator().coordinate(writingItemAt: url, options: .forDeleting, error: &err) { u in
+                try? FileManager.default.removeItem(at: u)
+            }
+        }
+    }
+
     /// Кодът на грешка за страницата
     static func code(_ e: Error) -> String { (e as? Fail)?.code ?? "crypto" }
 

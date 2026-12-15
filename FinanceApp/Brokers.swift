@@ -145,6 +145,11 @@ enum Brokers {
                 if let n = inst["name"] as? String { h["name"] = n }
                 if let i = (inst["isin"] ?? inst["ISIN"]) as? String { h["isin"] = i }
                 if let c = (inst["currency"] ?? inst["currencyCode"]) as? String { h["currency"] = c.uppercased() }
+                // Колко си платил във валутата на сметката (напр. евро) → средна цена в евро и за доларовите акции
+                if let wi = r["walletImpact"] as? [String: Any], let c = wi["currency"] as? String, num(wi["totalCost"]) > 0 {
+                    h["accountCurrency"] = c.uppercased()
+                    h["avgAccount"] = num(wi["totalCost"]) / q
+                }
                 return h
             }
         case "bitget":
