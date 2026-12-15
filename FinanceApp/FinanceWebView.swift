@@ -21,6 +21,8 @@ struct FinanceWebView: UIViewRepresentable {
             ucc.addUserScript(WKUserScript(source: "window.FINANCE_LOCAL = 1;" + (ICloudBackup.supported ? "window.FINANCE_ICLOUD = 1;" : "") + LocalStore.injectScript(),
                                            injectionTime: .atDocumentStart, forMainFrameOnly: true))
             ICloudBackup.start()
+            // 🔑 брокерите: ключовете в Keychain на телефона, зад Face ID
+            ucc.addScriptMessageHandler(BrokerBridge(), contentWorld: .page, name: "brokers")
         }
         // 🧱 Без WebRTC: иначе страница може да изпрати данни покрай мрежовия филтър
         ucc.addUserScript(WKUserScript(source: NetFilter.noRTC, injectionTime: .atDocumentStart, forMainFrameOnly: false))

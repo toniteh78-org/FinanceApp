@@ -85,6 +85,7 @@ enum L10n {
         "Ново табло чака": ("Neues Dashboard wartet", "New dashboard waiting"),
         "Одобрено от": ("Freigegeben von", "Approved by"),
         "Одобри с Face ID": ("Mit Face ID freigeben", "Approve with Face ID"),
+        "Достъп до ключовете на брокерите": ("Zugriff auf die Broker-Schlüssel", "Access to the broker keys"),
         "Одобри само ако отпечатъкът е същият като на другото устройство.": ("Nur freigeben, wenn der Fingerabdruck mit dem anderen Gerät übereinstimmt.", "Approve only if the fingerprint matches the other device."),
         "Одобри табло": ("Dashboard freigeben", "Approve dashboard"),
         "Одобри": ("Freigeben", "Approve"),
