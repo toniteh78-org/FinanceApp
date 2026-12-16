@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.16.1">
-<meta name="finance-build" content="202612161201">
+<meta name="finance-version" content="2.17.2">
+<meta name="finance-build" content="202612161345">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -367,6 +367,9 @@ html[data-glass="on"] .ct-row{background:rgba(var(--surface2-rgb),.5);border-col
 .sync-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted2);margin-left:6px;vertical-align:middle}
 .sync-dot.ok{background:var(--green)}.sync-dot.busy{background:var(--yellow)}.sync-dot.err{background:var(--red)}
 #sec-cars[data-empty="1"],#sec-pets[data-empty="1"]{display:none}
+section.mini > *:not(.section-head):not(.layout-controls):not(.mini-line):not(.mini-edit){display:none!important}
+.section-head .mini-gear{margin-left:auto;flex:none}
+.mini-line{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:13px;color:var(--muted);cursor:pointer;padding:2px 0 6px}
 .car-ic{position:relative;display:inline-grid;place-items:center;border-radius:10px;flex:none;line-height:1}
 .car-ic b{position:absolute;right:-3px;bottom:-3px;background:var(--surface);color:var(--text);border-radius:6px;font-size:10px;padding:1px 3px;border:1px solid var(--border)}
 .car-line{display:flex;align-items:center;gap:10px;width:100%;padding:4px 0;border:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
@@ -1421,7 +1424,7 @@ function render() {
   renderStatistics(sv);
   renderStats(s);
   if (typeof renderInvStats === 'function') renderInvStats(s);
-  try { renderAreaCards(s); syncAreaNotifications(s); } catch (e) { console.error(e); }
+  try { renderAreaCards(s); syncAreaNotifications(s); renderMiniCards(s); } catch (e) { console.error(e); }
   const hiddenTags = new Set(s.hiddenTags || []);
   document.getElementById('tagList').innerHTML = allTags(s).filter(t => !hiddenTags.has(t)).map(t => `<option value="${esc(t)}">`).join('');
   renderBudgets(sv);
@@ -7295,7 +7298,11 @@ const AREA_METRICS = {
 const AREA_METRICS_DEF = { car: ['cons', 'perKm', 'total'], pet: ['perDay', 'total', 'due'] };
 let AS = (() => { try { return JSON.parse(localStorage.getItem('finance_areastats') || 'null') || {}; } catch { return {}; } })();
 (() => { try { const old = JSON.parse(localStorage.getItem('finance_carstats') || 'null'); if (old && !AS.car) AS.car = old; } catch {} })();
-const asOf = type => (AS[type] = { open: false, period: 'year', ent: 'all', table: false, size: 'small', metrics: AREA_METRICS_DEF[type], edit: false, ...(AS[type] || {}) });
+const asOf = type => {   // винаги същият обект (иначе „asOf(x).edit = !asOf(x).edit“ пише в копие)
+  const o = AS[type] || (AS[type] = {}), d = { open: false, period: 'year', ent: 'all', table: false, size: 'small', metrics: [...AREA_METRICS_DEF[type]], edit: false };
+  for (const k in d) if (o[k] === undefined) o[k] = d[k];
+  return o;
+};
 const asSave = () => { try { localStorage.setItem('finance_areastats', JSON.stringify(AS)); } catch {} };
 function carPeriod(p) {
   const t = todayStr(), y = t.slice(0, 4), m = t.slice(0, 7);
@@ -7444,6 +7451,79 @@ window.areaMetric = (type, k) => {
   if (i >= 0) S.metrics.splice(i, 1); else { S.metrics.push(k); if (S.metrics.length > 3) S.metrics.shift(); }
   asSave(); renderAreaCards(loadState());
 };
+
+// ----- ⚙️ Малка/голяма и за 📊 Статистика и 📈 Инвестиции -----
+const MINI_DEFS = {
+  'sec-stats': {
+    metrics: { spent: ['похарчено този месец', 'ausgegeben diesen Monat', 'spent this month'], income: ['приходи този месец', 'Einnahmen diesen Monat', 'income this month'],
+      left: ['остават този месец', 'übrig diesen Monat', 'left this month'], saved: ['% спестени', '% gespart', '% saved'], fixed: ['фиксирани на месец', 'Fixkosten pro Monat', 'fixed per month'],
+      top: ['най-голяма категория', 'größte Kategorie', 'biggest category'], vs: ['спрямо миналия месец', 'ggü. Vormonat', 'vs last month'] },
+    def: ['spent', 'income', 'saved'],
+    calc(s) {
+      const [mf, mt] = stRange({ period: 'month', anchor: new Date() }).map(localDate);
+      const pd = new Date(); pd.setMonth(pd.getMonth() - 1);
+      const [pf, pt] = stRange({ period: 'month', anchor: pd }).map(localDate);
+      const inM = (t, f, to) => t.date >= f && t.date <= to;
+      const spent = sumAmt(s.transactions.filter(t => t.type === 'expense' && inM(t, mf, mt))), inc = sumAmt(s.transactions.filter(t => t.type === 'income' && inM(t, mf, mt)));
+      const prevSpent = sumAmt(s.transactions.filter(t => t.type === 'expense' && inM(t, pf, pt)));
+      const byCat = {}; s.transactions.filter(t => t.type === 'expense' && inM(t, mf, mt)).forEach(t => byCat[t.category] = (byCat[t.category] || 0) + Number(t.amount || 0));
+      const top = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
+      const fixed = (s.contracts || []).filter(c => c.active !== false).reduce((a, c) => a + monthlyOf(c) * myPctOf(c), 0);
+      return {
+        spent: () => '💸 −' + fmtEur(spent), income: () => '💰 +' + fmtEur(inc), left: () => (inc - spent >= 0 ? '🟢 ' : '🔴 ') + fmtEur(inc - spent),
+        saved: () => inc ? '🐷 ' + Math.round((inc - spent) / inc * 100) + '%' : null, fixed: () => '📑 ' + fmtEur(fixed) + C3('/мес.', '/Mon.', '/mo.'),
+        top: () => top ? `${catInfo(s, 'expense', top[0]).icon} ${tr(catInfo(s, 'expense', top[0]).label)} ${fmtEur(top[1])}` : null,
+        vs: () => prevSpent ? (spent <= prevSpent ? '↘ ' : '↗ ') + Math.round((spent - prevSpent) / prevSpent * 100) + '% ' + C3('спрямо минал', 'ggü. Vormonat', 'vs last') : null
+      };
+    }
+  },
+  'sec-invstats': {
+    metrics: { value: ['стойност', 'Wert', 'value'], pnl: ['печалба/загуба €', 'Gewinn/Verlust €', 'profit/loss €'], pnlPct: ['печалба/загуба %', 'Gewinn/Verlust %', 'profit/loss %'],
+      realized: ['реализирано тази година', 'realisiert dieses Jahr', 'realized this year'], best: ['най-добър актив', 'bester Wert', 'best asset'], worst: ['най-слаб актив', 'schwächster Wert', 'worst asset'] },
+    def: ['value', 'pnl', 'pnlPct'],
+    calc(s) {
+      const pf = calcPortfolio(s), d = Object.entries(pf.details).filter(([, r]) => r.qty > 0);
+      const cost = d.reduce((a, [, r]) => a + r.totalCost, 0), val = d.reduce((a, [, r]) => a + r.currentValue, 0), pnl = val - cost;
+      const name = id => (s.assets.find(a => a.id === id) || {}).name || '';
+      const sorted = d.filter(([, r]) => r.totalCost > 0).sort((a, b) => b[1].pnlPct - a[1].pnlPct);
+      let realized = null; try { const y = todayStr().slice(0, 4); realized = invRealized(s, y + '-01-01', todayStr()); realized = typeof realized === 'number' ? realized : realized?.total ?? null; } catch {}
+      return {
+        value: () => '📈 ' + fmtEur(val), pnl: () => (pnl >= 0 ? '▲ +' : '▼ −') + fmtEur(Math.abs(pnl)), pnlPct: () => cost ? (pnl >= 0 ? '+' : '') + (pnl / cost * 100).toFixed(1) + '%' : null,
+        realized: () => realized != null ? '💶 ' + fmtEur(realized) + ' ' + C3('реализ.', 'realis.', 'realized') : null,
+        best: () => sorted[0] ? '🏆 ' + name(sorted[0][0]) + ' ' + (sorted[0][1].pnlPct >= 0 ? '+' : '') + sorted[0][1].pnlPct.toFixed(0) + '%' : null,
+        worst: () => sorted.length > 1 ? '🐌 ' + name(sorted[sorted.length - 1][0]) + ' ' + sorted[sorted.length - 1][1].pnlPct.toFixed(0) + '%' : null
+      };
+    }
+  }
+};
+let MINI = (() => { try { return JSON.parse(localStorage.getItem('finance_cardmini') || '{}'); } catch { return {}; } })();
+const miniOf = id => { const o = MINI[id] || (MINI[id] = {}); if (!o.size) o.size = 'large'; if (!o.metrics) o.metrics = [...MINI_DEFS[id].def]; return o; };
+const miniSave = () => { try { localStorage.setItem('finance_cardmini', JSON.stringify(MINI)); } catch {} };
+function renderMiniCards(s) {
+  Object.entries(MINI_DEFS).forEach(([id, D]) => {
+    const sec = document.getElementById(id); if (!sec) return;
+    const head = sec.querySelector('.section-head'); if (!head) return;
+    const M = miniOf(id);
+    if (!head.querySelector('.mini-gear')) {
+      head.insertAdjacentHTML('beforeend', `<button type="button" class="btn-sm mini-gear" aria-label="⚙️" onclick="event.stopPropagation();miniOf('${id}').edit=!miniOf('${id}').edit;miniSave();renderMiniCards(loadState())">⚙️</button>`);
+      head.insertAdjacentHTML('afterend', `<div class="mini-edit"></div><div class="mini-line" role="button" onclick="miniOf('${id}').open=!miniOf('${id}').open;miniSave();renderMiniCards(loadState())"></div>`);
+    }
+    let vals = {}; try { vals = D.calc(s); } catch (e) { console.error(e); }
+    const line = M.metrics.map(k => { try { return vals[k]?.(); } catch { return null; } }).filter(Boolean).join(' · ') || '—';
+    const ml = sec.querySelector('.mini-line'), me = sec.querySelector('.mini-edit');
+    ml.innerHTML = `<span>${esc(line)}</span><span style="color:var(--muted)">${M.open ? '▴' : '▾'}</span>`;
+    ml.style.display = M.size === 'small' ? '' : 'none';
+    sec.classList.toggle('mini', M.size === 'small' && !M.open);
+    const chip = (on, l, js) => `<button type="button" class="chip ${on ? 'on' : ''}" onclick="${js};miniSave();renderMiniCards(loadState())">${l}</button>`;
+    me.innerHTML = M.edit ? `<div class="car-box" style="margin:4px 0 10px">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px">${C3('Размер на картата', 'Kartengröße', 'Card size')}</div>
+      <div class="chips" style="margin-bottom:10px">${chip(M.size === 'small', C3('Малка (един ред)', 'Klein (eine Zeile)', 'Small (one line)'), `miniOf('${id}').size='small'`)}${chip(M.size === 'large', C3('Голяма (всичко)', 'Groß (alles)', 'Large (everything)'), `miniOf('${id}').size='large'`)}</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px">${C3('Кои цифри в реда (до 3)', 'Welche Zahlen in der Zeile (bis 3)', 'Which numbers in the line (up to 3)')}</div>
+      <div class="chips">${Object.entries(D.metrics).map(([k, l]) => chip(M.metrics.includes(k), esc(C3(...l)), `miniMetric('${id}','${k}')`)).join('')}</div>
+      <div class="modal-actions" style="margin-top:10px"><button class="btn-sm" onclick="miniOf('${id}').edit=false;miniSave();renderMiniCards(loadState())">✓ ${C3('Готово', 'Fertig', 'Done')}</button></div></div>` : '';
+  });
+}
+window.miniMetric = (id, k) => { const M = miniOf(id), i = M.metrics.indexOf(k); if (i >= 0) M.metrics.splice(i, 1); else { M.metrics.push(k); if (M.metrics.length > 3) M.metrics.shift(); } };
 function renderAreaCards(s) { Object.values(AREAS).forEach(A => { try { renderAreaCard(s, A); } catch (e) { console.error(e); } }); }
 const renderCarStats = renderAreaCards;
 try { renderAreaCards(loadState()); } catch (e) {}
