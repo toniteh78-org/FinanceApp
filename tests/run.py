@@ -8,8 +8,12 @@ ok = True
 r = subprocess.run([sys.executable, os.path.join(root, 'tools', 'i18n', 'build.py'), '--check']); ok &= r.returncode == 0
 # 2) синтаксис на основния скрипт
 html = open(os.path.join(web, 'index.html'), encoding='utf-8').read()
-open('/tmp/_main.js', 'w', encoding='utf-8').write(max(re.findall(r'<script>(.*?)</script>', html, re.S), key=len))
-r = subprocess.run(['node', '--check', '/tmp/_main.js']); ok &= r.returncode == 0
+bad = 0
+for i, sc in enumerate(re.findall(r'<script>(.*?)</script>', html, re.S)):
+    open(f'/tmp/_s{i}.js', 'w', encoding='utf-8').write(sc)
+    bad += subprocess.run(['node', '--check', f'/tmp/_s{i}.js']).returncode != 0
+ok &= bad == 0
+r = type('R', (), {'returncode': bad})
 print('синтаксис:', 'OK' if r.returncode == 0 else 'ГРЕШКА')
 # 3) сървър + сценарии в браузър
 class Q(http.server.SimpleHTTPRequestHandler):

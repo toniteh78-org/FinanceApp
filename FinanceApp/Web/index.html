@@ -8,15 +8,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.23.1">
-<meta name="finance-build" content="202612162056">
+<meta name="finance-version" content="2.24.1">
+<meta name="finance-build" content="202612162103">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
 :root{
   --bg:#0a0e14; --surface:#11161f; --surface2:#161d29; --border:#212a38;
-  --text:#e6edf3; --muted:#7d8590; --muted2:#5c6570;
+  --text:#e6edf3; --muted:#7d8590; --muted2:#7a838d;
   --green:#10b981; --green-bg:rgba(16,185,129,.12);
   --red:#ef4444; --red-bg:rgba(239,68,68,.12);
   --accent:#8b5cf6; --yellow:#f59e0b; --blue:#3b82f6;
@@ -64,6 +64,11 @@ body.edit-layout .layout-controls{display:flex;}
 .section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px}
 .section-head h2{font-size:16px;font-weight:700; display:flex; align-items:center; gap:8px;}
 .section-head h2 svg{width:20px; height:20px;}
+/* ♿ Достъпност (42): видим фокус, по-големи цели за докосване, без излишни движения */
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.icon-btn,.drawer-btn,.modal-close{min-width:36px;min-height:36px}
+.help-btn{min-width:28px;min-height:28px}
+.chip,.btn-sm,.filter-btn,.btn-add{min-height:32px}
 .btn-add{background:var(--accent);border:none;color:#fff;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
 .btn-add:hover{background:#7c3aed}
 .btn-sm{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:8px;font-size:12px;cursor:pointer}
@@ -246,7 +251,7 @@ details.grp details.grp>summary::after{font-size:11px;padding:3px 8px}
 :root{--accent-rgb:139,92,246;--surface-rgb:17,22,31;--surface2-rgb:22,29,41;
   --glass-border:rgba(255,255,255,.09);--glass-hi:rgba(255,255,255,.07);--glass-shadow:.35;--overlay:rgba(0,0,0,.7);color-scheme:dark}
 html[data-mode="oled"]{--bg:#000;--surface:#0b0b0d;--surface2:#131317;--border:#1d1d23;--surface-rgb:11,11,13;--surface2-rgb:19,19,23}
-html[data-mode="light"]{--bg:#eef1f6;--surface:#ffffff;--surface2:#f4f6fa;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;--muted2:#94a3b8;
+html[data-mode="light"]{--bg:#eef1f6;--surface:#ffffff;--surface2:#f4f6fa;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;--muted2:#5b6b82;
   --surface-rgb:255,255,255;--surface2-rgb:246,248,252;--glass-border:rgba(15,23,42,.08);--glass-hi:rgba(255,255,255,.9);--glass-shadow:.08;
   --green-bg:rgba(16,185,129,.12);--overlay:rgba(15,23,42,.35);color-scheme:light}
 html[data-mode="light"] input[type="month"].filter-btn::-webkit-calendar-picker-indicator{filter:none}
@@ -514,6 +519,9 @@ body.in-app .dr-foot{padding-bottom:110px}
 .sort-row.dragging{box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:2;position:relative;opacity:.95}
 .sort-handle{cursor:grab;font-size:18px;padding:0 6px;user-select:none;-webkit-user-select:none;touch-action:none}
 .sort-label{flex:1;min-width:0;font-size:14px}.sort-label small{display:block;font-size:11px;color:var(--muted)}
+/* ♿ текст върху акцентен цвят с достатъчен контраст (≥4.5) */
+.btn-add,.btn-primary,.chip.on,.filter-btn.active{background:var(--accent-btn,var(--accent));color:var(--on-accent,#fff)}
+.chip.on,.filter-btn.active{border-color:var(--accent-btn,var(--accent))}
 </style>
 <meta name="theme-color" content="#0a0e14">
 <script>
@@ -550,6 +558,8 @@ function applyTheme(t = getTheme()) {
   el.dataset.glass = t.glass ? 'on' : 'off';
   el.style.setProperty('--accent-rgb', rgb);
   el.style.setProperty('--accent', `rgb(${rgb})`);
+  const ON = { violet: ['124,77,230', '#fff'], ocean: ['37,99,235', '#fff'], forest: ['16,185,129', '#052e1d'], bitcoin: ['247,147,26', '#1a1000'], rose: ['219,39,119', '#fff'] }[t.accent] || ['124,77,230', '#fff'];
+  el.style.setProperty('--accent-btn', `rgb(${ON[0]})`); el.style.setProperty('--on-accent', ON[1]);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', MODE_BG[mode]);
   window.webkit?.messageHandlers?.finance?.postMessage({ type: 'theme', mode, scheme: mode === 'light' ? 'light' : 'dark', accent: rgb, bg: MODE_BG[mode] });
 }
@@ -10228,6 +10238,48 @@ if (window.FINANCE_ICLOUD && IN_APP) {
 }
 if (!window.FINANCE_ICLOUD && loadState().wallets.length && Date.now() - Number(localStorage.getItem('finance_last_export') || 0) > 14 * 864e5)
   document.getElementById('backupNote').hidden = false;
+
+// ========== ♿ ДОСТЪПНОСТ (42): клавиатура и екранен четец за всичко, което няма готови атрибути ==========
+(() => {
+  let n = 0, t = null;
+  const scan = () => {
+    // кликаеми елементи, които не са бутони → фокус + роля
+    document.querySelectorAll('[onclick]:not(button):not(a):not(input):not(select):not(summary):not(label):not(textarea):not(.dr-back):not(.modal)').forEach(e => {
+      if (!e.hasAttribute('tabindex')) e.tabIndex = 0;
+      if (!e.getAttribute('role')) e.setAttribute('role', 'button');
+    });
+    document.querySelectorAll('[role=button]:not([tabindex])').forEach(e => { e.tabIndex = 0; });
+    // етикет → поле (label без for)
+    document.querySelectorAll('label:not([for])').forEach(l => {
+      if (l.querySelector('input,select,textarea')) return;
+      const c = (l.nextElementSibling && l.nextElementSibling.matches('input,select,textarea') ? l.nextElementSibling : null) || (l.parentElement && l.parentElement.querySelector('input,select,textarea'));
+      if (!c) return;
+      if (!c.id) c.id = 'a11y' + (++n);
+      l.htmlFor = c.id;
+    });
+    // останалите полета без име → заглавие или подсказка
+    document.querySelectorAll('input:not([type=hidden]),select,textarea').forEach(c => {
+      if (c.getAttribute('aria-label') || c.labels?.length) return;
+      const nm = c.title || c.placeholder || c.closest('.field')?.querySelector('label')?.textContent || '';
+      if (nm.trim()) c.setAttribute('aria-label', nm.trim());
+    });
+    document.querySelectorAll('select:not([aria-label])').forEach(c => { if (!c.labels?.length && c.options[0]?.value === '') c.setAttribute('aria-label', c.options[0].text); });
+    document.querySelectorAll('input.sw:not([role])').forEach(i => i.setAttribute('role', 'switch'));
+    // бутони само с емоджи/символ: името е заглавието им (ако го има)
+    document.querySelectorAll('button:not([aria-label])').forEach(b => { if (!b.innerText.trim() && b.title) b.setAttribute('aria-label', b.title); });
+  };
+  const later = () => { clearTimeout(t); t = setTimeout(scan, 120); };
+  new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { if (modal.classList.contains('show')) closeModal(); else closeDrawer(); return; }
+    const x = e.target;
+    if ((e.key === 'Enter' || e.key === ' ') && x.matches?.('[role=button]:not(button):not(a)')) { e.preventDefault(); x.click(); }
+  });
+  modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-labelledby', 'modalTitle');
+  document.getElementById('toast')?.setAttribute('role', 'status');
+  document.getElementById('toast')?.setAttribute('aria-live', 'polite');
+  scan();
+})();
 </script>
 </body>
 </html>
