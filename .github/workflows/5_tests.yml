@@ -1,0 +1,30 @@
+name: 5. Tests
+on:
+  workflow_dispatch:
+  # Тестове при всяка промяна по таблото, езиците или самите тестове (таблото не пуска билд, но трябва да е здраво)
+  push:
+    branches: [main, dev]
+    paths:
+      - "FinanceApp/Web/**"
+      - "lang/**"
+      - "tests/**"
+      - "tools/i18n/**"
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: python tests/run.py

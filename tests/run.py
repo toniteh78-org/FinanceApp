@@ -1,0 +1,24 @@
+"""Пуска всички автоматични проверки върху таблото (без телефон). Код ≠ 0 → билдът не тръгва.
+Ползване: python3 tests/run.py   (нужни: playwright + chromium)"""
+import os, subprocess, sys, threading, http.server, socketserver, functools, re
+root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+web = os.path.join(root, 'FinanceApp', 'Web')
+ok = True
+# 1) езиковите файлове отговарят на таблото
+r = subprocess.run([sys.executable, os.path.join(root, 'tools', 'i18n', 'build.py'), '--check']); ok &= r.returncode == 0
+# 2) синтаксис на основния скрипт
+html = open(os.path.join(web, 'index.html'), encoding='utf-8').read()
+open('/tmp/_main.js', 'w', encoding='utf-8').write(max(re.findall(r'<script>(.*?)</script>', html, re.S), key=len))
+r = subprocess.run(['node', '--check', '/tmp/_main.js']); ok &= r.returncode == 0
+print('синтаксис:', 'OK' if r.returncode == 0 else 'ГРЕШКА')
+# 3) сървър + сценарии в браузър
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = socketserver.TCPServer(('127.0.0.1', 0), functools.partial(Q, directory=web)); port = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+for t in sorted(f for f in os.listdir(os.path.dirname(__file__)) if f.startswith('t_') and f.endswith('.py')):
+    r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), t)], env={**os.environ, 'TEST_PORT': str(port)}, capture_output=True, text=True, cwd='/tmp')
+    print(('✓' if r.returncode == 0 else '✗'), t)
+    if r.returncode: print(r.stdout[-1500:], r.stderr[-1500:]); ok = False
+print('ВСИЧКО МИНАВА' if ok else 'ИМА ГРЕШКИ')
+sys.exit(0 if ok else 1)

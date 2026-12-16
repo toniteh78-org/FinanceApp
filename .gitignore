@@ -15,3 +15,5 @@ Gemfile.lock
 FinanceApp/Web/chart.umd.js
 .DS_Store
 __pycache__/
+tests/*.png
+__pycache__/
