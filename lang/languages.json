@@ -1,1 +1,24 @@
-{"source": "bg", "order": ["de", "en"]}
+{
+ "source": "bg",
+ "order": [
+  "de",
+  "en"
+ ],
+ "meta": {
+  "bg": {
+   "name": "🇧🇬 Български",
+   "loc": "bg-BG",
+   "num": "de-DE"
+  },
+  "de": {
+   "name": "🇩🇪 Deutsch",
+   "loc": "de-DE",
+   "num": "de-DE"
+  },
+  "en": {
+   "name": "🇬🇧 English",
+   "loc": "en-GB",
+   "num": "en-IE"
+  }
+ }
+}
