@@ -52,6 +52,9 @@ jobs:
           bundler-cache: false
       - run: bundle install
 
+      - name: Езиковите файлове отговарят на таблото
+        run: python3 tools/i18n/build.py --check
+
       - name: Chart.js в приложението (работи и без интернет)
         run: |
           curl -fsSL https://cdn.jsdelivr.net/npm/chart.js@4 -o FinanceApp/Web/chart.umd.js
