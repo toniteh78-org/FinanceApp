@@ -25,6 +25,8 @@ struct FinanceWebView: UIViewRepresentable {
             ucc.addScriptMessageHandler(BrokerBridge(), contentWorld: .page, name: "brokers")
             // 🧾 бележки: в телефона + шифровано в iCloud; разчитане в телефона
             ucc.addScriptMessageHandler(ReceiptBridge(), contentWorld: .page, name: "receipts")
+            // 🔄 синхронизация през папка по избор (iCloud Drive, Google Drive, OneDrive, Dropbox…)
+            ucc.addScriptMessageHandler(FolderSyncBridge(), contentWorld: .page, name: "fsync")
         }
         // 🧱 Без WebRTC: иначе страница може да изпрати данни покрай мрежовия филтър
         ucc.addUserScript(WKUserScript(source: NetFilter.noRTC, injectionTime: .atDocumentStart, forMainFrameOnly: false))
