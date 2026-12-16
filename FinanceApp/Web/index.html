@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.17.2">
-<meta name="finance-build" content="202612161345">
+<meta name="finance-version" content="2.18.1">
+<meta name="finance-build" content="202612161543">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -229,13 +229,16 @@ body.edit-layout .wallet-move{display:flex}
 details.grp{margin-bottom:6px}
 details.grp>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 2px;cursor:pointer;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border);margin-bottom:8px;user-select:none;-webkit-user-select:none}
 details.grp>summary::-webkit-details-marker{display:none}
-details.grp .chev{display:inline-block;width:10px;margin-right:8px;font-size:8px;line-height:1;vertical-align:2px;transition:transform .2s;color:var(--muted2);text-align:center}
+details.grp .chev{display:none!important;width:10px;margin-right:8px;font-size:8px;line-height:1;vertical-align:2px;transition:transform .2s;color:var(--muted2);text-align:center}
 details.grp[open]>summary .chev{transform:rotate(90deg)}
 details.grp>summary .sum{color:var(--text);text-transform:none;letter-spacing:0;font-size:14px;white-space:nowrap}
 details.grp .cnt{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:10px;background:var(--surface2);font-size:11px;font-weight:600;letter-spacing:0;color:var(--muted)}
 details.grp.soft>summary{text-transform:none;letter-spacing:0;font-weight:600;font-size:13px}
 details.grp.soft details.grp.soft>summary,details.grp details.grp>summary{border-bottom:none;font-weight:500;font-size:12px}
 details.grp:not([open])>summary{margin-bottom:0}
+details.grp>summary::after,.det-pill{content:var(--det-more,'Детайли ›');flex:none;font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);padding:4px 10px;border-radius:999px;white-space:nowrap;line-height:1.2}
+details.grp[open]>summary::after{content:var(--det-less,'Скрий ⌃')}
+details.grp details.grp>summary::after{font-size:11px;padding:3px 8px}
 .bal-row{display:grid;grid-template-columns:1fr 130px;gap:10px;align-items:center;margin-bottom:10px;font-size:14px}
 .bal-row input{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:10px;font-size:16px;font-family:inherit;outline:none;text-align:right}
 
@@ -2769,6 +2772,7 @@ window.openTxModal = (editId = null) => {
     if ([...catSel.options].some(o => o.value === P.cat)) { catSel.value = P.cat; areaToggle(); }
     const es = document.getElementById('arSel'); if (es && [...es.options].some(o => o.value === P.link.id)) { es.value = P.link.id; es.dispatchEvent(new Event('change')); }
     const ek = document.getElementById('arKind'); if (ek) { ek.value = P.link.kind; ek.dispatchEvent(new Event('change')); }
+    const ep = document.getElementById('arPart'); if (ep && P.link.part && [...ep.options].some(o => o.value === P.link.part)) { ep.value = P.link.part; ep.dispatchEvent(new Event('change')); }
     const tg = document.getElementById('txName'); if (tg && !tg.value) tg.value = P.name;
   }
   document.getElementById('txType').addEventListener('change', (e) => {
@@ -2838,6 +2842,7 @@ window.saveTx = (editId) => {
   if (ar === null) return toast(C3('Въведи име (или марка)', 'Name (oder Marke) eingeben', 'Enter a name (or make)'), 'error');
   data.car = ar?.A.type === 'car' ? ar.link : undefined;
   data.pet = ar?.A.type === 'pet' ? ar.link : undefined;
+  if (ar?.rem) areaRemApply(s, ar.A, ar.link.id, ar.rem, data.date, ar.link.km || (ar.A.km ? carLastKm(s, ar.link.id) : 0));
 
   if (editId) {
     const oldTx = s.transactions.find(x => x.id === editId);
@@ -5165,7 +5170,7 @@ window.searchTag = tag => {
 // Данните са на Umbrel (SQLite). Всяко устройство пази копие и праща само промените (запис по запис).
 const SYNC_COLLS = ['wallets', 'pockets', 'assets', 'assetTxs', 'transactions', 'wishlist', 'history', 'recurring', 'contracts', 'nudges'];
 const USER_KEYS = ['consent', 'histCfg', 'exchWallet', 'csvPay', 'tourSeen', 'newsSeen', 'privacyOnOpen', 'tabSlots', 'order', 'monthlyExpense', 'autoExpense', 'btcPrice', 'contractIgnore', 'layoutOrder', 'layoutV', 'walletsOrdered', 'tagsV',
-  'cars', 'carDefault', 'pets', 'petDefault', 'reminders', 'nicknames', 'hiddenCats', 'hiddenTags', 'onboarded', 'splitRules', 'settleSeen', 'contacts', 'nudgeSeen', 'notifyDays', 'lowDays', 'debtRemindDays', 'alerts', 'bigExpense', 'entryRemind'];
+  'cars', 'carDefault', 'pets', 'petDefault', 'reminders', 'carParts', 'nicknames', 'hiddenCats', 'hiddenTags', 'onboarded', 'splitRules', 'settleSeen', 'contacts', 'nudgeSeen', 'notifyDays', 'lowDays', 'debtRemindDays', 'alerts', 'bigExpense', 'entryRemind'];
 const SYNC_BASE = 'finance_sync_base';
 let syncTimer = null, syncing = false, syncAgain = false, lastSyncOk = 0, syncError = '';
 
@@ -6841,6 +6846,7 @@ const CAR_GROUPS = {
   tyres: ['🛞', 'Гуми', 'Reifen', 'Tyres'],
   care: ['🧽', 'Грижа (миене и др.)', 'Pflege (Wäsche u. a.)', 'Care (wash etc.)'],
   parking: ['🅿️', 'Паркинг, винетки, такси', 'Parken, Vignette, Maut', 'Parking, vignettes, tolls'],
+  parts: ['🔩', 'Части и консумативи', 'Teile & Verschleiß', 'Parts & consumables'],
   other: ['📦', 'Други', 'Sonstiges', 'Other']
 };
 const PET_GROUPS = {
@@ -6866,9 +6872,9 @@ const CAR_COLORS = AREA_COLORS;
 const REMIND_PRESETS = {
   car: [
     { kind: 'oil', title: ['🛢️ Смяна на масло', 'Ölwechsel', 'Oil change'], months: 12, km: 15000, group: 'repair' },
-    { kind: 'tuv', title: ['📋 TÜV/HU', 'TÜV/HU', 'TÜV/MOT'], months: 24, group: 'tuv' },
-    { kind: 'winter', title: ['❄️ Зимни гуми (O bis O)', 'Winterreifen (O bis O)', 'Winter tyres'], months: 12, month: 10, group: 'tyres' },
-    { kind: 'summer', title: ['☀️ Летни гуми', 'Sommerreifen', 'Summer tyres'], months: 12, month: 4, group: 'tyres' },
+    { kind: 'tuv', title: ['📋 TÜV/HU', 'TÜV/HU', 'TÜV/MOT'], months: 24, group: 'tuv', lead: 30 },
+    { kind: 'winter', title: ['❄️ Зимни гуми (O bis O)', 'Winterreifen (O bis O)', 'Winter tyres'], months: 12, month: 10, group: 'tyres', lead: 30 },
+    { kind: 'summer', title: ['☀️ Летни гуми', 'Sommerreifen', 'Summer tyres'], months: 12, month: 4, group: 'tyres', lead: 30 },
     { kind: 'insurance', title: ['🛡️ Застраховка', 'Versicherung', 'Insurance'], months: 12, group: 'insurance' },
     { kind: 'tax', title: ['🏛️ Kfz-Steuer', 'Kfz-Steuer', 'Vehicle tax'], months: 12, group: 'tax' },
     { kind: 'service', title: ['🔧 Сервиз / инспекция', 'Inspektion', 'Service'], months: 12, km: 30000, group: 'repair' }
@@ -6944,6 +6950,7 @@ function areaFieldsHtml(s, tx, A) {
     </div>
     <div class="field"><label>📍 ${C3('Километраж', 'Kilometerstand', 'Odometer')}</label>
       <input type="number" step="1" inputmode="numeric" id="carKm" value="${c.km || ''}" placeholder="${last ? C3('последно: ', 'zuletzt: ', 'last: ') + last.toLocaleString(NUMLOC) : C3('напр. 123456', 'z. B. 123456', 'e.g. 123456')}"></div>` : ''}
+    <div id="arPartBox"></div><div id="arRemBox"></div>
   </div>`;
 }
 let AREA_TX = null;
@@ -6973,6 +6980,11 @@ function areaWire(s, A) {
     if (car?.fuel) document.getElementById('carFuel').value = car.fuel;
   });
   if (A.km) document.getElementById('arKind').addEventListener('change', e => document.getElementById('carFuelBox').style.display = e.target.value === 'fuel' ? '' : 'none');
+  const re = () => { arPartRender(loadState(), A); arRemRender(loadState(), A); };
+  sel.addEventListener('change', re); document.getElementById('arKind').addEventListener('change', re);
+  const nm = document.getElementById('txName');
+  if (nm && !nm.dataset.arRem) { nm.dataset.arRem = 1; nm.addEventListener('input', () => { const b = document.getElementById('arRemBox'); const W = document.getElementById('txAreaWrap'); if (b && !b.dataset.touched && W && AREAS[W.dataset.area]) arRemRender(loadState(), AREAS[W.dataset.area]); }); }
+  re();
 }
 // При „Запази“: { A, link } ; null = липсва име на новия обект ; undefined = не е област
 function areaRead(s) {
@@ -7007,7 +7019,9 @@ function areaRead(s) {
       link.full = document.getElementById('carFull').checked;
     }
   }
-  return { A, link };
+  const rem = arRemRead(), part = A.km ? arPartRead(s, id, link) : null;
+  if (part) link.part = part;
+  return { A, link, rem };
 }
 
 // ----- ☰ → 🚗 Автомобили / 🐾 Любимци -----
@@ -7056,6 +7070,7 @@ window.openAreaForm = (type, id) => {
     ${id ? `<div class="set-sep" style="margin-top:14px">🔔 ${C3('Напомняния', 'Erinnerungen', 'Reminders')}</div>
       <div id="afRem">${remindListHtml(s, A, id, rem)}</div>
       <div class="modal-actions" style="margin-top:6px"><button class="btn-secondary" onclick="openRemindForm('${type}','${id}')">➕ ${C3('Напомняне', 'Erinnerung', 'Reminder')}</button></div>
+      ${type === 'car' ? `<div class="set-sep" style="margin-top:14px">🛞 ${C3('Гуми и части', 'Reifen und Teile', 'Tyres and parts')}</div>${partsHtml(s, id)}` : ''}
       <div class="modal-actions" style="margin-top:14px"><button class="btn-danger" onclick="deleteAreaEnt('${type}','${id}')">${C3('Изтрий', 'Löschen', 'Delete')}</button></div>` : ''}`);
   document.getElementById('afColors').addEventListener('click', ev => {
     const b = ev.target.closest('[data-col]'); if (!b) return;
@@ -7123,8 +7138,8 @@ function remindState(s, r) {
   const today = todayStr();
   let due = null, kmLeft = null;
   if (r.month) {   // сезонно: всяка година в този месец (напр. зимни гуми през октомври)
-    const y = Number(today.slice(0, 4)), cand = `${y}-${String(r.month).padStart(2, '0')}-15`;
-    due = r.last && r.last >= arAddMonths(cand, -3) ? `${y + 1}-${String(r.month).padStart(2, '0')}-15` : cand;
+    const y = Number(today.slice(0, 4)), cand = `${y}-${String(r.month).padStart(2, '0')}-01`;
+    due = r.last && r.last >= arAddMonths(cand, -3) ? `${y + 1}-${String(r.month).padStart(2, '0')}-01` : cand;
   } else if (r.months && r.last) due = arAddMonths(r.last, r.months);
   if (r.km && r.lastKm && r.area === 'car') {
     const cur = carLastKm(s, r.ent); kmLeft = r.lastKm + r.km - cur;
@@ -7147,7 +7162,7 @@ function remindListHtml(s, A, ent, list) {
   return (list || remindersOf(s, A.type, ent)).map(r => remindState(s, r)).sort((a, b) => (a.days ?? 9999) - (b.days ?? 9999)).map(x => `
     <div class="history-row" style="align-items:center;gap:8px"><span style="flex:1"><b>${esc(x.r.title)}</b><br>
       <small style="color:${x.level === 'late' ? 'var(--red)' : x.level === 'soon' ? 'var(--amber,#f59e0b)' : 'var(--muted)'}">${x.level === 'late' ? '⚠️ ' : x.level === 'soon' ? '🔔 ' : ''}${esc(remindText(x))}</small></span>
-      <button class="btn-sm" onclick="remindDone('${x.r.id}')">✓</button><button class="btn-sm" onclick="openRemindForm('${A.type}','${ent}','${x.r.id}')">✎</button></div>`).join('')
+      ${FINE_KINDS[x.r.kind] && x.level !== 'ok' ? `<button class="btn-sm" onclick="openFineInfo('${x.r.kind}')" aria-label="📖">📖</button>` : ''}<button class="btn-sm" onclick="remindDone('${x.r.id}')">✓</button><button class="btn-sm" onclick="openRemindForm('${A.type}','${ent}','${x.r.id}')">✎</button></div>`).join('')
     || `<div style="font-size:12px;color:var(--muted)">${C3('Няма. Добави от готовите отдолу.', 'Keine. Füge unten eine aus den Vorlagen hinzu.', 'None. Add one from the presets below.')}</div>`;
 }
 window.openRemindForm = (type, ent, id) => {
@@ -7160,8 +7175,9 @@ window.openRemindForm = (type, ent, id) => {
       ${A.km ? `<div class="field"><label>${C3('или на всеки (km)', 'oder alle (km)', 'or every (km)')}</label><input type="number" id="rmKm" min="0" step="1000" value="${r?.km ?? ''}" placeholder="15000"></div>` : ''}</div>
     <div class="field-row"><div class="field"><label>${C3('Последно направено', 'Zuletzt erledigt', 'Last done')}</label><input type="date" id="rmLast" value="${esc(r?.last || '')}"></div>
       ${A.km ? `<div class="field"><label>${C3('при km', 'bei km', 'at km')}</label><input type="number" id="rmLastKm" value="${r?.lastKm ?? ''}" placeholder="${carLastKm(s, ent) || ''}"></div>` : ''}</div>
+    <div class="field"><label>🔔 ${C3('Напомни ми', 'Erinnere mich', 'Remind me')}</label><select id="rmLead">${[[30, C3('1 месец преди', '1 Monat vorher', '1 month before')], [7, C3('1 седмица преди', '1 Woche vorher', '1 week before')], [1, C3('1 ден преди', '1 Tag vorher', '1 day before')]].map(([v, l]) => `<option value="${v}" ${(r?.lead || 7) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     <input type="hidden" id="rmKind" value="${esc(r?.kind || 'custom')}"><input type="hidden" id="rmMonth" value="${r?.month || ''}"><input type="hidden" id="rmGroup" value="${esc(r?.group || 'other')}">
-    <div style="font-size:11px;color:var(--muted2);margin:6px 0 10px">${C3('Напомня 7 дни преди и в деня. При км — по средния ти пробег.', 'Erinnert 7 Tage vorher und am Tag. Bei km – nach deiner Durchschnittsfahrleistung.', 'Reminds 7 days before and on the day. For km – based on your average mileage.')}</div>
+    <div style="font-size:11px;color:var(--muted2);margin:6px 0 10px">${C3('Напомня колкото избереш преди и в деня. При км — по средния ти пробег.', 'Erinnert 7 Tage vorher und am Tag. Bei km – nach deiner Durchschnittsfahrleistung.', 'Reminds 7 days before and on the day. For km – based on your average mileage.')}</div>
     <div class="modal-actions"><button class="btn-primary" onclick="saveRemind('${type}','${ent}','${id || ''}')">${C3('Запази', 'Speichern', 'Save')}</button></div>
     ${r ? `<div class="modal-actions" style="margin-top:8px"><button class="btn-danger" onclick="deleteRemind('${id}','${type}','${ent}')">${C3('Изтрий', 'Löschen', 'Delete')}</button></div>` : ''}`);
 };
@@ -7171,13 +7187,14 @@ window.remindPreset = (type, kind) => {
   document.getElementById('rmMonths').value = p.months || '';
   const km = document.getElementById('rmKm'); if (km) km.value = p.km || '';
   document.getElementById('rmKind').value = p.kind; document.getElementById('rmMonth').value = p.month || ''; document.getElementById('rmGroup').value = p.group || 'other';
+  document.getElementById('rmLead').value = String(p.lead || 7);
 };
 window.saveRemind = (type, ent, id) => {
   const s = loadState(); s.reminders = s.reminders || [];
   const v = k => document.getElementById(k)?.value || '';
   const title = v('rmTitle').trim(); if (!title) return toast(C3('Напиши какво', 'Bitte angeben, was', 'Enter what'), 'error');
   const data = { area: type, ent, title, kind: v('rmKind') || 'custom', group: v('rmGroup') || 'other', months: Number(v('rmMonths')) || 0, km: Number(v('rmKm')) || 0,
-    month: Number(v('rmMonth')) || 0, last: v('rmLast') || '', lastKm: Number(v('rmLastKm')) || 0, on: true };
+    month: Number(v('rmMonth')) || 0, last: v('rmLast') || '', lastKm: Number(v('rmLastKm')) || 0, lead: Number(v('rmLead')) || 7, on: true };
   let r = s.reminders.find(x => x.id === id);
   if (r) Object.assign(r, data); else s.reminders.push({ id: uid(), ...data });
   saveState(s); render(); openAreaForm(type, ent);
@@ -7204,13 +7221,275 @@ function syncAreaNotifications(s) {
   (s.reminders || []).filter(r => r.on !== false).forEach(r => {
     const A = AREAS[r.area], e = entsOf(s, A || {}).find(x => x.id === r.ent); if (!A || !e) return;
     const x = remindState(s, r); if (!x.due) return;
-    [[7, C3('след 7 дни', 'in 7 Tagen', 'in 7 days')], [0, C3('днес', 'heute', 'today')]].forEach(([k, when]) => {
+    const lead = r.lead || 7;
+    [[lead, lead >= 28 ? C3('след 1 месец', 'in 1 Monat', 'in 1 month') : lead === 1 ? C3('утре', 'morgen', 'tomorrow') : C3(`след ${lead} дни`, `in ${lead} Tagen`, `in ${lead} days`)], ...(lead > 7 ? [[7, C3('след 7 дни', 'in 7 Tagen', 'in 7 days')]] : []), [0, C3('днес', 'heute', 'today')]].forEach(([k, when]) => {
       const d = arAddDays(x.due, -k); if (d < today) return;
       items.push({ id: `area-${r.id}-${x.due}-${k}`, date: d, title: `🔔 ${r.title} · ${entName(A, e)}`, body: when + (x.kmLeft != null ? ' · ' + remindText({ ...x, days: null }) : '') });
+    });
+    if (r.kind === 'tuv') [2, 4, 8].forEach(m => {   // след изтичане: когато каталогът вдига глобата
+      const d = arAddDays(arAddMonths(x.due, m), 1); if (d < today) return;
+      items.push({ id: `area-${r.id}-${x.due}-o${m}`, date: d, title: `⚠️ ${r.title} · ${entName(A, e)}`, body: C3(`Закъснява над ${m} месеца — възможна глоба. 📖 Провери в приложението.`, `Über ${m} Monate überfällig – mögliches Bußgeld. 📖 In der App prüfen.`, `Over ${m} months overdue – a fine is possible. 📖 Check in the app.`) });
     });
   });
   postNotify('areas', items.slice(0, 30));
 }
+
+
+// ----- 36: „🔔 Напомни за следващото“ направо от разхода -----
+const AREA_REM_MAP = { car: { repair: ['oil', 'service'], tuv: ['tuv'], insurance: ['insurance'], tax: ['tax'] },
+  pet: { vet: ['vaccine', 'checkup'], meds: ['worm', 'flea'], insurance: ['insurance'], tax: ['tax'], grooming: ['grooming'] } };
+function arRemGuess(type, group, name) {
+  const n = (name || '').toLowerCase(), kinds = AREA_REM_MAP[type]?.[group] || [];
+  if (!kinds.length) return null;
+  const tests = { oil: /масл|ölwechsel|\böl\b|oil/, service: /сервиз|инспек|inspektion|wartung|service/, vaccine: /ваксин|impf|vacc/, checkup: /преглед|vorsorge|check/,
+    worm: /глист|паразит|wurm|worm|drontal|milbemax/, flea: /бълх|кърлеж|floh|zeck|flea|tick|bravecto|nexgard|frontline|seresto|simparica/ };
+  const hit = kinds.find(k => tests[k]?.test(n));
+  return { kind: hit || kinds[0], sure: !!hit || kinds.length === 1 && group !== 'repair' };
+}
+function arRemRender(s, A) {
+  const box = document.getElementById('arRemBox'); if (!box) return;
+  const group = document.getElementById('arKind')?.value, ent = document.getElementById('arSel')?.value;
+  const g = arRemGuess(A.type, group, document.getElementById('txName')?.value);
+  if (!g) { box.innerHTML = ''; return; }
+  const kinds = AREA_REM_MAP[A.type][group], presets = REMIND_PRESETS[A.type];
+  const ex = k => (s.reminders || []).find(r => r.area === A.type && r.ent === ent && r.kind === k);
+  const on = g.sure;
+  box.innerHTML = `<div style="border-top:1px solid var(--border);margin-top:10px;padding-top:8px">
+    <label class="sw-row"><span>🔔 ${C3('Напомни за следващото', 'An das nächste Mal erinnern', 'Remind me next time')}</span><input type="checkbox" class="sw" id="arRemOn" ${on ? 'checked' : ''}></label>
+    <div id="arRemF" style="${on ? '' : 'display:none'}">
+      ${kinds.length > 1 ? `<div class="field"><label>${C3('Какво', 'Was', 'What')}</label><select id="arRemKind">${kinds.map(k => `<option value="${k}" ${k === g.kind ? 'selected' : ''}>${esc(C3(...presets.find(p => p.kind === k).title))}</option>`).join('')}</select></div>` : `<input type="hidden" id="arRemKind" value="${kinds[0]}">`}
+      <div class="field-row"><div class="field"><label>${C3('Следващото след (месеца)', 'Nächstes in (Monaten)', 'Next in (months)')}</label><input type="number" min="0" id="arRemMonths"></div>
+        ${A.km ? `<div class="field"><label>${C3('или след (km)', 'oder nach (km)', 'or after (km)')}</label><input type="number" min="0" step="1000" id="arRemKm" placeholder="—"></div>` : ''}</div>
+      <small id="arRemInfo" style="color:var(--muted)"></small></div></div>`;
+  const fill = () => {
+    const k = document.getElementById('arRemKind').value, r = ex(k), p = presets.find(x => x.kind === k) || {};
+    document.getElementById('arRemMonths').value = r?.months ?? p.months ?? '';
+    const km = document.getElementById('arRemKm'); if (km) km.value = (r?.km ?? p.km) || '';
+    document.getElementById('arRemInfo').textContent = r ? C3('Обновява напомнянето с датата и км на този запис.', 'Aktualisiert die Erinnerung mit Datum und km dieses Eintrags.', 'Updates the reminder with this entry’s date and km.')
+      : C3('Създава ново напомняне. Променяш го после в ✎.', 'Legt eine neue Erinnerung an. Später unter ✎ änderbar.', 'Creates a new reminder. Change it later under ✎.');
+  };
+  fill();
+  document.getElementById('arRemOn').addEventListener('change', e => { box.dataset.touched = 1; document.getElementById('arRemF').style.display = e.target.checked ? '' : 'none'; });
+  document.getElementById('arRemKind').addEventListener('change', () => { box.dataset.touched = 1; fill(); });
+  box.querySelectorAll('input[type=number]').forEach(i => i.addEventListener('input', () => box.dataset.touched = 1));
+}
+function arRemRead() {
+  if (!document.getElementById('arRemOn')?.checked) return null;
+  const k = document.getElementById('arRemKind')?.value; if (!k) return null;
+  return { kind: k, months: Number(document.getElementById('arRemMonths').value) || 0, km: Number(document.getElementById('arRemKm')?.value) || 0 };
+}
+function areaRemApply(s, A, ent, rem, date, km) {
+  s.reminders = s.reminders || [];
+  const p = REMIND_PRESETS[A.type].find(x => x.kind === rem.kind) || {};
+  let r = s.reminders.find(x => x.area === A.type && x.ent === ent && x.kind === rem.kind);
+  if (!r) { r = { id: uid(), area: A.type, ent, kind: rem.kind, title: p.title ? C3(...p.title) : rem.kind, group: p.group || 'other', month: p.month || 0, lead: p.lead || 7 }; s.reminders.push(r); }
+  r.months = rem.months; r.km = rem.km; r.on = true;
+  if (!r.last || date >= r.last) { r.last = date; if (A.km && km) r.lastKm = km; }
+}
+
+// ----- 37: 🛞 гуми и 🔩 консумативи като вещи с живот -----
+const PART_TYPES = { tyres: ['🛞', 'Гуми', 'Reifen', 'Tyres'], battery: ['🔋', 'Акумулатор', 'Batterie', 'Battery'], brakes: ['🛑', 'Спирачки (накладки, дискове)', 'Bremsen (Beläge, Scheiben)', 'Brakes (pads, discs)'],
+  wipers: ['🧹', 'Чистачки', 'Scheibenwischer', 'Wipers'], filter: ['🌀', 'Филтри', 'Filter', 'Filters'], other: ['🔩', 'Друго', 'Sonstiges', 'Other'] };
+const SEASONS = { winter: ['❄️', 'Зимни', 'Winter', 'Winter'], summer: ['☀️', 'Летни', 'Sommer', 'Summer'], all: ['🌦️', 'Всесезонни', 'Ganzjahres', 'All-season'] };
+const lbl4 = v => `${v[0]} ${C3(v[1], v[2], v[3])}`;
+const partsOf = (s, car, all) => (s.carParts || []).filter(p => p.car === car && (all || !p.retired));
+const partMounted = p => !p.retired && (p.mounts || []).some(m => !m.to);
+const partName = p => p.name || (p.type === 'tyres' ? `${C3(...SEASONS[p.season || 'summer'].slice(1))} ${C3('гуми', 'Reifen', 'tyres')}` : C3(...PART_TYPES[p.type || 'other'].slice(1)));
+function partStats(s, p) {
+  const today = todayStr(), cur = carLastKm(s, p.car);
+  let km = 0;
+  (p.mounts || []).forEach(m => { const to = m.to ? m.toKm : (p.retired ? p.retiredKm : cur); if (m.fromKm && to && to >= m.fromKm) km += to - m.fromKm; });
+  const cost = s.transactions.filter(t => t.car?.part === p.id).reduce((a, t) => a + Number(t.amount || 0), 0);
+  const years = p.since ? Math.max(0, (new Date((p.retired || today) + 'T12:00') - new Date(p.since + 'T12:00')) / 864e5 / 365.25) : 0;
+  const tread = (p.tread || []).slice().sort((a, b) => a.date.localeCompare(b.date)).pop();
+  return { km, cost, years, tread, per1000: km >= 100 && cost > 0 ? cost / km * 1000 : null, perYear: years >= 0.1 && cost > 0 ? cost / years : null };
+}
+function partWarn(p, st) {
+  const w = [];
+  if (p.retired || p.type !== 'tyres') return w;
+  if ((p.season === 'winter' || p.season === 'all') && !p.alpine) w.push(['amber', C3('Без алпийски символ 🏔️ — при сняг и лед не важат за зимни гуми', 'Ohne Alpine-Symbol 🏔️ – bei Schnee und Eis keine Winterreifen', 'No Alpine symbol 🏔️ – not winter tyres on snow and ice'), 'winter']);
+  if (st.tread && st.tread.mm < 1.6) w.push(['red', C3(`Протектор ${st.tread.mm} mm — под законовия минимум 1,6 mm`, `Profil ${st.tread.mm} mm – unter dem Minimum von 1,6 mm`, `Tread ${st.tread.mm} mm – below the 1.6 mm legal minimum`), 'tread']);
+  else if (st.tread && st.tread.mm < 4 && p.season !== 'summer') w.push(['amber', C3(`Протектор ${st.tread.mm} mm — за зимни се препоръчват поне 4 mm`, `Profil ${st.tread.mm} mm – für Winter werden mind. 4 mm empfohlen`, `Tread ${st.tread.mm} mm – at least 4 mm is recommended for winter`), 'tread']);
+  else if (st.tread && st.tread.mm < 3) w.push(['amber', C3(`Протектор ${st.tread.mm} mm — скоро смяна`, `Profil ${st.tread.mm} mm – bald wechseln`, `Tread ${st.tread.mm} mm – replace soon`), 'tread']);
+  return w;
+}
+// Полета в „Нов запис“ при 🛞 Гуми / 🔩 Части
+function arPartRender(s, A) {
+  const box = document.getElementById('arPartBox'); if (!box) return;
+  const group = document.getElementById('arKind')?.value, car = document.getElementById('arSel')?.value;
+  if (!A.km || (group !== 'tyres' && group !== 'parts')) { box.innerHTML = ''; return; }
+  const tyres = group === 'tyres', cur = AREA_TX?.car?.part;
+  const list = partsOf(s, car).filter(p => tyres ? p.type === 'tyres' : p.type !== 'tyres');
+  const def = cur && list.some(p => p.id === cur) ? cur : AREA_TX ? '' : 'new';
+  box.innerHTML = `<div style="border-top:1px solid var(--border);margin-top:10px;padding-top:8px">
+    <div class="field"><label>${tyres ? '🛞 ' + C3('За кои гуми', 'Für welche Reifen', 'Which tyres') : '🔩 ' + C3('За коя част', 'Für welches Teil', 'Which part')}</label>
+      <select id="arPart"><option value="new" ${def === 'new' ? 'selected' : ''}>➕ ${tyres ? C3('Нов комплект', 'Neuer Satz', 'New set') : C3('Нова част', 'Neues Teil', 'New part')}</option>
+        ${list.map(p => `<option value="${p.id}" ${p.id === def ? 'selected' : ''}>${esc(partName(p))}${partMounted(p) && tyres ? ' · ' + C3('на колата', 'montiert', 'fitted') : ''}</option>`).join('')}
+        <option value="">— ${C3('без връзка', 'ohne Zuordnung', 'not linked')}</option></select></div>
+    <div id="arPartNew" style="${def === 'new' ? '' : 'display:none'}">
+      ${tyres ? `<div class="field-row"><div class="field"><label>${C3('Сезон', 'Saison', 'Season')}</label><select id="arPSeason">${Object.entries(SEASONS).map(([k, v]) => `<option value="${k}">${lbl4(v)}</option>`).join('')}</select></div>
+          <div class="field"><label>${C3('Марка / модел', 'Marke / Modell', 'Make / model')}</label><input type="text" id="arPName" placeholder="Michelin Alpin 6"></div></div>
+        <label class="sw-row" id="arPAlpineRow"><span>🏔️ ${C3('Алпийски символ (3PMSF)', 'Alpine-Symbol (3PMSF)', 'Alpine symbol (3PMSF)')}</span><input type="checkbox" class="sw" id="arPAlpine" checked></label>
+        <label class="sw-row"><span>🔧 ${C3('Монтирани сега', 'Jetzt montiert', 'Fitted now')}</span><input type="checkbox" class="sw" id="arPMount" checked></label>`
+      : `<div class="field-row"><div class="field"><label>${C3('Вид', 'Art', 'Type')}</label><select id="arPType">${Object.entries(PART_TYPES).filter(([k]) => k !== 'tyres').map(([k, v]) => `<option value="${k}">${lbl4(v)}</option>`).join('')}</select></div>
+          <div class="field"><label>${C3('Марка / модел', 'Marke / Modell', 'Make / model')}</label><input type="text" id="arPName" placeholder="${C3('по желание', 'optional', 'optional')}"></div></div>`}
+      <small style="color:var(--muted)">${C3('Км и датата от този запис стават начало. Статистиката е в ✎ на колата.', 'Km und Datum dieses Eintrags sind der Start. Die Statistik steht unter ✎ beim Auto.', 'This entry’s km and date are the start. Stats are under ✎ on the car.')}</small></div></div>`;
+  document.getElementById('arPart').addEventListener('change', e => document.getElementById('arPartNew').style.display = e.target.value === 'new' ? '' : 'none');
+  const ss = document.getElementById('arPSeason');
+  if (ss) {
+    const g = (document.getElementById('txName')?.value || '').toLowerCase();
+    if (/winter|зимн|alpin|snow/.test(g)) ss.value = 'winter'; else if (/ganzjahr|all.?season|всесезон|4.?season|crossclimate/.test(g)) ss.value = 'all';
+    const up = () => document.getElementById('arPAlpineRow').style.display = ss.value === 'summer' ? 'none' : '';
+    ss.addEventListener('change', up); up();
+  }
+}
+function arPartRead(s, car, link) {
+  const sel = document.getElementById('arPart'); if (!sel || !sel.value) return null;
+  if (sel.value !== 'new') return sel.value;
+  const date = document.getElementById('txDate')?.value || todayStr(), km = link.km || carLastKm(s, car) || 0;
+  const tyres = link.kind === 'tyres';
+  const p = { id: uid(), car, type: tyres ? 'tyres' : document.getElementById('arPType').value, name: document.getElementById('arPName').value.trim(), since: date, sinceKm: km, mounts: [], tread: [] };
+  s.carParts = s.carParts || [];
+  if (tyres) {
+    p.season = document.getElementById('arPSeason').value; p.alpine = p.season !== 'summer' && document.getElementById('arPAlpine').checked;
+    if (document.getElementById('arPMount').checked) { partUnmountAll(s, car, date, km); p.mounts.push({ from: date, fromKm: km }); }
+    if (p.season === 'winter' && !(s.reminders || []).some(r => r.area === 'car' && r.ent === car && r.kind === 'winter')) {
+      const pr = REMIND_PRESETS.car.find(x => x.kind === 'winter');
+      (s.reminders = s.reminders || []).push({ id: uid(), area: 'car', ent: car, kind: 'winter', title: C3(...pr.title), group: 'tyres', months: 12, month: 10, km: 0, lead: 30, last: p.mounts.length ? date : '', lastKm: 0, on: true });
+    }
+  } else {
+    p.mounts.push({ from: date, fromKm: km });
+    if (p.type === 'battery' || p.type === 'brakes' || p.type === 'wipers')   // новото сменя старото от същия вид
+      partsOf(s, car).filter(x => x.type === p.type).forEach(x => partRetire(x, date, km));
+  }
+  s.carParts.push(p);
+  return p.id;
+}
+function partUnmountAll(s, car, date, km, tread) {
+  partsOf(s, car).filter(p => p.type === 'tyres' && partMounted(p)).forEach(p => {
+    p.mounts.forEach(m => { if (!m.to) { m.to = date; m.toKm = km || m.fromKm; } });
+    if (tread > 0) (p.tread = p.tread || []).push({ date, mm: tread });
+  });
+}
+function partRetire(p, date, km) { p.retired = date; p.retiredKm = km; (p.mounts || []).forEach(m => { if (!m.to) { m.to = date; m.toKm = km || m.fromKm; } }); }
+function partsHtml(s, car) {
+  const all = partsOf(s, car, true), act = all.filter(p => !p.retired), old = all.filter(p => p.retired);
+  const eur2 = v => v == null ? '—' : PRIV_MASK ? '•••• €' : v.toLocaleString(NUMLOC, { maximumFractionDigits: 2, minimumFractionDigits: 2 }) + ' €';
+  const row = p => {
+    const st = partStats(s, p), w = partWarn(p, st);
+    const ic = p.type === 'tyres' ? SEASONS[p.season || 'summer'][0] : PART_TYPES[p.type || 'other'][0];
+    const bits = [st.km ? st.km.toLocaleString(NUMLOC) + ' km' : null, st.years >= 0.1 ? st.years.toLocaleString(NUMLOC, { maximumFractionDigits: 1 }) + C3(' г.', ' J.', ' yrs') : null,
+      st.cost ? fmtEur2(st.cost) : null, st.per1000 != null ? eur2(st.per1000) + '/1000 km' : null, st.perYear != null ? eur2(st.perYear) + C3('/год.', '/Jahr', '/yr') : null,
+      st.tread ? '📏 ' + st.tread.mm + ' mm' : null].filter(Boolean).join(' · ');
+    return `<div class="history-row" style="align-items:center;gap:8px"><span style="flex:1"><b>${ic} ${esc(partName(p))}</b>${partMounted(p) && p.type === 'tyres' ? ` <small class="cnt">${C3('на колата', 'montiert', 'fitted')}</small>` : ''}${p.retired ? ` <small style="color:var(--muted)">· ${C3('до', 'bis', 'until')} ${fmtDate(p.retired)}</small>` : ''}
+      <br><small style="color:var(--muted)">${bits || C3('още няма данни', 'noch keine Daten', 'no data yet')}</small>
+      ${w.map(([c, t, k]) => `<br><small style="color:${c === 'red' ? 'var(--red)' : 'var(--amber,#f59e0b)'}">⚠️ ${esc(t)} <a href="#" onclick="event.preventDefault();openFineInfo('${k}')">📖</a></small>`).join('')}</span>
+      ${p.retired ? '' : `<button class="btn-sm" onclick="partTread('${p.id}')" aria-label="📏">📏</button>`}<button class="btn-sm" onclick="openPartForm('${car}','${p.id}')">✎</button></div>`;
+  };
+  const hasTyres = act.some(p => p.type === 'tyres');
+  return `${act.map(row).join('') || `<div style="font-size:12px;color:var(--muted)">${C3('Още няма. Добавят се сами, когато запишеш разход „🛞 Гуми“ или „🔩 Части“, или ръчно отдолу.', 'Noch keine. Sie entstehen automatisch bei einer Ausgabe „🛞 Reifen“ oder „🔩 Teile“, oder unten von Hand.', 'None yet. They are added when you record a “🛞 Tyres” or “🔩 Parts” expense, or by hand below.')}</div>`}
+    ${old.length ? `<details class="grp soft" style="margin-top:6px"><summary><span>🗃️ ${C3('Сменени', 'Ersetzt', 'Replaced')} <span class="cnt">${old.length}</span></span></summary>${old.map(row).join('')}</details>` : ''}
+    <div class="modal-actions" style="margin-top:6px;flex-wrap:wrap">${hasTyres ? `<button class="btn-secondary" onclick="openTyreSwap('${car}')">🔄 ${C3('Смяна на гумите', 'Reifenwechsel', 'Tyre change')}</button>` : ''}
+      <button class="btn-secondary" onclick="openPartForm('${car}','')">➕ ${C3('Гуми или част', 'Reifen oder Teil', 'Tyres or part')}</button></div>
+    <div style="font-size:11px;color:var(--muted2);margin-top:6px;line-height:1.5">💡 ${C3('Всичко е по избор. Колкото повече записваш (км, протектор, смени), толкова по-ясно виждаш за какво отиват парите ти.', 'Alles ist freiwillig. Je mehr du erfasst (km, Profil, Wechsel), desto klarer siehst du, wohin dein Geld geht.', 'Everything is optional. The more you record (km, tread, changes), the clearer you see where your money goes.')}</div>`;
+}
+window.openPartForm = (car, id) => {
+  const s = loadState(), p = (s.carParts || []).find(x => x.id === id) || { type: 'tyres', season: 'winter', alpine: true, since: todayStr(), sinceKm: carLastKm(s, car) || '' };
+  openModal(id ? '✎ ' + partName(p) : '➕ ' + C3('Гуми или част', 'Reifen oder Teil', 'Tyres or part'), `
+    <div class="field-row"><div class="field"><label>${C3('Вид', 'Art', 'Type')}</label><select id="pfType">${Object.entries(PART_TYPES).map(([k, v]) => `<option value="${k}" ${k === p.type ? 'selected' : ''}>${lbl4(v)}</option>`).join('')}</select></div>
+      <div class="field"><label>${C3('Марка / модел', 'Marke / Modell', 'Make / model')}</label><input type="text" id="pfName" value="${esc(p.name || '')}"></div></div>
+    <div id="pfTyre"><div class="field"><label>${C3('Сезон', 'Saison', 'Season')}</label><select id="pfSeason">${Object.entries(SEASONS).map(([k, v]) => `<option value="${k}" ${k === p.season ? 'selected' : ''}>${lbl4(v)}</option>`).join('')}</select></div>
+      <label class="sw-row" id="pfAlpineRow"><span>🏔️ ${C3('Алпийски символ (3PMSF)', 'Alpine-Symbol (3PMSF)', 'Alpine symbol (3PMSF)')}</span><input type="checkbox" class="sw" id="pfAlpine" ${p.alpine ? 'checked' : ''}></label>
+      ${id ? '' : `<label class="sw-row"><span>🔧 ${C3('Сега са на колата', 'Jetzt montiert', 'Fitted now')}</span><input type="checkbox" class="sw" id="pfMount" checked></label>`}</div>
+    <div class="field-row"><div class="field"><label>${C3('Купени / сложени на', 'Gekauft / montiert am', 'Bought / fitted on')}</label><input type="date" id="pfSince" value="${esc(p.since || '')}"></div>
+      <div class="field"><label>${C3('при km', 'bei km', 'at km')}</label><input type="number" id="pfKm" value="${p.sinceKm || ''}"></div></div>
+    <div class="modal-actions"><button class="btn-primary" onclick="savePart('${car}','${id || ''}')">${C3('Запази', 'Speichern', 'Save')}</button></div>
+    ${id && !p.retired ? `<div class="modal-actions" style="margin-top:8px"><button class="btn-secondary" onclick="retirePart('${car}','${id}')">🗑 ${C3('Изхвърлени / сменени', 'Entsorgt / ersetzt', 'Disposed / replaced')}</button></div>` : ''}
+    ${id ? `<div class="modal-actions" style="margin-top:8px"><button class="btn-danger" onclick="deletePart('${car}','${id}')">${C3('Изтрий', 'Löschen', 'Delete')}</button></div>` : ''}`);
+  const t = document.getElementById('pfType'), se = document.getElementById('pfSeason');
+  const up = () => { document.getElementById('pfTyre').style.display = t.value === 'tyres' ? '' : 'none'; document.getElementById('pfAlpineRow').style.display = se.value === 'summer' ? 'none' : ''; };
+  t.addEventListener('change', up); se.addEventListener('change', up); up();
+};
+window.savePart = (car, id) => {
+  const s = loadState(); s.carParts = s.carParts || [];
+  const v = k => document.getElementById(k)?.value || '';
+  const type = v('pfType'), since = v('pfSince') || todayStr(), km = Number(v('pfKm')) || 0;
+  let p = s.carParts.find(x => x.id === id);
+  if (!p) {
+    p = { id: uid(), car, mounts: [], tread: [] };
+    const mount = type !== 'tyres' || document.getElementById('pfMount')?.checked;
+    if (mount) { if (type === 'tyres') partUnmountAll(s, car, since, km); p.mounts.push({ from: since, fromKm: km }); }
+    s.carParts.push(p);
+  } else if (p.mounts?.[0]) { p.mounts[0].from = since; p.mounts[0].fromKm = km; }
+  Object.assign(p, { type, name: v('pfName').trim(), since, sinceKm: km });
+  if (type === 'tyres') { p.season = v('pfSeason'); p.alpine = p.season !== 'summer' && document.getElementById('pfAlpine').checked; } else { delete p.season; delete p.alpine; }
+  saveState(s); render(); openAreaForm('car', car);
+};
+window.retirePart = (car, id) => {
+  const s = loadState(), p = (s.carParts || []).find(x => x.id === id); if (!p) return;
+  const km = prompt(C3('Километраж при смяната (по желание):', 'Kilometerstand beim Wechsel (optional):', 'Odometer at the change (optional):'), carLastKm(s, car) || '');
+  if (km === null) return;
+  partRetire(p, todayStr(), Number(km) || carLastKm(s, car));
+  saveState(s); render(); openAreaForm('car', car);
+};
+window.deletePart = (car, id) => {
+  if (!confirm(C3('Да изтрия ли? Разходите остават, но без връзка.', 'Löschen? Die Ausgaben bleiben, aber ohne Zuordnung.', 'Delete? The expenses stay, but unlinked.'))) return;
+  const s = loadState(); s.carParts = (s.carParts || []).filter(x => x.id !== id);
+  s.transactions.forEach(t => { if (t.car?.part === id) delete t.car.part; });
+  saveState(s); render(); openAreaForm('car', car);
+};
+window.partTread = id => {
+  const s = loadState(), p = (s.carParts || []).find(x => x.id === id); if (!p) return;
+  const v = prompt(C3('Протектор в mm (напр. 5.5):', 'Profiltiefe in mm (z. B. 5,5):', 'Tread depth in mm (e.g. 5.5):'), '');
+  const mm = parseFloat(String(v || '').replace(',', '.')); if (!(mm >= 0 && mm < 20)) return;
+  (p.tread = p.tread || []).push({ date: todayStr(), mm });
+  saveState(s); render(); openAreaForm('car', p.car);
+};
+window.openTyreSwap = car => {
+  const s = loadState(), sets = partsOf(s, car).filter(p => p.type === 'tyres'), on = sets.filter(partMounted), off = sets.filter(p => !partMounted(p));
+  openModal('🔄 ' + C3('Смяна на гумите', 'Reifenwechsel', 'Tyre change'), `
+    ${on.length ? `<div style="font-size:13px;margin-bottom:8px">${C3('Свалям', 'Ab', 'Off')}: <b>${on.map(p => esc(partName(p))).join(', ')}</b></div>` : ''}
+    <div class="field"><label>${C3('Слагам', 'Drauf', 'On')}</label><div class="chips" id="swSets">${off.map((p, i) => `<button type="button" class="chip ${i === 0 ? 'on' : ''}" data-id="${p.id}">${SEASONS[p.season || 'summer'][0]} ${esc(partName(p))}</button>`).join('')}
+      <button type="button" class="chip ${off.length ? '' : 'on'}" data-id="new">➕ ${C3('Нови гуми', 'Neue Reifen', 'New tyres')}</button></div></div>
+    <div class="field-row"><div class="field"><label>${C3('Дата', 'Datum', 'Date')}</label><input type="date" id="swDate" value="${todayStr()}"></div>
+      <div class="field"><label>📍 km</label><input type="number" id="swKm" value="${carLastKm(s, car) || ''}"></div></div>
+    ${on.length ? `<div class="field"><label>📏 ${C3('Протектор на свалените, mm (по желание)', 'Profil der abmontierten, mm (optional)', 'Tread of the removed set, mm (optional)')}</label><input type="number" step="0.1" id="swTread"></div>` : ''}
+    <div class="modal-actions"><button class="btn-primary" onclick="saveTyreSwap('${car}')">${C3('Запази', 'Speichern', 'Save')}</button></div>`);
+  document.getElementById('swSets').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; document.querySelectorAll('#swSets .chip').forEach(x => x.classList.toggle('on', x === b)); });
+};
+window.saveTyreSwap = car => {
+  const s = loadState(), id = document.querySelector('#swSets .chip.on')?.dataset.id;
+  const date = document.getElementById('swDate').value || todayStr(), km = Number(document.getElementById('swKm').value) || carLastKm(s, car);
+  const tread = parseFloat(String(document.getElementById('swTread')?.value || '').replace(',', '.'));
+  partUnmountAll(s, car, date, km, tread);
+  if (id === 'new') {
+    saveState(s); render();
+    AREA_PRESET = { cat: 'car', area: 'car', link: { id: car, kind: 'tyres' }, name: C3('Нови гуми', 'Neue Reifen', 'New tyres') };
+    closeModal(); openTxModal(); return;
+  }
+  const p = (s.carParts || []).find(x => x.id === id);
+  if (p) {
+    p.mounts.push({ from: date, fromKm: km });
+    const r = (s.reminders || []).find(x => x.area === 'car' && x.ent === car && x.kind === p.season);
+    if (r && (!r.last || date >= r.last)) r.last = date;
+  }
+  saveState(s); render(); toast('🔄 ' + C3('Записано', 'Gespeichert', 'Saved'), 'success'); openAreaForm('car', car);
+};
+// 📖 Без суми в приложението: кратко обяснение + официалния каталог
+const FINE_KINDS = { tuv: 1, winter: 1, tread: 1 };
+window.openFineInfo = kind => {
+  const txt = {
+    tuv: C3('Изтекъл TÜV (HU) може да доведе до глоба, която расте с закъснението. Колко точно — провери в официалния каталог.', 'Eine überfällige HU kann ein Bußgeld kosten, das mit der Verspätung steigt. Wie viel genau – im offiziellen Katalog prüfen.', 'An overdue TÜV (HU) can lead to a fine that rises with the delay. Check the exact amount in the official catalogue.'),
+    winter: C3('В Германия зимните гуми не са по дата, а по времето: при сняг, лед или поледица трябват гуми с алпийски символ 🏔️. Без тях може да има глоба и точка.', 'In Deutschland gilt die Winterreifenpflicht nach Wetter, nicht nach Datum: bei Schnee, Eis oder Glätte braucht es Reifen mit Alpine-Symbol 🏔️. Sonst drohen Bußgeld und Punkt.', 'In Germany winter tyres depend on the weather, not a date: on snow, ice or slush you need tyres with the Alpine symbol 🏔️. Otherwise a fine and a point are possible.'),
+    tread: C3('Законовият минимум за протектора е 1,6 mm. Под него може да има глоба и точка.', 'Die gesetzliche Mindestprofiltiefe ist 1,6 mm. Darunter drohen Bußgeld und Punkt.', 'The legal minimum tread depth is 1.6 mm. Below it a fine and a point are possible.')
+  }[kind] || '';
+  openModal('📖 ' + C3('Провери какво те чака', 'Prüfen, was droht', 'Check what applies'), `
+    <p style="font-size:14px;line-height:1.5">${txt}</p>
+    <div class="modal-actions" style="flex-direction:column;gap:8px">
+      <a class="btn-secondary" href="https://www.gesetze-im-internet.de/bkatv_2013/anlage.html" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">⚖️ ${C3('Официален Bußgeldkatalog', 'Offizieller Bußgeldkatalog', 'Official Bußgeldkatalog')}</a>
+      ${kind === 'winter' ? `<a class="btn-secondary" href="https://www.adac.de/rund-ums-fahrzeug/reifen/sicherheit/winterreifenpflicht-deutschland/" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">🚗 ADAC: ${C3('обяснение', 'Erklärung', 'explanation')}</a>` : ''}</div>
+    <div style="font-size:11px;color:var(--muted2);margin-top:10px;line-height:1.5">${C3('Не е правен съвет. Решението е твое.', 'Keine Rechtsberatung. Die Entscheidung liegt bei dir.', 'Not legal advice. The decision is yours.')}</div>`);
+};
 
 // ----- Договори към област (напр. застраховката към колата) -----
 function contractAreaField(s, c) {
@@ -7404,7 +7683,7 @@ function renderAreaCard(s, A) {
   const head = `<div class="car-line"${S.size === 'small' ? ` role="button" onclick="asOf('${A.type}').open=!asOf('${A.type}').open;asSave();renderAreaCards(loadState())"` : ''}>
     ${ent ? entIcon(A, ent, 28) : `<span class="car-ic" style="background:var(--surface);width:28px;height:28px;font-size:14px">${A.icon}</span>`}
     <span class="car-line-t"><b>${esc(ent ? entName(A, ent) : A.all())}${alert}</b><small>${lineTxt || '—'}</small></span>
-    ${S.size === 'small' ? `<span style="color:var(--muted)">${S.open ? '▴' : '▾'}</span>` : ''}
+    ${S.size === 'small' ? detPill(S.open) : ''}
     <button class="btn-sm" style="flex:none" onclick="event.stopPropagation();asOf('${A.type}').edit=!asOf('${A.type}').edit;asOf('${A.type}').open=true;asSave();renderAreaCards(loadState())" aria-label="⚙️">⚙️</button></div>`;
   if (S.size === 'small' && !S.open && !S.edit) { el.innerHTML = head; return; }
   const chip = (k, v, l) => `<button type="button" class="chip ${S[k] === v ? 'on' : ''}" onclick="asOf('${A.type}')['${k}']='${v}';asSave();renderAreaCards(loadState())">${l}</button>`;
@@ -7439,7 +7718,9 @@ function renderAreaCard(s, A) {
   const table = A.km && r.fuel.length ? `<button type="button" class="btn-sm" style="margin-top:8px" onclick="asOf('car').table=!asOf('car').table;asSave();renderAreaCards(loadState())">📋 ${S.table ? C3('Скрий таблицата', 'Tabelle ausblenden', 'Hide table') : C3('Зарежданията като таблица', 'Tankvorgänge als Tabelle', 'Fill-ups as a table')}</button>
     ${S.table ? `<div class="car-tbl"><table><tr><th>${C3('Дата', 'Datum', 'Date')}</th><th>km</th><th>${unit}</th><th>€/${unit}</th><th>€</th></tr>
       ${r.fuel.slice().sort((a, b) => b.date.localeCompare(a.date)).map(t => `<tr><td>${fmtDate(t.date)}${t.car.full === false ? ' ½' : ''}</td><td>${t.car.km ? t.car.km.toLocaleString(NUMLOC) : '—'}</td><td>${t.car.liters ? n1(t.car.liters) : '—'}</td><td>${t.car.liters && !PRIV_MASK ? (t.amount / t.car.liters).toFixed(3) : '—'}</td><td>${fmtEur2(t.amount)}</td></tr>`).join('')}</table></div>` : ''}` : '';
-  el.innerHTML = head + editor + `
+  const pw = A.km ? (s.carParts || []).filter(p => !p.retired && (S.ent === 'all' || p.car === S.ent)).flatMap(p => partWarn(p, partStats(s, p)).map(w => [p, ...w])) : [];
+  const pwHtml = pw.map(([p, c, t, k]) => `<div style="font-size:12px;margin-top:6px;color:${c === 'red' ? 'var(--red)' : 'var(--amber,#f59e0b)'}">⚠️ ${esc(partName(p))}: ${esc(t)} <a href="#" onclick="event.preventDefault();openFineInfo('${k}')">📖</a></div>`).join('');
+  el.innerHTML = head + editor + pwHtml + `
     <div class="chips" style="margin:8px 0">${chip('period', 'month', C3('Месец', 'Monat', 'Month'))}${chip('period', '3m', C3('3 мес.', '3 Mon.', '3 mo.'))}${chip('period', 'year', C3('Година', 'Jahr', 'Year'))}${chip('period', 'all', C3('Всичко', 'Gesamt', 'All'))}</div>
     ${ents.length > 1 ? `<div class="chips" style="margin-bottom:8px">${chip('ent', 'all', C3('Всички', 'Alle', 'All'))}${ents.map(e => chip('ent', e.id, esc(entName(A, e)))).join('')}</div>` : ''}
     <div class="st-cards">${cards}</div>
@@ -7453,6 +7734,9 @@ window.areaMetric = (type, k) => {
 };
 
 // ----- ⚙️ Малка/голяма и за 📊 Статистика и 📈 Инвестиции -----
+// 34: четлив надпис „Детайли ›“ / „Скрий ⌃“ вместо малката стрелка
+const detPill = open => `<span class="det-pill">${open ? C3('Скрий ⌃', 'Weniger ⌃', 'Less ⌃') : C3('Детайли ›', 'Details ›', 'Details ›')}</span>`;
+try { document.documentElement.style.setProperty('--det-more', JSON.stringify(C3('Детайли ›', 'Details ›', 'Details ›'))); document.documentElement.style.setProperty('--det-less', JSON.stringify(C3('Скрий ⌃', 'Weniger ⌃', 'Less ⌃'))); } catch {}
 const MINI_DEFS = {
   'sec-stats': {
     metrics: { spent: ['похарчено този месец', 'ausgegeben diesen Monat', 'spent this month'], income: ['приходи този месец', 'Einnahmen diesen Monat', 'income this month'],
@@ -7511,7 +7795,7 @@ function renderMiniCards(s) {
     let vals = {}; try { vals = D.calc(s); } catch (e) { console.error(e); }
     const line = M.metrics.map(k => { try { return vals[k]?.(); } catch { return null; } }).filter(Boolean).join(' · ') || '—';
     const ml = sec.querySelector('.mini-line'), me = sec.querySelector('.mini-edit');
-    ml.innerHTML = `<span>${esc(line)}</span><span style="color:var(--muted)">${M.open ? '▴' : '▾'}</span>`;
+    ml.innerHTML = `<span>${esc(line)}</span>${detPill(M.open)}`;
     ml.style.display = M.size === 'small' ? '' : 'none';
     sec.classList.toggle('mini', M.size === 'small' && !M.open);
     const chip = (on, l, js) => `<button type="button" class="chip ${on ? 'on' : ''}" onclick="${js};miniSave();renderMiniCards(loadState())">${l}</button>`;
