@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.14.1">
-<meta name="finance-build" content="202612160357">
+<meta name="finance-version" content="2.15.1">
+<meta name="finance-build" content="202612161105">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -202,6 +202,8 @@ body.in-app .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px));max-widt
 body.in-app .modal-content{max-height:100%}
 body.in-app .modal-body>.modal-actions:last-child{padding-bottom:18px}
 .btn-primary{background:var(--accent);border:none;color:#fff;padding:12px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;flex:1}
+.btn-secondary{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:12px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;flex:1;font-family:inherit}
+.btn-secondary:disabled,.btn-primary:disabled{opacity:.5}
 .btn-danger{background:var(--red-bg);border:1px solid rgba(239,68,68,.3);color:var(--red);padding:12px 20px;border-radius:10px;font-size:14px;cursor:pointer}
 
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface);border:1px solid var(--border);padding:12px 20px;border-radius:12px;font-size:14px;font-weight:500;opacity:0;transition:all .3s;z-index:2000}
@@ -1072,6 +1074,7 @@ function saveState(s, opts = {}) {
   persistNative();
   if (!opts.noBackup && !AUTH) scheduleBackup();
   if (AUTH && !opts.fromSync) scheduleSync();
+  if (!opts.fromSync && typeof fsSchedule === 'function') try { fsSchedule(); } catch (e) {}
 }
 // Копие във файл в приложението (само в новото приложение — старото не познава съобщението)
 let persistTimer;
@@ -5010,6 +5013,7 @@ window.openSettings = async () => {
     ${item('🔔', 'Известия', 'плащания, дългове, бюджети, договори', 'openNotifySettings()')}
     <div class="set-sep">Данни</div>
     ${window.FINANCE_ICLOUD ? item('☁️', IC3('Бекъп в iCloud', 'Backup in iCloud', 'Backup in iCloud'), icloudSub(), 'openICloud()') : ''}
+    ${FSYNC ? item('🔄', FS3('Синхронизация', 'Synchronisierung', 'Sync'), fsSub(), 'openFsync()') : ''}
     ${item('⬆️', 'Импорт', 'бекъп (.json) или Excel (.xlsx)', "closeModal();document.getElementById('importFile').click()")}
     ${item('⬇️', 'Експорт', 'бекъп на всичко (.json)', "closeModal();document.getElementById('exportBtn').click()")}
     ${item('🧾', 'Крипто данък', 'продажби по години, CSV за декларацията', 'openTaxReport()')}
@@ -5238,7 +5242,7 @@ function scheduleSync(ms = 1500) {
 function setSyncDot(state) {
   const d = document.getElementById('syncDot');
   if (!d) return;
-  d.hidden = !AUTH;
+  d.hidden = !AUTH && !(typeof fsOn === 'function' && (() => { try { return fsOn(); } catch { return false; } })());
   d.className = 'sync-dot ' + state;
   d.title = state === 'ok' ? 'Синхронизирано' : state === 'busy' ? 'Синхронизира…' : state === 'err' ? `Няма връзка: ${syncError}` : '';
 }
@@ -6636,6 +6640,166 @@ function renderEntryBanner(s) {
   if (show) el.innerHTML = `<span>📝 Последният ти запис е от ${fmtDate(last)}. Пропуснато ли е нещо?</span>
     <span style="display:flex;gap:6px"><button class="btn-sm" onclick="openTxModal()">＋ Запис</button>
     <button class="btn-sm" aria-label="Скрий" onclick="localStorage.setItem('finance_entry_banner_off', todayStr()); renderEntryBanner(loadState())">✕</button></span>`;
+}
+
+// ========== 🔄 СИНХРОНИЗАЦИЯ ПРЕЗ ПАПКА (стъпка 31.1) ==========
+// Папка по избор (iCloud Drive, Google Drive, OneDrive, Dropbox…) → FinanceSync/data.fsync, шифрован в телефона.
+// Сливане запис по запис (както при Umbrel): база = последното синхронизирано; променено само тук → тук,
+// само там → там, и на двете места → печели това устройство (а промяната печели пред изтриването).
+const FSYNC = !!(window.FINANCE_LOCAL && window.webkit?.messageHandlers?.fsync);
+const FS3 = (bg, de, en) => LANG === 'de' ? de : LANG === 'en' ? en : bg;
+const FS_BASE = 'finance_fsync_base', FS_ON = 'finance_fsync_on', FS_LAST = 'finance_fsync_last', FS_ERR = 'finance_fsync_err';
+const fsOn = () => FSYNC && localStorage.getItem(FS_ON) === '1';
+const fsNative = m => window.webkit.messageHandlers.fsync.postMessage(m);
+let fsTimer = null, fsBusy = false, fsAgain = false, FS_STATUS = null;
+const FS_ERRS = {
+  nofolder: () => FS3('Не е избрана папка.', 'Kein Ordner gewählt.', 'No folder chosen.'),
+  folder: () => FS3('Нямам достъп до папката — избери я пак.', 'Kein Zugriff auf den Ordner – bitte neu wählen.', 'No access to the folder – choose it again.'),
+  needkey: () => FS3('В папката има данни от друго устройство. Въведи кода от него.', 'Im Ordner liegen Daten eines anderen Geräts. Gib dessen Code ein.', 'The folder holds data from another device. Enter its code.'),
+  badcode: () => FS3('Кодът е грешен (провери буквите).', 'Der Code ist falsch (Buchstaben prüfen).', 'The code is wrong (check the letters).'),
+  wrongcode: () => FS3('Този код е за друга папка.', 'Dieser Code gehört zu einem anderen Ordner.', 'This code belongs to another folder.'),
+  keychain: () => FS3('Ключът не може да се запише в Keychain.', 'Schlüssel kann nicht im Schlüsselbund gespeichert werden.', 'Cannot save the key in the Keychain.'),
+  write: () => FS3('Не мога да пиша в папката (пълен облак или няма мрежа?).', 'Kann nicht in den Ordner schreiben (Cloud voll oder kein Netz?).', 'Cannot write to the folder (cloud full or offline?).'),
+  crypto: () => FS3('Файлът в папката е повреден.', 'Die Datei im Ordner ist beschädigt.', 'The file in the folder is damaged.'),
+  format: () => FS3('Файлът в папката не е от това приложение.', 'Die Datei im Ordner stammt nicht von dieser App.', 'The file in the folder is not from this app.'),
+  cancel: () => FS3('Отказано.', 'Abgebrochen.', 'Cancelled.'),
+  massdelete: () => FS3('Спрях: синхронизацията щеше да изтрие повече от половината записи. Натисни „Синхронизирай сега“, за да решиш.', 'Gestoppt: die Synchronisierung hätte über die Hälfte der Einträge gelöscht. Tippe „Jetzt synchronisieren“, um zu entscheiden.', 'Stopped: syncing would have deleted more than half the entries. Tap “Sync now” to decide.'),
+  io: () => FS3('Грешка при четене/запис.', 'Lese-/Schreibfehler.', 'Read/write error.')
+};
+const fsErr = e => (FS_ERRS[String(e?.message || e)] || FS_ERRS.io)();
+function fsSchedule(ms = 4000) { if (!fsOn()) return; clearTimeout(fsTimer); fsTimer = setTimeout(() => fsSyncNow(), ms); }
+const fsMap = recs => Object.fromEntries(Object.entries(recs).map(([k, o]) => [k, stable(o)]));
+const fsSame = (a, b) => { const ka = Object.keys(a); return ka.length === Object.keys(b).length && ka.every(k => a[k] === b[k]); };
+function fsMerge(L, R, B) {
+  const out = {};
+  let conflicts = 0;
+  for (const k of new Set([...Object.keys(L), ...Object.keys(R), ...Object.keys(B)])) {
+    const l = L[k], r = R[k], b = B[k];
+    let v;
+    if (l === r) v = l;
+    else if (l === b) v = r;          // променено (или изтрито) само там
+    else if (r === b) v = l;          // само тук
+    else { v = l ?? r; conflicts++; } // и на двете места → това устройство; промяна печели пред изтриване
+    if (v !== undefined) out[k] = v;
+  }
+  return { out, conflicts };
+}
+// Слага слетите записи в текущото състояние (всичко друго — настройки на устройството — остава)
+function fsApply(cur, objs) {
+  const fr = fromRecords(objs), s = { ...cur };
+  SYNC_COLLS.forEach(c => s[c] = fr[c]);
+  s.budgets = fr.budgets; s.catMeta = fr.catMeta;
+  const u = objs[`settings/user:${me()}`] || {};
+  USER_KEYS.forEach(k => { if (u[k] !== undefined) s[k] = u[k]; });
+  return s;
+}
+async function fsSyncNow(manual) {
+  if (!fsOn() || storageBroken) return;
+  if (fsBusy) { fsAgain = true; return; }
+  fsBusy = true; setSyncDot('busy');
+  try {
+    const r = await fsNative({ action: 'read' });
+    let remote = {};
+    if (!r.empty && r.text) remote = JSON.parse(r.text).records || {};
+    // от тук до записа — без чакане, за да не изпуснем промяна, направена междувременно
+    const L = fsMap(toRecords(loadState())), B = JSON.parse(localStorage.getItem(FS_BASE) || '{}');
+    // няма файл (изтрит или още не е свален на това устройство) → не значи „всичко е изтрито“
+    const R = r.empty && Object.keys(B).length ? B : fsMap(remote);
+    const { out, conflicts } = fsMerge(L, R, B);
+    // предпазител: ако сливането би изтрило повече от половината записи тук — спира и пита
+    const nL = Object.keys(L).length, nO = Object.keys(out).length;
+    if (nL > 20 && nO < nL / 2 && !(manual && confirm(FS3(`Синхронизацията ще изтрие ${nL - nO} от ${nL} записа на този телефон. Продължи?`, `Die Synchronisierung würde ${nL - nO} von ${nL} Einträgen auf diesem Telefon löschen. Fortfahren?`, `Syncing would delete ${nL - nO} of ${nL} entries on this phone. Continue?`)))) throw new Error('massdelete');
+    const objs = Object.fromEntries(Object.entries(out).map(([k, v]) => [k, JSON.parse(v)]));
+    if (!fsSame(out, L)) { saveState(fsApply(loadState(), objs), { fromSync: true }); render(); }
+    if (r.empty || !fsSame(out, R)) await fsNative({ action: 'write', text: JSON.stringify({ v: 1, at: Date.now(), device: deviceName(), records: objs }) });
+    localStorage.setItem(FS_BASE, JSON.stringify(out));
+    localStorage.setItem(FS_LAST, Date.now());
+    localStorage.removeItem(FS_ERR);
+    syncError = ''; setSyncDot('ok');
+    if (manual) toast('🔄 ' + FS3('Синхронизирано', 'Synchronisiert', 'Synced') + (conflicts ? ` · ${conflicts} ${FS3('конфликта (печели този телефон)', 'Konflikte (dieses Telefon gewinnt)', 'conflicts (this phone wins)')}` : ''), 'success');
+  } catch (e) {
+    const code = String(e?.message || e);
+    localStorage.setItem(FS_ERR, code);
+    syncError = fsErr(code); setSyncDot('err');
+    if (manual) toast('⚠️ ' + fsErr(code), 'error');
+  } finally {
+    fsBusy = false;
+    if (document.getElementById('fsBox')) renderFsync();
+    if (fsAgain) { fsAgain = false; fsSchedule(500); }
+  }
+}
+function fsSub() {
+  if (!fsOn()) return FS3('изключена · iPhone, iPad, компютър, Android', 'aus · iPhone, iPad, Computer, Android', 'off · iPhone, iPad, computer, Android');
+  const err = localStorage.getItem(FS_ERR), last = Number(localStorage.getItem(FS_LAST) || 0);
+  if (err) return '⚠️ ' + fsErr(err);
+  return (last ? FS3('последно: ', 'zuletzt: ', 'last: ') + new Date(last).toLocaleString(LOC(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : FS3('включена', 'an', 'on'));
+}
+window.openFsync = () => {
+  closeModal(); try { closeDrawer(); } catch {}
+  openModal('🔄 ' + FS3('Синхронизация', 'Synchronisierung', 'Sync'), '<div id="fsBox"></div>');
+  renderFsync();
+  fsNative({ action: 'status' }).then(st => { FS_STATUS = st; renderFsync(); }).catch(() => {});
+};
+function renderFsync(extra = '') {
+  const box = document.getElementById('fsBox'); if (!box) return;
+  const st = FS_STATUS || {}, on = fsOn(), err = localStorage.getItem(FS_ERR);
+  const needKey = err === 'needkey' || st.mismatch || (st.folder && st.vault && !st.key);
+  box.innerHTML = `
+    <div style="font-size:14px;line-height:1.5;margin-bottom:10px">${on
+      ? `📁 <b>${esc(st.name || FS3('избраната папка', 'gewählter Ordner', 'chosen folder'))}</b><br>${err ? '⚠️ ' + fsErr(err) : '✅ ' + fsSub()}`
+      : FS3('Избери папка в облака си. Същата папка после избираш на iPad, компютъра или Android и данните се синхронизират.', 'Wähle einen Ordner in deiner Cloud. Denselben Ordner wählst du später auf iPad, Computer oder Android – die Daten werden synchronisiert.', 'Choose a folder in your cloud. Later you pick the same folder on iPad, computer or Android and the data syncs.')}</div>
+    ${needKey ? `<div class="field"><label>🔑 ${FS3('Код от другото устройство', 'Code vom anderen Gerät', 'Code from the other device')}</label>
+        <input type="text" id="fsCode" class="bk-secret" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" data-notr placeholder="ABCD-EFGH-…"></div>
+      <div class="modal-actions"><button class="btn-primary" onclick="fsImport()">${FS3('Свържи с кода', 'Mit Code verbinden', 'Connect with code')}</button></div>
+      <div style="font-size:12px;color:var(--muted);margin:6px 0 12px">${FS3('На другото устройство: 🔄 Синхронизация → 🔑 Код за други устройства.', 'Auf dem anderen Gerät: 🔄 Synchronisierung → 🔑 Code für andere Geräte.', 'On the other device: 🔄 Sync → 🔑 Code for other devices.')}</div>` : ''}
+    ${on && !needKey ? `<div class="modal-actions"><button class="btn-primary" onclick="fsSyncNow(true)" ${fsBusy ? 'disabled' : ''}>🔄 ${FS3('Синхронизирай сега', 'Jetzt synchronisieren', 'Sync now')}</button></div>` : ''}
+    <div class="modal-actions" style="margin-top:8px"><button class="btn-secondary" onclick="fsChoose()">📁 ${on ? FS3('Смени папката', 'Ordner wechseln', 'Change folder') : FS3('Избери папка', 'Ordner wählen', 'Choose folder')}</button></div>
+    ${on && st.key ? `<div class="modal-actions" style="margin-top:8px"><button class="btn-secondary" onclick="fsShowCode()">🔑 ${FS3('Код за други устройства', 'Code für andere Geräte', 'Code for other devices')}</button></div>` : ''}
+    ${extra}
+    ${on ? `<div class="modal-actions" style="margin-top:8px"><button class="btn-sm" style="color:var(--red)" onclick="fsStop()">⏸️ ${FS3('Спри синхронизацията', 'Synchronisierung beenden', 'Stop syncing')}</button></div>` : ''}
+    <p class="help-p" style="font-size:12px;color:var(--muted);margin-top:12px">🔐 ${FS3('Данните се шифроват (AES-256) в телефона, преди да отидат в папката — облакът вижда само шифрован файл. Ключът е в iCloud Keychain (за другите ти Apple устройства), а за компютър и Android го пренасяш с кода. Кодът отваря всичките ти данни — пази го като парола.',
+      'Die Daten werden (AES-256) auf dem Telefon verschlüsselt, bevor sie in den Ordner gehen – die Cloud sieht nur eine verschlüsselte Datei. Der Schlüssel liegt im iCloud-Schlüsselbund (für deine anderen Apple-Geräte); für Computer und Android überträgst du ihn mit dem Code. Der Code öffnet alle deine Daten – hüte ihn wie ein Passwort.',
+      'The data is encrypted (AES-256) on the phone before it goes into the folder – the cloud only sees an encrypted file. The key is in iCloud Keychain (for your other Apple devices); for computer and Android you carry it over with the code. The code opens all your data – guard it like a password.')}</p>`;
+}
+window.fsChoose = async () => {
+  try {
+    FS_STATUS = await fsNative({ action: 'choose' });
+    localStorage.setItem(FS_ON, '1'); localStorage.removeItem(FS_ERR);
+    localStorage.removeItem(FS_BASE); localStorage.removeItem(FS_LAST);   // нова папка → нова база: сливането е обединение, нищо не се трие
+    renderFsync(); await fsSyncNow(true);
+  } catch (e) {
+    const code = String(e?.message || e);
+    if (code === 'needkey') { localStorage.setItem(FS_ON, '1'); localStorage.setItem(FS_ERR, 'needkey'); FS_STATUS = { ...(FS_STATUS || {}), folder: true }; renderFsync(); }
+    else if (code !== 'cancel') toast('⚠️ ' + fsErr(code), 'error');
+  }
+};
+window.fsImport = async () => {
+  const code = document.getElementById('fsCode')?.value.trim();
+  if (!code) return;
+  try {
+    FS_STATUS = await fsNative({ action: 'importCode', code });
+    localStorage.removeItem(FS_ERR); localStorage.removeItem(FS_BASE); localStorage.removeItem(FS_LAST);
+    renderFsync(); await fsSyncNow(true);
+  } catch (e) { toast('⚠️ ' + fsErr(e), 'error'); }
+};
+window.fsShowCode = async () => {
+  try {
+    const r = await fsNative({ action: 'showCode' });
+    renderFsync(`<div class="acc-card" style="flex-direction:column;align-items:stretch;gap:8px;margin-top:10px">
+      <b style="font-family:monospace;font-size:15px;word-break:break-all;user-select:all" data-notr>${esc(r.code)}</b>
+      <small style="color:var(--red)">⚠️ ${FS3('Не го пращай на никого и не го снимай. Въведи го само на свое устройство.', 'Niemandem schicken und nicht fotografieren. Nur auf einem eigenen Gerät eingeben.', 'Never send it to anyone or take a photo of it. Enter it only on your own device.')}</small>
+      <button class="btn-sm" onclick="navigator.clipboard?.writeText('${esc(r.code)}').then(()=>toast('${FS3('Копиран — изтрий го от клипборда после', 'Kopiert – danach aus der Zwischenablage löschen', 'Copied – clear the clipboard afterwards')}','success'))">📋 ${FS3('Копирай', 'Kopieren', 'Copy')}</button></div>`);
+  } catch (e) { if (String(e?.message || e) !== 'cancel') toast('⚠️ ' + fsErr(e), 'error'); }
+};
+window.fsStop = async () => {
+  if (!confirm(FS3('Да спра ли синхронизацията? Данните тук и в папката остават; просто спират да се сливат.', 'Synchronisierung beenden? Die Daten hier und im Ordner bleiben; sie werden nur nicht mehr abgeglichen.', 'Stop syncing? The data here and in the folder stays; it just stops being merged.'))) return;
+  try { await fsNative({ action: 'forget' }); } catch {}
+  [FS_ON, FS_BASE, FS_LAST, FS_ERR].forEach(k => localStorage.removeItem(k));
+  FS_STATUS = null; setSyncDot('ok'); renderFsync();
+};
+if (FSYNC) {
+  setTimeout(() => fsSchedule(100), 1500);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') fsSchedule(800); else if (fsOn()) { clearTimeout(fsTimer); fsSyncNow(); } });
 }
 
 // ========== 🚗 АВТОМОБИЛИ: коли, разходи по групи, гориво, километраж ==========
@@ -8153,7 +8317,7 @@ function maybeHelpIntro() {
 }
 
 // ========== 📜 СЪГЛАСИЕ (за всеки член при първо влизане; при нова версия на текста — пак) ==========
-const CONSENT_V = window.FINANCE_LOCAL ? (window.FINANCE_ICLOUD ? 'L3' : 'L1') : '1';
+const CONSENT_V = window.FINANCE_LOCAL ? (window.FINANCE_ICLOUD ? 'L4' : 'L1') : '1';
 const CONSENT = {
   title: { bg: 'Преди да започнеш', de: 'Bevor du beginnst', en: 'Before you start' },
   parts: [
@@ -8199,9 +8363,9 @@ if (window.FINANCE_LOCAL) CONSENT.parts.splice(2, 3,
 // ☁️ С бекъп в iCloud: казваме го честно
 if (window.FINANCE_ICLOUD) CONSENT.parts.splice(2, 2,
   { h: { bg: 'Къде са данните ти', de: 'Wo deine Daten liegen', en: 'Where your data is' },
-    p: { bg: 'Данните се пазят в този iPhone. Освен това приложението само прави шифровано копие (бекъп) в твоя iCloud Drive. То е шифровано с ключ в твоя iCloud Keychain, затова нито Apple, нито авторът на приложението могат да го прочетат. Бекъпът може да се изключи от ☁️ Бекъп в iCloud. Нищо не се праща на друг сървър — нито мой, нито чужд. Ако свържеш брокер (Trading 212, Bitget, Strike), телефонът пита директно него с твоя ключ само за четене; ключът стои само в Keychain на телефона, зад Face ID, и не влиза в бекъпа. Цените (крипто, акции, валути) се теглят от CoinGecko, Yahoo и Frankfurter; те виждат само кои цени питаш. Ако изключиш бекъпа и загубиш телефона, данните са загубени.',
-         de: 'Die Daten werden auf diesem iPhone gespeichert. Zusätzlich legt die App automatisch eine verschlüsselte Kopie (Backup) in deinem iCloud Drive ab. Sie ist mit einem Schlüssel in deinem iCloud-Schlüsselbund verschlüsselt, daher können weder Apple noch der App-Autor sie lesen. Das Backup lässt sich unter ☁️ Backup in iCloud ausschalten. Nichts geht an einen anderen Server – weder meinen noch einen fremden. Verbindest du einen Broker (Trading 212, Bitget, Strike), fragt das Telefon ihn direkt mit deinem Nur-Lese-Schlüssel; der Schlüssel liegt nur im Schlüsselbund des Telefons, hinter Face ID, und kommt nicht ins Backup. Kurse (Krypto, Aktien, Währungen) kommen von CoinGecko, Yahoo und Frankfurter; sie sehen nur, welche Kurse du abfragst. Schaltest du das Backup aus und verlierst das Telefon, sind die Daten weg.',
-         en: 'The data is stored on this iPhone. In addition, the app automatically keeps an encrypted copy (backup) in your iCloud Drive. It is encrypted with a key in your iCloud Keychain, so neither Apple nor the app’s author can read it. The backup can be turned off under ☁️ Backup in iCloud. Nothing is sent to any other server – neither mine nor anyone else’s. If you connect a broker (Trading 212, Bitget, Strike), the phone asks it directly with your read-only key; the key stays only in the phone’s Keychain, behind Face ID, and is not in the backup. Prices (crypto, stocks, currencies) come from CoinGecko, Yahoo and Frankfurter; they only see which prices you ask for. If you turn the backup off and lose the phone, the data is gone.' } },
+    p: { bg: 'Данните се пазят в този iPhone. Освен това приложението само прави шифровано копие (бекъп) в твоя iCloud Drive. То е шифровано с ключ в твоя iCloud Keychain, затова нито Apple, нито авторът на приложението могат да го прочетат. Бекъпът може да се изключи от ☁️ Бекъп в iCloud. Нищо не се праща на друг сървър — нито мой, нито чужд. Ако свържеш брокер (Trading 212, Bitget, Strike), телефонът пита директно него с твоя ключ само за четене; ключът стои само в Keychain на телефона, зад Face ID, и не влиза в бекъпа. Ако включиш 🔄 Синхронизация, данните отиват и в папката, която избереш (iCloud Drive, Google Drive, OneDrive, Dropbox…), но шифровани в телефона — облакът вижда само шифрован файл. Цените (крипто, акции, валути) се теглят от CoinGecko, Yahoo и Frankfurter; те виждат само кои цени питаш. Ако изключиш бекъпа и загубиш телефона, данните са загубени.',
+         de: 'Die Daten werden auf diesem iPhone gespeichert. Zusätzlich legt die App automatisch eine verschlüsselte Kopie (Backup) in deinem iCloud Drive ab. Sie ist mit einem Schlüssel in deinem iCloud-Schlüsselbund verschlüsselt, daher können weder Apple noch der App-Autor sie lesen. Das Backup lässt sich unter ☁️ Backup in iCloud ausschalten. Nichts geht an einen anderen Server – weder meinen noch einen fremden. Verbindest du einen Broker (Trading 212, Bitget, Strike), fragt das Telefon ihn direkt mit deinem Nur-Lese-Schlüssel; der Schlüssel liegt nur im Schlüsselbund des Telefons, hinter Face ID, und kommt nicht ins Backup. Schaltest du 🔄 Synchronisierung ein, gehen die Daten auch in den Ordner deiner Wahl (iCloud Drive, Google Drive, OneDrive, Dropbox …), aber auf dem Telefon verschlüsselt – die Cloud sieht nur eine verschlüsselte Datei. Kurse (Krypto, Aktien, Währungen) kommen von CoinGecko, Yahoo und Frankfurter; sie sehen nur, welche Kurse du abfragst. Schaltest du das Backup aus und verlierst das Telefon, sind die Daten weg.',
+         en: 'The data is stored on this iPhone. In addition, the app automatically keeps an encrypted copy (backup) in your iCloud Drive. It is encrypted with a key in your iCloud Keychain, so neither Apple nor the app’s author can read it. The backup can be turned off under ☁️ Backup in iCloud. Nothing is sent to any other server – neither mine nor anyone else’s. If you connect a broker (Trading 212, Bitget, Strike), the phone asks it directly with your read-only key; the key stays only in the phone’s Keychain, behind Face ID, and is not in the backup. If you turn on 🔄 Sync, the data also goes into the folder you choose (iCloud Drive, Google Drive, OneDrive, Dropbox…), but encrypted on the phone – the cloud only sees an encrypted file. Prices (crypto, stocks, currencies) come from CoinGecko, Yahoo and Frankfurter; they only see which prices you ask for. If you turn the backup off and lose the phone, the data is gone.' } },
   { h: { bg: 'Кой има достъп', de: 'Wer Zugriff hat', en: 'Who has access' },
     p: { bg: 'Само ти — на този телефон (зад Face ID, ако го включиш) и в твоя iCloud, шифровано. Авторът на приложението няма достъп до данните ти.',
          de: 'Nur du – auf diesem Telefon (mit Face ID, wenn du es aktivierst) und verschlüsselt in deiner iCloud. Der Entwickler der App hat keinen Zugriff auf deine Daten.',
