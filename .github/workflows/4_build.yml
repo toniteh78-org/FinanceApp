@@ -32,7 +32,7 @@ jobs:
     environment: testflight
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       # GitHub спира планираните задачи след 60 дни без промени в репото
       - name: Keepalive
@@ -46,20 +46,19 @@ jobs:
             git push
           fi
 
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: "3.4"
           bundler-cache: false
       - run: bundle install
 
-      - name: Chart.js в приложението (работи и без интернет)
+      - name: Chart.js и Excel в приложението (фиксирана версия, проверен хеш — иначе билдът пада)
         run: |
-          curl -fsSL https://cdn.jsdelivr.net/npm/chart.js@4 -o FinanceApp/Web/chart.umd.js
+          get() { curl -fsSL "$1" -o "$2"; got=$(openssl dgst -sha256 -binary "$2" | openssl base64 -A); if [ "$got" != "$3" ]; then echo "❌ хешът на $1 не съвпада ($got)"; exit 1; fi; echo "✓ $1"; }
+          get https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js FinanceApp/Web/chart.umd.js qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=
+          get https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js FinanceApp/Web/xlsx.full.min.js yVBhl8r4CaB1tt7h2g02+xnacVj/6KiOewyWxdhiPJk=
           grep -q 'src="https://cdn.jsdelivr.net/npm/chart.js"' FinanceApp/Web/index.html
           sed -i '' 's#src="https://cdn.jsdelivr.net/npm/chart.js"#src="chart.umd.js"#' FinanceApp/Web/index.html
-          # Excel експорт: също вътре (мрежовият филтър в приложението спира CDN-а)
-          curl -fsSL https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js -o FinanceApp/Web/xlsx.full.min.js
-          test -s FinanceApp/Web/xlsx.full.min.js
 
       - name: Най-новият Xcode 26 (за Liquid Glass)
         run: |
@@ -90,7 +89,7 @@ jobs:
 
       - name: Логове при грешка
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: build-logs
           path: ~/Library/Logs/gym
