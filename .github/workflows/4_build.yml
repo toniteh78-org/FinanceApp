@@ -40,6 +40,8 @@ jobs:
           node-version: "22"
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - run: python tests/run.py
+      - name: Страж — хешът на външните файлове съвпада
+        run: python tools/guard.py --online
 
   build:
     needs: test
@@ -71,14 +73,8 @@ jobs:
       - name: Езиковите файлове отговарят на таблото
         run: python3 tools/i18n/build.py --check
 
-      - name: Chart.js в приложението (работи и без интернет)
-        run: |
-          curl -fsSL https://cdn.jsdelivr.net/npm/chart.js@4 -o FinanceApp/Web/chart.umd.js
-          grep -q 'src="https://cdn.jsdelivr.net/npm/chart.js"' FinanceApp/Web/index.html
-          sed -i '' 's#src="https://cdn.jsdelivr.net/npm/chart.js"#src="chart.umd.js"#' FinanceApp/Web/index.html
-          # Excel експорт: също вътре (мрежовият филтър в приложението спира CDN-а)
-          curl -fsSL https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js -o FinanceApp/Web/xlsx.full.min.js
-          test -s FinanceApp/Web/xlsx.full.min.js
+      - name: Chart.js и Excel вътре в приложението (фиксирана версия, проверен хеш — иначе билдът пада)
+        run: python3 tools/guard.py --embed FinanceApp/Web
 
       - name: Най-новият Xcode 26 (за Liquid Glass)
         run: |

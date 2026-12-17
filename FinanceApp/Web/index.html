@@ -12,7 +12,7 @@
 <meta name="finance-build" content="202612162112">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
 <style>
 :root{
   --bg:#0a0e14; --surface:#11161f; --surface2:#161d29; --border:#212a38;
@@ -4695,10 +4695,12 @@ async function loadXLSX() {
   await new Promise((res, rej) => {
     const sc = document.createElement('script');
     const cdn = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+    const sri = 'sha256-yVBhl8r4CaB1tt7h2g02+xnacVj/6KiOewyWxdhiPJk=';
     sc.src = IN_APP ? 'xlsx.full.min.js' : cdn;
+    if (!IN_APP) { sc.integrity = sri; sc.crossOrigin = 'anonymous'; }
     sc.onload = res;
     // по-старо приложение без вградения файл → CDN
-    sc.onerror = () => { if (sc.src === cdn || !IN_APP) return rej(); sc.remove(); const s2 = document.createElement('script'); s2.src = cdn; s2.onload = res; s2.onerror = rej; document.head.appendChild(s2); };
+    sc.onerror = () => { if (sc.src === cdn || !IN_APP) return rej(); sc.remove(); const s2 = document.createElement('script'); s2.src = cdn; s2.integrity = sri; s2.crossOrigin = 'anonymous'; s2.onload = res; s2.onerror = rej; document.head.appendChild(s2); };
     document.head.appendChild(sc);
   });
 }

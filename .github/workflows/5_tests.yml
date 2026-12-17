@@ -8,7 +8,7 @@ on:
       - "FinanceApp/Web/**"
       - "lang/**"
       - "tests/**"
-      - "tools/i18n/**"
+      - "tools/**"
   pull_request:
 
 permissions:
@@ -28,3 +28,5 @@ jobs:
           node-version: "22"
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - run: python tests/run.py
+      - name: Страж — хешът на външните файлове съвпада
+        run: python tools/guard.py --online

@@ -163,7 +163,7 @@ enum WebSource {
             }
             var page = html
             if fm.fileExists(atPath: tmp.appendingPathComponent("chart.umd.js").path) {
-                page = page.replacingOccurrences(of: "src=\"https://cdn.jsdelivr.net/npm/chart.js\"", with: "src=\"chart.umd.js\"")
+                page = page.replacingOccurrences(of: "<script src=\"https://cdn\\.jsdelivr\\.net/npm/chart\\.js[^\"]*\"[^>]*></script>", with: "<script src=\"chart.umd.js\"></script>", options: .regularExpression)
             }
             let out = Data(page.utf8)
             try out.write(to: tmp.appendingPathComponent("index.html"), options: .atomic)

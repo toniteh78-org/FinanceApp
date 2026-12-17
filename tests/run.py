@@ -6,6 +6,7 @@ web = os.path.join(root, 'FinanceApp', 'Web')
 ok = True
 # 1) езиковите файлове отговарят на таблото
 r = subprocess.run([sys.executable, os.path.join(root, 'tools', 'i18n', 'build.py'), '--check']); ok &= r.returncode == 0
+r = subprocess.run([sys.executable, os.path.join(root, 'tools', 'guard.py')]); ok &= r.returncode == 0
 # 2) синтаксис на основния скрипт
 html = open(os.path.join(web, 'index.html'), encoding='utf-8').read()
 bad = 0
