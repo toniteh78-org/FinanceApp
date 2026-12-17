@@ -56,7 +56,9 @@ with sync_playwright() as pw:
     # тап на заглавието отваря ☰
     p.evaluate("document.querySelector('header h1').click()"); p.wait_for_timeout(300)
     R['title opens drawer']=p.evaluate("document.getElementById('drawer').classList.contains('show')")
+    R['grp aligned']=p.evaluate("(()=>{const bad=[];document.querySelectorAll('details.grp>summary').forEach(su=>{if(!su.offsetParent)return;const n=su.firstElementChild.getBoundingClientRect(),pr=su.getBoundingClientRect();const sum=su.querySelector('.sum');if(sum){const q=sum.getBoundingClientRect();if(q.left>n.left+2)bad.push('sum не е под името')}});return bad})()")
     for k,v in R.items(): print(k,'=>',v)
+    assert R['grp aligned']==[],R['grp aligned']
     exp={'header sticky':'sticky','eye visible':True,'masked':True,'unmasked':True,'eye icon open':'👁','masked again':True,'drawer open':True,'drawer closed after tab':True,'tab home':'home',
          'tab journal':('journal',True),'title opens drawer':True}
     for k,v in exp.items(): assert R[k]==v,(k,R[k],v)

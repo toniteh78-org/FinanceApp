@@ -387,9 +387,10 @@ body.in-app header #settingsBtn,body.in-app header #eyeBtn{padding:0;width:40px;
 #sec-wallets .section-head,#sec-pockets .section-head,#sec-contracts .section-head,#sec-stats .section-head,#sec-invstats .section-head{flex-wrap:nowrap;gap:8px}
 #sec-wallets .section-head h2,#sec-pockets .section-head h2,#sec-contracts .section-head h2,#sec-stats .section-head h2,#sec-invstats .section-head h2{flex:1;min-width:0}
 section.mini > .sec-actions{display:none!important}
-details.grp>summary{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:8px;flex-wrap:nowrap;font-size:12px;letter-spacing:.03em}
-details.grp>summary>span:first-child{min-width:0;overflow-wrap:anywhere}
-details.grp>summary::after{justify-self:end}
+details.grp>summary{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n p" "s s";align-items:center;column-gap:10px;row-gap:3px;flex-wrap:nowrap;font-size:12px;letter-spacing:.03em}
+details.grp>summary>span:first-child{grid-area:n;min-width:0;overflow-wrap:anywhere}
+details.grp>summary>.sum{grid-area:s;text-align:left!important;white-space:normal!important;justify-self:start}
+details.grp>summary::after{grid-area:p;justify-self:end;align-self:center}
 .mini-edit .mini-done{position:sticky;bottom:calc(112px + env(safe-area-inset-bottom,0px));z-index:5;margin:12px 0 4px;padding-top:6px}
 .mini-edit .mini-done button{width:100%;justify-content:center;padding:12px;font-size:15px;border-radius:12px}
 .cd-to{display:inline-flex;align-items:center;gap:4px;margin-top:3px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
