@@ -412,6 +412,15 @@ html.a11y-tap .icon-btn,html.a11y-tap .drawer-btn,html.a11y-tap .modal-close,htm
 .qa-n{display:none;width:100%;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit;font-size:14px}
 .qa-row[data-s="r"] .qa-n,.qa-row[data-s="y"] .qa-n{display:block}
 .qa-list[data-f="0"] .qa-row:not([data-s=""]),.qa-list[data-f="g"] .qa-row:not([data-s="g"]),.qa-list[data-f="r"] .qa-row:not([data-s="r"]),.qa-list[data-f="y"] .qa-row:not([data-s="y"]){display:none}
+#qaBack{position:fixed;right:14px;bottom:20px;z-index:1000;display:flex;align-items:center;border-radius:999px;background:var(--accent-btn,var(--accent));color:var(--on-accent,#fff);box-shadow:0 6px 18px rgba(0,0,0,.32);border:0.5px solid rgba(255,255,255,.3);overflow:hidden}
+body.in-app #qaBack{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+#qaBack button{background:none;border:0;color:inherit;font:inherit;font-size:13px;font-weight:700;padding:10px 13px;cursor:pointer}
+#qaBack .x{padding:10px 12px 10px 4px;opacity:.85}
+.qa-top{display:flex;gap:10px;align-items:flex-start}
+.qa-top .qa-t{flex:1}
+.qa-go{flex:none;white-space:nowrap}
+.qa-row.flash{animation:qaflash 1.6s ease-out}
+@keyframes qaflash{0%,60%{background:color-mix(in srgb,var(--accent) 22%,transparent)}100%{background:none}}
 .cd-to{display:inline-flex;align-items:center;gap:4px;margin-top:3px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
 
 .section-head .mini-gear{margin-left:auto;flex:none}
@@ -9017,6 +9026,41 @@ function qaPaint() {
   const sum = document.getElementById('qaSum'); if (sum) sum.innerHTML = `<span>🟢 ${c.g}</span><span>🔴 ${c.r}</span><span>🟡 ${c.y}</span><span>⚪ ${c.n}</span>`;
   per.forEach((p, gi) => { const el = document.getElementById('qaG' + gi); if (el) el.textContent = `🟢${p.g} 🔴${p.r} 🟡${p.y} ⚪${p.n}`; });
 }
+const QA_GO = (() => {
+  const G = (tab, sec) => () => goTo(tab, sec), top = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  const W = G('money', 'sec-wallets'), PK = G('money', 'sec-pockets'), CT = G('money', 'sec-contracts'), BG = G('money', 'sec-budgets'), J = G('journal', 'sec-transactions'), H = G('home', 'sec-hero'), SM = G('home', 'sec-summary'), AS = G('invest', 'sec-assets');
+  return {
+    q0_0: H, q0_1: H, q0_2: SM, q0_3: SM, q0_4: H,
+    q1_0: top, q1_1: top, q1_2: top, q1_3: H, q1_4: () => openSettings(), q1_5: () => openDrawer(), q1_6: () => openDrawer(),
+    q2_0: W, q2_1: H, q2_2: top, q2_4: () => openTabBar(),
+    q3_0: W, q3_1: W, q3_2: () => openWalletModal(), q3_3: () => openBalancesModal(), q3_4: () => openTransferModal(), q3_5: W, q3_6: W,
+    q4_0: () => openPocketModal(), q4_1: PK, q4_2: () => openPocketTransfer(), q4_3: PK,
+    q5_0: () => openContractModal(), q5_1: CT, q5_2: CT, q5_3: () => openDebts(),
+    q6_0: () => openBudgetModal(), q6_1: BG, q6_2: BG,
+    q7_0: () => openTxModal(), q7_1: () => appQuickAdd('income'), q7_2: J, q7_3: J, q7_4: J, q7_5: J, q7_6: () => openTxModal(), q7_7: J, q7_8: J,
+    q8_0: G('stats', 'sec-stats'), q8_1: G('stats', 'sec-stats'), q8_2: G('stats', 'sec-invstats'), q8_3: G('stats', 'sec-cars'), q8_4: G('stats', 'sec-pets'), q8_5: G('stats', 'sec-cars'),
+    q9_0: () => openAssetModal(), q9_1: AS, q9_2: AS, q9_3: AS, q9_4: AS, q9_5: AS, q9_6: AS, q9_7: () => openBrokers(),
+    q10_0: G('bitcoin', 'sec-wishlist'), q10_1: () => openTaxReport(), q10_2: () => openTaxReport(),
+    q11_0: () => openCatManager(), q11_1: () => openCatRules(), q11_2: () => openTxModal(), q11_3: J, q11_4: () => openCatRules(),
+    q12_0: () => openCards(), q12_1: () => openCards(), q12_2: () => openCards(),
+    q13_0: () => openThemeModal(), q13_1: () => openLangModal(), q13_2: () => openA11y(), q13_3: () => openSettings(), q13_4: () => openNotifySettings(), q13_5: () => openSettings(), q13_6: () => openICloud(), q13_7: () => openHelp(), q13_8: () => openSettings(),
+    q14_3: G('stats', 'sec-cars')
+  };
+})();
+let QA_BACK = null;
+function qaBackShow(id) {
+  QA_BACK = id;
+  let b = document.getElementById('qaBack');
+  if (!b) { b = document.createElement('div'); b.id = 'qaBack'; document.body.appendChild(b); }
+  b.innerHTML = `<button type="button" onclick="qaBackGo()">🧪 ${C3('Назад към теста', 'Zurück zum Test', 'Back to the test')}</button><button type="button" class="x" aria-label="${C3('Затвори', 'Schließen', 'Close')}" onclick="qaBackHide()">✕</button>`;
+}
+window.qaBackHide = () => { QA_BACK = null; document.getElementById('qaBack')?.remove(); };
+window.qaBackGo = () => { const id = QA_BACK; closeModal(); try { closeDrawer(); } catch {} openQA(id); };
+window.qaGo = id => {
+  const f = QA_GO[id]; if (!f) return;
+  closeModal(); qaBackShow(id);
+  setTimeout(() => { try { f(); } catch (e) { console.error(e); } }, 80);
+};
 window.qaSet = (id, st) => {
   const d = qaLoad(), cur = d[id] || {}; cur.s = cur.s === st ? '' : st; d[id] = cur; qaSave(d);
   const row = document.querySelector(`.qa-row[data-id="${id}"]`); if (row) row.dataset.s = cur.s;
@@ -9024,11 +9068,12 @@ window.qaSet = (id, st) => {
 };
 window.qaNote = (id, v) => { const d = qaLoad(); d[id] = d[id] || {}; d[id].n = v; qaSave(d); };
 window.qaFilter = f => { const l = document.getElementById('qaList'); if (l) l.dataset.f = f; document.querySelectorAll('.qa-fl').forEach(b => b.classList.toggle('on', b.dataset.f === f)); };
-window.openQA = () => {
-  const d = qaLoad();
-  const groups = QA_GROUPS.map(([name, items], gi) => `<details class="grp" ${gi === 0 ? 'open' : ''}><summary><span>${esc(name)}</span><span class="sum" id="qaG${gi}" style="font-size:12px"></span></summary>
+window.openQA = focusId => {
+  qaBackHide();
+  const d = qaLoad(), fg = focusId ? Number(String(focusId).slice(1).split('_')[0]) : -1;
+  const groups = QA_GROUPS.map(([name, items], gi) => `<details class="grp" ${gi === 0 || gi === fg ? 'open' : ''}><summary><span>${esc(name)}</span><span class="sum" id="qaG${gi}" style="font-size:12px"></span></summary>
     ${items.map((t, i) => { const id = qaId(gi, i), v = d[id] || {};
-      return `<div class="qa-row" data-id="${id}" data-s="${v.s || ''}"><div class="qa-t">${esc(t)}</div>
+      return `<div class="qa-row" data-id="${id}" data-s="${v.s || ''}"><div class="qa-top"><div class="qa-t">${esc(t)}</div>${QA_GO[id] ? `<button type="button" class="btn-sm qa-go" onclick="qaGo('${id}')">${C3('Отиди', 'Los', 'Go')} ›</button>` : ''}</div>
         <div class="qa-b"><button type="button" class="qa g" aria-label="работи" onclick="qaSet('${id}','g')">🟢</button><button type="button" class="qa r" aria-label="не работи" onclick="qaSet('${id}','r')">🔴</button><button type="button" class="qa y" aria-label="не ми харесва" onclick="qaSet('${id}','y')">🟡</button></div>
         <input class="qa-n" type="text" aria-label="какво точно" placeholder="Какво точно?" value="${esc(v.n || '')}" oninput="qaNote('${id}',this.value)"></div>`; }).join('')}</details>`).join('');
   const fl = (f, l) => `<button type="button" class="chip qa-fl ${f === '' ? 'on' : ''}" data-f="${f}" onclick="qaFilter('${f}')">${l}</button>`;
@@ -9040,6 +9085,7 @@ window.openQA = () => {
     <div class="modal-actions" style="margin-top:12px"><button class="btn-primary" onclick="qaReport()">📋 ${C3('Доклад', 'Bericht', 'Report')}</button>
       <button class="btn-sm" onclick="qaClear()">${C3('Изчисти', 'Zurücksetzen', 'Clear')}</button></div>`);
   qaPaint();
+  if (focusId) setTimeout(() => { const r = document.querySelector(`.qa-row[data-id="${focusId}"]`); if (r) { r.scrollIntoView({ block: 'center' }); r.classList.add('flash'); } }, 120);
 };
 window.qaReportText = () => {
   const d = qaLoad(), { c } = qaCounts(), v = document.querySelector('meta[name="finance-version"]')?.content || '';

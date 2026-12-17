@@ -40,7 +40,25 @@ with sync_playwright() as pw:
     R['drawer item']=p.evaluate("[...document.querySelectorAll('#drawer .dr-item')].some(x=>x.innerText.includes('Тест'))")
     p.evaluate("closeDrawer(); openSettings()"); p.wait_for_timeout(400)
     R['settings item']=p.evaluate("[...document.querySelectorAll('.set-item')].some(x=>x.innerText.includes('Тест'))")
+    # 2.30: Отиди / Назад към теста
+    p.evaluate("closeModal(); openQA()"); p.wait_for_timeout(300)
+    R['go buttons']=p.evaluate("document.querySelectorAll('.qa-go').length")
+    R['no go on face id']=p.evaluate("!document.querySelector('.qa-row[data-id=\"q14_0\"] .qa-go')")
+    p.evaluate("qaGo('q6_1')"); p.wait_for_timeout(500)
+    R['modal closed after go']=not p.evaluate("modal.classList.contains('show')")
+    R['back visible']=p.evaluate("!!document.getElementById('qaBack')")
+    R['on budgets']=p.evaluate("document.body.dataset.tab")
+    p.evaluate("qaBackGo()"); p.wait_for_timeout(600)
+    R['back reopens']=p.evaluate("(()=>{const r=document.querySelector('.qa-row[data-id=\"q6_1\"]'); const b=r.getBoundingClientRect(); return [modal.classList.contains('show'), b.top>=0 && b.bottom<=innerHeight+5, r.closest('details').open, !document.getElementById('qaBack')]})()")
+    # всяка точка с „Отиди“ се изпълнява без грешка
+    ids=p.evaluate("Object.keys(QA_GO)")
+    for i in ids:
+        p.evaluate("id=>{qaGo(id)}", i); p.wait_for_timeout(180)
+        p.evaluate("(()=>{try{closeModal()}catch(e){};try{closeDrawer()}catch(e){};qaBackHide()})()")
+    R['all go ok']=len(ids)
     for k,v in R.items(): print(k,'=>',v)
+    assert R['go buttons']>=60 and R['no go on face id'] and R['modal closed after go'] and R['back visible'] and R['on budgets']=='money'
+    assert R['back reopens']==[True,True,True,True],R['back reopens']
     assert R['rows']>=80,R['rows']
     assert '⚪ %d'%R['rows'] in R['all untested'],R['all untested']
     assert '🟢 1' in R['sum'] and '🔴 1' in R['sum'] and '🟡 1' in R['sum'],R['sum']
