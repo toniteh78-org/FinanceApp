@@ -401,6 +401,17 @@ html.a11y-hc[data-mode="light"]{--muted:#334155;--muted2:#3f4c5f;--border:#8593a
 html.a11y-hc *{text-shadow:none!important}
 html.a11y-tap button,html.a11y-tap .chip,html.a11y-tap .btn-sm,html.a11y-tap .set-item,html.a11y-tap .dr-item,html.a11y-tap select,html.a11y-tap input:not([type=checkbox]):not([type=radio]):not([type=range]){min-height:48px}
 html.a11y-tap .icon-btn,html.a11y-tap .drawer-btn,html.a11y-tap .modal-close,html.a11y-tap #eyeBtn,html.a11y-tap #settingsBtn{min-width:48px;min-height:48px}
+.qa-sum{font-size:14px;margin:0 0 10px;display:flex;gap:10px;flex-wrap:wrap}
+.qa-row{padding:10px 0;border-bottom:1px solid var(--border)}
+.qa-t{font-size:14px;line-height:1.4}
+.qa-b{display:flex;gap:6px;margin-top:8px}
+.qa-b button{flex:1;padding:8px 0;border-radius:10px;border:1px solid var(--border);background:var(--surface2);font-size:17px;cursor:pointer;color:var(--text);opacity:.55}
+.qa-row[data-s="g"] .qa.g{opacity:1;background:color-mix(in srgb,var(--green) 30%,transparent);border-color:var(--green)}
+.qa-row[data-s="r"] .qa.r{opacity:1;background:color-mix(in srgb,var(--red) 30%,transparent);border-color:var(--red)}
+.qa-row[data-s="y"] .qa.y{opacity:1;background:color-mix(in srgb,var(--yellow) 34%,transparent);border-color:var(--yellow)}
+.qa-n{display:none;width:100%;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit;font-size:14px}
+.qa-row[data-s="r"] .qa-n,.qa-row[data-s="y"] .qa-n{display:block}
+.qa-list[data-f="0"] .qa-row:not([data-s=""]),.qa-list[data-f="g"] .qa-row:not([data-s="g"]),.qa-list[data-f="r"] .qa-row:not([data-s="r"]),.qa-list[data-f="y"] .qa-row:not([data-s="y"]){display:none}
 .cd-to{display:inline-flex;align-items:center;gap:4px;margin-top:3px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
 
 .section-head .mini-gear{margin-left:auto;flex:none}
@@ -5192,6 +5203,7 @@ window.openSettings = async () => {
     ${item('♿', C3('Достъпност', 'Barrierefreiheit', 'Accessibility'), C3('размер на текста, контраст, големи бутони', 'Textgröße, Kontrast, große Schaltflächen', 'text size, contrast, large buttons'), 'openA11y()')}
     <label class="set-item sw-item"><span class="ic">🙈</span><span>Скривай сумите при отваряне<small>задръж пръст, за да ги видиш</small></span><input type="checkbox" class="sw" ${privEnabled() ? 'checked' : ''} onchange="togglePrivacy(true)"></label>
     ${IN_APP ? item('📱', 'Долна лента', 'какво да стои на 4-те места', 'openTabBar()') : ''}
+    ${item('🧪', C3('Тест на приложението', 'App-Test', 'App test'), C3('оцени всичко: 🟢 🔴 🟡', 'alles bewerten: 🟢 🔴 🟡', 'rate everything: 🟢 🔴 🟡'), 'openQA()')}
     ${item('❓', 'Помощ', 'обяснения, често питани, обиколка', 'openHelp()')}
     ${item('📜', 'Условия и данни', 'какво си приел, къде са данните', 'showConsent(true)')}
     ${item('🏷️', 'Категории и тагове', 'преименуване, сливане, иконки, цветове', 'openCatManager()')}
@@ -8972,6 +8984,80 @@ window.openA11y = () => {
     <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px">${C3('За четец на екрана включи VoiceOver от Настройки на телефона → Достъпност.', 'Für den Screenreader VoiceOver einschalten: iPhone-Einstellungen → Bedienungshilfen.', 'For a screen reader turn on VoiceOver in the iPhone Settings → Accessibility.')}</div>`);
 };
 a11yApply();
+// ========== 🧪 ТЕСТ НА ПРИЛОЖЕНИЕТО: 🟢 работи · 🔴 не работи · 🟡 не ми харесва ==========
+// Нови редове — само В КРАЯ на групата (редът определя номера, а оценките са по номер)
+const QA_GROUPS = [
+  ['Начало', ['Нетно богатство и двете карти „В сметки“ / „Инвестиции“', 'Месеци живот и „Само с кеш пари“', 'Карти „Накратко“ — натискане води към раздела', 'Картата 🎯 Бюджети води право към бюджетите', 'Банери и напомняния горе (резервно копие, известия)']],
+  ['Горна лента и меню ☰', ['Горната лента остава закачена при превъртане и изглежда добре', 'Натискане на заглавието отваря ☰', 'Око 🙈/👁 показва и скрива сумите', 'Задържане с пръст показва сумите', '⚙️ отваря Настройки', '☰ показва всички раздели и инструменти', 'Бутон от долната лента затваря ☰ и води до раздела (и Начало)']],
+  ['Долна лента', ['Пари, Бюджети, Портфолио, Дневник отварят своя раздел', 'Кръглото „Начало“: вид, размер, натискане', 'Лентата е ниска, стъклена и не пречи на съдържанието', '➕ (малък, над лентата): Разход, Приход, Трансфер, В джоб', '☰ → Долна лента: смяна на местата']],
+  ['Пари: сметки', ['Групи Банки / Крипто и брокери / Кеш / Дългове: „Детайли“ и „Скрий“', 'Подредба на реда (име, „Детайли“, сума) при видими суми', 'Нова сметка, редакция, изтриване', 'Наличности (🧾)', 'Трансфер между сметки', 'Подреждане ▲ ▼ на сметки', 'Свиване на „Сметки“ с „Детайли“ и ⚙️ цифри в реда']],
+  ['Пари: джобове', ['Нов джоб с цел и срок', 'Добавяне и изтегляне от джоб', 'Трансфер между джобове', 'Свиване на „Джобове“ с „Детайли“ и ⚙️']],
+  ['Пари: договори и дългове', ['Нов договор, редакция, следващо плащане', 'Предупреждения за договори (промяна на цена, прекратяване)', 'Свиване на „Договори“ с „Детайли“ и ⚙️', 'Дългове и делене (кой на кого дължи)']],
+  ['Бюджети', ['Нов бюджет и лимит', 'Лентата на изразходваното и статусът', 'Известие при превишаване']],
+  ['Дневник и записи', ['Нов разход: сума, категория, таг, сметка, дата', 'Нов приход', 'Редакция и изтриване на запис', 'Търсене и филтри', 'Групи по дни с „Детайли“', 'Повтарящи се плащания', 'Подсказката „🪄 Правило“ в нов запис', 'Скан на касов бон', 'Импорт от CSV']],
+  ['Анализ', ['Статистика: период, стрелки ‹ ›, категории', 'Статистика: ⚙️ размер и цифри, бутон „Готово“ (цвят, място)', 'Инвестиции (карта в Анализ): ⚙️, „Детайли“', 'Коли: добавяне, гориво, разходи, гуми, напомняния', 'Любимци: добавяне, храна, ветеринар, напомняния', 'Размер „Голяма“: ⚙️ и „Детайли“ работят поотделно']],
+  ['Портфолио', ['Нов актив и сделки (купи / продай)', 'Групи Крипто / ETF / Акции: „Детайли“, печалба и загуба', 'Данъчен срок (крипто) вътре в картата', 'Бутон „Цени“ обновява цените', 'Бутон „Към борса“', 'CSV импорт на сделки', 'Диаграмата (поничка) и легендата', 'Брокери — само четене (ако са включени)']],
+  ['Биткойн и данъци', ['Раздел Биткойн (списък с желания)', 'Данъчен отчет: продажби по години', 'CSV за декларацията']],
+  ['Категории и правила', ['Категории и тагове: преименуване, сливане, иконки', 'Правила: ново правило (напр. Lidl → Хранителни)', 'Правило: ръчният избор на категория не се пренаписва', 'Смяна на категория на стар запис пита „Да го правя ли винаги?“', 'Правила: ↺ към стари записи с отметки']],
+  ['Карти 🧩', ['Скриване и връщане на карта (скритите са в ☰ → Раздели)', 'Преместване ⬆️ ⬇️', 'Под всяка карта пише къде отива (→ Пари / Анализ …)']],
+  ['Настройки', ['Тема: режим, цвят, стъкло, иконка', 'Език: смяна, и да няма останал български в Deutsch / English', 'Достъпност: голям текст, висок контраст, големи бутони', 'Скривай сумите при отваряне', 'Известия', 'Експорт (бекъп .json) и импорт', 'Бекъп в iCloud', 'Помощ, често питани, обиколка', 'Условия и данни']],
+  ['Общо', ['Заключване и Face ID при връщане в приложението', 'Скорост: нищо не се влачи и не се забавя', 'Изход и връщане: данните са на място', 'Празен запис: коли, любимци, гуми и напомняния не се чупят', 'Виджет (ако е сложен)', 'Apple Watch (ако е сложен)']]
+];
+const QA_KEY = 'finance_qa';
+const qaLoad = () => { try { return JSON.parse(localStorage.getItem(QA_KEY) || '{}') || {}; } catch { return {}; } };
+const qaSave = d => { try { localStorage.setItem(QA_KEY, JSON.stringify(d)); } catch {} };
+const qaId = (gi, i) => 'q' + gi + '_' + i;
+function qaCounts() {
+  const d = qaLoad(), c = { g: 0, r: 0, y: 0, n: 0 }; let total = 0;
+  const per = QA_GROUPS.map(([, items], gi) => { const p = { g: 0, r: 0, y: 0, n: 0 }; items.forEach((_, i) => { const st = (d[qaId(gi, i)] || {}).s; const k = st === 'g' || st === 'r' || st === 'y' ? st : 'n'; p[k]++; c[k]++; total++; }); return p; });
+  return { c, total, per };
+}
+function qaPaint() {
+  const { c, per } = qaCounts();
+  const sum = document.getElementById('qaSum'); if (sum) sum.innerHTML = `<span>🟢 ${c.g}</span><span>🔴 ${c.r}</span><span>🟡 ${c.y}</span><span>⚪ ${c.n}</span>`;
+  per.forEach((p, gi) => { const el = document.getElementById('qaG' + gi); if (el) el.textContent = `🟢${p.g} 🔴${p.r} 🟡${p.y} ⚪${p.n}`; });
+}
+window.qaSet = (id, st) => {
+  const d = qaLoad(), cur = d[id] || {}; cur.s = cur.s === st ? '' : st; d[id] = cur; qaSave(d);
+  const row = document.querySelector(`.qa-row[data-id="${id}"]`); if (row) row.dataset.s = cur.s;
+  qaPaint();
+};
+window.qaNote = (id, v) => { const d = qaLoad(); d[id] = d[id] || {}; d[id].n = v; qaSave(d); };
+window.qaFilter = f => { const l = document.getElementById('qaList'); if (l) l.dataset.f = f; document.querySelectorAll('.qa-fl').forEach(b => b.classList.toggle('on', b.dataset.f === f)); };
+window.openQA = () => {
+  const d = qaLoad();
+  const groups = QA_GROUPS.map(([name, items], gi) => `<details class="grp" ${gi === 0 ? 'open' : ''}><summary><span>${esc(name)}</span><span class="sum" id="qaG${gi}" style="font-size:12px"></span></summary>
+    ${items.map((t, i) => { const id = qaId(gi, i), v = d[id] || {};
+      return `<div class="qa-row" data-id="${id}" data-s="${v.s || ''}"><div class="qa-t">${esc(t)}</div>
+        <div class="qa-b"><button type="button" class="qa g" aria-label="работи" onclick="qaSet('${id}','g')">🟢</button><button type="button" class="qa r" aria-label="не работи" onclick="qaSet('${id}','r')">🔴</button><button type="button" class="qa y" aria-label="не ми харесва" onclick="qaSet('${id}','y')">🟡</button></div>
+        <input class="qa-n" type="text" aria-label="какво точно" placeholder="Какво точно?" value="${esc(v.n || '')}" oninput="qaNote('${id}',this.value)"></div>`; }).join('')}</details>`).join('');
+  const fl = (f, l) => `<button type="button" class="chip qa-fl ${f === '' ? 'on' : ''}" data-f="${f}" onclick="qaFilter('${f}')">${l}</button>`;
+  openModal('🧪 ' + C3('Тест на приложението', 'App-Test', 'App test'), `
+    <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px">${C3('🟢 работи · 🔴 не работи (напиши какво точно) · 🟡 не ми харесва (напиши какво). Пази се на телефона.', '🟢 funktioniert · 🔴 funktioniert nicht · 🟡 gefällt mir nicht. Wird auf dem Gerät gespeichert.', '🟢 works · 🔴 does not work · 🟡 do not like it. Saved on this device.')}</div>
+    <div class="qa-sum" id="qaSum"></div>
+    <div class="chips" style="margin-bottom:10px">${fl('', 'Всички')}${fl('0', '⚪ Нови')}${fl('r', '🔴')}${fl('y', '🟡')}${fl('g', '🟢')}</div>
+    <div class="qa-list" id="qaList" data-f="">${groups}</div>
+    <div class="modal-actions" style="margin-top:12px"><button class="btn-primary" onclick="qaReport()">📋 ${C3('Доклад', 'Bericht', 'Report')}</button>
+      <button class="btn-sm" onclick="qaClear()">${C3('Изчисти', 'Zurücksetzen', 'Clear')}</button></div>`);
+  qaPaint();
+};
+window.qaReportText = () => {
+  const d = qaLoad(), { c } = qaCounts(), v = document.querySelector('meta[name="finance-version"]')?.content || '';
+  const lines = (st, head) => { const out = []; QA_GROUPS.forEach(([name, items], gi) => items.forEach((t, i) => { const x = d[qaId(gi, i)]; if (x && x.s === st) out.push(`• ${name} › ${t}${x.n ? ' — ' + x.n : ''}`); })); return out.length ? [head, ...out, ''] : []; };
+  return [`🧪 Тест · Табло ${v} · ${todayStr()}`, `🟢 ${c.g} · 🔴 ${c.r} · 🟡 ${c.y} · ⚪ ${c.n}`, '', ...lines('r', '🔴 Не работи'), ...lines('y', '🟡 Не ми харесва')].join('\n');
+};
+window.qaReport = () => {
+  const t = qaReportText();
+  openModal('📋 ' + C3('Доклад', 'Bericht', 'Report'), `<div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:8px">${C3('Съдържа само 🔴 и 🟡 с твоите бележки, без суми. Копирай и го постави в чата.', 'Enthält nur 🔴 und 🟡 mit deinen Notizen, keine Beträge. Kopieren und im Chat einfügen.', 'Contains only 🔴 and 🟡 with your notes, no amounts. Copy and paste it into the chat.')}</div>
+    <textarea id="qaText" readonly rows="12" style="width:100%">${esc(t)}</textarea>
+    <div class="modal-actions" style="margin-top:10px"><button class="btn-primary" onclick="qaCopy()">${C3('Копирай', 'Kopieren', 'Copy')}</button><button class="btn-sm" onclick="openQA()">‹ ${C3('Назад', 'Zurück', 'Back')}</button></div>`);
+};
+window.qaCopy = async () => {
+  const ta = document.getElementById('qaText'), t = ta.value;
+  try { await navigator.clipboard.writeText(t); toast('📋 ' + C3('Копирано', 'Kopiert', 'Copied'), 'success'); }
+  catch { ta.focus(); ta.select(); try { document.execCommand('copy'); toast('📋 ' + C3('Копирано', 'Kopiert', 'Copied'), 'success'); } catch { toast(C3('Маркирай текста и го копирай ръчно', 'Text markieren und manuell kopieren', 'Select the text and copy it manually'), 'error'); } }
+};
+window.qaClear = () => { if (!confirm(C3('Да изчистя ли всички оценки?', 'Alle Bewertungen zurücksetzen?', 'Clear all ratings?'))) return; qaSave({}); openQA(); };
 window.openTabBar = () => {
   const s = loadState(), cur = tabSlots(s);
   const sel = i => `<select id="tabSlot${i}">${Object.entries(TAB_CATALOG).map(([k, v]) => `<option value="${k}" ${cur[i] === k ? 'selected' : ''}>${v.icon} ${v.label}</option>`).join('')}</select>`;
@@ -9037,6 +9123,7 @@ function drawerHtml() {
       ${it('⬇️', 'Бекъп (експорт)', "closeDrawer();document.getElementById('exportBtn').click()")}
       ${it('🌐', 'Език', 'closeDrawer();openLangModal()')}
       ${it('♿', C3('Достъпност', 'Barrierefreiheit', 'Accessibility'), 'closeDrawer();openA11y()')}
+      ${it('🧪', C3('Тест на приложението', 'App-Test', 'App test'), 'closeDrawer();openQA()')}
       ${it('🧩', C3('Карти и подредба'), 'closeDrawer();openCards()')}
       ${IN_APP ? it('📱', 'Долна лента', 'closeDrawer();openTabBar()') : ''}
       ${it('⚙️', 'Настройки', 'closeDrawer();openSettings()')}
