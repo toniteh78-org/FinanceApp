@@ -1,7 +1,7 @@
 name: 4. Build FinanceApp
 on:
   workflow_dispatch:
-  # Сам билд при промяна по приложението (Swift, джаджи, часовник). Таблото (Web) и Umbrel не пускат билд.
+  # Сам билд при промяна по приложението. Без Umbrel таблото е вградено → и промяна по таблото/езиците пуска билд.
   push:
     branches: [main, dev]
     paths:
@@ -9,10 +9,10 @@ on:
       - "Shared/**"
       - "FinanceWidget/**"
       - "FinanceWatch/**"
+      - "lang/**"
       - "project.yml"
       - "fastlane/**"
       - "Gemfile*"
-      - "!FinanceApp/Web/**"
   # Всеки месец нов билд, за да не изтече в TestFlight (90 дни)
   schedule:
     - cron: "17 4 1 * *"
@@ -31,11 +31,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "22"
       - run: pip install playwright && python -m playwright install --with-deps chromium
@@ -50,7 +50,7 @@ jobs:
     environment: testflight
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       # GitHub спира планираните задачи след 60 дни без промени в репото
       - name: Keepalive
@@ -64,7 +64,7 @@ jobs:
             git push
           fi
 
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: "3.4"
           bundler-cache: false
@@ -105,7 +105,7 @@ jobs:
 
       - name: Логове при грешка
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: build-logs
           path: ~/Library/Logs/gym

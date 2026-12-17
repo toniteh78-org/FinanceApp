@@ -15,7 +15,6 @@ def fetch(u):
 HTML = pathlib.Path(__file__).resolve().parent.parent / 'FinanceApp' / 'Web' / 'index.html'
 ALLOWED_HOSTS = {
     'cdn.jsdelivr.net',            # Chart.js (с фиксирана версия и SRI)
-    'umbrel.local', '100.x.y.z',   # твоят сървър (само пример в текст)
     'www.w3.org',                  # SVG namespace (не е заявка)
     'api.frankfurter.dev',         # валутни курсове
     'api.coingecko.com',           # цени на крипто

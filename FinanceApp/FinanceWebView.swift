@@ -2,8 +2,8 @@ import SwiftUI
 import WebKit
 import UserNotifications
 
-/// Показва таблото (Web/index.html от приложението) и му дава достъп до:
-/// - "net": HTTP заявки към Umbrel през приложението (без ограниченията на браузъра)
+/// Показва таблото (Web/index.html, вградено в приложението) и му дава достъп до:
+/// - "net": цените от Yahoo през приложението (без ограниченията на браузъра)
 /// - "finance": експорт през менюто за споделяне и известия за данъчния срок
 struct FinanceWebView: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -53,28 +53,14 @@ struct FinanceWebView: UIViewRepresentable {
     @MainActor
     final class Coordinator: NSObject, WKScriptMessageHandler, WKUIDelegate, WKNavigationDelegate {
         weak var webView: WKWebView?
-        /// Страницата от Umbrel ли е заредена (а не вградената)
-        private var fromRemote = false
-        private var pageReady = false
-        private var watchdog: Task<Void, Never>?
-
-        /// Зарежда по-новото табло (Umbrel или вграденото). Ако страницата от Umbrel
-        /// не каже „готово“ до 12 сек, се връщаме към вграденото.
-        func loadPage(forceBundled: Bool = false) {
-            guard let webView else { return }
-            if forceBundled { WebSource.drop() }
-            guard let page = WebSource.page() else { return }
-            let file = page.0, dir = page.1, remote = page.2
-            fromRemote = remote
-            pageReady = false
-            webView.loadFileURL(file, allowingReadAccessTo: dir)
-            watchdog?.cancel()
-            guard remote else { return }
-            watchdog = Task { @MainActor [weak self] in
-                try? await Task.sleep(nanoseconds: 12_000_000_000)
-                guard let self, !Task.isCancelled, !self.pageReady, self.fromRemote else { return }
-                self.loadPage(forceBundled: true)
-            }
+        /// Зарежда вграденото табло (само от приложението — без сървър)
+        func loadPage() {
+            guard let webView,
+                  let file = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Web") else { return }
+            // старото табло, свалено някога от Umbrel — вече не трябва
+            let old = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("WebCache", isDirectory: true)
+            try? FileManager.default.removeItem(at: old)
+            webView.loadFileURL(file, allowingReadAccessTo: file.deletingLastPathComponent())
         }
 
         // MARK: Съобщения от страницата
@@ -89,50 +75,16 @@ struct FinanceWebView: UIViewRepresentable {
                 TaxNotifications.schedule(body["items"] as? [[String: Any]] ?? [], group: (body["group"] as? String) ?? "tax")
             case "shareText":
                 if let text = body["text"] as? String { shareText(text) }
-            case "open":
-                // само командата „Tailscale Connect“ (Команди) — нищо друго
-                if let s = body["url"] as? String, let url = URL(string: s), Self.allowedOpen(url) { UIApplication.shared.open(url) }
             case "persist":
                 if let s = body["data"] as? String { LocalStore.save(s) }
             case "icloud":
                 icloud(body)
-            case "webSecurity":
-                WebGuard.shared.openSecurity()
             case "widget":
                 if let data = body["data"] as? [String: Any] { WidgetSync.update(data) }
             case "theme":
                 AppModel.shared.applyTheme(body)
-            case "ready":
-                pageReady = true
-                watchdog?.cancel()
-                // Страницата от Umbrel не вижда данните на вградената → изключваме Umbrel-режима
-                if fromRemote, (body["storageEmpty"] as? Bool) == true {
-                    WebSource.drop(disable: true)
-                    loadPage()
-                }
-            case "servers":
-                let list = body["list"] as? [String] ?? []
-                confirmServers(list) { [weak self] denied in
-                    let before = WebSource.servers
-                    WebSource.setServers(list, denied: denied)
-                    if WebSource.servers != before, let ucc = self?.webView?.configuration.userContentController {
-                        NetFilter.apply(to: ucc) {}
-                    }
-                    Task { @MainActor [weak self] in
-                        if await WebSource.refresh() {
-                            self?.webView?.evaluateJavaScript("window.appUpdateReady && appUpdateReady()", completionHandler: nil)
-                        }
-                        await WebGuard.shared.autoCheck()
-                    }
-                }
             case "reloadPage":
                 loadPage()
-            case "checkUpdate":
-                Task { @MainActor [weak self] in
-                    let fresh = await WebSource.refresh(force: true)
-                    let why = WebSource.lastStatus.replacingOccurrences(of: "\\", with: "").replacingOccurrences(of: "'", with: "’")
-                    self?.webView?.evaluateJavaScript(fresh ? "window.appUpdateReady && appUpdateReady(true)" : "window.appNoUpdate && appNoUpdate('\(why)')", completionHandler: nil)
-                }
             case "lang":
                 AppModel.shared.setLang(body["value"] as? String)
             case "readonly":
@@ -183,38 +135,6 @@ struct FinanceWebView: UIViewRepresentable {
             let d = (try? JSONSerialization.data(withJSONObject: [s])) ?? Data("[\"\"]".utf8)
             let a = String(data: d, encoding: .utf8) ?? "[\"\"]"
             return String(a.dropFirst().dropLast())
-        }
-
-        /// Сървър извън домашната мрежа и Tailscale → питаме веднъж (иначе подменено табло би пратило данни навън)
-        private var asking = false
-        private func confirmServers(_ list: [String], done: @escaping (Set<String>) -> Void) {
-            let hosts = WebSource.needsConsent(list)
-            guard !hosts.isEmpty, !asking else { return done(asking ? Set(hosts) : []) }
-            asking = true
-            let alert = UIAlertController(title: L10n.t("Нов адрес на сървър"),
-                                          message: L10n.t("Таблото иска да говори с:") + "\n\n" + hosts.joined(separator: "\n") + "\n\n" + L10n.t("Разреши само ако това е твоят Umbrel (напр. през Tailscale)."),
-                                          preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: L10n.t("Не"), style: .cancel) { [weak self] _ in self?.asking = false; done(Set(hosts)) })
-            alert.addAction(UIAlertAction(title: L10n.t("Разреши"), style: .default) { [weak self] _ in
-                self?.asking = false
-                WebSource.allowHosts(hosts)
-                done([])
-            })
-            if !Self.present(alert) { asking = false; done(Set(hosts)) }
-        }
-
-        /// Единственото, което таблото може да отвори извън себе си
-        static func allowedOpen(_ url: URL) -> Bool {
-            guard url.scheme == "shortcuts", url.host == "x-callback-url", url.path == "/run-shortcut",
-                  let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems else { return false }
-            for item in items {
-                switch item.name {
-                case "name": if !(item.value ?? "").lowercased().contains("tailscale") { return false }
-                case "x-success", "x-error": if item.value != "financeapp://back" { return false }
-                default: return false
-                }
-            }
-            return true
         }
 
         private func shareText(_ text: String) {
@@ -320,7 +240,7 @@ struct FinanceWebView: UIViewRepresentable {
     }
 }
 
-/// HTTP заявки от страницата към сървъра (Umbrel) през URLSession.
+/// HTTP заявки от страницата (само цените от Yahoo) през URLSession.
 @MainActor
 final class NetBridge: NSObject, WKScriptMessageHandlerWithReply {
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage,
@@ -332,9 +252,9 @@ final class NetBridge: NSObject, WKScriptMessageHandlerWithReply {
             replyHandler(nil, L10n.t("Невалиден адрес"))
             return
         }
-        // 🧱 Мостът говори само с твоите сървъри (и с Yahoo за цените, без Umbrel)
-        guard WebSource.isServerURL(url) || NetFilter.isPriceAPI(url) else {
-            replyHandler(nil, L10n.t("Адресът не е твоят сървър"))
+        // 🧱 Мостът говори само с Yahoo за цените — нищо друго
+        guard NetFilter.isPriceAPI(url) else {
+            replyHandler(nil, L10n.t("Адресът не е позволен"))
             return
         }
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
@@ -405,7 +325,7 @@ enum TaxNotifications {
     }
 }
 
-/// 🧱 Мрежов филтър: таблото може да се свързва само с твоите сървъри и с услугите за цени.
+/// 🧱 Мрежов филтър: таблото може да се свързва само с услугите за цени.
 /// Всичко останало се блокира от WebKit, каквото и да пише в страницата.
 enum NetFilter {
     static let allowed = [
@@ -415,7 +335,7 @@ enum NetFilter {
         #"^https://cdn\.jsdelivr\.net/gh/spothq/cryptocurrency-icons@master/"#
     ]
 
-    /// Цените от Yahoo директно от телефона (режим „само телефон“)
+    /// Цените от Yahoo директно от телефона
     static func isPriceAPI(_ url: URL) -> Bool {
         url.scheme == "https" && ["query1.finance.yahoo.com", "query2.finance.yahoo.com"].contains(url.host?.lowercased() ?? "")
     }
@@ -427,8 +347,7 @@ enum NetFilter {
             ["trigger": ["url-filter": "^https?://"], "action": ["type": "block"]],
             ["trigger": ["url-filter": "^wss?://"], "action": ["type": "block"]]
         ]
-        let servers = WebSource.serverHosts.map { "^https?://" + NSRegularExpression.escapedPattern(for: $0) + "[:/]" }
-        for f in allowed + servers {
+        for f in allowed {
             list.append(["trigger": ["url-filter": f], "action": ["type": "ignore-previous-rules"]])
         }
         let data = (try? JSONSerialization.data(withJSONObject: list)) ?? Data("[]".utf8)
