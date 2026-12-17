@@ -9,19 +9,19 @@ struct AppTab: Identifiable, Equatable {
 
     var title: String { L10n.t(titleKey) }
 
-    static let home = AppTab(id: "home", titleKey: "Начало", icon: "house.fill")
+    static let home = AppTab(id: "home", titleKey: "Начало", icon: "house")
     static let catalog: [AppTab] = [
-        AppTab(id: "money", titleKey: "Пари", icon: "creditcard.fill"),
-        AppTab(id: "wallets", titleKey: "Сметки", icon: "banknote.fill"),
-        AppTab(id: "pockets", titleKey: "Джобове", icon: "briefcase.fill"),
-        AppTab(id: "stats", titleKey: "Анализ", icon: "chart.pie.fill"),
+        AppTab(id: "money", titleKey: "Пари", icon: "creditcard"),
+        AppTab(id: "wallets", titleKey: "Сметки", icon: "banknote"),
+        AppTab(id: "pockets", titleKey: "Джобове", icon: "briefcase"),
+        AppTab(id: "stats", titleKey: "Анализ", icon: "chart.pie"),
         AppTab(id: "invest", titleKey: "Портфолио", icon: "chart.line.uptrend.xyaxis"),
-        AppTab(id: "journal", titleKey: "Дневник", icon: "list.bullet.rectangle.portrait.fill"),
-        AppTab(id: "contracts", titleKey: "Договори", icon: "doc.text.fill"),
+        AppTab(id: "journal", titleKey: "Дневник", icon: "list.bullet.rectangle.portrait"),
+        AppTab(id: "contracts", titleKey: "Договори", icon: "doc.text"),
         AppTab(id: "budgets", titleKey: "Бюджети", icon: "target"),
-        AppTab(id: "debts", titleKey: "Дългове", icon: "person.2.fill"),
-        AppTab(id: "bitcoin", titleKey: "Биткойн", icon: "bitcoinsign.circle.fill"),
-        AppTab(id: "tax", titleKey: "Данъци", icon: "doc.plaintext.fill")
+        AppTab(id: "debts", titleKey: "Дългове", icon: "person.2"),
+        AppTab(id: "bitcoin", titleKey: "Биткойн", icon: "bitcoinsign.circle"),
+        AppTab(id: "tax", titleKey: "Данъци", icon: "doc.plaintext")
     ]
     static let defaultSlots = ["money", "stats", "invest", "journal"]
 

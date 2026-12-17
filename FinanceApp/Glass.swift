@@ -51,10 +51,10 @@ extension View {
     }
 }
 
-/// Долната лента: ниска плаваща стъклена капсула, кръгло „Начало“ стърчи отгоре, малко ＋ над лентата
+/// Долната лента: ниска стъклена капсула, по-ниско до ръба; голямо кръгло „Начало“ стърчи малко отгоре и отдолу; малко ＋ над лентата
 struct BottomBar: View {
     @ObservedObject var model: AppModel
-    private let homeSize: CGFloat = 54
+    private let homeSize: CGFloat = 66
 
     var body: some View {
         let tabs = model.barTabs.filter { $0.id != "home" }
@@ -82,10 +82,10 @@ struct BottomBar: View {
                 .padding(.bottom, 8)
             }
 
-            ZStack(alignment: .top) {
+            ZStack(alignment: .center) {
                 HStack(spacing: 0) {
                     ForEach(left) { tabButton($0) }
-                    Color.clear.frame(width: homeSize + 10, height: 1)
+                    Color.clear.frame(width: homeSize + 8, height: 1)
                     ForEach(right) { tabButton($0) }
                 }
                 .padding(.horizontal, 6)
@@ -93,10 +93,10 @@ struct BottomBar: View {
                 .glassCapsule()
 
                 homeButton
-                    .offset(y: -18)
             }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 2)
+            .padding(.horizontal, 12)
+            // по-ниско: по-близо до чертичката на iPhone (Начало пак не я застъпва)
+            .padding(.bottom, -8)
         }
     }
 
@@ -105,19 +105,22 @@ struct BottomBar: View {
         return Button {
             withAnimation(.snappy) { model.tab = .home }
         } label: {
-            VStack(spacing: 0) {
+            VStack(spacing: 1) {
                 Image(systemName: AppTab.home.icon)
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(.system(size: 24, weight: .semibold))
                 Text(AppTab.home.title)
-                    .font(.system(size: 9, weight: .semibold))
+                    .font(.system(size: 10, weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
             .foregroundStyle(.white)
             .frame(width: homeSize, height: homeSize)
+            .background(Circle().fill(model.accent.opacity(selected ? 1 : 0.85)))
+            .overlay(Circle().stroke(Color.white.opacity(selected ? 0.6 : 0.35), lineWidth: 1.5))
+            // тъмен пръстен около копчето: отделя го от лентата
+            .background(Circle().fill(model.background).padding(-4))
+            .shadow(color: model.accent.opacity(0.45), radius: 12, y: 5)
             .contentShape(Circle())
-            .glassCircle(tint: model.accent.opacity(selected ? 1 : 0.6))
-            .overlay(Circle().stroke(Color.white.opacity(selected ? 0.55 : 0.25), lineWidth: 1))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(AppTab.home.title)
@@ -132,7 +135,7 @@ struct BottomBar: View {
         } label: {
             VStack(spacing: 1) {
                 Image(systemName: tab.icon)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(size: 18, weight: .regular))
                 Text(tab.title)
                     .font(.system(size: 9.5, weight: .semibold))
                     .lineLimit(1)

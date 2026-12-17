@@ -28,7 +28,7 @@ with sync_playwright() as pw:
     R['masked']=p.evaluate("document.body.classList.contains('priv-mask')")
     p.evaluate("document.getElementById('eyeBtn').click()"); p.wait_for_timeout(300)
     R['unmasked']=not p.evaluate("document.body.classList.contains('priv-mask')")
-    R['eye icon open']=p.evaluate("document.getElementById('eyeBtn').innerText")
+    R['eye icon open']=p.evaluate("document.querySelector('#eyeBtn .ico')?.dataset.ico")
     p.evaluate("document.getElementById('eyeBtn').click()"); p.wait_for_timeout(300)
     R['masked again']=p.evaluate("document.body.classList.contains('priv-mask')")
     # свиваеми блокове
@@ -78,10 +78,10 @@ with sync_playwright() as pw:
     for k,v in R.items(): print(k,'=>',v)
     assert R['zoom big'][1]>R['zoom big'][0] and R['zoom big'][2] and R['hc'] and R['tap'] and R['persist'] and R['settings has a11y'],R
     assert R['grp aligned']==[],R['grp aligned']
-    exp={'header sticky':'sticky','eye visible':True,'masked':True,'unmasked':True,'eye icon open':'👁','masked again':True,'drawer open':True,'drawer closed after tab':True,'tab home':'home',
+    exp={'header sticky':'sticky','eye visible':True,'masked':True,'unmasked':True,'eye icon open':'eye','masked again':True,'drawer open':True,'drawer closed after tab':True,'tab home':'home',
          'tab journal':('journal',True),'title opens drawer':True}
     for k,v in exp.items(): assert R[k]==v,(k,R[k],v)
-    assert 'dashboard' not in R['title'] and 'финанси' in R['title'], R['title']
+    assert 'dashboard' not in R['title'] and 'финанси' in R['title'].lower(), R['title']
     for sid in ('sec-wallets','sec-pockets','sec-contracts'):
         assert R[sid+' start']==['Скрий ⌃',False,True],(sid,R[sid+' start'])
         assert R[sid+' folded']==['Детайли ›',True,False],(sid,R[sid+' folded'])
