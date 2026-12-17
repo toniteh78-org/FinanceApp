@@ -51,11 +51,14 @@ extension View {
     }
 }
 
-/// Долната лента: на цялата ширина долу (като при телефона), с малък бутон ＋ над нея
+/// Долната лента: ниска плаваща стъклена капсула, кръгло „Начало“ стърчи отгоре, малко ＋ над лентата
 struct BottomBar: View {
     @ObservedObject var model: AppModel
+    private let homeSize: CGFloat = 54
 
     var body: some View {
+        let tabs = model.barTabs.filter { $0.id != "home" }
+        let left = Array(tabs.prefix(2)), right = Array(tabs.dropFirst(2))
         VStack(spacing: 0) {
             if !model.readonly {
                 HStack {
@@ -67,56 +70,77 @@ struct BottomBar: View {
                         Button { model.quickAdd("pocket") } label: { Label(L10n.t("В джоб"), systemImage: "briefcase") }
                     } label: {
                         Image(systemName: "plus")
-                            .font(.system(size: 18, weight: .semibold))
+                            .font(.system(size: 16, weight: .semibold))
                             .foregroundStyle(.white)
-                            .frame(width: 44, height: 44)
+                            .frame(width: 38, height: 38)
                             .contentShape(Circle())
                             .glassCircle(tint: model.accent)
                     }
                     .accessibilityLabel(L10n.t("Нов запис"))
                 }
-                .padding(.trailing, 16)
+                .padding(.trailing, 20)
                 .padding(.bottom, 8)
             }
 
-            HStack(spacing: 0) {
-                ForEach(model.barTabs) { tab in
-                    tabButton(tab)
+            ZStack(alignment: .top) {
+                HStack(spacing: 0) {
+                    ForEach(left) { tabButton($0) }
+                    Color.clear.frame(width: homeSize + 10, height: 1)
+                    ForEach(right) { tabButton($0) }
                 }
+                .padding(.horizontal, 6)
+                .padding(.vertical, 4)
+                .glassCapsule()
+
+                homeButton
+                    .offset(y: -18)
             }
-            .padding(.horizontal, 6)
-            .padding(.top, 6)
-            .padding(.bottom, 4)
-            .background(alignment: .bottom) {
-                Rectangle()
-                    .fill(.ultraThinMaterial)
-                    .overlay(alignment: .top) {
-                        Rectangle().fill(Color.white.opacity(0.10)).frame(height: 0.5)
-                    }
-                    .ignoresSafeArea(edges: .bottom)
-            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 2)
         }
+    }
+
+    private var homeButton: some View {
+        let selected = model.tab == .home
+        return Button {
+            withAnimation(.snappy) { model.tab = .home }
+        } label: {
+            VStack(spacing: 0) {
+                Image(systemName: AppTab.home.icon)
+                    .font(.system(size: 20, weight: .semibold))
+                Text(AppTab.home.title)
+                    .font(.system(size: 9, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .foregroundStyle(.white)
+            .frame(width: homeSize, height: homeSize)
+            .contentShape(Circle())
+            .glassCircle(tint: model.accent.opacity(selected ? 1 : 0.6))
+            .overlay(Circle().stroke(Color.white.opacity(selected ? 0.55 : 0.25), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(AppTab.home.title)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private func tabButton(_ tab: AppTab) -> some View {
         let selected = model.tab == tab
-        let isHome = tab.id == "home"
         return Button {
             // и ако е отворено ☰: тапването затваря менюто и води към избрания раздел (таблото го прави)
             withAnimation(.snappy) { model.tab = tab }
         } label: {
-            VStack(spacing: 2) {
+            VStack(spacing: 1) {
                 Image(systemName: tab.icon)
-                    .font(.system(size: isHome ? 23 : 17, weight: .semibold))
+                    .font(.system(size: 16, weight: .semibold))
                 Text(tab.title)
-                    .font(.system(size: isHome ? 11 : 10, weight: .semibold))
+                    .font(.system(size: 9.5, weight: .semibold))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.75)
             }
-            .frame(maxWidth: .infinity, minHeight: isHome ? 48 : 40)
-            .frame(minWidth: isHome ? 92 : 0)
-            .padding(.vertical, isHome ? 4 : 3)
-            .foregroundStyle(selected ? model.accent : Color.primary.opacity(0.65))
+            .frame(maxWidth: .infinity, minHeight: 36)
+            .padding(.vertical, 2)
+            .foregroundStyle(selected ? model.accent : Color.primary.opacity(0.7))
             .background {
                 if selected {
                     Capsule().fill(model.accent.opacity(0.16))

@@ -57,7 +57,26 @@ with sync_playwright() as pw:
     p.evaluate("document.querySelector('header h1').click()"); p.wait_for_timeout(300)
     R['title opens drawer']=p.evaluate("document.getElementById('drawer').classList.contains('show')")
     R['grp aligned']=p.evaluate("(()=>{const bad=[];document.querySelectorAll('details.grp>summary').forEach(su=>{if(!su.offsetParent)return;const n=su.firstElementChild.getBoundingClientRect(),pr=su.getBoundingClientRect();const sum=su.querySelector('.sum');if(sum){const q=sum.getBoundingClientRect();if(q.left>n.left+2)bad.push('sum не е под името')}});return bad})()")
+    # P5: достъпност
+    p.evaluate("openA11y()"); p.wait_for_timeout(200)
+    R['a11y modal']=p.evaluate("document.getElementById('modalTitle')?.innerText||document.querySelector('.modal-content h2')?.innerText")
+    base=p.evaluate("parseFloat(getComputedStyle(document.body).zoom||1)")
+    p.evaluate("a11ySet('text',2)"); p.wait_for_timeout(200)
+    R['zoom big']=(base, p.evaluate("parseFloat(getComputedStyle(document.body).zoom||1)"), p.evaluate("document.documentElement.classList.contains('a11y-t2')"))
+    m0=p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--muted').trim()")
+    p.evaluate("a11ySet('hc',true)"); p.wait_for_timeout(200)
+    R['hc']=(m0!=p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--muted').trim()"))
+    p.evaluate("a11ySet('tap',true)"); p.wait_for_timeout(200)
+    R['tap']=p.evaluate("document.documentElement.classList.contains('a11y-tap')")
+    p.evaluate("closeModal()")
+    p.reload(); p.wait_for_timeout(1000); p.evaluate("closeModal()")
+    R['persist']=p.evaluate("['a11y-t2','a11y-hc','a11y-tap'].every(c=>document.documentElement.classList.contains(c))")
+    p.evaluate("a11ySet('text',0);a11ySet('hc',false);a11ySet('tap',false);closeModal()")
+    R['settings item']=p.evaluate("(openSettings(),1)"); p.wait_for_timeout(300)
+    R['settings has a11y']=p.evaluate("[...document.querySelectorAll('.set-item')].some(x=>x.innerText.includes('Достъпност'))")
+    p.evaluate("closeModal()")
     for k,v in R.items(): print(k,'=>',v)
+    assert R['zoom big'][1]>R['zoom big'][0] and R['zoom big'][2] and R['hc'] and R['tap'] and R['persist'] and R['settings has a11y'],R
     assert R['grp aligned']==[],R['grp aligned']
     exp={'header sticky':'sticky','eye visible':True,'masked':True,'unmasked':True,'eye icon open':'👁','masked again':True,'drawer open':True,'drawer closed after tab':True,'tab home':'home',
          'tab journal':('journal',True),'title opens drawer':True}

@@ -377,10 +377,11 @@ html[data-glass="on"] .ct-row{background:rgba(var(--surface2-rgb),.5);border-col
 #sec-cars[data-empty="1"],#sec-pets[data-empty="1"]{display:none}
 section.mini > *:not(.section-head):not(.layout-controls):not(.mini-line):not(.mini-edit){display:none!important}
 /* 2.26: закачена горна лента, око за сумите, подредени блокове */
-body.in-app header{position:sticky;top:0;z-index:120;flex-wrap:nowrap;gap:8px;margin:-20px -16px 14px;padding:12px 16px 10px;background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom:1px solid color-mix(in srgb,var(--border) 70%,transparent)}
-body.in-app header h1{flex:1;min-width:0;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.in-app header .actions{flex:none;flex-wrap:nowrap}
-body.in-app header #settingsBtn,body.in-app header #eyeBtn{padding:0;width:40px;height:40px;justify-content:center;font-size:18px}
+body.in-app header{position:sticky;top:6px;z-index:120;flex-wrap:nowrap;align-items:center;gap:6px;margin:-14px 0 14px;padding:4px 6px 4px 8px;border-radius:26px;background:color-mix(in srgb,var(--surface) 52%,transparent);border:0.5px solid color-mix(in srgb,var(--text) 22%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:0 6px 20px rgba(0,0,0,.18)}
+body.in-app header h1{flex:1;min-width:0;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px;gap:6px}
+body.in-app header .drawer-btn{background:none;border:0;font-size:19px;padding:4px 4px 4px 0;min-width:30px;min-height:30px}
+body.in-app header .actions{flex:none;flex-wrap:nowrap;gap:6px}
+body.in-app header #settingsBtn,body.in-app header #eyeBtn{padding:0;width:34px;height:34px;min-width:34px;min-height:34px;justify-content:center;font-size:16px;border-radius:50%;background:color-mix(in srgb,var(--text) 10%,transparent);border:0}
 #eyeBtn[hidden]{display:none!important}
 .sec-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px;margin:0 0 14px}
 .sec-actions button{width:100%;justify-content:center;white-space:nowrap;padding:9px 4px;font-size:12px}
@@ -393,6 +394,13 @@ details.grp>summary>.sum{grid-area:s;text-align:left!important;white-space:norma
 details.grp>summary::after{grid-area:p;justify-self:end;align-self:center}
 .mini-edit .mini-done{position:sticky;bottom:calc(112px + env(safe-area-inset-bottom,0px));z-index:5;margin:12px 0 4px;padding-top:6px}
 .mini-edit .mini-done button{width:100%;justify-content:center;padding:12px;font-size:15px;border-radius:12px}
+html.a11y-t1 body{zoom:1.12}
+html.a11y-t2 body{zoom:1.26}
+html.a11y-hc{--muted:#c9d1dc;--muted2:#b1bbc8;--border:#5b6678;--border-strong:#7b879a}
+html.a11y-hc[data-mode="light"]{--muted:#334155;--muted2:#3f4c5f;--border:#8593a8;--border-strong:#64748b}
+html.a11y-hc *{text-shadow:none!important}
+html.a11y-tap button,html.a11y-tap .chip,html.a11y-tap .btn-sm,html.a11y-tap .set-item,html.a11y-tap .dr-item,html.a11y-tap select,html.a11y-tap input:not([type=checkbox]):not([type=radio]):not([type=range]){min-height:48px}
+html.a11y-tap .icon-btn,html.a11y-tap .drawer-btn,html.a11y-tap .modal-close,html.a11y-tap #eyeBtn,html.a11y-tap #settingsBtn{min-width:48px;min-height:48px}
 .cd-to{display:inline-flex;align-items:center;gap:4px;margin-top:3px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
 
 .section-head .mini-gear{margin-left:auto;flex:none}
@@ -5181,6 +5189,7 @@ window.openSettings = async () => {
     <div class="set-sep">Изглед</div>
     ${item('🎨', 'Тема', 'режим, цвят, стъкло' + (IN_APP ? ', иконка' : ''), 'openThemeModal()')}
     ${item('🌐', 'Език', LANGS[LANG] + (langPref() === 'auto' ? ' · авто' : ''), 'openLangModal()')}
+    ${item('♿', C3('Достъпност', 'Barrierefreiheit', 'Accessibility'), C3('размер на текста, контраст, големи бутони', 'Textgröße, Kontrast, große Schaltflächen', 'text size, contrast, large buttons'), 'openA11y()')}
     <label class="set-item sw-item"><span class="ic">🙈</span><span>Скривай сумите при отваряне<small>задръж пръст, за да ги видиш</small></span><input type="checkbox" class="sw" ${privEnabled() ? 'checked' : ''} onchange="togglePrivacy(true)"></label>
     ${IN_APP ? item('📱', 'Долна лента', 'какво да стои на 4-те места', 'openTabBar()') : ''}
     ${item('❓', 'Помощ', 'обяснения, често питани, обиколка', 'openHelp()')}
@@ -8940,6 +8949,29 @@ window.moveCard = (id, dir) => {
   const a = order.indexOf(sib[i]), b = order.indexOf(sib[j]); [order[a], order[b]] = [order[b], order[a]];
   s.layoutOrder = order; s.layoutV = 2; saveState(s); renderLayout(); openCards();
 };
+// ========== ♿ ДОСТЪПНОСТ (само за това устройство) ==========
+const A11Y_KEY = 'finance_a11y';
+const a11yGet = () => { try { return Object.assign({ text: 0, hc: false, tap: false }, JSON.parse(localStorage.getItem(A11Y_KEY) || '{}')); } catch { return { text: 0, hc: false, tap: false }; } };
+function a11yApply() {
+  const a = a11yGet(), c = document.documentElement.classList;
+  c.toggle('a11y-t1', a.text === 1); c.toggle('a11y-t2', a.text === 2); c.toggle('a11y-hc', !!a.hc); c.toggle('a11y-tap', !!a.tap);
+}
+window.a11ySet = (k, v) => { const a = a11yGet(); a[k] = v; try { localStorage.setItem(A11Y_KEY, JSON.stringify(a)); } catch {} a11yApply(); openA11y(); };
+window.openA11y = () => {
+  const a = a11yGet();
+  const chip = (v, l) => `<button type="button" class="chip ${a.text === v ? 'on' : ''}" onclick="a11ySet('text',${v})">${l}</button>`;
+  const sw = (ic, t, sub, k) => `<label class="set-item sw-item"><span class="ic">${ic}</span><span>${t}<small>${sub}</small></span><input type="checkbox" class="sw" ${a[k] ? 'checked' : ''} onchange="a11ySet('${k}',this.checked)"></label>`;
+  openModal('♿ ' + C3('Достъпност', 'Barrierefreiheit', 'Accessibility'), `
+    <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:12px">${C3('Важи само за това устройство. Не променя данните ти.', 'Gilt nur für dieses Gerät. Deine Daten ändern sich nicht.', 'Applies to this device only. Your data is not changed.')}</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:6px">${C3('Размер на текста', 'Textgröße', 'Text size')}</div>
+    <div class="chips" style="margin-bottom:14px">${chip(0, C3('Обикновен', 'Normal', 'Normal'))}${chip(1, C3('Голям', 'Groß', 'Large'))}${chip(2, C3('Много голям', 'Sehr groß', 'Very large'))}</div>
+    <div class="set-list">
+      ${sw('🔆', C3('Висок контраст', 'Hoher Kontrast', 'High contrast'), C3('по-ясен текст и рамки', 'klarerer Text und Rahmen', 'clearer text and borders'), 'hc')}
+      ${sw('👆', C3('Големи бутони', 'Große Schaltflächen', 'Large buttons'), C3('по-лесно за натискане', 'leichter zu treffen', 'easier to tap'), 'tap')}
+    </div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px">${C3('За четец на екрана включи VoiceOver от Настройки на телефона → Достъпност.', 'Für den Screenreader VoiceOver einschalten: iPhone-Einstellungen → Bedienungshilfen.', 'For a screen reader turn on VoiceOver in the iPhone Settings → Accessibility.')}</div>`);
+};
+a11yApply();
 window.openTabBar = () => {
   const s = loadState(), cur = tabSlots(s);
   const sel = i => `<select id="tabSlot${i}">${Object.entries(TAB_CATALOG).map(([k, v]) => `<option value="${k}" ${cur[i] === k ? 'selected' : ''}>${v.icon} ${v.label}</option>`).join('')}</select>`;
@@ -9004,6 +9036,7 @@ function drawerHtml() {
       ${it('⬆️', 'Импорт от CSV', 'closeDrawer();importTradesCsv()')}
       ${it('⬇️', 'Бекъп (експорт)', "closeDrawer();document.getElementById('exportBtn').click()")}
       ${it('🌐', 'Език', 'closeDrawer();openLangModal()')}
+      ${it('♿', C3('Достъпност', 'Barrierefreiheit', 'Accessibility'), 'closeDrawer();openA11y()')}
       ${it('🧩', C3('Карти и подредба'), 'closeDrawer();openCards()')}
       ${IN_APP ? it('📱', 'Долна лента', 'closeDrawer();openTabBar()') : ''}
       ${it('⚙️', 'Настройки', 'closeDrawer();openSettings()')}
