@@ -15,7 +15,7 @@ with sync_playwright() as pw:
     br=pw.chromium.launch(); ctx=br.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
     p=ctx.new_page(); errs=[]; p.on('pageerror',lambda e: errs.append(str(e))); p.on('dialog',lambda d: d.accept())
     p.add_init_script(INIT)
-    p.route('**/*',lambda r: r.continue_() if r.request.url.startswith(B) else (r.fulfill(body=STUB,content_type='application/javascript') if 'chart' in r.request.url.lower() else r.abort()))
+    import _route; p.route('**/*',_route.handler(B,STUB))
     p.goto(B); p.wait_for_timeout(300)
     p.evaluate("st=>{localStorage.setItem('finance_lang','bg'); localStorage.setItem('finance_dashboard_v16', JSON.stringify(st))}", st)
     p.reload(); p.wait_for_timeout(1200); p.evaluate("closeModal()")
