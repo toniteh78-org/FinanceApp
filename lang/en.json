@@ -1633,5 +1633,19 @@
 "Финанси": "Finances",
 "Търси в теста (напр. Дневник)": "Search the test (e.g. Journal)",
 "Достъпност": "Accessibility",
-"Тест на приложението": "App test"
+"Тест на приложението": "App test",
+"Само с кеш": "Cash only",
+"📆 Договори този месец": "📆 Contracts this month",
+"Договори този месец": "Contracts this month",
+"няма дългове": "no debts",
+"Карти в Накратко": "Cards in At a glance",
+"Включи картите, които искаш да виждаш. Със ▲▼ ги подреждаш.": "Turn on the cards you want to see. Use ▲▼ to order them.",
+"Настрой картите": "Set up cards",
+"Подредба": "Order",
+"\u0001 плащания": "\u0001 payments",
+"\u0001 желания": "\u0001 wishes",
+"\u0001 джоба": "\u0001 pots",
+"\u0001% от целите · \u0001 джоба": "\u0001% of goals · \u0001 pots",
+"🪙 Биткойн Стандарт": "🪙 Bitcoin standard",
+"1 желание": "1 wish"
 }
