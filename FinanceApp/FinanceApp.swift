@@ -18,8 +18,6 @@ struct FinanceApp: App {
                 FinanceWebView()
                     .ignoresSafeArea(edges: .bottom)
                 BottomBar(model: model)
-                    .padding(.horizontal, 14)
-                    .padding(.bottom, 2)
                 // Скрива сумите в превключвателя на приложения и при заключване
                 if lock.locked || phase != .active {
                     LockView(lock: lock, showButton: lock.locked && phase == .active)

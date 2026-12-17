@@ -44,14 +44,14 @@ with sync_playwright() as pw:
     p.evaluate("document.querySelector('#sec-cars .mini-line').click()"); p.wait_for_timeout(200)
     R['hide details']=(pill(),stc(),gearbox())         # Детайли, 0, редактор още виден
     # готово затваря само настройките
-    p.evaluate("[...document.querySelectorAll('#sec-cars .btn-sm')].find(b=>b.innerText.includes('Готово')).click()"); p.wait_for_timeout(200)
+    p.evaluate("document.querySelector('#sec-cars .mini-done button').click()"); p.wait_for_timeout(200)
     R['done']=(pill(),stc(),gearbox())                 # Детайли, 0, без редактор
     # голяма = отворена
     p.evaluate("document.querySelector('#sec-cars .btn-sm').click()"); p.wait_for_timeout(150)
     p.evaluate("[...document.querySelectorAll('#sec-cars .chip')].find(b=>b.innerText.includes('Голяма')).click()"); p.wait_for_timeout(200)
     R['large']=(pill(),stc(),gearbox())                # Скрий, >0
     snap('t57_car_large.png')
-    p.evaluate("[...document.querySelectorAll('#sec-cars .btn-sm')].find(b=>b.innerText.includes('Готово')).click()"); p.wait_for_timeout(150)
+    p.evaluate("document.querySelector('#sec-cars .mini-done button').click()"); p.wait_for_timeout(150)
     p.evaluate("document.querySelector('#sec-cars .mini-line').click()"); p.wait_for_timeout(200)
     R['large hide']=(pill(),stc(),gearbox())           # Детайли, 0
     # --- 2) мини карта Статистика
