@@ -19,7 +19,7 @@ ALLOWED_HOSTS = {
     'www.w3.org',                  # SVG namespace (не е заявка)
     'api.frankfurter.dev',         # валутни курсове
     'api.coingecko.com',           # цени на крипто
-    'query1.finance.yahoo.com',    # цени на акции/ETF
+    'query1.finance.yahoo.com', 'query2.finance.yahoo.com',    # цени на акции/ETF
     'www.gesetze-im-internet.de',  # връзка към закон (отваря се само при натискане)
     'www.adac.de',                 # връзка (отваря се само при натискане)
     'www.bitget.com', 'dashboard.strike.me', 'app.trading212.com',  # връзки към твоите платформи
@@ -44,6 +44,25 @@ def main():
     for u, host in sorted(set(re.findall(r'(https?://([A-Za-z0-9.-]+))', src))):
         if set(host) <= {'.'}: continue
         if host.lower().rstrip('.') not in ALLOWED_HOSTS: errs.append(f'хост извън списъка: {host}')
+    # --- CSP: втори слой в самата страница (първият е мрежовият филтър в приложението) ---
+    m = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)"', src)
+    if not m: errs.append('липсва Content-Security-Policy в страницата')
+    else:
+        csp = {d.split()[0]: d.split()[1:] for d in (x.strip() for x in m.group(1).split(';')) if d}
+        for need, val in (('default-src', ["'none'"]), ('object-src', ["'none'"]), ('frame-src', ["'none'"]), ('base-uri', ["'none'"]), ('form-action', ["'none'"])):
+            if csp.get(need) != val: errs.append(f'CSP: {need} трябва да е {val}, а е {csp.get(need)}')
+        for d, vals in csp.items():
+            for v in vals:
+                if v in ('*', 'https:', 'http:', "'unsafe-eval'", 'ws:', 'wss:'): errs.append(f'CSP: {d} съдържа {v} — забранено')
+                mh = re.match(r'https?://([A-Za-z0-9.-]+)', v)
+                if mh and mh.group(1) not in ALLOWED_HOSTS: errs.append(f'CSP: хост извън списъка в {d}: {mh.group(1)}')
+        if any(not re.match(r"('self'|file:|data:|blob:|'none'|'unsafe-inline'|https://)", v) for v in csp.get('connect-src', [])): errs.append('CSP: connect-src има непозволена стойност')
+    # --- мрежовият филтър в Swift не може да допуска хост извън списъка ---
+    sw = (HTML.parent.parent / 'FinanceWebView.swift').read_text(encoding='utf-8')
+    blk = sw[sw.index('static let allowed = ['):sw.index('/// Цените от Yahoo')]
+    for h in re.findall(r'\^https://([A-Za-z0-9\\.\[\]-]+)/', blk):
+        for hh in ([h.replace('\\.', '.').replace('[12]', n) for n in '12'] if '[12]' in h else [h.replace('\\.', '.')]):
+            if hh not in ALLOWED_HOSTS: errs.append(f'Swift NetFilter допуска хост извън списъка: {hh}')
     for u, h in PINNED.items():
         if u not in src: errs.append(f'в страницата липсва закованият адрес {u}')
         if f'sha256-{h}' not in src: errs.append(f'в страницата липсва SRI sha256-{h} за {u}')
@@ -56,12 +75,18 @@ def main():
             got = base64.b64encode(getattr(hashlib, 'sha' + m.group(1))(data).digest()).decode()
             if got != m.group(2): errs.append(f'хешът на {u} НЕ съвпада: записан {m.group(2)}, истински {got}')
             else: print(f'✓ SRI съвпада за {u}')
+            if re.search(rb'\beval\s*\(|new\s+Function\s*\(', data): errs.append(f'{u} съдържа eval/new Function — CSP (без unsafe-eval) ще го счупи; не го пускам')
+    if '--online' in sys.argv:
+        x = fetch(XLSX)
+        if re.search(rb'\bnew\s+Function\s*\(|(?<![.\w])eval\s*\(', x): errs.append('xlsx съдържа eval/new Function — CSP ще счупи Excel')
+        else: print('✓ xlsx: без eval/new Function')
     if '--embed' in sys.argv:   # в билда: сваля закованите файлове, проверява хеша и ги вгражда в приложението
         d = pathlib.Path(sys.argv[sys.argv.index('--embed') + 1]); names = {CHART: 'chart.umd.js', XLSX: 'xlsx.full.min.js'}
         for u, h in PINNED.items():
             data = fetch(u)
             got = base64.b64encode(hashlib.sha256(data).digest()).decode()
             if got != h: errs.append(f'хешът на {u} НЕ съвпада — не вграждам: записан {h}, истински {got}')
+            elif re.search(rb'\beval\s*\(|new\s+Function\s*\(', data) and u == CHART: errs.append(f'{u} съдържа eval/new Function — CSP ще го счупи')
             else: (d / names[u]).write_bytes(data); print(f'✓ вграден {names[u]} ({len(data)} байта, хешът съвпада)')
         if not errs:
             idx = d / 'index.html'; page = idx.read_text(encoding='utf-8')
