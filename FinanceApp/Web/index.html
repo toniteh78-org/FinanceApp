@@ -195,6 +195,8 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator {
 .modal-header h3{font-size:16px;font-weight:700}
 .modal-close{background:none;border:none;color:var(--muted);font-size:26px;cursor:pointer}
 .modal-body{padding:22px}
+.qa-bar{position:sticky;z-index:9;background:var(--surface);margin:0 -22px 10px;padding:8px 22px 6px;border-bottom:1px solid var(--border)}
+.qa-bar #qaQ{margin-bottom:8px!important}
 .field{margin-bottom:16px}
 .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:500}
 .field input,.field select{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:11px 14px;border-radius:10px;font-size:14px;font-family:inherit;outline:none}
@@ -2736,7 +2738,8 @@ window.saveTransfer = () => {
   
   const fromW = s.wallets.find(x => x.id === fromId);
   const toW = s.wallets.find(x => x.id === toId);
-  if (wEur(fromW, s) < amount - 0.004) return toast('Няма достатъчно пари!', 'error');
+  { const after = wEur(fromW, s) - amount;   // П12: сметка на минус не блокира трансфера — само питаме
+    if (after < -0.004 && !confirm(C3('Сметката „' + fromW.name + '“ ще остане на минус (' + fmtEur(after) + '). Продължаваш ли?', 'Das Konto „' + fromW.name + '“ rutscht ins Minus (' + fmtEur(after) + '). Fortfahren?', 'The account “' + fromW.name + '” will go negative (' + fmtEur(after) + '). Continue?'))) return; }
 
   wAdd(fromW, -amount, s);
   wAdd(toW, amount, s);
@@ -5780,7 +5783,7 @@ window.openDebts = () => {
       ${guesses.map(g => `<div style="font-size:12px;margin-top:8px;padding:8px;border-radius:10px;background:var(--surface)">
         💡 ${g.t.type === 'income' ? 'Приход' : 'Разход'} ${fmtEur2(g.t.amount)} на ${fmtDate(g.t.date)}${g.t.name || g.t.tags?.length ? ` („${esc(txTitle(g.t))}“)` : ''} — ${g.partial ? `част от дълга на ${esc(memberName(m.id, s))}` : g.t.type === 'income' ? `връщане от ${esc(memberName(m.id, s))}` : `плащане към ${esc(memberName(m.id, s))}`} ли е?
         <button class="btn-sm" style="margin-left:6px" onclick="acceptGuess('${m.id}','${g.t.id}')">Да</button></div>`).join('')}
-      ${e.items.length ? `<details class="grp soft" data-k="${k}" ${openAttr(k)} style="margin-top:6px"><summary><span><span class="chev">▶</span>Какво</span></summary>
+      ${e.items.length ? `<details class="grp soft" data-k="${k}" ${openAttr(k, true)} style="margin-top:6px"><summary><span><span class="chev">▶</span>${C3('За какво (подробно)', 'Wofür (Details)', 'What for (details)')}</span></summary>
         ${e.items.sort((a, b) => b.t.date.localeCompare(a.t.date)).map(x => `<div class="history-row" style="cursor:pointer" onclick="openTxModal('${x.t.id}')">
           <span>${fmtDate(x.t.date)} · ${esc(txTitle(x.t))}<br><small style="color:var(--muted)">платено от ${esc(memberName(payerOf(x.t), s))} · общо ${fmtEur2(x.t.amount)}</small></span>
           <b style="color:${x.sign > 0 ? 'var(--green)' : 'var(--red)'};text-align:right">${x.sign > 0 ? '+' : '−'}${fmtEur2(x.amt)}${x.amt < x.full - 0.004 ? `<br><small style="color:var(--muted);font-weight:500">остават от ${fmtEur2(x.full)}</small>` : ''}</b></div>`).join('')}</details>` : ''}
@@ -5819,8 +5822,15 @@ window.sendNudge = o => {
 };
 function debtMessage(s, o) {
   const e = ledger(s)[o]; if (!e) return '';
-  const what = [...new Set(e.items.filter(x => x.sign > 0).map(x => txTitle(x.t)))];
-  return `Здрасти, ${memberName(o, s)}! 🙂\nОстана ${fmtEur2(e.net)} за ${what.slice(0, 5).join(', ')}${what.length > 5 ? ' и др.' : ''}.\nБлагодаря!`;
+  const rows = [...e.items].sort((x, y) => x.t.date.localeCompare(y.t.date)).map(x => {
+    const d = fmtDate(x.t.date), part = x.amt < x.full - 0.004 ? ` (${C3('от', 'von', 'of')} ${fmtEur2(x.full)})` : '';
+    return `${x.sign > 0 ? '🔸' : '🔹'} ${d} · ${txTitle(x.t)} · ${x.sign > 0 ? '' : '−'}${fmtEur2(x.amt)}${part}`;
+  });
+  const total = C3('Общо за уреждане', 'Gesamt zu begleichen', 'Total to settle');
+  return [`${C3('Здрасти', 'Hallo', 'Hi')}, ${memberName(o, s)}! 🙂`,
+    C3('Малко подредено напомняне какво остава между нас:', 'Eine kleine, ordentliche Erinnerung, was noch offen ist:', 'A tidy little reminder of what is still open between us:'), '',
+    ...rows, '━━━━━━━━━━', `💶 ${total}: ${fmtEur2(Math.abs(e.net))}`, '',
+    C3('Благодаря! 🙏', 'Danke dir! 🙏', 'Thank you! 🙏'), `— ${C3('изпратено от „Финанси“', 'gesendet mit „Meine Finanzen“', 'sent with “My finances”')}`].join('\n');
 }
 window.shareDebt = o => {
   const text = withRaw(() => tr.msg(debtMessage(loadState(), o))); if (!text) return;
@@ -6705,7 +6715,7 @@ function areaFieldsHtml(s, tx, A) {
     : `<div class="field-row"><div class="field"><label>${C3('Име')}</label><input type="text" id="arName" placeholder="${C3('напр. Айра')}"></div>
         <div class="field"><label>${C3('Вид', 'Art', 'Species')}</label><select id="arSpecies">${Object.entries(PET_SPECIES).map(([k, v]) => `<option value="${k}">${v[0]} ${C3(v[1], v[2], v[3])}</option>`).join('')}</select></div></div>`;
   return `<div class="car-box" data-area="${A.type}">
-    <div class="field"><label>${A.icon} ${A.one()}</label>
+    <div class="field"><label>${A.icon} ${ents.length > 1 ? (A.type === 'car' ? C3('Коя кола?', 'Welches Auto?', 'Which car?') : C3('Кой любимец?', 'Welches Tier?', 'Which pet?')) : A.one()}</label>
       <select id="arSel">${ents.map(x => `<option value="${x.id}" ${x.id === def ? 'selected' : ''}>${esc(entName(A, x))}</option>`).join('')}
         <option value="new" ${ents.length ? '' : 'selected'}>➕ ${C3('Нов…')}</option></select></div>
     <div id="arNew" style="${ents.length ? 'display:none' : ''}">${newFields}</div>
@@ -8541,7 +8551,8 @@ const QA_GROUPS = [
   ['Настройки', ['Тема: режим, цвят, стъкло, иконка', 'Език: смяна, и да няма останал български в Deutsch / English', 'Достъпност: голям текст, висок контраст, големи бутони', 'Скривай сумите при отваряне', 'Известия', 'Експорт (бекъп .json) и импорт', 'Бекъп в iCloud', 'Помощ, често питани, обиколка', 'Условия и данни']],
   ['Общо', ['Заключване и Face ID при връщане в приложението', 'Скорост: нищо не се влачи и не се забавя', 'Изход и връщане: данните са на място', 'Празен запис: коли, любимци, гуми и напомняния не се чупят', 'Виджет (ако е сложен)', 'Apple Watch (ако е сложен)']],
   ['Търсене, икони, долна лента (2.34)', ['🔍 Търси горе: магазин, таг, коментар или сума показва записите', '🔍 Търси: раздел или настройка (напр. „бюджет“) води право там', '🧪 Търсене в теста: „дневник“ оставя само точките за Дневника', '✨ Настройки → Икони и търсене: стъкло / цветна сянка / само знак', '✨ Търсенето: хапче „Търси“ или само лупа', '⚙️ Зъбното колело и окото горе изглеждат добре', 'Долна лента: по-ниска, Начало голямо и кръгло, нищо не е закрито', 'Дневник с филтър 🚗: редовете са подредени (име, сума, ✎ ×)', 'Заглавието горе е „Финанси“']],
-  ['Накратко, Месеци живот, Бюджети (2.35)', ['💼 Джобове: малка карта в Накратко с общата сума', '⏳ Месеци живот: една карта с „Общо“ и „Само с кеш“', '⚙️ Накратко: скриване и връщане на карта', '⚙️ Накратко: подредба ▲▼ и „Както беше“', '📆 Договори този месец, 🤝 Дългове, 🪙 Биткойн Стандарт като карти', '🎯 Бюджети: ⚙️, свиване с „Детайли“ и ↕️ Подредба', '🎯 „+ Бюджет“ се крие, когато картата е свита', '💼 Джобове: при „Отиди“ ⚙️ се вижда (не е под горната лента)']]
+  ['Накратко, Месеци живот, Бюджети (2.35)', ['💼 Джобове: малка карта в Накратко с общата сума', '⏳ Месеци живот: една карта с „Общо“ и „Само с кеш“', '⚙️ Накратко: скриване и връщане на карта', '⚙️ Накратко: подредба ▲▼ и „Както беше“', '📆 Договори този месец, 🤝 Дългове, 🪙 Биткойн Стандарт като карти', '🎯 Бюджети: ⚙️, свиване с „Детайли“ и ↕️ Подредба', '🎯 „+ Бюджет“ се крие, когато картата е свита', '💼 Джобове: при „Отиди“ ⚙️ се вижда (не е под горната лента)']],
+  ['Поправки 2.36', ['🧪 Търсенето, сумата и филтрите горе в теста остават закачени при скрол', '🧪 „Защита 2.32“ има бутон „Отиди“', '🔀 Трансфер от сметка на минус: пита „Продължаваш ли?“ и го позволява', '🚗 Нов разход с категория Автомобил: пита „Коя кола?“, когато имаш повече от една', '🤝 Дългове: „За какво (подробно)“ е отворено, а съобщението до длъжника е подредено по редове']]
 ];
 const QA_KEY = 'finance_qa';
 const qaLoad = () => { try { return JSON.parse(localStorage.getItem(QA_KEY) || '{}') || {}; } catch { return {}; } };
@@ -8561,7 +8572,11 @@ const QA_GO = (() => {
   const G = (tab, sec) => () => goTo(tab, sec), top = () => window.scrollTo({ top: 0, behavior: 'smooth' });
   const W = G('money', 'sec-wallets'), PK = G('money', 'sec-pockets'), CT = G('money', 'sec-contracts'), BG = G('money', 'sec-budgets'), J = G('journal', 'sec-transactions'), H = G('home', 'sec-hero'), SM = G('home', 'sec-summary'), AS = G('invest', 'sec-assets');
   return {
-    q0_0: H, q0_1: H, q0_2: SM, q0_3: SM, q0_4: H,
+    q2_3: H, q14_1: H, q14_2: H, q14_4: H, q14_5: H,
+    q15_0: () => openSearch(), q15_1: () => openSearch(), q15_2: () => openQA(), q15_3: () => openSettings(), q15_4: () => openSettings(), q15_5: top, q15_6: H, q15_7: J, q15_8: top,
+    q16_0: SM, q16_1: SM, q16_2: () => openSummaryCfg(), q16_3: () => openSummaryCfg(), q16_4: SM, q16_5: BG, q16_6: BG, q16_7: PK,
+    q17_0: () => openQA(), q17_1: H, q17_2: () => openTransferModal(), q17_3: () => openTxModal(), q17_4: () => openDebts(),
+    q0_0: H, q0_1: H, q0_2: SM, q0_3: SM, q0_4: H, q0_5: H,
     q1_0: top, q1_1: top, q1_2: top, q1_3: H, q1_4: () => openSettings(), q1_5: () => openDrawer(), q1_6: () => openDrawer(),
     q2_0: W, q2_1: H, q2_2: top, q2_4: () => openTabBar(),
     q3_0: W, q3_1: W, q3_2: () => openWalletModal(), q3_3: () => openBalancesModal(), q3_4: () => openTransferModal(), q3_5: W, q3_6: W,
@@ -8620,12 +8635,13 @@ window.openQA = focusId => {
   const fl = (f, l) => `<button type="button" class="chip qa-fl ${f === '' ? 'on' : ''}" data-f="${f}" onclick="qaFilter('${f}')">${l}</button>`;
   openModal('🧪 ' + C3('Тест на приложението', 'App-Test', 'App test'), `
     <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px">${C3('🟢 работи · 🔴 не работи (напиши какво точно) · 🟡 не ми харесва (напиши какво). Пази се на телефона.', '🟢 funktioniert · 🔴 funktioniert nicht · 🟡 gefällt mir nicht. Wird auf dem Gerät gespeichert.', '🟢 works · 🔴 does not work · 🟡 do not like it. Saved on this device.')}</div>
-    <div class="qa-sum" id="qaSum"></div>
+    <div class="qa-bar" id="qaBar"><div class="qa-sum" id="qaSum"></div>
     <input type="text" inputmode="search" id="qaQ" placeholder="${LX('Търси в теста (напр. Дневник)')}" oninput="qaSearch(this.value)" autocomplete="off" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:16px;outline-color:var(--accent);margin-bottom:10px">
-    <div class="chips" style="margin-bottom:10px">${fl('', 'Всички')}${fl('0', '⚪ Нови')}${fl('r', '🔴')}${fl('y', '🟡')}${fl('g', '🟢')}</div>
+    <div class="chips" style="margin-bottom:2px">${fl('', 'Всички')}${fl('0', '⚪ Нови')}${fl('r', '🔴')}${fl('y', '🟡')}${fl('g', '🟢')}</div></div>
     <div class="qa-list" id="qaList" data-f="">${groups}</div>
     <div class="modal-actions" style="margin-top:12px"><button class="btn-primary" onclick="qaReport()">📋 ${C3('Доклад', 'Bericht', 'Report')}</button>
       <button class="btn-sm" onclick="qaClear()">${C3('Изчисти', 'Zurücksetzen', 'Clear')}</button></div>`);
+  { const hd = document.querySelector('.modal-header'), bar = document.getElementById('qaBar'); if (hd && bar) bar.style.top = hd.offsetHeight + 'px'; }  // П15: сумата, търсенето и филтрите остават закачени под заглавието
   qaPaint();
   if (focusId) setTimeout(() => { const r = document.querySelector(`.qa-row[data-id="${focusId}"]`); if (r) { r.scrollIntoView({ block: 'center' }); r.classList.add('flash'); } }, 120);
 };
