@@ -26,7 +26,7 @@ with sync_playwright() as pw:
     # дълго натискане → режим подреждане
     box=p.evaluate("(()=>{const r=document.querySelector('#summaryBox .sum-card').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()")
     p.mouse.move(*box); p.mouse.down(); p.wait_for_timeout(700); p.mouse.up(); p.wait_for_timeout(200)
-    R['edit on']=p.evaluate("[document.getElementById('summaryBox').classList.contains('editing'), getComputedStyle(document.getElementById('sumDone')).display, SUM_EDIT]")
+    R['edit on']=p.evaluate("[document.getElementById('summaryBox').classList.contains('editing'), getComputedStyle(document.getElementById('ovEdit')).display, SUM_EDIT, document.getElementById('summaryBox').closest('#ovEdit')!==null]")
     R['no navigation']=p.evaluate("document.body.dataset.tab||''")
     # размер: цикъл Голяма → Икона → Икона с име → Средна
     cyc=[]
@@ -42,9 +42,11 @@ with sync_playwright() as pw:
     p.mouse.move(r0[0],r0[1]); p.mouse.down(); p.mouse.move(r0[0]+20,r0[1]+20,steps=4); p.mouse.move(r0[2],r0[3],steps=12); p.wait_for_timeout(100); p.mouse.up(); p.wait_for_timeout(250)
     after=ids(); R['moved']=before[0]!=after[0] and before[0] in after and len(after)==len(before)
     R['first moved to idx']=after.index(before[0])
-    # изход с докосване извън картите
+    # докосване встрани НЕ излиза; излиза само „Готово“
     p.mouse.click(10,10); p.wait_for_timeout(200)
-    R['edit off']=p.evaluate("[SUM_EDIT, document.getElementById('summaryBox').classList.contains('editing')]")
+    R['stays']=p.evaluate("SUM_EDIT")
+    p.click('#ovDone'); p.wait_for_timeout(200)
+    R['edit off']=p.evaluate("[SUM_EDIT, document.getElementById('summaryBox').classList.contains('editing'), document.getElementById('summaryBox').closest('#ovEdit')===null]")
     # след презареждане редът и размерите се пазят
     p.reload(); p.wait_for_timeout(1300); p.evaluate("closeModal()")
     R['persist']=[ids()==after, p.evaluate("document.querySelectorAll('#summaryBox .sz-icon').length")]
@@ -54,16 +56,17 @@ with sync_playwright() as pw:
     p.evaluate("saveSummaryCfg(true)"); p.wait_for_timeout(250)
     R['reset']=p.evaluate("[document.querySelectorAll('#summaryBox .sz-icon').length, !!loadState().summarySize]")
     # Готово
-    p.evaluate("sumEdit(true)"); p.click('#sumDone'); p.wait_for_timeout(120)
+    p.evaluate("sumEdit(true)"); p.click('#ovDone'); p.wait_for_timeout(120)
     R['done btn']=p.evaluate("SUM_EDIT")
     br.close()
 print(json.dumps(R,ensure_ascii=False))
 assert R['n']>=6,R
-assert R['edit on'][0] and R['edit on'][1]!='none' and R['edit on'][2],R['edit on']
+assert R['edit on'][0] and R['edit on'][1]!='none' and R['edit on'][2] and R['edit on'][3],R['edit on']
+assert R['stays']==True,R
 assert R['cycle']==['sz-big','sz-icon','sz-name',''] or R['cycle']==['sz-big','sz-icon','sz-name','sum-wide'] or R['cycle'][:3]==['sz-big','sz-icon','sz-name'],R['cycle']
 assert R['icon cards'] and all(x[0] for x in R['icon cards']),R['icon cards']
 assert R['moved'],R
-assert R['edit off']==[False,False],R
+assert R['edit off']==[False,False,True],R
 assert R['persist'][0] and R['persist'][1]==2,R['persist']
 assert R['cfg btn'] and R['reset']==[0,False] and R['done btn']==False,R
 assert not errs,errs

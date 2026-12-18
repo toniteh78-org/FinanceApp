@@ -338,8 +338,41 @@ body.edit-layout header .actions > #layoutBtn{display:flex!important}
 .sum-grid.editing .sum-card.drag{animation:none;z-index:20;opacity:.95;box-shadow:0 12px 32px rgba(0,0,0,.5);transition:none;cursor:grabbing}
 @keyframes sumWiggle{from{transform:rotate(-.9deg)}to{transform:rotate(.9deg)}}
 @media (prefers-reduced-motion:reduce){.sum-grid.editing .sum-card{animation:none;outline:2px dashed var(--border)}}
-#sumDone{display:none}
-.sum-editing #sumDone{display:inline-flex}.sum-editing .mini-gear{display:none}
+/* 2.39: подреждане на цял екран с размазан фон */
+#ovEdit{display:none;position:fixed;inset:0;z-index:990;flex-direction:column;background:color-mix(in srgb,var(--surface) 62%,transparent);-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3)}
+#ovEdit.on{display:flex}
+.ov-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 6px;flex:none}
+.ov-top b{font-size:16px}
+.ov-top .btn-primary{padding:9px 16px;font-size:14px;border-radius:999px}
+.ov-hint{padding:0 16px 8px;font-size:12px;color:var(--muted);line-height:1.45;flex:none}
+.ov-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 14px calc(48px + env(safe-area-inset-bottom,0px))}
+#ovEdit .sum-grid .sum-card{padding:10px 12px}
+#ovEdit .sum-grid .sum-card .s{display:none}
+#ovEdit .sum-grid .sum-card .v{font-size:16px;margin:2px 0 0}
+#ovEdit .sum-grid .sum-card .l{font-size:12px}
+.ov-list{display:flex;flex-direction:column;gap:8px}
+.ov-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--surface);touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;animation:sumWiggle .26s ease-in-out infinite alternate}
+.ov-row:nth-child(even){animation-delay:-.13s}
+.ov-row .ov-nm{flex:1;min-width:0;font-size:15px;font-weight:600}
+.ov-row .ov-nm small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.ov-row .ov-grip{color:var(--muted);font-size:18px}
+.ov-row.off .ov-nm{opacity:.45}
+.ov-row.drag{animation:none;z-index:20;opacity:.95;box-shadow:0 12px 32px rgba(0,0,0,.5);transition:none;cursor:grabbing}
+.ov-eye{border:0;background:transparent;font-size:18px;padding:4px 6px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.ov-row{animation:none}}
+body.ov-lock{overflow:hidden}
+.section-head h2{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* 2.39 П19: Бюджети подредени */
+#sec-budgets .section-head{flex-wrap:nowrap;gap:8px}
+#sec-budgets .section-head h2{flex:1;min-width:0}
+#sec-budgets .section-head .btn-add{padding:6px 11px;font-size:13px;flex:none;border-radius:10px}
+#sec-budgets .section-head .mini-gear{padding:5px 9px;font-size:14px;flex:none;margin-left:0}
+.bud-top{display:flex;align-items:center;gap:8px;font-size:14px;min-width:0}
+.bud-name{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bud-name small{font-size:11px;color:var(--muted);font-weight:400}
+.bud-amt{flex:none;font-size:12px;color:var(--muted);white-space:nowrap}
+.bud-act{flex:none;display:flex;gap:0}
+.bud-act .icon-btn{padding:4px 7px}
 .sum-pocket{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-top:8px}
 .sum-pocket small{color:var(--muted)}
 .sum-pbar{height:4px;border-radius:3px;background:var(--border);margin-top:4px;overflow:hidden}
@@ -727,7 +760,7 @@ matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => {
       <button onclick="moveSection('sec-summary', -1)">⬆️ Нагоре</button>
       <button onclick="moveSection('sec-summary', 1)">⬇️ Надолу</button>
     </div>
-    <div class="section-head"><h2>📌 Накратко</h2><button type="button" id="sumDone" class="btn-primary btn-sm" onclick="event.stopPropagation();sumEdit(false)">✓ Готово</button><button type="button" class="btn-sm mini-gear" aria-label="Настрой картите" onclick="event.stopPropagation();openSummaryCfg()">⚙️</button></div>
+    <div class="section-head"><h2>📌 Накратко</h2><button type="button" class="btn-sm mini-gear" aria-label="Настрой картите" onclick="event.stopPropagation();openSummaryCfg()">⚙️</button></div>
     <div id="summaryBox" class="sum-grid"></div>
   </section>
 
@@ -1860,20 +1893,15 @@ function renderBudgets(s) {
 
     html += `
       <div class="budget-item">
-        <div class="budget-header">
-          <div class="budget-name">
-            ${cat.icon} ${esc(cat.label)} <span style="font-size:11px;color:var(--muted);font-weight:normal;">(${periodLbl})</span>
-            <div class="action-btns">
-              <button class="icon-btn" onclick="openBudgetModal('${catId}')">✎</button>
-              <button class="icon-btn" onclick="delBudget('${catId}')">×</button>
-            </div>
-          </div>
-          <div class="budget-amounts">${fmtEur(spent)} / ${fmtEur(b.amount)}</div>
+        <div class="bud-top">
+          <span class="bud-name">${cat.icon} ${esc(cat.label)} <small>(${periodLbl})</small></span>
+          <span class="bud-amt">${fmtEur(spent)} / ${fmtEur(b.amount)}</span>
+          <span class="bud-act"><button class="icon-btn" onclick="openBudgetModal('${catId}')">✎</button><button class="icon-btn" onclick="delBudget('${catId}')">×</button></span>
         </div>
-        <div class="budget-bar">
+        <div class="budget-bar" style="margin-top:8px">
           <div class="budget-fill ${colorClass}" style="width:${Math.min(pct, 100)}%"></div>
         </div>
-        <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--muted)">
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:11px;color:var(--muted)">
           <span>${pct.toFixed(1)}% изразходвани</span>
           <span>${rem >= 0 ? 'Остават: ' + fmtEur(rem) : 'Надхвърлен с: ' + fmtEur(Math.abs(rem))}</span>
         </div>
@@ -1885,11 +1913,7 @@ function renderBudgets(s) {
   const status = over ? `<span style="color:var(--red)">${over} над лимита</span>`
     : warn ? `<span style="color:var(--yellow)">${warn} близо до лимита</span>`
     : `<span style="color:var(--green)">всичко е наред</span>`;
-  el.innerHTML = `
-    <details class="grp soft" data-k="bud" ${openAttr('bud')}>
-      <summary><span><span class="chev">▶</span>🎯 ${n} ${n === 1 ? 'бюджет' : 'бюджета'}</span><span class="sum">${status}</span></summary>
-      <div style="padding-top:6px">${html}</div>
-    </details>`;
+  el.innerHTML = `<div style="padding-top:6px">${html}</div>`;
 }
 
 function assetIcon(a) {
@@ -5187,10 +5211,18 @@ let SUM_EDIT = false, SUM_SUPPRESS = 0;
 const SUM_SIZES = ['', 'big', 'icon', 'name', 'mid'];   // '' = автоматично (както досега)
 const SUM_SIZE_NAME = { '': ['Средна', 'Mittel', 'Medium'], mid: ['Средна', 'Mittel', 'Medium'], big: ['Голяма', 'Groß', 'Large'], icon: ['Икона', 'Symbol', 'Icon'], name: ['Икона с име', 'Symbol mit Name', 'Icon with name'] };
 window.sumEdit = on => {
-  SUM_EDIT = !!on;
-  document.getElementById('sec-summary')?.classList.toggle('sum-editing', SUM_EDIT);
+  if (!on) return ovClose();
+  if (SUM_EDIT) return;
+  SUM_EDIT = true;
+  ovOpen({ title: '📌 ' + C3('Накратко', 'Übersicht', 'At a glance'), compact: true, moveBack: true, box: document.getElementById('summaryBox'), cardSel: '.sum-card',
+    hint: C3('Влачи карта на ново място · ⤢ сменя размера · излизаш само с „✓ Готово“', 'Karte ziehen · ⤢ ändert die Größe · beenden nur mit „✓ Fertig“', 'Drag a card · ⤢ changes size · exit only with “✓ Done”'),
+    onSave: ids => {
+      const s = loadState(), full = LAST_SUMMARY_ALL.length ? LAST_SUMMARY_ALL : ids, vis = new Set(ids), q = [...ids];
+      s.order = { ...(s.order || {}), summary: full.map(id => vis.has(id) ? q.shift() : id) };
+      saveState(s); renderSummary(s);
+    },
+    onClose: () => { SUM_EDIT = false; renderSummary(loadState()); } });
   renderSummary(loadState());
-  if (SUM_EDIT) toast('↕️ ' + C3('Задръж и влачи за подредба · ⤢ сменя размера · „Готово“ или докосване извън картите излиза', 'Halten und ziehen zum Ordnen · ⤢ ändert die Größe · „Fertig“ oder Tippen daneben beendet', 'Hold and drag to reorder · ⤢ changes size · “Done” or tap outside to exit'), 'success');
 };
 window.sumSize = id => {
   const s = loadState(); s.summarySize = s.summarySize || {};
@@ -5199,61 +5231,139 @@ window.sumSize = id => {
   saveState(s); renderSummary(s);
   const nm = SUM_SIZE_NAME[nx || 'mid']; toast('⤢ ' + C3(nm[0], nm[1], nm[2]), 'success');
 };
+// ===== 2.39: подреждане на цял екран (общо за карти, секции и списъци) =====
+let OV = null;
+function ovEnsure() {
+  let el = document.getElementById('ovEdit'); if (el) return el;
+  el = document.createElement('div'); el.id = 'ovEdit';
+  el.innerHTML = '<div class="ov-top"><b id="ovTitle"></b><button type="button" id="ovDone" class="btn-primary"></button></div><div class="ov-hint" id="ovHint"></div><div class="ov-body" id="ovBody"></div>';
+  document.body.appendChild(el);
+  el.querySelector('#ovDone').onclick = () => ovClose();
+  el.addEventListener('pointerdown', e => {
+    if (!OV) return;
+    const card = e.target.closest(OV.cardSel);
+    if (card && !e.target.closest('.sz-btn,.ov-eye') && e.button !== 2) ovStartDrag(e, card);
+  });
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && OV) ovClose(); });
+  return el;
+}
+function ovOpen(o) {
+  if (OV) ovClose();
+  const el = ovEnsure(), body = el.querySelector('#ovBody');
+  el.querySelector('#ovTitle').textContent = o.title;
+  el.querySelector('#ovDone').textContent = '✓ ' + C3('Готово', 'Fertig', 'Done');
+  el.querySelector('#ovHint').textContent = o.hint || '';
+  body.innerHTML = '';
+  OV = { ...o, home: o.box.parentNode, next: o.box.nextSibling };
+  body.appendChild(o.box);
+  el.classList.add('on'); el.classList.toggle('compact', !!o.compact);
+  document.body.classList.add('ov-lock');
+  body.scrollTop = 0;
+}
+function ovClose() {
+  const o = OV; if (!o) return; OV = null;
+  const el = document.getElementById('ovEdit'); el.classList.remove('on');
+  document.body.classList.remove('ov-lock');
+  if (o.moveBack) o.home.insertBefore(o.box, o.next && o.next.parentNode === o.home ? o.next : null); else o.box.remove();
+  o.onClose?.();
+}
+let OVD = null;
+function ovStartDrag(e, card) {
+  const r0 = card.getBoundingClientRect(), par = card.parentNode;
+  OVD = { card, par, ids: [...par.querySelectorAll(OV.cardSel)].map(c => c.dataset.id), gx: e.clientX - r0.left, gy: e.clientY - r0.top, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, on: false };
+  document.addEventListener('pointermove', ovMove); document.addEventListener('pointerup', ovUp); document.addEventListener('pointercancel', ovUp);
+}
+function ovPlace() {
+  const d = OVD, card = d.card; card.style.transform = 'none';
+  const r = card.getBoundingClientRect();
+  card.style.transform = `translate(${d.x - d.gx - r.left}px,${d.y - d.gy - r.top}px)`;
+}
+function ovMove(e) {
+  const d = OVD; if (!d) return;
+  d.x = e.clientX; d.y = e.clientY;
+  if (!d.on) {
+    if (Math.hypot(d.x - d.sx, d.y - d.sy) < 6) return;
+    d.on = true; d.card.classList.add('drag'); d.card.style.pointerEvents = 'none';
+    d.timer = setInterval(() => {   // до горния/долния край на прозореца списъкът се върти сам
+      const b = document.getElementById('ovBody'), r = b.getBoundingClientRect();
+      if (d.y < r.top + 90) b.scrollTop -= 14; else if (d.y > r.bottom - 90) b.scrollTop += 14; else return;
+      ovHit(); ovPlace();
+    }, 16);
+  }
+  ovHit(); ovPlace(); e.preventDefault();
+}
+function ovHit() {
+  const d = OVD, t = document.elementsFromPoint(d.x, d.y).find(el => el !== d.card && el.matches?.(OV.cardSel) && el.parentNode === d.par); if (!t) return;
+  const tid = t.dataset.id, me = d.card.dataset.id, tr = t.getBoundingClientRect(), wide = tr.width > d.par.clientWidth * 0.7;
+  const after = wide ? d.y > tr.top + tr.height / 2 : d.x > tr.left + tr.width / 2;
+  const ids = d.ids.filter(i => i !== me), at = ids.indexOf(tid) + (after ? 1 : 0);
+  ids.splice(at, 0, me);
+  if (ids.join('|') === d.ids.join('|')) return;
+  d.ids = ids; d.par.querySelectorAll(OV.cardSel).forEach(c => { c.style.order = ids.indexOf(c.dataset.id); });
+}
+function ovUp() {
+  const d = OVD; OVD = null; if (!d) return;
+  document.removeEventListener('pointermove', ovMove); document.removeEventListener('pointerup', ovUp); document.removeEventListener('pointercancel', ovUp);
+  clearInterval(d.timer);
+  d.card.classList.remove('drag'); d.card.style.transform = ''; d.card.style.pointerEvents = '';
+  if (!d.on || !OV) return;
+  SUM_SUPPRESS = Date.now() + 500;
+  [...d.par.children].forEach(c => { c.style.order = ''; });
+  d.ids.forEach(id => { const n = [...d.par.children].find(c => c.dataset.id === id); if (n) d.par.appendChild(n); });
+  OV.onSave?.(d.ids);
+}
+// дълго натискане на карта в „Накратко“ или на заглавие на секция влиза в подреждане
 (() => {
-  const box = () => document.getElementById('summaryBox');
-  let lp = null, drag = null;
-  // дълго натискане на карта влиза в режим „подреждане“
+  let lp = null;
   document.addEventListener('pointerdown', e => {
-    const b = box(); if (!b) return;
-    if (SUM_EDIT) {   // докосване извън картите = край
-      if (!e.target.closest('#summaryBox') && !e.target.closest('#sumDone') && !e.target.closest('.modal')) { sumEdit(false); return; }
-      const card = e.target.closest('#summaryBox .sum-card');
-      if (card && !e.target.closest('.sz-btn') && e.button !== 2) startDrag(e, card);
-      return;
-    }
-    const card = e.target.closest('#summaryBox .sum-card'); if (!card) return;
+    if (OV || e.button === 2) return;
     const x = e.clientX, y = e.clientY;
-    clearTimeout(lp); lp = setTimeout(() => { lp = null; SUM_SUPPRESS = Date.now() + 700; sumEdit(true); }, 480);
+    const card = e.target.closest('#summaryBox .sum-card');
+    const head = !card && !e.target.closest('button,input,select,summary,a') && e.target.closest('section.card > .section-head');
+    const sec = head && head.parentNode.id;
+    if (!card && !(sec && CARD_IDS.includes(sec))) return;
+    clearTimeout(lp);
+    lp = setTimeout(() => { lp = null; SUM_SUPPRESS = Date.now() + 700; card ? sumEdit(true) : openArrangeSecs(TAB_OF[sec]); }, 480);
     const cancel = ev => { if (ev.type === 'pointermove' && Math.hypot(ev.clientX - x, ev.clientY - y) < 10) return; clearTimeout(lp); lp = null; document.removeEventListener('pointermove', cancel); document.removeEventListener('pointerup', cancel); document.removeEventListener('pointercancel', cancel); };
     document.addEventListener('pointermove', cancel); document.addEventListener('pointerup', cancel); document.addEventListener('pointercancel', cancel);
   }, true);
-  document.addEventListener('contextmenu', e => { if (e.target.closest('#summaryBox .sum-card')) e.preventDefault(); });
-  function startDrag(e, card) {
-    const b = box(), cards = [...b.querySelectorAll('.sum-card')], r0 = card.getBoundingClientRect();
-    drag = { card, ids: cards.map(c => c.dataset.id), gx: e.clientX - r0.left, gy: e.clientY - r0.top, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, on: false, pid: e.pointerId };
-    document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
-  }
-  function place() {
-    const d = drag, card = d.card; card.style.transform = 'none';
-    const r = card.getBoundingClientRect();
-    card.style.transform = `translate(${d.x - d.gx - r.left}px,${d.y - d.gy - r.top}px)`;
-  }
-  function mv(e) {
-    const d = drag; if (!d) return;
-    d.x = e.clientX; d.y = e.clientY;
-    if (!d.on) { if (Math.hypot(d.x - d.sx, d.y - d.sy) < 6) return; d.on = true; d.card.classList.add('drag'); d.card.style.pointerEvents = 'none'; d.timer = setInterval(() => { if (d.y < 100) scrollBy(0, -14); else if (d.y > innerHeight - 170) scrollBy(0, 14); else return; hit(); place(); }, 16); }
-    hit(); place(); e.preventDefault();
-  }
-  function hit() {
-    const d = drag, t = document.elementsFromPoint(d.x, d.y).find(el => el.classList?.contains('sum-card') && el !== d.card); if (!t) return;
-    const tid = t.dataset.id, me = d.card.dataset.id, tr = t.getBoundingClientRect(), wide = tr.width > box().clientWidth * 0.7;
-    const after = wide ? d.y > tr.top + tr.height / 2 : d.x > tr.left + tr.width / 2;
-    const ids = d.ids.filter(i => i !== me), at = ids.indexOf(tid) + (after ? 1 : 0);
-    ids.splice(at, 0, me);
-    if (ids.join('|') === d.ids.join('|')) return;
-    d.ids = ids; box().querySelectorAll('.sum-card').forEach(c => { c.style.order = ids.indexOf(c.dataset.id); });
-  }
-  function up() {
-    const d = drag; drag = null; if (!d) return;
-    document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
-    clearInterval(d.timer);
-    if (!d.on) return;
-    SUM_SUPPRESS = Date.now() + 500;
-    const s = loadState(), full = LAST_SUMMARY_ALL.length ? LAST_SUMMARY_ALL : d.ids, vis = new Set(d.ids), q = [...d.ids];
-    s.order = { ...(s.order || {}), summary: full.map(id => vis.has(id) ? q.shift() : id) };
-    saveState(s); renderSummary(s);
-  }
+  document.addEventListener('contextmenu', e => { if (e.target.closest('#summaryBox .sum-card,section.card > .section-head')) e.preventDefault(); });
 })();
+// ↕️ секциите (Сметки, Джобове, Договори …) на един екран — подреждане с влачене
+window.openArrangeSecs = tab => {
+  const cur = document.body.dataset.tab;
+  tab = tab || (['money', 'stats', 'invest', 'bitcoin'].includes(cur) ? cur : 'money');
+  const box = document.createElement('div'); box.className = 'ov-list';
+  const build = () => {
+    const s = loadState(), hid = new Set(s.hiddenSecs || []);
+    box.innerHTML = layoutOrderOf(s).filter(id => CARD_IDS.includes(id) && TAB_OF[id] === tab).map(id => {
+      const [ic, nm] = CARD_NAMES[id];
+      return `<div class="ov-row ${hid.has(id) ? 'off' : ''}" data-id="${id}"><span>${ic}</span><span class="ov-nm">${nm}</span>
+        <button type="button" class="ov-eye" aria-label="👁" onclick="ovToggleSec('${id}')">${hid.has(id) ? '🙈' : '👁'}</button><span class="ov-grip">⠿</span></div>`;
+    }).join('');
+  };
+  build();
+  window.ovToggleSec = id => { const s = loadState(), h = new Set(s.hiddenSecs || []); h.has(id) ? h.delete(id) : h.add(id); s.hiddenSecs = [...h]; saveState(s); renderLayout(); build(); };
+  ovOpen({ title: '↕️ ' + C3('Подреди секциите', 'Bereiche ordnen', 'Arrange sections'), box, cardSel: '.ov-row',
+    hint: C3('Влачи за ред · 👁 показва/скрива · излизаш само с „✓ Готово“', 'Ziehen zum Ordnen · 👁 zeigt/versteckt · beenden nur mit „✓ Fertig“', 'Drag to reorder · 👁 shows/hides · exit only with “✓ Done”'),
+    onSave: ids => {
+      const s = loadState(), order = layoutOrderOf(s), q = [...ids];
+      order.forEach((id, i) => { if (CARD_IDS.includes(id) && TAB_OF[id] === tab) order[i] = q.shift(); });
+      s.layoutOrder = order; s.layoutV = 2; saveState(s); renderLayout();
+    } });
+};
+// ↕️ елементите в списък (бюджети, сметки, джобове …) — същото подреждане
+window.openArrange = kind => {
+  if (kind === 'summary') return sumEdit(true);
+  const K = SORT_KINDS[kind], items = K.items(loadState());
+  if (items.length < 2) return toast('Няма какво да се подрежда', 'error');
+  const start = items.map(i => i.id).join('|'), box = document.createElement('div'); box.className = 'ov-list';
+  box.innerHTML = items.map(it => `<div class="ov-row" data-id="${esc(it.id)}"><span class="ov-nm">${esc(it.label)}${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</span><span class="ov-grip">⠿</span></div>`).join('');
+  ovOpen({ title: '↕️ ' + K.title, box, cardSel: '.ov-row',
+    hint: C3('Влачи за ред · излизаш само с „✓ Готово“', 'Ziehen zum Ordnen · beenden nur mit „✓ Fertig“', 'Drag to reorder · exit only with “✓ Done”'),
+    onSave: ids => applySort(kind, ids, start) });
+};
 
 // ⚙️ Накратко: кои карти да се виждат и в какъв ред (2.35)
 window.openSummaryCfg = () => {
@@ -7877,7 +7987,7 @@ function renderMiniCards(s) {
       <div class="chips" style="margin-bottom:10px">${chip(M.size === 'small', C3('Малка (един ред)'), `miniOf('${id}').size='small';miniOf('${id}').open=false`)}${chip(M.size === 'large', C3('Голяма (всичко)'), `miniOf('${id}').size='large';miniOf('${id}').open=true`)}</div>
       <div style="font-size:12px;color:var(--muted);margin-bottom:6px">${C3('Кои цифри в реда (до 3)')}</div>
       <div class="chips">${Object.entries(D.metrics).map(([k, l]) => chip(M.metrics.includes(k), esc(C3(...l)), `miniMetric('${id}','${k}')`)).join('')}</div>
-      ${SORT_SECTIONS[id] ? `<div style="margin-top:10px"><button type="button" class="btn-sm" onclick="openSorter('${SORT_SECTIONS[id]}')">↕️ ${C3('Подредба')}</button></div>` : ''}
+      ${SORT_SECTIONS[id] ? `<div style="margin-top:10px"><button type="button" class="btn-sm" onclick="openArrange('${SORT_SECTIONS[id]}')">↕️ ${C3('Подредба')}</button></div>` : ''}
       <div class="mini-done"><button type="button" class="btn-primary" onclick="miniOf('${id}').edit=false;miniSave();renderMiniCards(loadState())">✓ ${C3('Готово')}</button></div></div>` : '';
   });
 }
@@ -8428,15 +8538,18 @@ function initSorterDrag(box) {
   const end = () => { if (!row) return; row.classList.remove('dragging'); row.style.transform = ''; row = null; if (scrollT) cancelAnimationFrame(scrollT); scrollT = null; };
   box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
 }
-window.saveSorter = () => {
-  const box = document.getElementById('sorter'), kind = box.dataset.kind;
-  const ids = [...box.querySelectorAll('.sort-row')].map(r => r.dataset.id);
+function applySort(kind, ids, start) {
   const s = loadState();
   s.order = { ...(s.order || {}), [kind]: ids };
   if (kind === 'wallets') { s.wallets = ordered(s, 'wallets', s.wallets); s.walletsOrdered = true; }
   if (kind === 'contracts') s.order.contractsMode = 'manual';
-  if (kind === 'pockets' && ids.join('|') !== box.dataset.start) s.order.pocketsMode = 'manual';
-  saveState(s); closeModal(); render(); toast('Подредено', 'success');
+  if (kind === 'pockets' && ids.join('|') !== start) s.order.pocketsMode = 'manual';
+  saveState(s); render();
+}
+window.saveSorter = () => {
+  const box = document.getElementById('sorter'), kind = box.dataset.kind;
+  applySort(kind, [...box.querySelectorAll('.sort-row')].map(r => r.dataset.id), box.dataset.start);
+  closeModal(); toast('Подредено', 'success');
 };
 window.resetSorter = kind => {
   const s = loadState(), o = { ...(s.order || {}) };
@@ -8460,6 +8573,8 @@ function catKeys(s, type) {
 const SORT_SECTIONS = { 'sec-wallets': 'wallets', 'sec-pockets': 'pockets', 'sec-contracts': 'contracts',
   'sec-budgets': 'budgets', 'sec-assets': 'assets', 'sec-wishlist': 'wishlist' };
 function addSortButtons() {
+  document.querySelectorAll('.sort-btn').forEach(b => b.remove());   // 2.39: стрелката е заменена с влачене (⚙️ → Подредба, или задръж заглавието)
+  return;
   for (const [sec, kind] of Object.entries(SORT_SECTIONS)) {
     const head = document.querySelector(`#${sec} .section-head`);
     if (!head || head.querySelector('.sort-btn')) continue;
@@ -8759,7 +8874,7 @@ window.openCards = () => {
       <button class="btn-sm" ${i === 0 ? 'disabled' : ''} onclick="moveCard('${id}',-1)" aria-label="⬆️">⬆️</button><button class="btn-sm" ${i === sib.length - 1 ? 'disabled' : ''} onclick="moveCard('${id}',1)" aria-label="⬇️">⬇️</button>
       <input type="checkbox" class="sw" ${hid.includes(id) ? '' : 'checked'} onchange="toggleCard('${id}',this.checked)" aria-label="${esc(nm)}"></div>`;
   }).join('');
-  openModal('🧩 ' + C3('Карти'), `<div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px">${C3('Включи кои карти да се виждат и в какъв ред. Скритите не се губят: отваряш ги от ☰ → Раздели.')}</div><div class="set-list">${rows}</div>`);
+  openModal('🧩 ' + C3('Карти'), `<button type="button" class="btn-sm" style="width:100%;margin-bottom:10px;padding:10px" onclick="closeModal();openArrangeSecs()">↕️ ${C3('Подреди секциите с влачене', 'Bereiche per Ziehen ordnen', 'Arrange sections by dragging')}</button><div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px">${C3('Включи кои карти да се виждат и в какъв ред. Скритите не се губят: отваряш ги от ☰ → Раздели.')}</div><div class="set-list">${rows}</div>`);
 };
 window.toggleCard = (id, on) => { const s = loadState(), h = new Set(s.hiddenSecs || []); on ? h.delete(id) : h.add(id); s.hiddenSecs = [...h]; saveState(s); renderLayout(); };
 window.moveCard = (id, dir) => {
