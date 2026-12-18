@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 B='http://localhost:%s/'%os.environ.get('TEST_PORT','18096')
 STUB="window.Chart=function(){return{destroy(){},update(){}}};Chart.register=function(){};"
 INIT="""window.FINANCE_APP=1; window.FINANCE_LOCAL=1; window.FINANCE_ICLOUD=1;
-window.webkit={messageHandlers:{finance:{postMessage:()=>{}}, net:{postMessage:async()=>{throw new Error('x')}}, brokers:{postMessage:async()=>({brokers:{}})}, receipts:{postMessage:async()=>({ok:true})}, fsync:{postMessage:async()=>({})}}};"""
+window.webkit={messageHandlers:{finance:{postMessage:(m)=>{(window.__ov=window.__ov||[]).push(m.type==='overlay'?m.on:null)}}, net:{postMessage:async()=>{throw new Error('x')}}, brokers:{postMessage:async()=>({brokers:{}})}, receipts:{postMessage:async()=>({ok:true})}, fsync:{postMessage:async()=>({})}}};"""
 st={"version":16,"consent":{"v":"L4","at":"x"},"newsSeen":"2099","tourSeen":1,"privacyOnOpen":False,"budgets":{},
     "wallets":[{"id":"w1","name":"Кеш","icon":"💵","balance":800,"group":"cash"},{"id":"w2","name":"Банка","icon":"🏦","balance":500,"group":"cash"},{"id":"w3","name":"Revolut","icon":"💳","balance":50,"group":"cash"}],
     "pockets":[],"assets":[],"assetTxs":[],"history":[],"recurring":[],"wishlist":[],"contracts":[],"transactions":[]}
@@ -25,7 +25,10 @@ with sync_playwright() as pw:
     # влачене: първата надолу
     r0=p.evaluate("(()=>{const c=document.querySelectorAll('#ovBody .ov-row');const a=c[0].getBoundingClientRect(),b=c[2].getBoundingClientRect();return [a.x+a.width/2,a.y+a.height/2,b.x+b.width/2,b.y+b.height*0.8]})()")
     p.mouse.move(r0[0],r0[1]); p.mouse.down(); p.mouse.move(r0[0],r0[1]+20,steps=4); p.mouse.move(r0[2],r0[3],steps=12); p.wait_for_timeout(100); p.mouse.up(); p.wait_for_timeout(250)
+    R['open']=p.evaluate("(window.__ov||[]).filter(x=>x!==null)")
+    R['bg']=p.evaluate("getComputedStyle(document.getElementById('ovEdit')).position+'|'+getComputedStyle(document.getElementById('ovEdit')).zIndex")
     p.click('#ovDone'); p.wait_for_timeout(200)
+    R['after']=p.evaluate("(window.__ov||[]).filter(x=>x!==null)")
     R['saved']=p.evaluate("loadState().order.wallets")
     br.close()
 print(json.dumps(R,ensure_ascii=False))
@@ -33,5 +36,8 @@ assert 'Сметки' in R['title'],R
 assert sorted(R['rows'])==['w1','w2','w3'],R
 assert R['extra']!='none',R
 assert R['saved'] and R['saved'][0]!='w1' and R['saved'][-1]=='w1',R
+assert R['open']==[True],R
+assert R['after']==[True,False],R
+assert R['bg'].startswith('fixed'),R
 assert not errs,errs
 print('OK t_b41')

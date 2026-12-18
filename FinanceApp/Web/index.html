@@ -349,7 +349,7 @@ body.edit-layout header .actions > #layoutBtn{display:flex!important}
 .ct-row .n{flex:1 1 0;min-width:0}
 .ct-row .r{flex:none;max-width:44%;display:flex;flex-direction:column;align-items:flex-end}
 .ct-row .pay-btn{margin-top:4px;padding:3px 10px;min-height:0;font-size:12px;line-height:1.3;border-radius:999px}
-#ovEdit{display:none;position:fixed;inset:0;z-index:990;flex-direction:column;background:color-mix(in srgb,var(--surface) 62%,transparent);-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3)}
+#ovEdit{display:none;position:fixed;inset:0;z-index:990;flex-direction:column;background:color-mix(in srgb,var(--surface) 55%,transparent);-webkit-backdrop-filter:blur(34px) saturate(1.4);backdrop-filter:blur(34px) saturate(1.4);padding-bottom:env(safe-area-inset-bottom,0px)}
 #ovEdit.on{display:flex}
 .ov-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 6px;flex:none}
 .ov-top b{font-size:16px;min-width:0}
@@ -5253,11 +5253,15 @@ function ovOpen(o) {
   el.classList.add('on'); el.classList.toggle('compact', !!o.compact);
   document.body.classList.add('ov-lock');
   body.scrollTop = 0;
+  ovNative(true);
 }
+// долната лента е нативна и стои над страницата: докато режимът е включен я скриваме
+function ovNative(on) { try { window.webkit?.messageHandlers?.finance?.postMessage({ type: 'overlay', on }); } catch (e) {} }
 function ovClose() {
   const o = OV; if (!o) return; OV = null;
   const el = document.getElementById('ovEdit'); el.classList.remove('on');
   document.body.classList.remove('ov-lock');
+  ovNative(false);
   if (o.moveBack) o.home.insertBefore(o.box, o.next && o.next.parentNode === o.home ? o.next : null); else o.box.remove();
   o.onClose?.();
 }

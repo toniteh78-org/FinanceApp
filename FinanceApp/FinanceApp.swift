@@ -16,7 +16,10 @@ struct FinanceApp: App {
                 model.background.ignoresSafeArea()
                 FinanceWebView()
                     .ignoresSafeArea(edges: .bottom)
-                BottomBar(model: model)
+                if !model.hideBar {
+                    BottomBar(model: model)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
                 // Скрива сумите в превключвателя на приложения и при заключване
                 if lock.locked || phase != .active {
                     LockView(lock: lock, showButton: lock.locked && phase == .active)

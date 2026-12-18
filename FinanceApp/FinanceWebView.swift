@@ -91,6 +91,9 @@ struct FinanceWebView: UIViewRepresentable {
                 AppModel.shared.setLang(body["value"] as? String)
             case "readonly":
                 AppModel.shared.readonly = (body["value"] as? Bool) ?? false
+            case "overlay":
+                let on = (body["on"] as? Bool) ?? false
+                withAnimation(.easeInOut(duration: 0.2)) { AppModel.shared.hideBar = on }
             case "tabs":
                 AppModel.shared.setSlots(body["slots"] as? [String])
             case "tab":

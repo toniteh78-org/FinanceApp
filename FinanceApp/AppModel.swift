@@ -67,6 +67,8 @@ final class AppModel: ObservableObject {
     @Published var scheme: ColorScheme = .dark
     /// Роля „само преглед“: без бутона ＋
     @Published var readonly = false
+    /// Режим „подреждане“ на цял екран: долната лента се скрива
+    @Published var hideBar = false
     /// Език от таблото: "bg" / "de" / "en"
     @Published var lang = L10n.current
 
