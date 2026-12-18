@@ -323,9 +323,23 @@ body.edit-layout header .actions > #layoutBtn{display:flex!important}
 .set-sep{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin:10px 2px 0}
 
 /* Начало: карти „Накратко“ */
-.sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sum-grid .sum-card:last-child:nth-child(odd){grid-column:span 2}
-.sum-grid .sum-wide{grid-column:span 2}
+.sum-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+.sum-grid .sum-card{grid-column:span 6;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;position:relative}
+.sum-grid .sum-wide,.sum-grid .sum-card.sz-big{grid-column:span 12}
+.sum-grid .sum-card.sz-name{grid-column:span 4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:10px 4px}
+.sum-grid .sum-card.sz-icon{grid-column:span 3;aspect-ratio:1;display:grid;place-items:center;padding:4px}
+.sum-card .e{font-size:26px;line-height:1}
+.sum-card.sz-icon .e{font-size:30px}
+.sum-card .nm{font-size:11px;font-weight:600;color:var(--muted);line-height:1.2;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.sum-card .sz-btn{display:none;position:absolute;top:-7px;right:-7px;width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:var(--accent,#8b5cf6);color:#fff;font-size:14px;line-height:1;align-items:center;justify-content:center;padding:0;z-index:3;cursor:pointer}
+.sum-grid.editing .sum-card{cursor:grab;touch-action:none;animation:sumWiggle .26s ease-in-out infinite alternate}
+.sum-grid.editing .sum-card:nth-child(even){animation-delay:-.13s}
+.sum-grid.editing .sz-btn{display:flex}
+.sum-grid.editing .sum-card.drag{animation:none;z-index:20;opacity:.95;box-shadow:0 12px 32px rgba(0,0,0,.5);transition:none;cursor:grabbing}
+@keyframes sumWiggle{from{transform:rotate(-.9deg)}to{transform:rotate(.9deg)}}
+@media (prefers-reduced-motion:reduce){.sum-grid.editing .sum-card{animation:none;outline:2px dashed var(--border)}}
+#sumDone{display:none}
+.sum-editing #sumDone{display:inline-flex}.sum-editing .mini-gear{display:none}
 .sum-pocket{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-top:8px}
 .sum-pocket small{color:var(--muted)}
 .sum-pbar{height:4px;border-radius:3px;background:var(--border);margin-top:4px;overflow:hidden}
@@ -713,7 +727,7 @@ matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => {
       <button onclick="moveSection('sec-summary', -1)">⬆️ Нагоре</button>
       <button onclick="moveSection('sec-summary', 1)">⬇️ Надолу</button>
     </div>
-    <div class="section-head"><h2>📌 Накратко</h2><button type="button" class="btn-sm mini-gear" aria-label="Настрой картите" onclick="event.stopPropagation();openSummaryCfg()">⚙️</button></div>
+    <div class="section-head"><h2>📌 Накратко</h2><button type="button" id="sumDone" class="btn-primary btn-sm" onclick="event.stopPropagation();sumEdit(false)">✓ Готово</button><button type="button" class="btn-sm mini-gear" aria-label="Настрой картите" onclick="event.stopPropagation();openSummaryCfg()">⚙️</button></div>
     <div id="summaryBox" class="sum-grid"></div>
   </section>
 
@@ -5061,15 +5075,98 @@ function renderSummary(s) {
   const hid = new Set(s.summaryHidden || []);
   all = all.filter(x => !hid.has(x.id));
   LAST_SUMMARY_KEYS = all.map(x => x.id);
+  const SZ = s.summarySize || {}, szOf = x => SZ[x.id] || '';
   let n = 0;
+  el.classList.toggle('editing', SUM_EDIT);
   el.innerHTML = all.map((x, i) => {
     if (x.wide) { n = 0; return x.html; }
-    n++;
-    const nextWide = !all[i + 1] || all[i + 1].wide;
-    const [tab, sec, l, v, sub, col] = x.c;
-    return `<div class="sum-card${nextWide && n % 2 ? ' sum-wide' : ''}" onclick="${tab === '__debts' ? 'openDebts()' : `goTo('${tab}','${sec}')`}"><div class="l">${l}</div><div class="v" style="${col ? `color:${col}` : v.startsWith('+') ? 'color:var(--green)' : v.startsWith('−') ? 'color:var(--red)' : ''}">${esc(v)}</div><div class="s">${esc(sub)}</div></div>`;
+    const sz = szOf(x), [tab, sec, l, v, sub, col] = x.c;
+    const go = `if(SUM_EDIT||Date.now()<SUM_SUPPRESS)return;${tab === '__debts' ? 'openDebts()' : `goTo('${tab}','${sec}')`}`;
+    const emo = String(l).split(' ')[0], nm = String(l).split(' ').slice(1).join(' ');
+    const btn = `<button type="button" class="sz-btn" aria-label="${esc(LX('Размер'))}" onclick="event.stopPropagation();sumSize(this.closest('.sum-card').dataset.id)">⤢</button>`;
+    const common = `data-id="${esc(x.id)}" role="button" tabindex="0" onclick="${go}"`;
+    if (sz === 'icon') { n = 0; return `<div class="sum-card sz-icon" ${common} aria-label="${esc(l + ': ' + v)}"><div class="e">${esc(emo)}</div>${btn}</div>`; }
+    if (sz === 'name') { n = 0; return `<div class="sum-card sz-name" ${common} aria-label="${esc(l + ': ' + v)}"><div class="e">${esc(emo)}</div><div class="nm">${esc(nm)}</div>${btn}</div>`; }
+    let cls = 'sum-card';
+    if (sz === 'big') { cls += ' sz-big'; n = 0; }
+    else if (sz === 'mid') n = 0;
+    else { n++; const nx = all[i + 1], nxSz = nx && !nx.wide ? szOf(nx) : 'x'; if ((!nx || nx.wide || nxSz) && n % 2) cls += ' sum-wide'; if (!(nx && !nx.wide && !nxSz)) n = 0; }
+    return `<div class="${cls}" ${common}><div class="l">${l}</div><div class="v" style="${col ? `color:${col}` : v.startsWith('+') ? 'color:var(--green)' : v.startsWith('−') ? 'color:var(--red)' : ''}">${esc(v)}</div><div class="s">${esc(sub)}</div>${btn}</div>`;
   }).join('');
 }
+
+// ↕️ Карти „Накратко“: размер (икона / икона с име / средна / голяма) и пренареждане като на началния екран на iPhone (2.37)
+let SUM_EDIT = false, SUM_SUPPRESS = 0;
+const SUM_SIZES = ['', 'big', 'icon', 'name', 'mid'];   // '' = автоматично (както досега)
+const SUM_SIZE_NAME = { '': ['Средна', 'Mittel', 'Medium'], mid: ['Средна', 'Mittel', 'Medium'], big: ['Голяма', 'Groß', 'Large'], icon: ['Икона', 'Symbol', 'Icon'], name: ['Икона с име', 'Symbol mit Name', 'Icon with name'] };
+window.sumEdit = on => {
+  SUM_EDIT = !!on;
+  document.getElementById('sec-summary')?.classList.toggle('sum-editing', SUM_EDIT);
+  renderSummary(loadState());
+  if (SUM_EDIT) toast('↕️ ' + C3('Задръж и влачи за подредба · ⤢ сменя размера · „Готово“ или докосване извън картите излиза', 'Halten und ziehen zum Ordnen · ⤢ ändert die Größe · „Fertig“ oder Tippen daneben beendet', 'Hold and drag to reorder · ⤢ changes size · “Done” or tap outside to exit'), 'success');
+};
+window.sumSize = id => {
+  const s = loadState(); s.summarySize = s.summarySize || {};
+  const cur = s.summarySize[id] || '', nx = SUM_SIZES[(SUM_SIZES.indexOf(cur) + 1) % SUM_SIZES.length];
+  if (nx) s.summarySize[id] = nx; else delete s.summarySize[id];
+  saveState(s); renderSummary(s);
+  const nm = SUM_SIZE_NAME[nx || 'mid']; toast('⤢ ' + C3(nm[0], nm[1], nm[2]), 'success');
+};
+(() => {
+  const box = () => document.getElementById('summaryBox');
+  let lp = null, drag = null;
+  // дълго натискане на карта влиза в режим „подреждане“
+  document.addEventListener('pointerdown', e => {
+    const b = box(); if (!b) return;
+    if (SUM_EDIT) {   // докосване извън картите = край
+      if (!e.target.closest('#summaryBox') && !e.target.closest('#sumDone') && !e.target.closest('.modal')) { sumEdit(false); return; }
+      const card = e.target.closest('#summaryBox .sum-card');
+      if (card && !e.target.closest('.sz-btn') && e.button !== 2) startDrag(e, card);
+      return;
+    }
+    const card = e.target.closest('#summaryBox .sum-card'); if (!card) return;
+    const x = e.clientX, y = e.clientY;
+    clearTimeout(lp); lp = setTimeout(() => { lp = null; SUM_SUPPRESS = Date.now() + 700; sumEdit(true); }, 480);
+    const cancel = ev => { if (ev.type === 'pointermove' && Math.hypot(ev.clientX - x, ev.clientY - y) < 10) return; clearTimeout(lp); lp = null; document.removeEventListener('pointermove', cancel); document.removeEventListener('pointerup', cancel); document.removeEventListener('pointercancel', cancel); };
+    document.addEventListener('pointermove', cancel); document.addEventListener('pointerup', cancel); document.addEventListener('pointercancel', cancel);
+  }, true);
+  document.addEventListener('contextmenu', e => { if (e.target.closest('#summaryBox .sum-card')) e.preventDefault(); });
+  function startDrag(e, card) {
+    const b = box(), cards = [...b.querySelectorAll('.sum-card')], r0 = card.getBoundingClientRect();
+    drag = { card, ids: cards.map(c => c.dataset.id), gx: e.clientX - r0.left, gy: e.clientY - r0.top, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, on: false, pid: e.pointerId };
+    document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+  }
+  function place() {
+    const d = drag, card = d.card; card.style.transform = 'none';
+    const r = card.getBoundingClientRect();
+    card.style.transform = `translate(${d.x - d.gx - r.left}px,${d.y - d.gy - r.top}px)`;
+  }
+  function mv(e) {
+    const d = drag; if (!d) return;
+    d.x = e.clientX; d.y = e.clientY;
+    if (!d.on) { if (Math.hypot(d.x - d.sx, d.y - d.sy) < 6) return; d.on = true; d.card.classList.add('drag'); d.card.style.pointerEvents = 'none'; d.timer = setInterval(() => { if (d.y < 100) scrollBy(0, -14); else if (d.y > innerHeight - 170) scrollBy(0, 14); else return; hit(); place(); }, 16); }
+    hit(); place(); e.preventDefault();
+  }
+  function hit() {
+    const d = drag, t = document.elementsFromPoint(d.x, d.y).find(el => el.classList?.contains('sum-card') && el !== d.card); if (!t) return;
+    const tid = t.dataset.id, me = d.card.dataset.id, tr = t.getBoundingClientRect(), wide = tr.width > box().clientWidth * 0.7;
+    const after = wide ? d.y > tr.top + tr.height / 2 : d.x > tr.left + tr.width / 2;
+    const ids = d.ids.filter(i => i !== me), at = ids.indexOf(tid) + (after ? 1 : 0);
+    ids.splice(at, 0, me);
+    if (ids.join('|') === d.ids.join('|')) return;
+    d.ids = ids; box().querySelectorAll('.sum-card').forEach(c => { c.style.order = ids.indexOf(c.dataset.id); });
+  }
+  function up() {
+    const d = drag; drag = null; if (!d) return;
+    document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
+    clearInterval(d.timer);
+    if (!d.on) return;
+    SUM_SUPPRESS = Date.now() + 500;
+    const s = loadState(), full = LAST_SUMMARY_ALL.length ? LAST_SUMMARY_ALL : d.ids, vis = new Set(d.ids), q = [...d.ids];
+    s.order = { ...(s.order || {}), summary: full.map(id => vis.has(id) ? q.shift() : id) };
+    saveState(s); renderSummary(s);
+  }
+})();
 
 // ⚙️ Накратко: кои карти да се виждат и в какъв ред (2.35)
 window.openSummaryCfg = () => {
@@ -5077,6 +5174,7 @@ window.openSummaryCfg = () => {
   const ids = LAST_SUMMARY_ALL.length ? LAST_SUMMARY_ALL : LAST_SUMMARY_KEYS;
   openModal('⚙️ ' + LX('Карти в Накратко'), `
     <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:8px">${LX('Включи картите, които искаш да виждаш. Със ▲▼ ги подреждаш.')}</div>
+    <button type="button" class="btn-sm" style="width:100%;margin-bottom:10px;padding:10px" onclick="closeModal();sumEdit(true)">↕️ ${C3('Размер и подредба с влачене (или задръж картата)', 'Größe und Anordnung per Ziehen (oder Karte gedrückt halten)', 'Size and drag-to-reorder (or press and hold a card)')}</button>
     <div id="sumCfg">${ids.map(id => `<div class="sum-cfg-row${hid.has(id) ? ' off' : ''}" data-id="${esc(id)}">
       <label class="n" style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" class="sw" ${hid.has(id) ? '' : 'checked'} onchange="this.closest('.sum-cfg-row').classList.toggle('off',!this.checked)"><span>${esc(id)}</span></label>
       <button class="btn-sm" onclick="sumCfgStep(this,-1)" aria-label="Нагоре">▲</button><button class="btn-sm" onclick="sumCfgStep(this,1)" aria-label="Надолу">▼</button></div>`).join('')}</div>
@@ -5089,7 +5187,7 @@ window.sumCfgStep = (btn, d) => {
 };
 window.saveSummaryCfg = reset => {
   const s = loadState();
-  if (reset) { delete s.summaryHidden; if (s.order) delete s.order.summary; }
+  if (reset) { delete s.summaryHidden; delete s.summarySize; if (s.order) delete s.order.summary; }
   else {
     const rows = [...document.querySelectorAll('#sumCfg .sum-cfg-row')];
     s.order = { ...(s.order || {}), summary: rows.map(r => r.dataset.id) };
@@ -8552,7 +8650,8 @@ const QA_GROUPS = [
   ['Общо', ['Заключване и Face ID при връщане в приложението', 'Скорост: нищо не се влачи и не се забавя', 'Изход и връщане: данните са на място', 'Празен запис: коли, любимци, гуми и напомняния не се чупят', 'Виджет (ако е сложен)', 'Apple Watch (ако е сложен)']],
   ['Търсене, икони, долна лента (2.34)', ['🔍 Търси горе: магазин, таг, коментар или сума показва записите', '🔍 Търси: раздел или настройка (напр. „бюджет“) води право там', '🧪 Търсене в теста: „дневник“ оставя само точките за Дневника', '✨ Настройки → Икони и търсене: стъкло / цветна сянка / само знак', '✨ Търсенето: хапче „Търси“ или само лупа', '⚙️ Зъбното колело и окото горе изглеждат добре', 'Долна лента: по-ниска, Начало голямо и кръгло, нищо не е закрито', 'Дневник с филтър 🚗: редовете са подредени (име, сума, ✎ ×)', 'Заглавието горе е „Финанси“']],
   ['Накратко, Месеци живот, Бюджети (2.35)', ['💼 Джобове: малка карта в Накратко с общата сума', '⏳ Месеци живот: една карта с „Общо“ и „Само с кеш“', '⚙️ Накратко: скриване и връщане на карта', '⚙️ Накратко: подредба ▲▼ и „Както беше“', '📆 Договори този месец, 🤝 Дългове, 🪙 Биткойн Стандарт като карти', '🎯 Бюджети: ⚙️, свиване с „Детайли“ и ↕️ Подредба', '🎯 „+ Бюджет“ се крие, когато картата е свита', '💼 Джобове: при „Отиди“ ⚙️ се вижда (не е под горната лента)']],
-  ['Поправки 2.36', ['🧪 Търсенето, сумата и филтрите горе в теста остават закачени при скрол', '🧪 „Защита 2.32“ има бутон „Отиди“', '🔀 Трансфер от сметка на минус: пита „Продължаваш ли?“ и го позволява', '🚗 Нов разход с категория Автомобил: пита „Коя кола?“, когато имаш повече от една', '🤝 Дългове: „За какво (подробно)“ е отворено, а съобщението до длъжника е подредено по редове']]
+  ['Поправки 2.36', ['🧪 Търсенето, сумата и филтрите горе в теста остават закачени при скрол', '🧪 „Защита 2.32“ има бутон „Отиди“', '🔀 Трансфер от сметка на минус: пита „Продължаваш ли?“ и го позволява', '🚗 Нов разход с категория Автомобил: пита „Коя кола?“, когато имаш повече от една', '🤝 Дългове: „За какво (подробно)“ е отворено, а съобщението до длъжника е подредено по редове']],
+  ['Карти „Накратко“: размер и влачене (2.37)', ['Дълго натискане на карта в Накратко влиза в режим „подреждане“ (картите леко треперят)', 'Влачене на карта на ново място — другите се разместват, редът се пази след затваряне', '⤢ на картата сменя размера: Голяма → Икона → Икона с име → Средна', 'Малките икони показват само знак; докосване (извън режима) отваря раздела', '„✓ Готово“ и докосване извън картите излизат от режима; докато си в режима, картите не отварят раздели', '⚙️ → „Размер и подредба с влачене“ влиза в режима; „Както беше“ връща размерите']]
 ];
 const QA_KEY = 'finance_qa';
 const qaLoad = () => { try { return JSON.parse(localStorage.getItem(QA_KEY) || '{}') || {}; } catch { return {}; } };
@@ -8575,6 +8674,7 @@ const QA_GO = (() => {
     q2_3: H, q14_1: H, q14_2: H, q14_4: H, q14_5: H,
     q15_0: () => openSearch(), q15_1: () => openSearch(), q15_2: () => openQA(), q15_3: () => openSettings(), q15_4: () => openSettings(), q15_5: top, q15_6: H, q15_7: J, q15_8: top,
     q16_0: SM, q16_1: SM, q16_2: () => openSummaryCfg(), q16_3: () => openSummaryCfg(), q16_4: SM, q16_5: BG, q16_6: BG, q16_7: PK,
+    q18_0: SM, q18_1: SM, q18_2: SM, q18_3: SM, q18_4: SM, q18_5: () => openSummaryCfg(),
     q17_0: () => openQA(), q17_1: H, q17_2: () => openTransferModal(), q17_3: () => openTxModal(), q17_4: () => openDebts(),
     q0_0: H, q0_1: H, q0_2: SM, q0_3: SM, q0_4: H, q0_5: H,
     q1_0: top, q1_1: top, q1_2: top, q1_3: H, q1_4: () => openSettings(), q1_5: () => openDrawer(), q1_6: () => openDrawer(),
