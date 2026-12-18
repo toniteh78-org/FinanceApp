@@ -352,7 +352,9 @@ body.edit-layout header .actions > #layoutBtn{display:flex!important}
 #ovEdit{display:none;position:fixed;inset:0;z-index:990;flex-direction:column;background:color-mix(in srgb,var(--surface) 62%,transparent);-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3)}
 #ovEdit.on{display:flex}
 .ov-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 6px;flex:none}
-.ov-top b{font-size:16px}
+.ov-top b{font-size:16px;min-width:0}
+.ov-btns{display:flex;gap:8px;align-items:center;flex:none}
+.ov-btns .btn-sm{padding:8px 12px;font-size:13px;border-radius:999px}
 .ov-top .btn-primary{padding:9px 16px;font-size:14px;border-radius:999px}
 .ov-hint{padding:0 16px 8px;font-size:12px;color:var(--muted);line-height:1.45;flex:none}
 .ov-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 14px calc(48px + env(safe-area-inset-bottom,0px))}
@@ -5225,9 +5227,10 @@ let OV = null;
 function ovEnsure() {
   let el = document.getElementById('ovEdit'); if (el) return el;
   el = document.createElement('div'); el.id = 'ovEdit';
-  el.innerHTML = '<div class="ov-top"><b id="ovTitle"></b><button type="button" id="ovDone" class="btn-primary"></button></div><div class="ov-hint" id="ovHint"></div><div class="ov-body" id="ovBody"></div>';
+  el.innerHTML = '<div class="ov-top"><b id="ovTitle"></b><span class="ov-btns"><button type="button" id="ovExtra" class="btn-sm" style="display:none"></button><button type="button" id="ovDone" class="btn-primary"></button></span></div><div class="ov-hint" id="ovHint"></div><div class="ov-body" id="ovBody"></div>';
   document.body.appendChild(el);
   el.querySelector('#ovDone').onclick = () => ovClose();
+  el.querySelector('#ovExtra').onclick = () => { const f = OV?.extra?.fn; ovClose(); f?.(); };
   el.addEventListener('pointerdown', e => {
     if (!OV) return;
     const card = e.target.closest(OV.cardSel);
@@ -5243,6 +5246,7 @@ function ovOpen(o) {
   el.querySelector('#ovTitle').textContent = o.title;
   el.querySelector('#ovDone').textContent = '✓ ' + C3('Готово', 'Fertig', 'Done');
   el.querySelector('#ovHint').textContent = o.hint || '';
+  const ex = el.querySelector('#ovExtra'); ex.style.display = o.extra ? '' : 'none'; if (o.extra) ex.textContent = o.extra.label;
   body.innerHTML = '';
   OV = { ...o, home: o.box.parentNode, next: o.box.nextSibling };
   body.appendChild(o.box);
@@ -5313,7 +5317,7 @@ function ovUp() {
     const sec = head && head.parentNode.id;
     if (!card && !(sec && CARD_IDS.includes(sec))) return;
     clearTimeout(lp);
-    lp = setTimeout(() => { lp = null; SUM_SUPPRESS = Date.now() + 700; card ? sumEdit(true) : openArrangeSecs(TAB_OF[sec]); }, 480);
+    lp = setTimeout(() => { lp = null; SUM_SUPPRESS = Date.now() + 700; card ? sumEdit(true) : (SORT_SECTIONS[sec] && SORT_KINDS[SORT_SECTIONS[sec]].items(loadState()).length > 1 ? openArrange(SORT_SECTIONS[sec]) : openArrangeSecs(TAB_OF[sec])); }, 480);
     const cancel = ev => { if (ev.type === 'pointermove' && Math.hypot(ev.clientX - x, ev.clientY - y) < 10) return; clearTimeout(lp); lp = null; document.removeEventListener('pointermove', cancel); document.removeEventListener('pointerup', cancel); document.removeEventListener('pointercancel', cancel); };
     document.addEventListener('pointermove', cancel); document.addEventListener('pointerup', cancel); document.addEventListener('pointercancel', cancel);
   }, true);
@@ -5351,6 +5355,7 @@ window.openArrange = kind => {
   box.innerHTML = items.map(it => `<div class="ov-row" data-id="${esc(it.id)}"><span class="ov-nm">${esc(it.label)}${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</span><span class="ov-grip">⠿</span></div>`).join('');
   ovOpen({ title: '↕️ ' + K.title, box, cardSel: '.ov-row',
     hint: C3('Влачи за ред · излизаш само с „✓ Готово“', 'Ziehen zum Ordnen · beenden nur mit „✓ Fertig“', 'Drag to reorder · exit only with “✓ Done”'),
+    extra: { label: '↕️ ' + C3('Секции', 'Bereiche', 'Sections'), fn: () => openArrangeSecs() },
     onSave: ids => applySort(kind, ids, start) });
 };
 
