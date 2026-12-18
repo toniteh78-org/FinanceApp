@@ -2109,7 +2109,7 @@ function renderTransactions(s) {
       <div class="tx-row">
         <div class="tx-info">
           <div class="tx-desc">${storeIcon((tx.tags || []).join(' ') + ' ' + tx.name)}${title}${whoChip(tx)}${tx.receipt ? `<span style="cursor:pointer" title="Бележка" onclick="event.stopPropagation();showReceipt('${tx.id}')"> 🧾</span>` : ''} <span style="font-size:11px;color:var(--muted)">${isTrf ? icon : catInfo(s, tx.type, tx.category).icon}</span>${tx.name ? (tx.tags || []).map(t => `<span class="tag" onclick="event.stopPropagation();searchTag(decodeURIComponent('${encodeURIComponent(t)}'))">${esc(t)}</span>`).join('') : ''}</div>
-          <div class="tx-date">${walletStr || esc(tx.date)}</div>
+          <div class="tx-date">${tx.sub ? `🗂 ${esc(tx.sub)} · ` : ''}${walletStr || esc(tx.date)}</div>
           ${splitBadge(s, tx)}
         </div>
         <div class="tx-right">
@@ -2817,6 +2817,10 @@ window.openTxModal = (editId = null) => {
       <label>Категория</label>
       <select id="txCategory">${getCatOptions(initialType)}</select>
     </div>
+    <div class="field" id="txSubWrap">
+      <label>${C3('Подкатегория', 'Unterkategorie', 'Subcategory')}</label>
+      <select id="txSub"></select>
+    </div>
     <div id="txAreaWrap" style="display:none"></div>
     <div class="field">
       <label>Таг / магазин (няколко със запетая)</label>
@@ -2848,6 +2852,7 @@ window.openTxModal = (editId = null) => {
   watchNewCat(catSel, () => document.getElementById('txType').value);
   AREA_TX = tx; areaToggle();
   catSel.addEventListener('change', areaToggle);
+  wireSub(catSel, document.getElementById('txSub'), () => document.getElementById('txType').value, tx?.sub);
   ruleWire(tx);
   if (AREA_PRESET && !tx) {   // „✓ Направено → разход“ от напомняне
     const P = AREA_PRESET; AREA_PRESET = null;
@@ -2859,6 +2864,7 @@ window.openTxModal = (editId = null) => {
   }
   document.getElementById('txType').addEventListener('change', (e) => {
     catSel.innerHTML = getCatOptions(e.target.value);
+    catSel.dispatchEvent(new Event('change'));
     areaToggle();
     document.getElementById('txSplitWrap').style.display = e.target.value === 'expense' ? '' : 'none';
     suggestSplit();
@@ -2916,6 +2922,7 @@ window.saveTx = (editId) => {
   const data = {
     type, date: document.getElementById('txDate').value, walletId, pocketId,
     category: document.getElementById('txCategory').value,
+    sub: (document.getElementById('txSub')?.value || '').replace('__new', '') || undefined,
     name: document.getElementById('txName').value.trim(),
     tags: parseTags(document.getElementById('txTags').value),
     amount
@@ -4334,8 +4341,16 @@ function runRecurring() {
     while (w && r.next <= todayStr()) {
       wAdd(w, (r.type === 'income' ? r.amount : -r.amount), s);
       const ct = r.contractId && (s.contracts || []).find(c => c.id === r.contractId);
+      const ym = r.next.slice(0, 7);
+      if (ct && ct.paid?.[ym] && s.transactions.some(x => x.id === ct.paid[ym])) {   // вече платено на ръка (2.38) — не удвоявай
+        wAdd(w, (r.type === 'income' ? -r.amount : r.amount), s);
+        for (let k = 0; k < (r.period === 'yearly' ? 12 : r.period === 'quarterly' ? 3 : 1); k++) r.next = addMonth(r.next, r.day);
+        continue;
+      }
       const sp = r.type === 'expense' && ct?.split ? pctToSplit(ct.split, r.amount) : null;
-      s.transactions.push({ id: uid(), type: r.type, date: r.next, walletId: r.walletId, pocketId: null, category: r.category, name: r.name, amount: r.amount, ...(sp ? { split: sp } : {}) });
+      const nid = uid();
+      s.transactions.push({ id: nid, type: r.type, date: r.next, walletId: r.walletId, pocketId: null, category: r.category, ...(r.sub ? { sub: r.sub } : {}), name: r.name, amount: r.amount, ...(sp ? { split: sp } : {}), ...(ct ? { contractId: ct.id } : {}) });
+      if (ct) (ct.paid ||= {})[ym] = nid;
       for (let k = 0; k < (r.period === 'yearly' ? 12 : r.period === 'quarterly' ? 3 : 1); k++) r.next = addMonth(r.next, r.day);
       added++;
     }
@@ -4854,6 +4869,70 @@ function isFixedTx(s, t) { return (s.contracts || []).some(c => c.active !== fal
 function lastPaid(s, c) {
   return s.transactions.filter(t => matchesContract(c, t)).sort((a, b) => b.date.localeCompare(a.date))[0];
 }
+// ===== 2.38: платено по договор =====
+const thisYm = () => todayStr().slice(0, 7);
+function dueInMonth(c, ym) {   // датата на падежа в този месец или null
+  const [y, m] = ym.split('-').map(Number), step = c.period === 'yearly' ? 12 : c.period === 'quarterly' ? 3 : 1;
+  const a = new Date((c.start || todayStr()) + 'T12:00');
+  const diff = (y - a.getFullYear()) * 12 + (m - 1 - a.getMonth());
+  if (((diff % step) + step) % step) return null;
+  return localDate(new Date(y, m - 1, Math.min(c.day || 1, new Date(y, m, 0).getDate())));
+}
+function paidTx(s, c, ym) {
+  const id = c.paid?.[ym], tx = id && s.transactions.find(x => x.id === id);
+  return tx || s.transactions.find(x => matchesContract(c, x) && (!c.sub || x.sub === c.sub) && x.date.slice(0, 7) === ym) || null;
+}
+function contractStatus(s, c, ym = thisYm()) {   // {st:'paid'|'late'|'soon', due, tx}
+  const due = dueInMonth(c, ym); if (!due) return null;
+  const tx = paidTx(s, c, ym);
+  return tx ? { st: 'paid', due, tx } : { st: due < todayStr() ? 'late' : 'soon', due };
+}
+const statusBadge = st => st.st === 'paid' ? `<span class="badge auto">${C3('✓ Платено', '✓ Bezahlt', '✓ Paid')}</span>`
+  : st.st === 'late' ? `<span class="badge warn">${C3('⚠️ Закъсняло', '⚠️ Überfällig', '⚠️ Overdue')}</span>`
+  : `<span class="badge">${C3('⏳ Предстои', '⏳ Ausstehend', '⏳ Upcoming')}</span>`;
+function payYm(s, c) {   // за кой месец се плаща сега
+  const cur = contractStatus(s, c);
+  if (cur && cur.st !== 'paid') return thisYm();
+  const n = localDate(new Date(nextDue(c))).slice(0, 7);
+  return n;
+}
+window.openPaidModal = (id, ym) => {
+  const s = loadState(), c = s.contracts.find(x => x.id === id); if (!c) return;
+  ym = ym || payYm(s, c);
+  const due = dueInMonth(c, ym) || localDate(new Date(nextDue(c)));
+  const info = catInfo(s, 'expense', c.category);
+  openModal(`✓ ${C3('Платено', 'Bezahlt', 'Paid')}: ${esc(c.name)}`, `
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5">${C3('Падеж', 'Fällig', 'Due')} ${esc(due)} · ${C3('очаквано', 'erwartet', 'expected')} ${fmtEur2(c.amount)}. ${C3('Фактурата може да е дошла по-рано или по-късно — запиши реалната сума и дата.', 'Die Rechnung kann früher oder später kommen — trag den echten Betrag und das Datum ein.', 'The invoice can come earlier or later — enter the real amount and date.')}</div>
+    <div class="field-row">
+      <div class="field"><label>${C3('Платено на', 'Bezahlt am', 'Paid on')}</label><input type="date" id="pdDate" value="${todayStr()}"></div>
+      <div class="field"><label>${C3('Реална сума (€)', 'Echter Betrag (€)', 'Actual amount (€)')}</label><input type="number" step="0.01" id="pdAmount" value="${c.amount}"></div>
+    </div>
+    <div class="field"><label>${C3('От сметка', 'Von Konto', 'From account')}</label><select id="pdWallet">${walletsInOrder(s).map(w => `<option value="${w.id}" ${c.walletId === w.id ? 'selected' : ''}>${esc(w.icon)} ${esc(w.name)}</option>`).join('')}</select></div>
+    <div class="field"><label>${C3('Категория (задължителна)', 'Kategorie (Pflicht)', 'Category (required)')}</label><select id="pdCat">${catOptions(s, 'expense', c.category)}</select></div>
+    <div class="field"><label>${C3('Подкатегория', 'Unterkategorie', 'Subcategory')}</label><select id="pdSub"></select></div>
+    <input type="hidden" id="pdYm" value="${ym}">
+    <div class="modal-actions"><button class="btn-primary" onclick="savePaid('${c.id}')">${C3('Запиши плащането', 'Zahlung speichern', 'Save payment')}</button></div>`);
+  const cs = document.getElementById('pdCat');
+  cs.value = c.category;
+  watchNewCat(cs, 'expense');
+  wireSub(cs, document.getElementById('pdSub'), () => 'expense', c.sub);
+};
+window.savePaid = id => {
+  const s = loadState(), c = s.contracts.find(x => x.id === id); if (!c) return;
+  const v = k => document.getElementById(k).value;
+  const amount = parseFloat(v('pdAmount')), date = v('pdDate'), ym = v('pdYm'), cat = v('pdCat'), sub = v('pdSub') === '__new' ? '' : v('pdSub');
+  if (!amount || amount <= 0) return toast(C3('Въведи валидна сума', 'Gültigen Betrag eingeben', 'Enter a valid amount'), 'error');
+  if (!date) return toast(C3('Избери дата', 'Datum wählen', 'Pick a date'), 'error');
+  if (!cat || cat === '__new') return toast(C3('Избери категория', 'Kategorie wählen', 'Pick a category'), 'error');
+  if (subsOf(s, 'expense', cat).length && !sub) return toast(C3('Избери подкатегория', 'Unterkategorie wählen', 'Pick a subcategory'), 'error');
+  const w = s.wallets.find(x => x.id === v('pdWallet')); if (!w) return toast(C3('Избери сметка', 'Konto wählen', 'Pick an account'), 'error');
+  const sp = c.split ? pctToSplit(c.split, amount) : null;
+  const tx = { id: uid(), type: 'expense', date, walletId: w.id, pocketId: null, category: cat, ...(sub ? { sub } : {}), name: c.name, tags: [], amount,
+    contractId: c.id, ...(sp ? { split: sp } : {}) };
+  s.transactions.push(tx); wAdd(w, -amount, s);
+  (c.paid ||= {})[ym] = tx.id;
+  saveState(s); closeModal(); render(); toast(C3('Платено е записано', 'Zahlung gespeichert', 'Payment saved'), 'success');
+};
 const daysTo = d => Math.round((dayOnly(d) - dayOnly(new Date())) / 864e5);
 const dueText = d => { const n = daysTo(d); return n <= 0 ? 'днес' : n === 1 ? 'утре' : `след ${n} дни`; };
 const periodText = c => c.period === 'yearly' ? 'всяка година' : c.period === 'quarterly' ? 'на 3 месеца' : 'всеки месец';
@@ -4875,11 +4954,13 @@ function renderContracts(s) {
     const w = s.wallets.find(x => x.id === c.walletId);
     const change = last && Math.abs(last.amount - c.amount) / c.amount > 0.02
       ? `<span class="badge warn">${last.amount > c.amount ? '▲' : '▼'} последно ${fmtEur2(last.amount)}</span>` : '';
+    const stt = contractStatus(s, c);
     return `<div class="ct-row" onclick="openContractModal('${c.id}')">
       <span class="st-ico" style="background:${info.color}">${info.icon}</span>
-      <span class="n"><b>${esc(c.name)}${c.recurringId ? '<span class="badge auto">🔁 авто</span>' : ''}${change}</b>
-        <small>${esc(info.label)} · ${periodText(c)}, на ${c.day}-о${w ? ' · ' + esc(w.name) : ''}</small>${contractShareLine(s, c, last)}${cancelLine(c)}</span>
-      <span class="r"><b>${fmtEur2(c.amount)}</b><small>${dueText(due)}</small></span></div>`;
+      <span class="n"><b>${esc(c.name)}${c.recurringId ? '<span class="badge auto">🔁 авто</span>' : ''}${change}${stt ? statusBadge(stt) : ''}</b>
+        <small>${esc(info.label)}${c.sub ? ' › ' + esc(c.sub) : ''} · ${periodText(c)}, на ${c.day}-о${w ? ' · ' + esc(w.name) : ''}</small>${contractShareLine(s, c, last)}${cancelLine(c)}</span>
+      <span class="r"><b>${fmtEur2(stt?.tx ? stt.tx.amount : c.amount)}</b><small>${stt?.st === 'paid' ? esc(stt.tx.date) : dueText(due)}</small>
+        ${stt && stt.st !== 'paid' ? `<button class="btn-sm" style="margin-top:4px" onclick="event.stopPropagation();openPaidModal('${c.id}')">✓ ${C3('Платено', 'Bezahlt', 'Paid')}</button>` : ''}</span></div>`;
   };
   el.innerHTML = `
     ${list.length ? `<div class="ct-total"><div><div style="font-size:12px;color:var(--muted)">Фиксирани разходи</div><b>${fmtEur2(monthly)} <span style="font-size:14px;color:var(--muted);font-weight:600">/мес</span></b></div>
@@ -4945,6 +5026,7 @@ window.openContractModal = (id = null) => {
       <div class="field"><label>Следващо / последно плащане</label><input type="date" id="ctStart" value="${esc(c?.start || todayStr())}"></div>
     </div>
     <div class="field"><label>Категория</label><select id="ctCat">${cats}</select></div>
+    <div class="field"><label>${C3('Подкатегория', 'Unterkategorie', 'Subcategory')}</label><select id="ctSub"></select></div>
     <div class="field-row">
       <div class="field"><label>Договорът е до (по желание)</label><input type="date" id="ctEnd" value="${esc(c?.endDate || '')}"></div>
       <div class="field"><label>Предизвестие</label><select id="ctNotice">${[[1, '1 месец'], [2, '2 месеца'], [3, '3 месеца'], [6, '6 месеца'], [0, 'без']].map(([v, l]) => `<option value="${v}" ${(c?.noticeMonths ?? 1) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
@@ -4959,10 +5041,12 @@ window.openContractModal = (id = null) => {
       <div class="history-list">${history.map(t => `<div class="history-row" style="cursor:pointer" onclick="openTxModal('${t.id}')"><span>${esc(t.date)} · ${esc(txTitle(t))}</span><b>${fmtEur2(t.amount)}</b></div>`).join('')}</div>` : ''}
     <div class="modal-actions">
       <button class="btn-primary" onclick="saveContract('${c?.id || ''}')">Запази</button>
+      ${c ? `<button class="btn-sm" onclick="closeModal();openPaidModal('${c.id}')">✓ ${C3('Платено', 'Bezahlt', 'Paid')}</button>` : ''}
       ${c ? `<button class="btn-danger" onclick="stopContract('${c.id}')">Спри</button>` : ''}
     </div>`);
   if (c) document.getElementById('ctCat').value = c.category;
   watchNewCat(document.getElementById('ctCat'), 'expense');
+  wireSub(document.getElementById('ctCat'), document.getElementById('ctSub'), () => 'expense', c?.sub);
 };
 window.saveContract = id => {
   const s = loadState();
@@ -4974,6 +5058,7 @@ window.saveContract = id => {
   if (v('ctCat') === '__new') return toast('Избери категория', 'error');
   const endDate = v('ctEnd');
   Object.assign(c, { name: v('ctName').trim(), amount, day, period: v('ctPeriod'), category: v('ctCat'), walletId: v('ctWallet'), start: v('ctStart') || todayStr() });
+  { const sb = v('ctSub'); if (sb && sb !== '__new') c.sub = sb; else delete c.sub; }
   if (document.querySelector('[data-ct-split]')) { const sp = readContractSplit(); if (sp && Object.values(sp).reduce((a, p) => a + p, 0) > 100) return toast('Деловете са над 100%', 'error'); if (sp) c.split = sp; else delete c.split; }
   c.key = contractKey(c.category, c.amount);
   contractAreaRead(c);
@@ -4983,7 +5068,7 @@ window.saveContract = id => {
   let r = c.recurringId && s.recurring.find(x => x.id === c.recurringId);
   if (auto) {
     if (!r) { r = { id: uid(), contractId: c.id }; s.recurring.push(r); c.recurringId = r.id; }
-    Object.assign(r, { type: 'expense', walletId: c.walletId, pocketId: null, category: c.category, name: c.name, tags: [], amount: c.amount,
+    Object.assign(r, { type: 'expense', walletId: c.walletId, pocketId: null, category: c.category, sub: c.sub, name: c.name, tags: [], amount: c.amount,
       day: c.day, period: c.period, next: localDate(nextDue(c, new Date(Date.now() + 864e5))) });
   } else if (r) {
     s.recurring = s.recurring.filter(x => x.id !== r.id); delete c.recurringId;
@@ -5060,9 +5145,11 @@ function renderSummary(s) {
       cards.push(['money', 'sec-pockets', '💼 Джобове', fmtEur(bal), tg ? `${Math.round(bal / tg * 100)}% от целите · ${P.length} джоба` : `${P.length} джоба`]); } }
   // 📆 Договори този месец (2.35)
   if (list.length) {
-    const [cf, ct] = stRange({ period: 'month', anchor: new Date() }).map(localDate);
-    const due = list.filter(c => { const d = nextDue(c); const ds = d ? localDate(new Date(d)) : ''; return ds >= cf && ds <= ct; });
-    cards.push(['money', 'sec-contracts', '📆 Договори този месец', fmtEur(due.reduce((t, c) => t + Number(c.amount || 0) * myPctOf(c), 0)), `${due.length} плащания`]);
+    const ym = thisYm(), due = list.map(c => ({ c, st: contractStatus(s, c, ym) })).filter(x => x.st);
+    const open = due.filter(x => x.st.st !== 'paid'), paid = due.filter(x => x.st.st === 'paid');
+    const late = open.filter(x => x.st.st === 'late').length;
+    cards.push(['money', 'sec-contracts', '📆 Договори този месец', fmtEur(open.reduce((a, x) => a + Number(x.c.amount || 0) * myPctOf(x.c), 0)),
+      `${C3('остава да платиш', 'noch zu zahlen', 'left to pay')} · ${C3('платено вече', 'schon bezahlt', 'already paid')}: ${fmtEur(paid.reduce((a, x) => a + Number(x.st.tx.amount || 0) * myPctOf(x.c), 0))} (${paid.length}/${due.length})${late ? ` · ⚠️ ${late}` : ''}`]);
   }
   // 🤝 Дългове: винаги избираема (2.35)
   if (!debts.length) cards.push(['__debts', '', '🤝 Дългове', fmtEur(0), 'няма дългове']);
@@ -5364,6 +5451,7 @@ window.openCatManager = (tab = CM) => {
       <span class="n"><b>${esc(r.info.label)}${catOwner(s, tab, r.k) === me() && AUTH ? ' <span class="badge auto">👤 лична</span>' : ''}</b><small>${r.n ? `${r.n} записа · ${fmtEur(r.sum)}` : 'неизползвана'}</small></span>
       <button class="btn-sm" onclick="toggleCatHidden('${tab}', decodeURIComponent('${encodeURIComponent(r.k)}'))" aria-label="Скрий">${hid.has(`${tab}:${r.k}`) ? '🙈' : '👁'}</button>
       ${inFamily() ? `<button class="btn-sm" onclick="toggleCatPersonal('${tab}', decodeURIComponent('${encodeURIComponent(r.k)}'))" aria-label="Лична или обща">${catOwner(s, tab, r.k) ? '👤' : '🏠'}</button>` : ''}
+      <button class="btn-sm" onclick="openSubManager('${tab}', decodeURIComponent('${encodeURIComponent(r.k)}'))" aria-label="${C3('Подкатегории', 'Unterkategorien', 'Subcategories')}">🗂${subsOf(s, tab, r.k).length || ''}</button>
       <button class="btn-sm" onclick="renameCat('${tab}', decodeURIComponent('${encodeURIComponent(r.k)}'))">✎</button>
       ${r.n ? `<button class="btn-sm" onclick="mergeModal('${tab}', decodeURIComponent('${encodeURIComponent(r.k)}'))">⇢</button>` : ''}</div>`).join('');
   }
@@ -5390,6 +5478,7 @@ function moveCategory(s, type, from, to) {
   if (!s.catMeta[mk(to)] && !(s.transactions.some(t => t.type === type && t.category === to && t !== undefined) && hasOwnLook(s, type, to)))
     s.catMeta[mk(to)] = { icon: look.icon, color: look.color };
   delete s.catMeta[mk(from)];
+  if (s.subcats?.[mk(from)]) { s.subcats[mk(to)] = [...new Set([...(s.subcats[mk(to)] || []), ...s.subcats[mk(from)]])]; delete s.subcats[mk(from)]; }
 }
 window.renameCat = (type, key) => {
   const s = loadState(), cur = catInfo(s, type, key).label;
@@ -6091,6 +6180,78 @@ function watchNewCat(sel, typeArg) {
     sel.dispatchEvent(new Event('change'));
   });
 }
+// ===== 2.38: подкатегории =====
+const subsOf = (s, type, key) => (s.subcats?.[`${type}:${key}`] || []);
+function subOptions(s, type, key, cur) {
+  const l = subsOf(s, type, key);
+  return `<option value="">${C3('— без подкатегория —', '— ohne Unterkategorie —', '— no subcategory —')}</option>`
+    + l.map(n => `<option value="${esc(n)}" ${n === cur ? 'selected' : ''}>${esc(n)}</option>`).join('')
+    + (cur && !l.includes(cur) ? `<option value="${esc(cur)}" selected>${esc(cur)}</option>` : '')
+    + `<option value="__new">${C3('＋ Нова подкатегория…', '＋ Neue Unterkategorie…', '＋ New subcategory…')}</option>`;
+}
+// Свързва падащото „категория“ с падащото „подкатегория“
+function wireSub(catSel, subSel, typeFn, cur) {
+  let prev = cur || '';
+  const fill = v => { subSel.innerHTML = subOptions(loadState(), typeFn(), catSel.value === '__new' ? '' : catSel.value, v); subSel.value = v || ''; prev = subSel.value; };
+  fill(cur);
+  catSel.addEventListener('change', () => fill(''));
+  subSel.addEventListener('change', () => {
+    if (subSel.value !== '__new') { prev = subSel.value; return; }
+    const name = (prompt(C3('Име на подкатегорията:', 'Name der Unterkategorie:', 'Subcategory name:')) || '').trim();
+    const cat = catSel.value;
+    if (!name || cat === '__new') { subSel.value = prev; return; }
+    const s = loadState(), k = `${typeFn()}:${cat}`;
+    s.subcats = { ...(s.subcats || {}) };
+    if (!(s.subcats[k] || []).includes(name)) s.subcats[k] = [...(s.subcats[k] || []), name];
+    saveState(s); fill(name);
+  });
+}
+window.openSubManager = (type, key) => {
+  const s = loadState(), info = catInfo(s, type, key), l = subsOf(s, type, key);
+  const q = encodeURIComponent(key);
+  const use = n => s.transactions.filter(t => t.type === type && t.category === key && t.sub === n).length;
+  openModal(`${info.icon} ${esc(info.label)} · ${C3('подкатегории', 'Unterkategorien', 'subcategories')}`, `
+    <div style="font-size:12px;color:var(--muted);margin-bottom:8px;line-height:1.5">${C3('▲▼ подреждаш · ✎ преименуваш · 🗑 махаш (записите остават в категорията).', '▲▼ sortieren · ✎ umbenennen · 🗑 entfernen (Buchungen bleiben in der Kategorie).', '▲▼ reorder · ✎ rename · 🗑 remove (entries stay in the category).')}</div>
+    ${l.length ? l.map((n, i) => `<div class="cm-row"><span class="n"><b>${esc(n)}</b><small>${use(n)} ${C3('записа', 'Buchungen', 'entries')}</small></span>
+      <button class="btn-sm" ${i ? '' : 'disabled'} onclick="subMove('${type}', decodeURIComponent('${q}'), ${i}, -1)" aria-label="▲">▲</button>
+      <button class="btn-sm" ${i < l.length - 1 ? '' : 'disabled'} onclick="subMove('${type}', decodeURIComponent('${q}'), ${i}, 1)" aria-label="▼">▼</button>
+      <button class="btn-sm" onclick="subRename('${type}', decodeURIComponent('${q}'), ${i})">✎</button>
+      <button class="btn-sm" style="color:var(--red)" onclick="subDelete('${type}', decodeURIComponent('${q}'), ${i})">🗑</button></div>`).join('')
+      : `<div class="st-empty">${C3('Още няма подкатегории.', 'Noch keine Unterkategorien.', 'No subcategories yet.')}</div>`}
+    <div class="field" style="margin-top:12px"><label>${C3('Нова подкатегория', 'Neue Unterkategorie', 'New subcategory')}</label>
+      <input type="text" id="subNew" placeholder="${C3('напр. Наем, Интернет, Ремонти', 'z. B. Miete, Internet, Reparaturen', 'e.g. Rent, Internet, Repairs')}"></div>
+    <div class="modal-actions"><button class="btn-primary" onclick="subAdd('${type}', decodeURIComponent('${q}'))">${C3('Добави', 'Hinzufügen', 'Add')}</button>
+      <button class="btn-sm" onclick="openCatManager('${type}')">← ${C3('Категории', 'Kategorien', 'Categories')}</button></div>`);
+};
+window.subAdd = (type, key) => {
+  const name = document.getElementById('subNew').value.trim(); if (!name) return;
+  const s = loadState(), k = `${type}:${key}`; s.subcats = { ...(s.subcats || {}) };
+  if ((s.subcats[k] || []).includes(name)) return toast(C3('Вече има такава', 'Gibt es schon', 'Already exists'), 'error');
+  s.subcats[k] = [...(s.subcats[k] || []), name]; saveState(s); render(); openSubManager(type, key);
+};
+window.subMove = (type, key, i, d) => {
+  const s = loadState(), k = `${type}:${key}`, l = [...subsOf(s, type, key)], j = i + d; if (j < 0 || j >= l.length) return;
+  [l[i], l[j]] = [l[j], l[i]]; s.subcats[k] = l; saveState(s); openSubManager(type, key);
+};
+window.subRename = (type, key, i) => {
+  const s = loadState(), k = `${type}:${key}`, l = [...subsOf(s, type, key)], old = l[i];
+  const name = (prompt(C3('Ново име:', 'Neuer Name:', 'New name:'), old) || '').trim(); if (!name || name === old) return;
+  if (l.includes(name)) return toast(C3('Вече има такава', 'Gibt es schon', 'Already exists'), 'error');
+  l[i] = name; s.subcats[k] = l;
+  s.transactions.forEach(x => { if (x.type === type && x.category === key && x.sub === old) x.sub = name; });
+  (s.recurring || []).forEach(x => { if (x.type === type && x.category === key && x.sub === old) x.sub = name; });
+  (s.contracts || []).forEach(x => { if (type === 'expense' && x.category === key && x.sub === old) x.sub = name; });
+  saveState(s); render(); openSubManager(type, key);
+};
+window.subDelete = (type, key, i) => {
+  const s = loadState(), k = `${type}:${key}`, l = [...subsOf(s, type, key)], old = l[i];
+  if (!confirm(C3(`Махам „${old}“? Записите остават в категорията.`, `„${old}“ entfernen? Buchungen bleiben in der Kategorie.`, `Remove “${old}”? Entries stay in the category.`))) return;
+  l.splice(i, 1); s.subcats[k] = l;
+  s.transactions.forEach(x => { if (x.type === type && x.category === key && x.sub === old) delete x.sub; });
+  (s.recurring || []).forEach(x => { if (x.type === type && x.category === key && x.sub === old) delete x.sub; });
+  (s.contracts || []).forEach(x => { if (type === 'expense' && x.category === key && x.sub === old) delete x.sub; });
+  saveState(s); render(); openSubManager(type, key);
+};
 window.toggleCatHidden = (type, key) => {
   const s = loadState(), k = `${type}:${key}`;
   const h = new Set(s.hiddenCats || []);
@@ -8651,7 +8812,8 @@ const QA_GROUPS = [
   ['Търсене, икони, долна лента (2.34)', ['🔍 Търси горе: магазин, таг, коментар или сума показва записите', '🔍 Търси: раздел или настройка (напр. „бюджет“) води право там', '🧪 Търсене в теста: „дневник“ оставя само точките за Дневника', '✨ Настройки → Икони и търсене: стъкло / цветна сянка / само знак', '✨ Търсенето: хапче „Търси“ или само лупа', '⚙️ Зъбното колело и окото горе изглеждат добре', 'Долна лента: по-ниска, Начало голямо и кръгло, нищо не е закрито', 'Дневник с филтър 🚗: редовете са подредени (име, сума, ✎ ×)', 'Заглавието горе е „Финанси“']],
   ['Накратко, Месеци живот, Бюджети (2.35)', ['💼 Джобове: малка карта в Накратко с общата сума', '⏳ Месеци живот: една карта с „Общо“ и „Само с кеш“', '⚙️ Накратко: скриване и връщане на карта', '⚙️ Накратко: подредба ▲▼ и „Както беше“', '📆 Договори този месец, 🤝 Дългове, 🪙 Биткойн Стандарт като карти', '🎯 Бюджети: ⚙️, свиване с „Детайли“ и ↕️ Подредба', '🎯 „+ Бюджет“ се крие, когато картата е свита', '💼 Джобове: при „Отиди“ ⚙️ се вижда (не е под горната лента)']],
   ['Поправки 2.36', ['🧪 Търсенето, сумата и филтрите горе в теста остават закачени при скрол', '🧪 „Защита 2.32“ има бутон „Отиди“', '🔀 Трансфер от сметка на минус: пита „Продължаваш ли?“ и го позволява', '🚗 Нов разход с категория Автомобил: пита „Коя кола?“, когато имаш повече от една', '🤝 Дългове: „За какво (подробно)“ е отворено, а съобщението до длъжника е подредено по редове']],
-  ['Карти „Накратко“: размер и влачене (2.37)', ['Дълго натискане на карта в Накратко влиза в режим „подреждане“ (картите леко треперят)', 'Влачене на карта на ново място — другите се разместват, редът се пази след затваряне', '⤢ на картата сменя размера: Голяма → Икона → Икона с име → Средна', 'Малките икони показват само знак; докосване (извън режима) отваря раздела', '„✓ Готово“ и докосване извън картите излизат от режима; докато си в режима, картите не отварят раздели', '⚙️ → „Размер и подредба с влачене“ влиза в режима; „Както беше“ връща размерите']]
+  ['Карти „Накратко“: размер и влачене (2.37)', ['Дълго натискане на карта в Накратко влиза в режим „подреждане“ (картите леко треперят)', 'Влачене на карта на ново място — другите се разместват, редът се пази след затваряне', '⤢ на картата сменя размера: Голяма → Икона → Икона с име → Средна', 'Малките икони показват само знак; докосване (извън режима) отваря раздела', '„✓ Готово“ и докосване извън картите излизат от режима; докато си в режима, картите не отварят раздели', '⚙️ → „Размер и подредба с влачене“ влиза в режима; „Както беше“ връща размерите']],
+  ['Подкатегории и платени договори (2.38)', ['🏷️ → Категории → 🗂 до категория: добави подкатегории (напр. Къща → Наем, Интернет), подреди ▲▼, преименувай ✎, махни 🗑', '„Нов разход“ има поле „Подкатегория“ под категорията; „＋ Нова подкатегория…“ я създава на място', 'В дневника записът показва 🗂 подкатегорията; при сливане на категории подкатегориите я следват', 'Договор: поле „Подкатегория“ и бутон „✓ Платено“ (дата, реална сума, сметка; категорията е задължителна, подкатегорията — ако има такива)', 'В списъка с договори има значка ⏳ Предстои / ✓ Платено / ⚠️ Закъсняло; „✓ Платено“ записва разход и сменя значката', 'Накратко → „Договори този месец“ показва колко остава да платиш и „платено вече“; след „✓ Платено“ сумата намалява', 'Договор с 🔁 авто, платен на ръка този месец, не се записва втори път']]
 ];
 const QA_KEY = 'finance_qa';
 const qaLoad = () => { try { return JSON.parse(localStorage.getItem(QA_KEY) || '{}') || {}; } catch { return {}; } };
@@ -8675,6 +8837,7 @@ const QA_GO = (() => {
     q15_0: () => openSearch(), q15_1: () => openSearch(), q15_2: () => openQA(), q15_3: () => openSettings(), q15_4: () => openSettings(), q15_5: top, q15_6: H, q15_7: J, q15_8: top,
     q16_0: SM, q16_1: SM, q16_2: () => openSummaryCfg(), q16_3: () => openSummaryCfg(), q16_4: SM, q16_5: BG, q16_6: BG, q16_7: PK,
     q18_0: SM, q18_1: SM, q18_2: SM, q18_3: SM, q18_4: SM, q18_5: () => openSummaryCfg(),
+    q19_0: () => openCatManager('expense'), q19_1: () => openTxModal(), q19_2: J, q19_3: CT, q19_4: CT, q19_5: SM, q19_6: CT,
     q17_0: () => openQA(), q17_1: H, q17_2: () => openTransferModal(), q17_3: () => openTxModal(), q17_4: () => openDebts(),
     q0_0: H, q0_1: H, q0_2: SM, q0_3: SM, q0_4: H, q0_5: H,
     q1_0: top, q1_1: top, q1_2: top, q1_3: H, q1_4: () => openSettings(), q1_5: () => openDrawer(), q1_6: () => openDrawer(),
