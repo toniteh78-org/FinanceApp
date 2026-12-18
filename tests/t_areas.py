@@ -35,7 +35,7 @@ with sync_playwright() as pw:
     p.fill('#txAmount','89'); p.select_option('#txCategory','car'); p.evaluate("areaToggle()")
     p.select_option('#arKind','repair'); p.fill('#txName','Ölwechsel ATU'); p.dispatch_event('#txName','input'); p.wait_for_timeout(100)
     print('rem box on:', p.evaluate("document.getElementById('arRemOn')?.checked"), p.evaluate("document.getElementById('arRemKind').value"), p.evaluate("document.getElementById('arRemKm').value"))
-    p.fill('#arRemKm','20000'); p.fill('#carKm','52000')
+    p.select_option('#arRemKm','20000'); p.fill('#carKm','52000')
     p.evaluate("saveTx()"); p.wait_for_timeout(300)
     r=[x for x in S()['reminders'] if x['kind']=='oil'][0]; print('oil rem:', r['last'], r['lastKm'], r['km'])
     # TÜV new reminder via expense

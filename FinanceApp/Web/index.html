@@ -195,8 +195,6 @@ input[type="month"].filter-btn.active::-webkit-calendar-picker-indicator {
 .modal-header h3{font-size:16px;font-weight:700}
 .modal-close{background:none;border:none;color:var(--muted);font-size:26px;cursor:pointer}
 .modal-body{padding:22px}
-.qa-bar{position:sticky;z-index:9;background:var(--surface);margin:0 -22px 10px;padding:8px 22px 6px;border-bottom:1px solid var(--border)}
-.qa-bar #qaQ{margin-bottom:8px!important}
 .field{margin-bottom:16px}
 .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:500}
 .field input,.field select{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:11px 14px;border-radius:10px;font-size:14px;font-family:inherit;outline:none}
@@ -339,6 +337,18 @@ body.edit-layout header .actions > #layoutBtn{display:flex!important}
 @keyframes sumWiggle{from{transform:rotate(-.9deg)}to{transform:rotate(.9deg)}}
 @media (prefers-reduced-motion:reduce){.sum-grid.editing .sum-card{animation:none;outline:2px dashed var(--border)}}
 /* 2.39: подреждане на цял екран с размазан фон */
+/* 2.40 П23/П24 */
+.cd-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);margin-bottom:6px}
+.cd-ic{flex:none;width:26px;text-align:center;font-size:18px}
+.cd-n{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.cd-n b{font-size:14px;font-weight:600}
+.cd-n .cd-to{margin:0;padding:1px 8px;font-size:11px;white-space:nowrap}
+.cd-b{flex:none;display:flex;gap:4px}
+.cd-b .btn-sm{padding:4px 0;width:32px;min-height:0;font-size:13px;line-height:1.2}
+.cd-row .sw{flex:none}
+.ct-row .n{flex:1 1 0;min-width:0}
+.ct-row .r{flex:none;max-width:44%;display:flex;flex-direction:column;align-items:flex-end}
+.ct-row .pay-btn{margin-top:4px;padding:3px 10px;min-height:0;font-size:12px;line-height:1.3;border-radius:999px}
 #ovEdit{display:none;position:fixed;inset:0;z-index:990;flex-direction:column;background:color-mix(in srgb,var(--surface) 62%,transparent);-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3)}
 #ovEdit.on{display:flex}
 .ov-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 6px;flex:none}
@@ -454,27 +464,6 @@ html.a11y-hc[data-mode="light"]{--muted:#334155;--muted2:#3f4c5f;--border:#8593a
 html.a11y-hc *{text-shadow:none!important}
 html.a11y-tap button,html.a11y-tap .chip,html.a11y-tap .btn-sm,html.a11y-tap .set-item,html.a11y-tap .dr-item,html.a11y-tap select,html.a11y-tap input:not([type=checkbox]):not([type=radio]):not([type=range]){min-height:48px}
 html.a11y-tap .icon-btn,html.a11y-tap .drawer-btn,html.a11y-tap .modal-close,html.a11y-tap #eyeBtn,html.a11y-tap #settingsBtn{min-width:48px;min-height:48px}
-.qa-sum{font-size:14px;margin:0 0 10px;display:flex;gap:10px;flex-wrap:wrap}
-.qa-row{padding:10px 0;border-bottom:1px solid var(--border)}
-.qa-row.qa-hide{display:none!important}
-.qa-t{font-size:14px;line-height:1.4}
-.qa-b{display:flex;gap:6px;margin-top:8px}
-.qa-b button{flex:1;padding:8px 0;border-radius:10px;border:1px solid var(--border);background:var(--surface2);font-size:17px;cursor:pointer;color:var(--text);opacity:.55}
-.qa-row[data-s="g"] .qa.g{opacity:1;background:color-mix(in srgb,var(--green) 30%,transparent);border-color:var(--green)}
-.qa-row[data-s="r"] .qa.r{opacity:1;background:color-mix(in srgb,var(--red) 30%,transparent);border-color:var(--red)}
-.qa-row[data-s="y"] .qa.y{opacity:1;background:color-mix(in srgb,var(--yellow) 34%,transparent);border-color:var(--yellow)}
-.qa-n{display:none;width:100%;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit;font-size:14px}
-.qa-row[data-s="r"] .qa-n,.qa-row[data-s="y"] .qa-n{display:block}
-.qa-list[data-f="0"] .qa-row:not([data-s=""]),.qa-list[data-f="g"] .qa-row:not([data-s="g"]),.qa-list[data-f="r"] .qa-row:not([data-s="r"]),.qa-list[data-f="y"] .qa-row:not([data-s="y"]){display:none}
-#qaBack{position:fixed;right:14px;bottom:20px;z-index:1000;display:flex;align-items:center;border-radius:999px;background:var(--accent-btn,var(--accent));color:var(--on-accent,#fff);box-shadow:0 6px 18px rgba(0,0,0,.32);border:0.5px solid rgba(255,255,255,.3);overflow:hidden}
-body.in-app #qaBack{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
-#qaBack button{background:none;border:0;color:inherit;font:inherit;font-size:13px;font-weight:700;padding:10px 13px;cursor:pointer}
-#qaBack .x{padding:10px 12px 10px 4px;opacity:.85}
-.qa-top{display:flex;gap:10px;align-items:flex-start}
-.qa-top .qa-t{flex:1}
-.qa-go{flex:none;white-space:nowrap}
-.qa-row.flash{animation:qaflash 1.6s ease-out}
-@keyframes qaflash{0%,60%{background:color-mix(in srgb,var(--accent) 22%,transparent)}100%{background:none}}
 .cd-to{display:inline-flex;align-items:center;gap:4px;margin-top:3px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
 
 .section-head .mini-gear{margin-left:auto;flex:none}
@@ -4984,7 +4973,7 @@ function renderContracts(s) {
       <span class="n"><b>${esc(c.name)}${c.recurringId ? '<span class="badge auto">🔁 авто</span>' : ''}${change}${stt ? statusBadge(stt) : ''}</b>
         <small>${esc(info.label)}${c.sub ? ' › ' + esc(c.sub) : ''} · ${periodText(c)}, на ${c.day}-о${w ? ' · ' + esc(w.name) : ''}</small>${contractShareLine(s, c, last)}${cancelLine(c)}</span>
       <span class="r"><b>${fmtEur2(stt?.tx ? stt.tx.amount : c.amount)}</b><small>${stt?.st === 'paid' ? esc(stt.tx.date) : dueText(due)}</small>
-        ${stt && stt.st !== 'paid' ? `<button class="btn-sm" style="margin-top:4px" onclick="event.stopPropagation();openPaidModal('${c.id}')">✓ ${C3('Платено', 'Bezahlt', 'Paid')}</button>` : ''}</span></div>`;
+        ${stt && stt.st !== 'paid' ? `<button class="btn-sm pay-btn" onclick="event.stopPropagation();openPaidModal('${c.id}')">✓ ${C3('Платено', 'Bezahlt', 'Paid')}</button>` : ''}</span></div>`;
   };
   el.innerHTML = `
     ${list.length ? `<div class="ct-total"><div><div style="font-size:12px;color:var(--muted)">Фиксирани разходи</div><b>${fmtEur2(monthly)} <span style="font-size:14px;color:var(--muted);font-weight:600">/мес</span></b></div>
@@ -5510,7 +5499,6 @@ window.openSettings = async () => {
     ${item('♿', C3('Достъпност', 'Barrierefreiheit', 'Accessibility'), C3('размер на текста, контраст, големи бутони', 'Textgröße, Kontrast, große Schaltflächen', 'text size, contrast, large buttons'), 'openA11y()')}
     <label class="set-item sw-item"><span class="ic">🙈</span><span>Скривай сумите при отваряне<small>задръж пръст, за да ги видиш</small></span><input type="checkbox" class="sw" ${privEnabled() ? 'checked' : ''} onchange="togglePrivacy(true)"></label>
     ${IN_APP ? item('📱', 'Долна лента', 'какво да стои на 4-те места', 'openTabBar()') : ''}
-    ${item('🧪', C3('Тест на приложението', 'App-Test', 'App test'), C3('оцени всичко: 🟢 🔴 🟡', 'alles bewerten: 🟢 🔴 🟡', 'rate everything: 🟢 🔴 🟡'), 'openQA()')}
     ${item('❓', 'Помощ', 'обяснения, често питани, обиколка', 'openHelp()')}
     ${item('📜', 'Условия и данни', 'какво си приел, къде са данните', 'showConsent(true)')}
     ${item('🏷️', 'Категории и тагове', 'преименуване, сливане, иконки, цветове', 'openCatManager()')}
@@ -6075,7 +6063,7 @@ window.openDebts = () => {
         ${e.items.length ? `<button class="btn-sm" onclick="openSettle('${m.id}')">🤝 Уреди</button>` : ''}</div>
       ${e.net > 0 || m.ext ? `<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
         ${e.net > 0 && !m.ext && AUTH ? `<button class="btn-sm" onclick="sendNudge('${m.id}')">🔔 Напомни в приложението</button>` : ''}
-        ${e.net > 0 ? `<button class="btn-sm" onclick="shareDebt('${m.id}')">📤 Изпрати съобщение</button>` : ''}
+        ${e.net > 0 ? `<button class="btn-sm" onclick="shareDebt('${m.id}')">🖼️ ${C3('Изпрати картинка', 'Bild senden', 'Send image')}</button> <button class="btn-sm" onclick="shareDebtText('${m.id}')">📝 ${C3('Текст', 'Text', 'Text')}</button>` : ''}
         ${m.ext ? `<button class="btn-sm" onclick="renameContact('${m.id}')" aria-label="Преименувай">✎</button><button class="btn-sm" onclick="removeContact('${m.id}')" aria-label="Махни">🗑</button>` : ''}</div>` : ''}
       ${guesses.map(g => `<div style="font-size:12px;margin-top:8px;padding:8px;border-radius:10px;background:var(--surface)">
         💡 ${g.t.type === 'income' ? 'Приход' : 'Разход'} ${fmtEur2(g.t.amount)} на ${fmtDate(g.t.date)}${g.t.name || g.t.tags?.length ? ` („${esc(txTitle(g.t))}“)` : ''} — ${g.partial ? `част от дълга на ${esc(memberName(m.id, s))}` : g.t.type === 'income' ? `връщане от ${esc(memberName(m.id, s))}` : `плащане към ${esc(memberName(m.id, s))}`} ли е?
@@ -6117,19 +6105,69 @@ window.sendNudge = o => {
     what: [...new Set(e.items.filter(x => x.sign > 0).map(x => txTitle(x.t)))].slice(0, 5) });
   saveState(s); openDebts(); toast(`${memberName(o, s)} ще го види при следващото отваряне`, 'success');
 };
+function debtData(s, o) {
+  const e = ledger(s)[o]; if (!e) return null;
+  const rows = [...e.items].sort((x, y) => x.t.date.localeCompare(y.t.date)).map(x => ({
+    icon: x.t.type === 'transfer' ? '🔁' : catInfo(s, x.t.type, x.t.category).icon, date: fmtDate(x.t.date), title: txTitle(x.t),
+    amt: `${x.sign > 0 ? '' : '−'}${fmtEur2(x.amt)}`, part: x.amt < x.full - 0.004 ? `${C3('от', 'von', 'of')} ${fmtEur2(x.full)}` : '', plus: x.sign > 0 }));
+  return { rows, name: memberName(o, s), total: fmtEur2(Math.abs(e.net)),
+    hi: `${C3('Здрасти', 'Hallo', 'Hi')}, ${memberName(o, s)}! 🙂`,
+    intro: C3('Малко подредено напомняне какво остава между нас:', 'Eine kleine, ordentliche Erinnerung, was noch offen ist:', 'A tidy little reminder of what is still open between us:'),
+    totalLabel: C3('Общо за уреждане', 'Gesamt zu begleichen', 'Total to settle'), thanks: C3('Благодаря! 🙏', 'Danke dir! 🙏', 'Thank you! 🙏'),
+    sig: C3('изпратено от „Финанси“', 'gesendet mit „Meine Finanzen“', 'sent with “My finances”') };
+}
 function debtMessage(s, o) {
-  const e = ledger(s)[o]; if (!e) return '';
-  const rows = [...e.items].sort((x, y) => x.t.date.localeCompare(y.t.date)).map(x => {
-    const d = fmtDate(x.t.date), part = x.amt < x.full - 0.004 ? ` (${C3('от', 'von', 'of')} ${fmtEur2(x.full)})` : '';
-    return `${x.sign > 0 ? '🔸' : '🔹'} ${d} · ${txTitle(x.t)} · ${x.sign > 0 ? '' : '−'}${fmtEur2(x.amt)}${part}`;
+  const d = debtData(s, o); if (!d) return '';
+  return [d.hi, d.intro, '', ...d.rows.map(r => `${r.icon} ${r.date} · ${r.title} · ${r.amt}${r.part ? ` (${r.part})` : ''}`), '━━━━━━━━━━', `💶 ${d.totalLabel}: ${d.total}`, '', d.thanks, `— ${d.sig}`].join('\n');
+}
+// 🖼️ картинка в стила на приложението (canvas, без външни библиотеки)
+function debtCardPng(s, o) {
+  const d = debtData(s, o); if (!d) return null;
+  const T = x => withRaw(() => tr.msg(x));
+  const cs = getComputedStyle(document.documentElement), col = (n, f) => (cs.getPropertyValue(n).trim() || f);
+  const bg = col('--surface', '#11161f'), bg2 = col('--surface2', '#161d29'), line = col('--border', '#212a38'), txt = col('--text', '#e8edf5'), mut = col('--muted', '#8b97a8'), acc = col('--accent', '#8b5cf6');
+  const W = 900, pad = 56, rowH = 96, head = 250, foot = 330, H = head + d.rows.length * rowH + foot, k = 2;
+  const c = document.createElement('canvas'); c.width = W * k; c.height = H * k;
+  const g = c.getContext('2d'); g.scale(k, k);
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  const F = '-apple-system, "SF Pro Text", "Segoe UI", Roboto, sans-serif';
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.fillStyle = bg2; rr(24, 24, W - 48, H - 48, 36); g.fill(); g.strokeStyle = line; g.lineWidth = 2; g.stroke();
+  const fit = (str, max) => { let x = str; while (x.length > 1 && g.measureText(x).width > max) x = x.slice(0, -1); return x === str ? x : x.trimEnd() + '…'; };
+  g.textBaseline = 'alphabetic'; g.fillStyle = txt; g.font = `700 44px ${F}`; g.fillText(fit(T(d.hi), W - 2 * pad), pad, 112);
+  g.fillStyle = mut; g.font = `400 28px ${F}`;
+  const words = T(d.intro).split(' '); let ln = '', y = 164;
+  words.forEach(w => { const tst = ln ? ln + ' ' + w : w; if (g.measureText(tst).width > W - 2 * pad && ln) { g.fillText(ln, pad, y); y += 38; ln = w; } else ln = tst; });
+  g.fillText(ln, pad, y);
+  let top = head;
+  d.rows.forEach(r => {
+    g.strokeStyle = line; g.lineWidth = 1.5; g.beginPath(); g.moveTo(pad, top); g.lineTo(W - pad, top); g.stroke();
+    g.font = `400 44px ${F}`; g.fillStyle = txt; g.fillText(r.icon, pad, top + 62);
+    g.font = `700 30px ${F}`; const aw = g.measureText(r.amt).width;
+    g.fillStyle = r.plus ? txt : '#2fbf71'; g.textAlign = 'right'; g.fillText(r.amt, W - pad, top + 46); g.textAlign = 'left';
+    g.fillStyle = txt; g.font = `600 29px ${F}`; g.fillText(fit(T(r.title), W - 2 * pad - 80 - aw - 20), pad + 80, top + 46);
+    g.fillStyle = mut; g.font = `400 23px ${F}`; g.fillText(r.date + (r.part ? ' · ' + r.part : ''), pad + 80, top + 80);
+    top += rowH;
   });
-  const total = C3('Общо за уреждане', 'Gesamt zu begleichen', 'Total to settle');
-  return [`${C3('Здрасти', 'Hallo', 'Hi')}, ${memberName(o, s)}! 🙂`,
-    C3('Малко подредено напомняне какво остава между нас:', 'Eine kleine, ordentliche Erinnerung, was noch offen ist:', 'A tidy little reminder of what is still open between us:'), '',
-    ...rows, '━━━━━━━━━━', `💶 ${total}: ${fmtEur2(Math.abs(e.net))}`, '',
-    C3('Благодаря! 🙏', 'Danke dir! 🙏', 'Thank you! 🙏'), `— ${C3('изпратено от „Финанси“', 'gesendet mit „Meine Finanzen“', 'sent with “My finances”')}`].join('\n');
+  g.strokeStyle = line; g.beginPath(); g.moveTo(pad, top); g.lineTo(W - pad, top); g.stroke();
+  g.fillStyle = acc; rr(pad, top + 28, W - 2 * pad, 120, 26); g.fill();
+  g.fillStyle = '#fff'; g.font = `600 28px ${F}`; g.fillText('💶 ' + T(d.totalLabel), pad + 30, top + 100);
+  g.font = `800 44px ${F}`; g.textAlign = 'right'; g.fillText(d.total, W - pad - 30, top + 102); g.textAlign = 'left';
+  g.fillStyle = txt; g.font = `600 30px ${F}`; g.fillText(T(d.thanks), pad, top + 212);
+  g.fillStyle = mut; g.font = `400 23px ${F}`; g.fillText('— ' + T(d.sig), pad, top + 254);
+  return c.toDataURL('image/png');
 }
 window.shareDebt = o => {
+  const s = loadState(), png = debtCardPng(s, o); if (!png) return;
+  const fin = window.webkit?.messageHandlers?.finance;
+  if (fin) return fin.postMessage({ type: 'shareImage', png: png.split(',')[1], name: 'finansi-dalg.png' });
+  fetch(png).then(r => r.blob()).then(b => {
+    const f = new File([b], 'finansi-dalg.png', { type: 'image/png' });
+    if (navigator.canShare?.({ files: [f] })) navigator.share({ files: [f] }).catch(() => {});
+    else { const a = document.createElement('a'); a.href = png; a.download = 'finansi-dalg.png'; a.click(); }
+  });
+};
+window.shareDebtText = o => {
   const text = withRaw(() => tr.msg(debtMessage(loadState(), o))); if (!text) return;
   if (window.webkit?.messageHandlers?.finance) window.webkit.messageHandlers.finance.postMessage({ type: 'shareText', text });
   else if (navigator.share) navigator.share({ text }).catch(() => {});
@@ -7013,12 +7051,25 @@ const PET_SPECIES = { dog: ['🐶', 'Куче', 'Hund', 'Dog'], cat: ['🐱', '�
   reptile: ['🦎', 'Влечуго', 'Reptil', 'Reptile'], horse: ['🐴', 'Кон', 'Pferd', 'Horse'], other: ['🐾', 'Друго', 'Anderes', 'Other'] };
 const CAR_FUELS = { e10: 'Super E10', e5: 'Super E5', plus: 'Super Plus', diesel: 'Diesel', lpg: 'LPG', cng: 'CNG', ev: '⚡ kWh' };
 const arAddDays = (d, n) => { const x = new Date(d + 'T12:00'); x.setDate(x.getDate() + n); return localDate(x); };
+// 2.40 П20: колело за км (на iPhone — като таймера): — или 10 000 … 100 000 през 1000
+function kmSelect(id, val) {
+  const v = Number(val) || 0, opts = [''];
+  for (let k = 10000; k <= 100000; k += 1000) opts.push(k);
+  if (v && !opts.includes(v)) { opts.push(v); opts.sort((a, b) => (a === '' ? -1 : b === '' ? 1 : a - b)); }
+  return `<select id="${id}">${opts.map(o => `<option value="${o}" ${o === v || (o === '' && !v) ? 'selected' : ''}>${o === '' ? '—' : Number(o).toLocaleString('de-DE')}</option>`).join('')}</select>`;
+}
+function kmSet(id, val) {
+  const el = document.getElementById(id); if (!el) return;
+  const v = Number(val) || 0;
+  if (v && ![...el.options].some(o => Number(o.value) === v)) { const o = new Option(v.toLocaleString('de-DE'), v); const nx = [...el.options].find(x => x.value && Number(x.value) > v); el.add(o, nx || null); }
+  el.value = v ? String(v) : '';
+}
 const AREA_COLORS = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#64748b', '#ec4899', '#0ea5e9'];
 const CAR_COLORS = AREA_COLORS;
 // Готови напомняния (месеци / км); всяко може да се промени
 const REMIND_PRESETS = {
   car: [
-    { kind: 'oil', title: ['🛢️ Смяна на масло', 'Ölwechsel', 'Oil change'], months: 12, km: 15000, group: 'repair' },
+    { kind: 'oil', title: ['🛢️ Смяна на масло', 'Ölwechsel', 'Oil change'], months: 12, group: 'repair' },
     { kind: 'tuv', title: ['📋 TÜV/HU', 'TÜV/HU', 'TÜV/MOT'], months: 24, group: 'tuv', lead: 30 },
     { kind: 'winter', title: ['❄️ Зимни гуми (O bis O)', 'Winterreifen (O bis O)', 'Winter tyres'], months: 12, month: 10, group: 'tyres', lead: 30 },
     { kind: 'summer', title: ['☀️ Летни гуми', 'Sommerreifen', 'Summer tyres'], months: 12, month: 4, group: 'tyres', lead: 30 },
@@ -7319,7 +7370,7 @@ window.openRemindForm = (type, ent, id) => {
     ${r ? '' : `<div class="chips" style="margin-bottom:10px">${presets.filter(p => !have.has(p.kind)).map(p => `<button type="button" class="chip" onclick="remindPreset('${type}','${p.kind}')">${esc(C3(...p.title))}</button>`).join('')}</div>`}
     <div class="field"><label>${C3('Какво')}</label><input type="text" id="rmTitle" value="${esc(r?.title || '')}" placeholder="${C3('напр. Смяна на масло')}"></div>
     <div class="field-row"><div class="field"><label>${C3('На всеки (месеца)')}</label><input type="number" id="rmMonths" min="0" value="${r?.months ?? 12}"></div>
-      ${A.km ? `<div class="field"><label>${C3('или на всеки (km)')}</label><input type="number" id="rmKm" min="0" step="1000" value="${r?.km ?? ''}" placeholder="15000"></div>` : ''}</div>
+      ${A.km ? `<div class="field"><label>${C3('или на всеки (km)')}</label>${kmSelect('rmKm', r?.km)}</div>` : ''}</div>
     <div class="field-row"><div class="field"><label>${C3('Последно направено')}</label><input type="date" id="rmLast" value="${esc(r?.last || '')}"></div>
       ${A.km ? `<div class="field"><label>${C3('при km')}</label><input type="number" id="rmLastKm" value="${r?.lastKm ?? ''}" placeholder="${carLastKm(s, ent) || ''}"></div>` : ''}</div>
     <div class="field"><label>🔔 ${C3('Напомни ми')}</label><select id="rmLead">${[[30, C3('1 месец преди')], [7, C3('1 седмица преди')], [1, C3('1 ден преди')]].map(([v, l]) => `<option value="${v}" ${(r?.lead || 7) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
@@ -7332,7 +7383,7 @@ window.remindPreset = (type, kind) => {
   const p = REMIND_PRESETS[type].find(x => x.kind === kind); if (!p) return;
   document.getElementById('rmTitle').value = C3(...p.title);
   document.getElementById('rmMonths').value = p.months || '';
-  const km = document.getElementById('rmKm'); if (km) km.value = p.km || '';
+  kmSet('rmKm', p.km);
   document.getElementById('rmKind').value = p.kind; document.getElementById('rmMonth').value = p.month || ''; document.getElementById('rmGroup').value = p.group || 'other';
   document.getElementById('rmLead').value = String(p.lead || 7);
 };
@@ -7406,12 +7457,12 @@ function arRemRender(s, A) {
     <div id="arRemF" style="${on ? '' : 'display:none'}">
       ${kinds.length > 1 ? `<div class="field"><label>${C3('Какво')}</label><select id="arRemKind">${kinds.map(k => `<option value="${k}" ${k === g.kind ? 'selected' : ''}>${esc(C3(...presets.find(p => p.kind === k).title))}</option>`).join('')}</select></div>` : `<input type="hidden" id="arRemKind" value="${kinds[0]}">`}
       <div class="field-row"><div class="field"><label>${C3('Следващото след (месеца)')}</label><input type="number" min="0" id="arRemMonths"></div>
-        ${A.km ? `<div class="field"><label>${C3('или след (km)')}</label><input type="number" min="0" step="1000" id="arRemKm" placeholder="—"></div>` : ''}</div>
+        ${A.km ? `<div class="field"><label>${C3('или след (km)')}</label>${kmSelect('arRemKm', 0)}</div>` : ''}</div>
       <small id="arRemInfo" style="color:var(--muted)"></small></div></div>`;
   const fill = () => {
     const k = document.getElementById('arRemKind').value, r = ex(k), p = presets.find(x => x.kind === k) || {};
     document.getElementById('arRemMonths').value = r?.months ?? p.months ?? '';
-    const km = document.getElementById('arRemKm'); if (km) km.value = (r?.km ?? p.km) || '';
+    kmSet('arRemKm', r?.km ?? p.km);
     document.getElementById('arRemInfo').textContent = r ? C3('Обновява напомнянето с датата и км на този запис.')
       : C3('Създава ново напомняне. Променяш го после в ✎.');
   };
@@ -8870,8 +8921,8 @@ window.openCards = () => {
   const tabName = t => ({ money: '💳 ' + C3('Пари'), stats: '📊 ' + C3('Анализ'), invest: '📈 ' + C3('Портфолио'), bitcoin: '₿ ' + C3('Биткойн'), home: '🏠 ' + C3('Начало') })[t] || t;
   const rows = order.filter(id => CARD_IDS.includes(id)).map(id => {
     const [ic, nm] = CARD_NAMES[id], sib = order.filter(k => TAB_OF[k] === TAB_OF[id]), i = sib.indexOf(id);
-    return `<div class="set-item" style="cursor:default;gap:8px"><span class="ic">${ic}</span><span style="flex:1">${nm}<br><span class="cd-to">${C3('отива в', 'erscheint in', 'shows in')} → ${tabName(TAB_OF[id])}</span></span>
-      <button class="btn-sm" ${i === 0 ? 'disabled' : ''} onclick="moveCard('${id}',-1)" aria-label="⬆️">⬆️</button><button class="btn-sm" ${i === sib.length - 1 ? 'disabled' : ''} onclick="moveCard('${id}',1)" aria-label="⬇️">⬇️</button>
+    return `<div class="cd-row"><span class="cd-ic">${ic}</span><span class="cd-n"><b>${nm}</b><span class="cd-to">→ ${tabName(TAB_OF[id])}</span></span>
+      <span class="cd-b"><button class="btn-sm" ${i === 0 ? 'disabled' : ''} onclick="moveCard('${id}',-1)" aria-label="⬆️">⬆️</button><button class="btn-sm" ${i === sib.length - 1 ? 'disabled' : ''} onclick="moveCard('${id}',1)" aria-label="⬇️">⬇️</button></span>
       <input type="checkbox" class="sw" ${hid.includes(id) ? '' : 'checked'} onchange="toggleCard('${id}',this.checked)" aria-label="${esc(nm)}"></div>`;
   }).join('');
   openModal('🧩 ' + C3('Карти'), `<button type="button" class="btn-sm" style="width:100%;margin-bottom:10px;padding:10px" onclick="closeModal();openArrangeSecs()">↕️ ${C3('Подреди секциите с влачене', 'Bereiche per Ziehen ordnen', 'Arrange sections by dragging')}</button><div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px">${C3('Включи кои карти да се виждат и в какъв ред. Скритите не се губят: отваряш ги от ☰ → Раздели.')}</div><div class="set-list">${rows}</div>`);
@@ -8906,140 +8957,6 @@ window.openA11y = () => {
     <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px">${C3('За четец на екрана включи VoiceOver от Настройки на телефона → Достъпност.', 'Für den Screenreader VoiceOver einschalten: iPhone-Einstellungen → Bedienungshilfen.', 'For a screen reader turn on VoiceOver in the iPhone Settings → Accessibility.')}</div>`);
 };
 a11yApply();
-// ========== 🧪 ТЕСТ НА ПРИЛОЖЕНИЕТО: 🟢 работи · 🔴 не работи · 🟡 не ми харесва ==========
-// Нови редове — само В КРАЯ на групата (редът определя номера, а оценките са по номер)
-const QA_GROUPS = [
-  ['Начало', ['Нетно богатство и двете карти „В сметки“ / „Инвестиции“', 'Месеци живот и „Само с кеш пари“', 'Карти „Накратко“ — натискане води към раздела', 'Картата 🎯 Бюджети води право към бюджетите', 'Банери и напомняния горе (резервно копие, известия)', 'Защита 2.32: таблото се зарежда нормално — няма празен екран, графиките и Excel-износът работят, цените се обновяват']],
-  ['Горна лента и меню ☰', ['Горната лента остава закачена при превъртане и изглежда добре', 'Натискане на заглавието отваря ☰', 'Око 🙈/👁 показва и скрива сумите', 'Задържане с пръст показва сумите', '⚙️ отваря Настройки', '☰ показва всички раздели и инструменти', 'Бутон от долната лента затваря ☰ и води до раздела (и Начало)']],
-  ['Долна лента', ['Пари, Бюджети, Портфолио, Дневник отварят своя раздел', 'Кръглото „Начало“: вид, размер, натискане', 'Лентата е ниска, стъклена и не пречи на съдържанието', '➕ (малък, над лентата): Разход, Приход, Трансфер, В джоб', '☰ → Долна лента: смяна на местата']],
-  ['Пари: сметки', ['Групи Банки / Крипто и брокери / Кеш / Дългове: „Детайли“ и „Скрий“', 'Подредба на реда (име, „Детайли“, сума) при видими суми', 'Нова сметка, редакция, изтриване', 'Наличности (🧾)', 'Трансфер между сметки', 'Подреждане ▲ ▼ на сметки', 'Свиване на „Сметки“ с „Детайли“ и ⚙️ цифри в реда']],
-  ['Пари: джобове', ['Нов джоб с цел и срок', 'Добавяне и изтегляне от джоб', 'Трансфер между джобове', 'Свиване на „Джобове“ с „Детайли“ и ⚙️']],
-  ['Пари: договори и дългове', ['Нов договор, редакция, следващо плащане', 'Предупреждения за договори (промяна на цена, прекратяване)', 'Свиване на „Договори“ с „Детайли“ и ⚙️', 'Дългове и делене (кой на кого дължи)']],
-  ['Бюджети', ['Нов бюджет и лимит', 'Лентата на изразходваното и статусът', 'Известие при превишаване']],
-  ['Дневник и записи', ['Нов разход: сума, категория, таг, сметка, дата', 'Нов приход', 'Редакция и изтриване на запис', 'Търсене и филтри', 'Групи по дни с „Детайли“', 'Повтарящи се плащания', 'Подсказката „🪄 Правило“ в нов запис', 'Скан на касов бон', 'Импорт от CSV']],
-  ['Анализ', ['Статистика: период, стрелки ‹ ›, категории', 'Статистика: ⚙️ размер и цифри, бутон „Готово“ (цвят, място)', 'Инвестиции (карта в Анализ): ⚙️, „Детайли“', 'Коли: добавяне, гориво, разходи, гуми, напомняния', 'Любимци: добавяне, храна, ветеринар, напомняния', 'Размер „Голяма“: ⚙️ и „Детайли“ работят поотделно']],
-  ['Портфолио', ['Нов актив и сделки (купи / продай)', 'Групи Крипто / ETF / Акции: „Детайли“, печалба и загуба', 'Данъчен срок (крипто) вътре в картата', 'Бутон „Цени“ обновява цените', 'Бутон „Към борса“', 'CSV импорт на сделки', 'Диаграмата (поничка) и легендата', 'Брокери — само четене (ако са включени)']],
-  ['Биткойн и данъци', ['Раздел Биткойн (списък с желания)', 'Данъчен отчет: продажби по години', 'CSV за декларацията']],
-  ['Категории и правила', ['Категории и тагове: преименуване, сливане, иконки', 'Правила: ново правило (напр. Lidl → Хранителни)', 'Правило: ръчният избор на категория не се пренаписва', 'Смяна на категория на стар запис пита „Да го правя ли винаги?“', 'Правила: ↺ към стари записи с отметки']],
-  ['Карти 🧩', ['Скриване и връщане на карта (скритите са в ☰ → Раздели)', 'Преместване ⬆️ ⬇️', 'Под всяка карта пише къде отива (→ Пари / Анализ …)']],
-  ['Настройки', ['Тема: режим, цвят, стъкло, иконка', 'Език: смяна, и да няма останал български в Deutsch / English', 'Достъпност: голям текст, висок контраст, големи бутони', 'Скривай сумите при отваряне', 'Известия', 'Експорт (бекъп .json) и импорт', 'Бекъп в iCloud', 'Помощ, често питани, обиколка', 'Условия и данни']],
-  ['Общо', ['Заключване и Face ID при връщане в приложението', 'Скорост: нищо не се влачи и не се забавя', 'Изход и връщане: данните са на място', 'Празен запис: коли, любимци, гуми и напомняния не се чупят', 'Виджет (ако е сложен)', 'Apple Watch (ако е сложен)']],
-  ['Търсене, икони, долна лента (2.34)', ['🔍 Търси горе: магазин, таг, коментар или сума показва записите', '🔍 Търси: раздел или настройка (напр. „бюджет“) води право там', '🧪 Търсене в теста: „дневник“ оставя само точките за Дневника', '✨ Настройки → Икони и търсене: стъкло / цветна сянка / само знак', '✨ Търсенето: хапче „Търси“ или само лупа', '⚙️ Зъбното колело и окото горе изглеждат добре', 'Долна лента: по-ниска, Начало голямо и кръгло, нищо не е закрито', 'Дневник с филтър 🚗: редовете са подредени (име, сума, ✎ ×)', 'Заглавието горе е „Финанси“']],
-  ['Накратко, Месеци живот, Бюджети (2.35)', ['💼 Джобове: малка карта в Накратко с общата сума', '⏳ Месеци живот: една карта с „Общо“ и „Само с кеш“', '⚙️ Накратко: скриване и връщане на карта', '⚙️ Накратко: подредба ▲▼ и „Както беше“', '📆 Договори този месец, 🤝 Дългове, 🪙 Биткойн Стандарт като карти', '🎯 Бюджети: ⚙️, свиване с „Детайли“ и ↕️ Подредба', '🎯 „+ Бюджет“ се крие, когато картата е свита', '💼 Джобове: при „Отиди“ ⚙️ се вижда (не е под горната лента)']],
-  ['Поправки 2.36', ['🧪 Търсенето, сумата и филтрите горе в теста остават закачени при скрол', '🧪 „Защита 2.32“ има бутон „Отиди“', '🔀 Трансфер от сметка на минус: пита „Продължаваш ли?“ и го позволява', '🚗 Нов разход с категория Автомобил: пита „Коя кола?“, когато имаш повече от една', '🤝 Дългове: „За какво (подробно)“ е отворено, а съобщението до длъжника е подредено по редове']],
-  ['Карти „Накратко“: размер и влачене (2.37)', ['Дълго натискане на карта в Накратко влиза в режим „подреждане“ (картите леко треперят)', 'Влачене на карта на ново място — другите се разместват, редът се пази след затваряне', '⤢ на картата сменя размера: Голяма → Икона → Икона с име → Средна', 'Малките икони показват само знак; докосване (извън режима) отваря раздела', '„✓ Готово“ и докосване извън картите излизат от режима; докато си в режима, картите не отварят раздели', '⚙️ → „Размер и подредба с влачене“ влиза в режима; „Както беше“ връща размерите']],
-  ['Подкатегории и платени договори (2.38)', ['🏷️ → Категории → 🗂 до категория: добави подкатегории (напр. Къща → Наем, Интернет), подреди ▲▼, преименувай ✎, махни 🗑', '„Нов разход“ има поле „Подкатегория“ под категорията; „＋ Нова подкатегория…“ я създава на място', 'В дневника записът показва 🗂 подкатегорията; при сливане на категории подкатегориите я следват', 'Договор: поле „Подкатегория“ и бутон „✓ Платено“ (дата, реална сума, сметка; категорията е задължителна, подкатегорията — ако има такива)', 'В списъка с договори има значка ⏳ Предстои / ✓ Платено / ⚠️ Закъсняло; „✓ Платено“ записва разход и сменя значката', 'Накратко → „Договори този месец“ показва колко остава да платиш и „платено вече“; след „✓ Платено“ сумата намалява', 'Договор с 🔁 авто, платен на ръка този месец, не се записва втори път']]
-];
-const QA_KEY = 'finance_qa';
-const qaLoad = () => { try { return JSON.parse(localStorage.getItem(QA_KEY) || '{}') || {}; } catch { return {}; } };
-const qaSave = d => { try { localStorage.setItem(QA_KEY, JSON.stringify(d)); } catch {} };
-const qaId = (gi, i) => 'q' + gi + '_' + i;
-function qaCounts() {
-  const d = qaLoad(), c = { g: 0, r: 0, y: 0, n: 0 }; let total = 0;
-  const per = QA_GROUPS.map(([, items], gi) => { const p = { g: 0, r: 0, y: 0, n: 0 }; items.forEach((_, i) => { const st = (d[qaId(gi, i)] || {}).s; const k = st === 'g' || st === 'r' || st === 'y' ? st : 'n'; p[k]++; c[k]++; total++; }); return p; });
-  return { c, total, per };
-}
-function qaPaint() {
-  const { c, per } = qaCounts();
-  const sum = document.getElementById('qaSum'); if (sum) sum.innerHTML = `<span>🟢 ${c.g}</span><span>🔴 ${c.r}</span><span>🟡 ${c.y}</span><span>⚪ ${c.n}</span>`;
-  per.forEach((p, gi) => { const el = document.getElementById('qaG' + gi); if (el) el.textContent = `🟢${p.g} 🔴${p.r} 🟡${p.y} ⚪${p.n}`; });
-}
-const QA_GO = (() => {
-  const G = (tab, sec) => () => goTo(tab, sec), top = () => window.scrollTo({ top: 0, behavior: 'smooth' });
-  const W = G('money', 'sec-wallets'), PK = G('money', 'sec-pockets'), CT = G('money', 'sec-contracts'), BG = G('money', 'sec-budgets'), J = G('journal', 'sec-transactions'), H = G('home', 'sec-hero'), SM = G('home', 'sec-summary'), AS = G('invest', 'sec-assets');
-  return {
-    q2_3: H, q14_1: H, q14_2: H, q14_4: H, q14_5: H,
-    q15_0: () => openSearch(), q15_1: () => openSearch(), q15_2: () => openQA(), q15_3: () => openSettings(), q15_4: () => openSettings(), q15_5: top, q15_6: H, q15_7: J, q15_8: top,
-    q16_0: SM, q16_1: SM, q16_2: () => openSummaryCfg(), q16_3: () => openSummaryCfg(), q16_4: SM, q16_5: BG, q16_6: BG, q16_7: PK,
-    q18_0: SM, q18_1: SM, q18_2: SM, q18_3: SM, q18_4: SM, q18_5: () => openSummaryCfg(),
-    q19_0: () => openCatManager('expense'), q19_1: () => openTxModal(), q19_2: J, q19_3: CT, q19_4: CT, q19_5: SM, q19_6: CT,
-    q17_0: () => openQA(), q17_1: H, q17_2: () => openTransferModal(), q17_3: () => openTxModal(), q17_4: () => openDebts(),
-    q0_0: H, q0_1: H, q0_2: SM, q0_3: SM, q0_4: H, q0_5: H,
-    q1_0: top, q1_1: top, q1_2: top, q1_3: H, q1_4: () => openSettings(), q1_5: () => openDrawer(), q1_6: () => openDrawer(),
-    q2_0: W, q2_1: H, q2_2: top, q2_4: () => openTabBar(),
-    q3_0: W, q3_1: W, q3_2: () => openWalletModal(), q3_3: () => openBalancesModal(), q3_4: () => openTransferModal(), q3_5: W, q3_6: W,
-    q4_0: () => openPocketModal(), q4_1: PK, q4_2: () => openPocketTransfer(), q4_3: PK,
-    q5_0: CT, q5_1: CT, q5_2: CT, q5_3: () => openDebts(),
-    q6_0: () => openBudgetModal(), q6_1: BG, q6_2: BG,
-    q7_0: () => openTxModal(), q7_1: () => appQuickAdd('income'), q7_2: J, q7_3: J, q7_4: J, q7_5: J, q7_6: () => openTxModal(), q7_7: J, q7_8: J,
-    q8_0: G('stats', 'sec-stats'), q8_1: G('stats', 'sec-stats'), q8_2: G('stats', 'sec-invstats'), q8_3: G('stats', 'sec-cars'), q8_4: G('stats', 'sec-pets'), q8_5: G('stats', 'sec-cars'),
-    q9_0: () => openAssetModal(), q9_1: AS, q9_2: AS, q9_3: AS, q9_4: AS, q9_5: AS, q9_6: AS, q9_7: () => openBrokers(),
-    q10_0: G('bitcoin', 'sec-wishlist'), q10_1: () => openTaxReport(), q10_2: () => openTaxReport(),
-    q11_0: () => openCatManager(), q11_1: () => openCatRules(), q11_2: () => openTxModal(), q11_3: J, q11_4: () => openCatRules(),
-    q12_0: () => openCards(), q12_1: () => openCards(), q12_2: () => openCards(),
-    q13_0: () => openThemeModal(), q13_1: () => openLangModal(), q13_2: () => openA11y(), q13_3: () => openSettings(), q13_4: () => openNotifySettings(), q13_5: () => openSettings(), q13_6: () => openICloud(), q13_7: () => openHelp(), q13_8: () => openSettings(),
-    q14_3: G('stats', 'sec-cars')
-  };
-})();
-let QA_BACK = null;
-function qaBackShow(id) {
-  QA_BACK = id;
-  let b = document.getElementById('qaBack');
-  if (!b) { b = document.createElement('div'); b.id = 'qaBack'; document.body.appendChild(b); }
-  b.innerHTML = `<button type="button" onclick="qaBackGo()">🧪 ${C3('Назад към теста', 'Zurück zum Test', 'Back to the test')}</button><button type="button" class="x" aria-label="${C3('Затвори', 'Schließen', 'Close')}" onclick="qaBackHide()">✕</button>`;
-}
-window.qaBackHide = () => { QA_BACK = null; document.getElementById('qaBack')?.remove(); };
-window.qaBackGo = () => { const id = QA_BACK; closeModal(); try { closeDrawer(); } catch {} openQA(id); };
-window.qaGo = id => {
-  const f = QA_GO[id]; if (!f) return;
-  closeModal(); qaBackShow(id);
-  setTimeout(() => { try { f(); } catch (e) { console.error(e); } }, 80);
-};
-window.qaSet = (id, st) => {
-  const d = qaLoad(), cur = d[id] || {}; cur.s = cur.s === st ? '' : st; d[id] = cur; qaSave(d);
-  const row = document.querySelector(`.qa-row[data-id="${id}"]`); if (row) row.dataset.s = cur.s;
-  qaPaint();
-};
-window.qaNote = (id, v) => { const d = qaLoad(); d[id] = d[id] || {}; d[id].n = v; qaSave(d); };
-window.qaSearch = q => {
-  const n = srchNorm(q).trim();
-  document.querySelectorAll('#qaList details.grp').forEach(g => {
-    const all = !n || srchNorm(g.querySelector('summary')?.textContent).includes(n);
-    let any = false;
-    g.querySelectorAll('.qa-row').forEach(r => { const ok = all || srchNorm(r.querySelector('.qa-t')?.textContent).includes(n); r.classList.toggle('qa-hide', !ok); any = any || ok; });
-    g.hidden = !any;
-    if (n && any) g.open = true;
-  });
-};
-window.qaFilter = f => { const l = document.getElementById('qaList'); if (l) l.dataset.f = f; document.querySelectorAll('.qa-fl').forEach(b => b.classList.toggle('on', b.dataset.f === f)); };
-window.openQA = focusId => {
-  qaBackHide();
-  const d = qaLoad(), fg = focusId ? Number(String(focusId).slice(1).split('_')[0]) : -1;
-  const groups = QA_GROUPS.map(([name, items], gi) => `<details class="grp" ${gi === 0 || gi === fg ? 'open' : ''}><summary><span>${esc(name)}</span><span class="sum" id="qaG${gi}" style="font-size:12px"></span></summary>
-    ${items.map((t, i) => { const id = qaId(gi, i), v = d[id] || {};
-      return `<div class="qa-row" data-id="${id}" data-s="${v.s || ''}"><div class="qa-top"><div class="qa-t">${esc(t)}</div>${QA_GO[id] ? `<button type="button" class="btn-sm qa-go" onclick="qaGo('${id}')">${C3('Отиди', 'Los', 'Go')} ›</button>` : ''}</div>
-        <div class="qa-b"><button type="button" class="qa g" aria-label="работи" onclick="qaSet('${id}','g')">🟢</button><button type="button" class="qa r" aria-label="не работи" onclick="qaSet('${id}','r')">🔴</button><button type="button" class="qa y" aria-label="не ми харесва" onclick="qaSet('${id}','y')">🟡</button></div>
-        <input class="qa-n" type="text" aria-label="какво точно" placeholder="Какво точно?" value="${esc(v.n || '')}" oninput="qaNote('${id}',this.value)"></div>`; }).join('')}</details>`).join('');
-  const fl = (f, l) => `<button type="button" class="chip qa-fl ${f === '' ? 'on' : ''}" data-f="${f}" onclick="qaFilter('${f}')">${l}</button>`;
-  openModal('🧪 ' + C3('Тест на приложението', 'App-Test', 'App test'), `
-    <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px">${C3('🟢 работи · 🔴 не работи (напиши какво точно) · 🟡 не ми харесва (напиши какво). Пази се на телефона.', '🟢 funktioniert · 🔴 funktioniert nicht · 🟡 gefällt mir nicht. Wird auf dem Gerät gespeichert.', '🟢 works · 🔴 does not work · 🟡 do not like it. Saved on this device.')}</div>
-    <div class="qa-bar" id="qaBar"><div class="qa-sum" id="qaSum"></div>
-    <input type="text" inputmode="search" id="qaQ" placeholder="${LX('Търси в теста (напр. Дневник)')}" oninput="qaSearch(this.value)" autocomplete="off" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:16px;outline-color:var(--accent);margin-bottom:10px">
-    <div class="chips" style="margin-bottom:2px">${fl('', 'Всички')}${fl('0', '⚪ Нови')}${fl('r', '🔴')}${fl('y', '🟡')}${fl('g', '🟢')}</div></div>
-    <div class="qa-list" id="qaList" data-f="">${groups}</div>
-    <div class="modal-actions" style="margin-top:12px"><button class="btn-primary" onclick="qaReport()">📋 ${C3('Доклад', 'Bericht', 'Report')}</button>
-      <button class="btn-sm" onclick="qaClear()">${C3('Изчисти', 'Zurücksetzen', 'Clear')}</button></div>`);
-  { const hd = document.querySelector('.modal-header'), bar = document.getElementById('qaBar'); if (hd && bar) bar.style.top = hd.offsetHeight + 'px'; }  // П15: сумата, търсенето и филтрите остават закачени под заглавието
-  qaPaint();
-  if (focusId) setTimeout(() => { const r = document.querySelector(`.qa-row[data-id="${focusId}"]`); if (r) { r.scrollIntoView({ block: 'center' }); r.classList.add('flash'); } }, 120);
-};
-window.qaReportText = () => {
-  const d = qaLoad(), { c } = qaCounts(), v = document.querySelector('meta[name="finance-version"]')?.content || '';
-  const lines = (st, head) => { const out = []; QA_GROUPS.forEach(([name, items], gi) => items.forEach((t, i) => { const x = d[qaId(gi, i)]; if (x && x.s === st) out.push(`• ${name} › ${t}${x.n ? ' — ' + x.n : ''}`); })); return out.length ? [head, ...out, ''] : []; };
-  return [`🧪 Тест · Табло ${v} · ${todayStr()}`, `🟢 ${c.g} · 🔴 ${c.r} · 🟡 ${c.y} · ⚪ ${c.n}`, '', ...lines('r', '🔴 Не работи'), ...lines('y', '🟡 Не ми харесва')].join('\n');
-};
-window.qaReport = () => {
-  const t = qaReportText();
-  openModal('📋 ' + C3('Доклад', 'Bericht', 'Report'), `<div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:8px">${C3('Съдържа само 🔴 и 🟡 с твоите бележки, без суми. Копирай и го постави в чата.', 'Enthält nur 🔴 und 🟡 mit deinen Notizen, keine Beträge. Kopieren und im Chat einfügen.', 'Contains only 🔴 and 🟡 with your notes, no amounts. Copy and paste it into the chat.')}</div>
-    <textarea id="qaText" readonly rows="12" style="width:100%">${esc(t)}</textarea>
-    <div class="modal-actions" style="margin-top:10px"><button class="btn-primary" onclick="qaCopy()">${C3('Копирай', 'Kopieren', 'Copy')}</button><button class="btn-sm" onclick="openQA()">‹ ${C3('Назад', 'Zurück', 'Back')}</button></div>`);
-};
-window.qaCopy = async () => {
-  const ta = document.getElementById('qaText'), t = ta.value;
-  try { await navigator.clipboard.writeText(t); toast('📋 ' + C3('Копирано', 'Kopiert', 'Copied'), 'success'); }
-  catch { ta.focus(); ta.select(); try { document.execCommand('copy'); toast('📋 ' + C3('Копирано', 'Kopiert', 'Copied'), 'success'); } catch { toast(C3('Маркирай текста и го копирай ръчно', 'Text markieren und manuell kopieren', 'Select the text and copy it manually'), 'error'); } }
-};
-window.qaClear = () => { if (!confirm(C3('Да изчистя ли всички оценки?', 'Alle Bewertungen zurücksetzen?', 'Clear all ratings?'))) return; qaSave({}); openQA(); };
 window.openTabBar = () => {
   const s = loadState(), cur = tabSlots(s);
   const sel = i => `<select id="tabSlot${i}">${Object.entries(TAB_CATALOG).map(([k, v]) => `<option value="${k}" ${cur[i] === k ? 'selected' : ''}>${v.icon} ${v.label}</option>`).join('')}</select>`;
@@ -9103,7 +9020,6 @@ function drawerHtml() {
       ${it('⬇️', 'Бекъп (експорт)', "closeDrawer();document.getElementById('exportBtn').click()")}
       ${it('🌐', 'Език', 'closeDrawer();openLangModal()')}
       ${it('♿', C3('Достъпност', 'Barrierefreiheit', 'Accessibility'), 'closeDrawer();openA11y()')}
-      ${it('🧪', C3('Тест на приложението', 'App-Test', 'App test'), 'closeDrawer();openQA()')}
       ${it('🧩', C3('Карти и подредба'), 'closeDrawer();openCards()')}
       ${IN_APP ? it('📱', 'Долна лента', 'closeDrawer();openTabBar()') : ''}
       ${it('⚙️', 'Настройки', 'closeDrawer();openSettings()')}
@@ -10443,7 +10359,7 @@ const SEARCH_PLACES = () => [
   { ic: '🎨', l: 'Тема', js: 'openThemeModal()' }, { ic: '✨', l: 'Икони и търсене', js: 'openIconPrefs()' },
   { ic: '🌐', l: 'Език', js: 'openLangModal()' }, { ic: '♿', l: 'Достъпност', js: 'openA11y()' },
   { ic: '🧩', l: 'Карти и подредба', js: 'openCards()' }, { ic: '📱', l: 'Долна лента', js: 'openTabBar()' },
-  { ic: '🧪', l: 'Тест на приложението', js: 'openQA()' }, { ic: '⚙️', l: 'Настройки', js: 'openSettings()' },
+  { ic: '⚙️', l: 'Настройки', js: 'openSettings()' },
   { ic: '❓', l: 'Помощ', js: 'openHelp()' }, { ic: '📜', l: 'Условия и данни', js: 'showConsent(true)' },
   ...(window.FINANCE_ICLOUD ? [{ ic: '☁️', l: 'Бекъп в iCloud', js: 'openICloud()' }] : [])
 ];

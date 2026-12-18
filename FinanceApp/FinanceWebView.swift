@@ -75,6 +75,8 @@ struct FinanceWebView: UIViewRepresentable {
                 TaxNotifications.schedule(body["items"] as? [[String: Any]] ?? [], group: (body["group"] as? String) ?? "tax")
             case "shareText":
                 if let text = body["text"] as? String { shareText(text) }
+            case "shareImage":
+                if let b64 = body["png"] as? String, let data = Data(base64Encoded: b64) { shareImage(data, name: (body["name"] as? String) ?? "finance.png") }
             case "persist":
                 if let s = body["data"] as? String { LocalStore.save(s) }
             case "icloud":
@@ -139,6 +141,18 @@ struct FinanceWebView: UIViewRepresentable {
 
         private func shareText(_ text: String) {
             let sheet = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+            if let pop = sheet.popoverPresentationController, let v = webView {
+                pop.sourceView = v
+                pop.sourceRect = CGRect(x: v.bounds.midX, y: 80, width: 1, height: 1)
+            }
+            Self.present(sheet)
+        }
+
+        private func shareImage(_ data: Data, name: String) {
+            let safe = name.filter { $0.isLetter || $0.isNumber || $0 == "." || $0 == "-" || $0 == "_" }
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent(safe.isEmpty ? "finance.png" : safe)
+            do { try data.write(to: url, options: .atomic) } catch { return }
+            let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
             if let pop = sheet.popoverPresentationController, let v = webView {
                 pop.sourceView = v
                 pop.sourceRect = CGRect(x: v.bounds.midX, y: 80, width: 1, height: 1)

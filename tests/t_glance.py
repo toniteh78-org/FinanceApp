@@ -46,18 +46,11 @@ with sync_playwright() as pw:
     R['add shown open']=p.evaluate("getComputedStyle(document.querySelector('#sec-budgets .section-head .btn-add')).display")
     R['budget sorter btn']=p.evaluate("[...document.querySelectorAll('#sec-budgets .mini-edit button')].some(b=>b.innerText.includes('Подредба'))")
     p.evaluate("miniOf('sec-budgets').edit=false;miniSave();renderMiniCards(loadState())")
-    # P8: след „Отиди“ заглавието с ⚙️ не е под горната лента
-    p.evaluate("qaGo('q4_3')"); p.wait_for_timeout(900)
-    R['P8 gear visible']=p.evaluate("""(()=>{const g=document.querySelector('#sec-pockets .section-head .mini-gear').getBoundingClientRect(), h=document.querySelector('header').getBoundingClientRect(); return g.top>=h.bottom-2;})()""")
-    p.evaluate("qaBackHide()")
-    # P9: „Отиди“ при Нов договор → разделът Договори, без отворен прозорец
-    p.evaluate("qaGo('q5_0')"); p.wait_for_timeout(900)
-    R['P9 contracts']=p.evaluate("(()=>{const r=document.getElementById('sec-contracts').getBoundingClientRect(); return r.top<500 && r.bottom>0 && !document.getElementById('modal').classList.contains('show')})()")
-    p.evaluate("qaBackHide();goView('home');window.scrollTo(0,0)"); p.wait_for_timeout(500); p.screenshot(path="/tmp/t_glance.png", full_page=True)
+    p.evaluate("goView('home');window.scrollTo(0,0)"); p.wait_for_timeout(500); p.screenshot(path="/tmp/t_glance.png", full_page=True)
     if errs: bad.append(f'грешки: {errs[:3]}')
     br.close()
 exp={'pockets small':True,'pockets sum':'300€','new cards':True,'runway one':1,'runway two nums':True,'hidden debts':True,'pockets first':True,'reset back':True,
-     'budget gear':True,'add hidden collapsed':'none','budget sorter btn':True,'P8 gear visible':True,'P9 contracts':True}
+     'budget gear':True,'add hidden collapsed':'none','budget sorter btn':True}
 for k,v in exp.items():
     if R.get(k)!=v: bad.append(f'{k}: {R.get(k)!r} ≠ {v!r}')
 if R.get('add shown open')=='none': bad.append('+ Бюджет липсва при отворена карта')

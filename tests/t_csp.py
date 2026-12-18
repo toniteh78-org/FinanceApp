@@ -21,7 +21,7 @@ with sync_playwright() as pw:
     for t in ['home','money','analysis','portfolio','journal']:
         try: p.evaluate("t=>appShowTab(t)",t); p.wait_for_timeout(250)
         except Exception as e: pass
-    for f in ['openQA()','openA11y()','openCards()']:
+    for f in ['openA11y()','openCards()']:
         try: p.evaluate(f); p.wait_for_timeout(200); p.evaluate("closeModal()")
         except Exception as e: errs.append(f+': '+str(e)[:80])
     normal=viol[base:]

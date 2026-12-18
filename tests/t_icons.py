@@ -40,13 +40,6 @@ with sync_playwright() as pw:
     p.evaluate("setIconPref('finance_search','icon')"); R['search icon']=p.evaluate("getComputedStyle(document.querySelector('#searchBtn .sb-t')).display")
     p.evaluate("setIconPref('finance_icons','glass');setIconPref('finance_search','pill');closeModal()")
     # тест: търсене
-    p.evaluate("openQA()"); p.wait_for_timeout(250)
-    p.fill('#qaQ','дневник'); p.wait_for_timeout(150)
-    vis=p.evaluate("[...document.querySelectorAll('#qaList .qa-row')].filter(r=>r.offsetParent).map(r=>(r.closest('details').querySelector('summary').innerText+' '+r.innerText).toLowerCase())")
-    R['qa rows']=len(vis)>0 and all('дневник' in v for v in vis)
-    total=p.evaluate("document.querySelectorAll('#qaList .qa-row').length")
-    R['qa filtered']=len(vis)<total
-    p.fill('#qaQ',''); p.wait_for_timeout(100)
     p.evaluate("closeModal()")
     # редовете в Дневника: името не се троши, сумата и бутоните са вдясно
     p.evaluate("appShowTab && appShowTab('journal')"); p.wait_for_timeout(300)
@@ -62,7 +55,7 @@ with sync_playwright() as pw:
     if errs: bad.append(f'грешки: {errs[:3]}')
     br.close()
 exp={'title':'Финанси','logo':'logo','search btn':True,'gear':'gear','h2 icon':True,'search lidl':True,'search place':True,'search amount':True,
-     'settings icons':True,'style line':'line','search icon':'none','qa rows':True,'qa filtered':True}
+     'settings icons':True,'style line':'line','search icon':'none'}
 for k,v in exp.items():
     if R.get(k)!=v: bad.append(f'{k}: {R.get(k)!r} ≠ {v!r}')
 print(json.dumps(R,ensure_ascii=False))
