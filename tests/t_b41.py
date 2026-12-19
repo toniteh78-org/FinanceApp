@@ -21,8 +21,15 @@ with sync_playwright() as pw:
     hb=p.evaluate("(()=>{const r=document.querySelector('#sec-wallets .section-head h2').getBoundingClientRect();return [r.x+10,r.y+r.height/2]})()")
     p.mouse.move(*hb); p.mouse.down(); p.wait_for_timeout(700); p.mouse.up(); p.wait_for_timeout(300)
     R['head title']=p.evaluate("document.getElementById('ovTitle').textContent")
+    R['seg']=p.evaluate("[getComputedStyle(document.getElementById('ovSeg')).display,[...document.querySelectorAll('#ovSeg button')].map(b=>b.textContent+(b.classList.contains('on')?'*':''))]")
+    p.click('#ovSeg button[data-m=blocks]'); p.wait_for_timeout(200)
+    R['blocks title']=p.evaluate("document.getElementById('ovTitle').textContent")
     R['head rows']=p.evaluate("[...document.querySelectorAll('#ovBody .ov-row')].map(r=>r.dataset.id)")
+    R['sw msgs']=p.evaluate("(window.__ov||[]).filter(x=>x!==null)")
+    p.click('#ovSeg button[data-m=items]'); p.wait_for_timeout(200)
+    R['back title']=p.evaluate("document.getElementById('ovTitle').textContent")
     p.click('#ovDone'); p.wait_for_timeout(200)
+    p.evaluate("window.__ov=[]")
     box=p.evaluate("(()=>{const e=document.querySelector('#sec-wallets .mini-line')||document.querySelector('#sec-wallets .wallet-list')||document.querySelector('#sec-wallets');const r=e.getBoundingClientRect();return [r.x+r.width*0.4,r.y+Math.min(r.height-4,r.height/2)]})()")
     p.mouse.move(*box); p.mouse.down(); p.wait_for_timeout(700); p.mouse.up(); p.wait_for_timeout(300)
     R['title']=p.evaluate("document.getElementById('ovTitle').textContent")
@@ -41,10 +48,13 @@ print(json.dumps(R,ensure_ascii=False))
 assert 'Сметки' in R['title'],R
 assert sorted(R['rows'])==['w1','w2','w3'],R
 assert R['extra']=='none',R
+assert 'Сметки' in R['head title'] and R['seg'][0]!='none' and R['seg'][1]==['Елементи*','Блокове'],R
+assert 'секциите' in R['blocks title'] and 'Сметки' in R['back title'],R
+assert R['sw msgs'] and False not in R['sw msgs'],R
 assert 'sec-wallets' in R['head rows'] and 'sec-pockets' in R['head rows'],R
 assert R['saved'] and R['saved'][0]!='w1' and R['saved'][-1]=='w1',R
-assert R['open']==[True,False,True],R
-assert R['after']==[True,False,True,False],R
+assert R['open']==[True],R
+assert R['after']==[True,False],R
 assert R['bg'].startswith('fixed'),R
 assert not errs,errs
 print('OK t_b41')
