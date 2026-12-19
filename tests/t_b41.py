@@ -17,7 +17,13 @@ with sync_playwright() as pw:
     p.goto(B); p.wait_for_timeout(300)
     p.evaluate("st=>{localStorage.setItem('finance_lang','bg'); localStorage.setItem('finance_dashboard_v16', JSON.stringify(st))}", st)
     p.reload(); p.wait_for_timeout(1300); p.evaluate("closeModal();goView('money')"); p.wait_for_timeout(500)
-    box=p.evaluate("(()=>{const r=document.querySelector('#sec-wallets .section-head h2').getBoundingClientRect();return [r.x+10,r.y+r.height/2]})()")
+    # 2.42: заглавието → блоковете; съдържанието → елементите
+    hb=p.evaluate("(()=>{const r=document.querySelector('#sec-wallets .section-head h2').getBoundingClientRect();return [r.x+10,r.y+r.height/2]})()")
+    p.mouse.move(*hb); p.mouse.down(); p.wait_for_timeout(700); p.mouse.up(); p.wait_for_timeout(300)
+    R['head title']=p.evaluate("document.getElementById('ovTitle').textContent")
+    R['head rows']=p.evaluate("[...document.querySelectorAll('#ovBody .ov-row')].map(r=>r.dataset.id)")
+    p.click('#ovDone'); p.wait_for_timeout(200)
+    box=p.evaluate("(()=>{const e=document.querySelector('#sec-wallets .mini-line')||document.querySelector('#sec-wallets .wallet-list')||document.querySelector('#sec-wallets');const r=e.getBoundingClientRect();return [r.x+r.width*0.4,r.y+Math.min(r.height-4,r.height/2)]})()")
     p.mouse.move(*box); p.mouse.down(); p.wait_for_timeout(700); p.mouse.up(); p.wait_for_timeout(300)
     R['title']=p.evaluate("document.getElementById('ovTitle').textContent")
     R['rows']=p.evaluate("[...document.querySelectorAll('#ovBody .ov-row')].map(r=>r.dataset.id)")
@@ -34,10 +40,11 @@ with sync_playwright() as pw:
 print(json.dumps(R,ensure_ascii=False))
 assert 'Сметки' in R['title'],R
 assert sorted(R['rows'])==['w1','w2','w3'],R
-assert R['extra']!='none',R
+assert R['extra']=='none',R
+assert 'sec-wallets' in R['head rows'] and 'sec-pockets' in R['head rows'],R
 assert R['saved'] and R['saved'][0]!='w1' and R['saved'][-1]=='w1',R
-assert R['open']==[True],R
-assert R['after']==[True,False],R
+assert R['open']==[True,False,True],R
+assert R['after']==[True,False,True,False],R
 assert R['bg'].startswith('fixed'),R
 assert not errs,errs
 print('OK t_b41')

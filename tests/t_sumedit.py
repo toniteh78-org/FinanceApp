@@ -68,6 +68,6 @@ assert R['icon cards'] and all(x[0] for x in R['icon cards']),R['icon cards']
 assert R['moved'],R
 assert R['edit off']==[False,False,True],R
 assert R['persist'][0] and R['persist'][1]==2,R['persist']
-assert R['cfg btn'] and R['reset']==[0,False] and R['done btn']==False,R
+assert (not R['cfg btn']) and R['reset']==[0,False] and R['done btn']==False,R
 assert not errs,errs
 print('OK t_sumedit')

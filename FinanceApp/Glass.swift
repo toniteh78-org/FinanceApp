@@ -96,7 +96,7 @@ struct BottomBar: View {
             }
             .padding(.horizontal, 12)
             // по-ниско: по-близо до чертичката на iPhone (Начало пак не я застъпва)
-            .padding(.bottom, -8)
+            .padding(.bottom, -16)
         }
     }
 
@@ -113,13 +113,13 @@ struct BottomBar: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(.white.opacity(0.92))
             .frame(width: homeSize, height: homeSize)
-            .background(Circle().fill(model.accent.opacity(selected ? 1 : 0.85)))
-            .overlay(Circle().stroke(Color.white.opacity(selected ? 0.6 : 0.35), lineWidth: 1.5))
+            .background(Circle().fill(model.accent.opacity(selected ? 0.68 : 0.52)))
+            .overlay(Circle().stroke(Color.white.opacity(selected ? 0.34 : 0.2), lineWidth: 1.2))
             // тъмен пръстен около копчето: отделя го от лентата
             .background(Circle().fill(model.background).padding(-4))
-            .shadow(color: model.accent.opacity(0.45), radius: 12, y: 5)
+            .shadow(color: model.accent.opacity(0.18), radius: 8, y: 4)
             .contentShape(Circle())
         }
         .buttonStyle(.plain)

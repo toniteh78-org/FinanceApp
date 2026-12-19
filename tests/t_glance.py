@@ -50,7 +50,7 @@ with sync_playwright() as pw:
     if errs: bad.append(f'грешки: {errs[:3]}')
     br.close()
 exp={'pockets small':True,'pockets sum':'300€','new cards':True,'runway one':1,'runway two nums':True,'hidden debts':True,'pockets first':True,'reset back':True,
-     'budget gear':True,'add hidden collapsed':'none','budget sorter btn':True}
+     'budget gear':True,'add hidden collapsed':'none','budget sorter btn':False}
 for k,v in exp.items():
     if R.get(k)!=v: bad.append(f'{k}: {R.get(k)!r} ≠ {v!r}')
 if R.get('add shown open')=='none': bad.append('+ Бюджет липсва при отворена карта')
