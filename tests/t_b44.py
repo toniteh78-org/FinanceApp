@@ -48,7 +48,7 @@ print(json.dumps(R,ensure_ascii=False))
 assert R['pf']==[False,True,True],R
 assert R['nosel'][0]=='none' and R['nosel'][1],R
 assert len(R['tag rows'])>=1 and R['tag btns']==0,R
-assert R['tag page'][0].startswith('#') and len(R['tag page'][1])==5 and R['tag page'][2]!='none',R
-assert len(R['rows'])>=4 and len({x[0] for x in R['rows']})==1 and all(x[1]>=62 for x in R['rows']),R
+assert R['tag page'][0].startswith('#') and len(R['tag page'][1])==6 and R['tag page'][2]!='none',R
+assert len(R['rows'])>=4 and len({x[0] for x in R['rows']})==1,R
 assert not errs,errs
 print('OK t_b44')

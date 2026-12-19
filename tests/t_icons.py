@@ -45,12 +45,12 @@ with sync_playwright() as pw:
     p.evaluate("appShowTab && appShowTab('journal')"); p.wait_for_timeout(300)
     p.evaluate("document.querySelectorAll('#sec-transactions details.grp').forEach(d=>d.open=true)"); p.wait_for_timeout(100)
     m=p.evaluate("""(()=>{const r=[...document.querySelectorAll('#sec-transactions .tx-row')].find(x=>x.innerText.includes('Смяна на масло')); if(!r) return null;
-      const row=r.getBoundingClientRect(), info=r.querySelector('.tx-info').getBoundingClientRect(), right=r.querySelector('.tx-right').getBoundingClientRect();
+      const row=r.getBoundingClientRect(), info=r.querySelector('.tx-desc').getBoundingClientRect(), right=r.querySelector('.tx-amount').getBoundingClientRect();
       const t=document.createRange(); const desc=r.querySelector('.tx-desc'); const tn=[...desc.childNodes].find(n=>n.nodeType===3&&n.nodeValue.includes('масло'));
       let lines=0; if(tn){t.selectNodeContents(tn); lines=new Set([...t.getClientRects()].map(x=>Math.round(x.top))).size;}
       return {infoW:Math.round(info.width), rightEdge:Math.round(row.right-right.right), titleLines:lines};})()""")
     R['row']=m
-    if not m or m['titleLines']>1 or m['infoW']<150 or m['rightEdge']>2: bad.append(f'ред в Дневника: {m}')
+    if not m or m['titleLines']>1 or m['infoW']<150 or m['rightEdge']>14: bad.append(f'ред в Дневника: {m}')
     p.screenshot(path='/tmp/t_icons.png')
     if errs: bad.append(f'грешки: {errs[:3]}')
     br.close()

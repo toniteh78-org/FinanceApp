@@ -64,7 +64,7 @@ with sync_playwright() as pw:
     R['page title']=p.evaluate("document.getElementById('modalTitle').textContent")
     R['page items']=p.evaluate("[...document.querySelectorAll('#modalBody .set-item')].map(b=>b.children[1].firstChild.textContent.trim())")
     R['page back']=p.evaluate("getComputedStyle(document.getElementById('modalBack')).display")
-    p.evaluate("[...document.querySelectorAll('#modalBody .set-item')][0].click()"); p.wait_for_timeout(250)
+    p.evaluate("[...document.querySelectorAll('#modalBody .set-item')].find(b=>b.textContent.includes('Подкатегории')).click()"); p.wait_for_timeout(250)
     R['subs']=p.evaluate("document.getElementById('modalTitle').textContent+'|'+document.getElementById('modalBody').innerText.replace(/\\s+/g,' ').slice(0,200)")
     br.close()
 print(json.dumps(R,ensure_ascii=False))
@@ -78,7 +78,7 @@ assert R['kind opts']==['kind:insurance'],R
 assert R['kind n']==3 and 'общо' in R['kind'] and 'Домашни любимци' in R['kind'] and 'Автомобил' in R['kind'],R
 assert R['mark']==1,R
 assert R['rows']>=4 and 'Домашни' in R['page title'] and R['page back']!='none',R
-assert R['page items'][0].startswith('Подкатегории') and 'Преименувай' in R['page items'][1],R
+assert any(x.startswith('Подкатегории') for x in R['page items']) and 'Преименувай' in R['page items'],R
 assert 'Застраховка' in R['subs'] and 'Ветеринар' in R['subs'],R
 assert not errs,errs
 print('OK t_b43')

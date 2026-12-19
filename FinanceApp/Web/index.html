@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.44.1">
-<meta name="finance-build" content="202612190615">
+<meta name="finance-version" content="2.45.1">
+<meta name="finance-build" content="202612190713">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -78,10 +78,16 @@ body.edit-layout .layout-controls{display:flex;}
 #sec-assets .section-head{gap:10px;flex-wrap:wrap}
 .pf-title{flex:1 1 auto;min-width:max-content}
 .pf-title h2{margin:0}
-.pf-age{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.pf-age{display:block;font-size:12px;color:var(--muted);flex:1;min-width:0}
+.pf-row2{display:flex;align-items:center;gap:8px;margin:-4px 0 10px}
+.pf-tot{text-align:center;font-size:22px;font-weight:700;margin:6px 0 10px}
+.pf-tot span{font-size:14px;font-weight:400;color:var(--muted);margin-right:6px}
+.pf-bar{display:flex;height:20px;border-radius:10px;overflow:hidden;gap:2px;margin-bottom:16px}
+.pf-bar i{display:block;height:100%;cursor:pointer;min-width:3px}
+.pf-bar.sel i:not(.on){opacity:.35}
 .pf-btns{display:flex;gap:8px;flex:none;align-items:center;margin-left:auto}
-.pf-rb{width:38px;height:38px;min-width:38px;padding:0;border-radius:50%;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:17px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.pf-rb.pf-add{background:var(--accent);border-color:transparent;color:#fff;font-size:20px;font-weight:700}
+.pf-rb{width:32px;height:32px;min-width:32px;padding:0;border-radius:50%;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:17px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.pf-rb.pf-add{background:var(--accent);border-color:transparent;color:#fff;font-size:18px;font-weight:700}
 .btn-sm{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:8px;font-size:12px;cursor:pointer}
 .btn-sm:hover{background:var(--border)}
 
@@ -675,6 +681,20 @@ section.card{scroll-margin-top:72px}
 .tx-amount{min-width:84px;text-align:right}
 .tx-right .action-btns{justify-content:flex-end}
 .tx-info .tx-date{overflow-wrap:anywhere}
+/* 2.45: Дневник — всеки запис е отделна карта; ред 1: име + сума, ред 2: сметка + ✎ 🗑; ден = лента, между дните по-голямо разстояние */
+#transactionsList details.grp{margin-bottom:20px}
+#transactionsList details.grp.soft>summary{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px 12px;margin-bottom:8px}
+#transactionsList details.grp:not([open])>summary{margin-bottom:0}
+#transactionsList .tx-row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:2px;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+#transactionsList .tx-row:last-child{border-bottom:1px solid var(--border);margin-bottom:0}
+#transactionsList .tx-info,#transactionsList .tx-right{display:contents}
+#transactionsList .tx-desc{grid-column:1;grid-row:1}
+#transactionsList .tx-amount{grid-column:2;grid-row:1;min-width:0;text-align:right}
+#transactionsList .tx-info>.tx-date:nth-child(2){grid-column:1;grid-row:2;align-self:center}
+#transactionsList .tx-info>:nth-child(n+3){grid-column:1/-1}
+#transactionsList .tx-right .action-btns{grid-column:2;grid-row:2;justify-content:flex-end;gap:8px;margin:0}
+#transactionsList .tx-row .icon-btn{min-width:30px;min-height:30px;width:30px;height:30px;padding:0;border-radius:50%;font-size:14px;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+#transactionsList .tx-row .icon-btn:last-child{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
 </style>
 <meta name="theme-color" content="#0a0e14">
 <script>
@@ -919,16 +939,17 @@ matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => {
       <button onclick="moveSection('sec-assets', 1)">⬇️ Надолу</button>
     </div>
     <div class="section-head">
-      <div class="pf-title"><h2>📊 Портфолио</h2><span id="pricesAge" class="pf-age"></span></div>
+      <div class="pf-title"><h2>📊 Портфолио</h2></div>
+    </div>
+    <div class="pf-row2">
+      <span id="pricesAge" class="pf-age"></span>
       <div class="pf-btns">
         <button class="pf-rb" id="fetchPricesBtn" type="button" aria-label="Цени" title="Цени">🔄</button>
         <button class="pf-rb" id="pfMore" type="button" aria-label="Още" onclick="openPortfolioMenu()">⋯</button>
         <button class="pf-rb pf-add" type="button" aria-label="Актив" onclick="openAssetModal()">＋</button>
       </div>
     </div>
-    <div class="chart-wrap" style="height: 200px; margin-bottom: 24px; display:none">
-      <canvas id="allocationChart"></canvas>
-    </div>
+    <div id="allocBox" style="display:none"></div>
     <div id="taxBox"></div>
     <div id="assetsList"></div>
   </section>
@@ -2021,54 +2042,25 @@ function renderAssets(s, details, totalNW, mExp) {
   el.innerHTML = (allCost > 0 ? `<div class="pnl-total"><span>Общо ${allPnl >= 0 ? 'на плюс' : 'на минус'}</span>${pnlTag(allPnl, allCost)}</div>` : '') + html;
 }
 
-let allocationChart;
-let allocSel = null;
+let allocSel = null, allocNames = [];
+function pickAlloc(i) { const n = allocNames[i]; allocSel = n === allocSel ? null : n; render(); }
 function renderAllocationChart(s, details, totalAssetValue) {
-  const canvas = document.getElementById('allocationChart');
-  if (!canvas) return;
-
+  const box = document.getElementById('allocBox');
+  if (!box) return;
   const data = s.assets
     .map(a => ({ name: a.name, value: details[a.id].currentValue }))
     .filter(x => x.value > 0)
     .sort((a, b) => b.value - a.value);
-
-  const empty = data.length === 0 || totalAssetValue <= 0;
-  canvas.parentElement.style.display = empty ? 'none' : '';
-  if (empty) {
-    if (allocationChart) { allocationChart.destroy(); allocationChart = null; }
-    return;
-  }
-
-  if (allocationChart) allocationChart.destroy();
-  
+  if (data.length === 0 || totalAssetValue <= 0) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  box.style.display = '';
+  allocNames = data.map(x => x.name);
   const colors = [cssVar('--accent'), '#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#ec4899', '#14b8a6', '#f97316'];
-  
   if (allocSel && !data.some(x => x.name === allocSel)) allocSel = null;
-  allocationChart = new Chart(canvas.getContext('2d'), {
-    type: 'doughnut',
-    plugins: [centerText(() => {
-      const d = data.find(x => x.name === allocSel);
-      return d
-        ? { top: d.name, main: fmtEur2(d.value), sub: `${(d.value / totalAssetValue * 100).toFixed(1)}% от портфолиото` }
-        : { top: 'Общо', main: fmtEur2(totalAssetValue) };
-    })],
-    data: {
-      labels: data.map(x => x.name),
-      datasets: [{ data: data.map(x => x.value), backgroundColor: colors.slice(0, data.length), borderWidth: 0 }]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false, cutout: '72%',
-      onClick: (e, els) => {
-        const name = els.length ? data[els[0].index].name : null;
-        allocSel = name && name !== allocSel ? name : null;
-        allocationChart.draw();
-      },
-      plugins: {
-        legend: { position: 'right', labels: { color: '#7d8590', font: {family: 'Inter', size: 10}, boxWidth: 10 } },
-        tooltip: { callbacks: { label: c => ` ${c.label}: ${fmtEur2(c.parsed)} (${((c.parsed/totalAssetValue)*100).toFixed(1)}%)` } }
-      }
-    }
-  });
+  const d = data.find(x => x.name === allocSel);
+  box.innerHTML = `<div class="pf-tot">${d
+      ? `<span>${esc(d.name)}:</span>${fmtEur2(d.value)} <span style="margin:0 0 0 6px">${(d.value / totalAssetValue * 100).toFixed(1)}%</span>`
+      : `<span>Общо:</span>${fmtEur2(totalAssetValue)}`}</div>
+    <div class="pf-bar${d ? ' sel' : ''}">${data.map((x, i) => `<i class="${x.name === allocSel ? 'on' : ''}" style="width:${(x.value / totalAssetValue * 100).toFixed(2)}%;background:${colors[i % colors.length]}" title="${esc(x.name)}: ${(x.value / totalAssetValue * 100).toFixed(1)}%" onclick="pickAlloc(${i})"></i>`).join('')}</div>`;
 }
 
 const STORES = `Amazon:amazon.de Edeka:edeka.de Aldi:aldi-sued.de Lidl:lidl.de Kaufland:kaufland.de Netto:netto-online.de Rewe:rewe.de Penny:penny.de Norma:norma-online.de Globus:globus.de Marktkauf:marktkauf.de Nahkauf:nahkauf.de tegut:tegut.com Denns:biomarkt.de Alnatura:alnatura.de dm:dm.de Rossmann:rossmann.de Müller:mueller.de Action:action.com TEDi:tedi.com Woolworth:woolworth.de KiK:kik.de Takko:takko.com Deichmann:deichmann.com C&A:c-and-a.com H&M:hm.com Zalando:zalando.de Otto:otto.de eBay:ebay.de Temu:temu.com MediaMarkt:mediamarkt.de Saturn:saturn.de Conrad:conrad.de Expert:expert.de IKEA:ikea.com Poco:poco.de XXXLutz:xxxlutz.de JYSK:jysk.de OBI:obi.de Bauhaus:bauhaus.info Hornbach:hornbach.de Toom:toom.de Hagebau:hagebau.de Fressnapf:fressnapf.de Decathlon:decathlon.de Thalia:thalia.de Aral:aral.de Shell:shell.de Esso:esso.de JET:jet-tankstellen.de TotalEnergies:totalenergies.de ATU:atu.de McDonald's:mcdonalds.de Burger_King:burgerking.de KFC:kfc.de Subway:subway.com Starbucks:starbucks.de Lieferando:lieferando.de Apotheke:aponet.de DocMorris:docmorris.de Shop_Apotheke:shop-apotheke.com Telekom:telekom.de Vodafone:vodafone.de O2:o2online.de 1&1:1und1.de Netflix:netflix.com Spotify:spotify.com Apple:apple.com Google:google.com PayPal:paypal.com DHL:dhl.de Deutsche_Bahn:bahn.de`.split(' ').map(x => {
@@ -2168,7 +2160,7 @@ function renderTransactions(s) {
     return `
       <div class="tx-row">
         <div class="tx-info">
-          <div class="tx-desc">${storeIcon((tx.tags || []).join(' ') + ' ' + tx.name)}${title}${whoChip(tx)}${tx.receipt ? `<span style="cursor:pointer" title="Бележка" onclick="event.stopPropagation();showReceipt('${tx.id}')"> 🧾</span>` : ''} <span style="font-size:11px;color:var(--muted)">${isTrf ? icon : catInfo(s, tx.type, tx.category).icon}</span>${tx.name ? (tx.tags || []).map(t => `<span class="tag" onclick="event.stopPropagation();searchTag(decodeURIComponent('${encodeURIComponent(t)}'))">${esc(t)}</span>`).join('') : ''}</div>
+          <div class="tx-desc">${storeIcon((tx.tags || []).join(' ') + ' ' + tx.name)}${title}${whoChip(tx)}${tx.receipt ? `<span style="cursor:pointer" title="Бележка" onclick="event.stopPropagation();showReceipt('${tx.id}')"> 🧾</span>` : ''} <span style="font-size:11px;color:var(--muted)">${isTrf ? icon : catInfo(s, tx.type, tx.category).icon}</span>${tx.name ? (tx.tags || []).map(t => `<span class="tag" onclick="event.stopPropagation();searchTag(decodeURIComponent('${encodeURIComponent(t)}'))"${(s.tagMeta || {})[t]?.color ? ` style="color:${esc(s.tagMeta[t].color)}"` : ''}>${tagIcon(s, t) ? tagIcon(s, t) + ' ' : ''}${esc(t)}</span>`).join('') : ''}</div>
           <div class="tx-date">${tx.sub ? `🗂 ${esc(tx.sub)} · ` : ''}${walletStr || esc(tx.date)}</div>
           ${splitBadge(s, tx)}
         </div>
@@ -2178,7 +2170,7 @@ function renderTransactions(s) {
           </div>
           <div class="action-btns">
             ${isTrf ? '' : `<button class="icon-btn" onclick="openTxModal('${tx.id}')">✎</button>`}
-            <button class="icon-btn" onclick="delTx('${tx.id}')">×</button>
+            <button class="icon-btn" aria-label="Изтрий" onclick="delTx('${tx.id}')">🗑</button>
           </div>
         </div>
       </div>
@@ -5662,9 +5654,9 @@ window.openCatManager = (tab = CM) => {
   if (tab === 'tags') {
     const count = {}, total = {};
     s.transactions.forEach(t => (t.tags || []).forEach(g => { count[g] = (count[g] || 0) + 1; total[g] = (total[g] || 0) + (t.type === 'expense' ? t.amount : 0); }));
-    const tags = Object.keys(count).sort((a, b) => count[b] - count[a]);
+    const tags = tagsOrdered(s);
     body = tags.length ? tags.map(g => `<button type="button" class="cm-row cm-tap" style="${(s.hiddenTags || []).includes(g) ? 'opacity:.5' : ''}" onclick="setBackTo(()=>openCatManager('tags'));openTagPage(decodeURIComponent('${encodeURIComponent(g)}'))">
-      <span style="width:32px;text-align:center;flex:none">${storeIcon(g) || '<span class="hash" style="color:var(--muted2);font-weight:700">#</span>'}</span>
+      <span style="width:32px;text-align:center;flex:none">${tagIcon(s, g) || storeIcon(g) || '<span class="hash" style="color:var(--muted2);font-weight:700">#</span>'}</span>
       <span class="n"><b>${esc(g)}${(s.hiddenTags || []).includes(g) ? ' 🙈' : ''}</b><small>${count[g]} записа · ${fmtEur(total[g])}</small></span><span class="cm-go">›</span></button>`).join('')
       : `<div class="st-empty">Още няма тагове.</div>`;
   } else {
@@ -5682,12 +5674,32 @@ window.openCatManager = (tab = CM) => {
   openModal('🏷️ Категории и тагове', `
     <div class="seg">${[['expense', 'Разходи'], ['income', 'Приходи'], ['tags', 'Тагове']].map(([k, l]) =>
       `<button class="${tab === k ? 'on' : ''}" onclick="openCatManager('${k}')">${l}</button>`).join('')}</div>
-    ${tab === 'tags' ? '' : `<button class="btn-sm" style="margin:0 0 8px" onclick="openSorter('${tab === 'income' ? 'catsIncome' : 'catsExpense'}')">↕️ Подреди в менюто</button>`}
+    <button class="btn-sm" style="margin:0 0 8px" onclick="openSorter('${tab === 'tags' ? 'tags' : tab === 'income' ? 'catsIncome' : 'catsExpense'}')">↕️ Подреди в менюто</button>
     <div style="font-size:11px;color:var(--muted);margin-bottom:6px;line-height:1.5">${tab === 'tags' ? C3('Натисни таг: покажи записите, преименуване, сливане, скриване, махане', 'Tag antippen: Einträge zeigen, umbenennen, zusammenführen, ausblenden, entfernen', 'Tap a tag: show entries, rename, merge, hide, remove') : C3('Натисни категория: подкатегории, преименуване, сливане, иконка и цвят, скриване', 'Kategorie antippen: Unterkategorien, umbenennen, zusammenführen, Symbol und Farbe, ausblenden', 'Tap a category: subcategories, rename, merge, icon and colour, hide')}</div>
     ${body}`);
 };
 
 // 2.44: страница на таг — същото като при категориите
+window.openTagMeta = g => {
+  const s = loadState(), m = (s.tagMeta || {})[g] || {}, col = m.color || '';
+  openModal(`${m.icon || '#'} ${g}`, `
+    <div class="field"><label>${C3('Иконка (емоджи)', 'Symbol (Emoji)', 'Icon (emoji)')}</label>
+      <input type="text" id="tmIcon" value="${esc(m.icon || '')}" maxlength="4" placeholder="#" style="font-size:24px;text-align:center"></div>
+    <div class="field"><label>${C3('Цвят', 'Farbe', 'Colour')}</label><div class="chips">
+      ${CAT_PALETTE.map(c => `<button class="sw ${c === col ? 'on' : ''}" style="background:${c}" data-col="${c}"
+        onclick="document.querySelectorAll('#modalBody .sw').forEach(b=>b.classList.remove('on'));this.classList.add('on')"></button>`).join('')}
+    </div></div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveTagMeta(decodeURIComponent('${encodeURIComponent(g)}'))">${C3('Запази', 'Speichern', 'Save')}</button>
+      <button class="btn-danger" onclick="saveTagMeta(decodeURIComponent('${encodeURIComponent(g)}'),true)">${C3('По подразбиране', 'Standard', 'Default')}</button>
+    </div>`);
+};
+window.saveTagMeta = (g, reset = false) => {
+  const s = loadState(); s.tagMeta = s.tagMeta || {};
+  const icon = document.getElementById('tmIcon').value.trim(), color = document.querySelector('#modalBody .sw.on')?.dataset.col || '';
+  if (reset || (!icon && !color)) delete s.tagMeta[g]; else s.tagMeta[g] = { icon, color };
+  saveState(s); render(); openTagPage(g); toast(C3('Запазено', 'Gespeichert', 'Saved'), 'success');
+};
 window.openTagPage = g => {
   const s = loadState(), hid = (s.hiddenTags || []).includes(g), eg = `decodeURIComponent('${encodeURIComponent(g)}')`;
   const txs = s.transactions.filter(t => (t.tags || []).includes(g));
@@ -5696,6 +5708,7 @@ window.openTagPage = g => {
     <div style="font-size:12px;color:var(--muted);margin-bottom:10px">${txs.length} ${C3('записа', 'Einträge', 'entries')} · ${fmtEur(sumAmt(txs.filter(t => t.type === 'expense')))}</div>
     <div class="set-list">
       ${item('🔍', C3('Покажи записите', 'Einträge zeigen', 'Show entries'), C3('в Дневник', 'im Journal', 'in the journal'), `closeModal();searchTag(${eg})`)}
+      ${item('🎨', C3('Икона и цвят', 'Symbol und Farbe', 'Icon and colour'), C3('и ако си го записал без нищо', 'auch wenn er ohne alles gespeichert wurde', 'even if it was saved with nothing'), `setBackTo(()=>openTagPage(${eg}));openTagMeta(${eg})`)}
       ${item('✎', C3('Преименувай', 'Umbenennen', 'Rename'), C3('сменя се във всички записи', 'wird in allen Einträgen geändert', 'changes in all entries'), `renameTag(${eg})`)}
       ${item('⇢', C3('Слей с друг', 'Mit anderem zusammenführen', 'Merge into another'), '', `mergeModal('tag',${eg})`)}
       ${item(hid ? '🙈' : '👁', hid ? C3('Покажи в предложенията', 'In Vorschlägen anzeigen', 'Show in suggestions') : C3('Скрий от предложенията', 'Aus Vorschlägen ausblenden', 'Hide from suggestions'), '', `toggleTagHidden(${eg})`)}
@@ -5711,6 +5724,7 @@ window.openCatPage = (type, key) => {
   openModal(`${info.icon} ${info.label}`, `
     <div style="font-size:12px;color:var(--muted);margin-bottom:10px">${txs.length ? `${txs.length} ${C3('записа', 'Einträge', 'entries')} · ${fmtEur(sumAmt(txs))}` : C3('неизползвана', 'unbenutzt', 'unused')}</div>
     <div class="set-list">
+      ${txs.length ? item('🔍', C3('Покажи записите', 'Einträge zeigen', 'Show entries'), C3('в Дневник', 'im Journal', 'in the journal'), `closeModal();showCatTx('${type}',${ek})`) : ''}
       ${item('🗂', C3('Подкатегории', 'Unterkategorien', 'Subcategories') + (subs.length ? ` (${subs.length})` : ''), subs.length ? esc(subs.join(', ')) : C3('добави, преименувай, изтрий', 'hinzufügen, umbenennen, löschen', 'add, rename, delete'), `${back}openSubManager('${type}',${ek})`)}
       ${item('✎', C3('Преименувай', 'Umbenennen', 'Rename'), C3('сменя се навсякъде', 'wird überall geändert', 'changes everywhere'), `renameCat('${type}',${ek})`)}
       ${txs.length ? item('⇢', C3('Слей с друга', 'Mit anderer zusammenführen', 'Merge into another'), C3('записите отиват в другата категория', 'Einträge wandern in die andere Kategorie', 'entries move to the other category'), `mergeModal('${type}',${ek})`) : ''}
@@ -5782,13 +5796,22 @@ window.searchTag = tag => {
   currentTxFilter = 'all'; currentTxMonth = '';
   document.querySelectorAll('#txFilters .filter-btn').forEach(b => b.classList.toggle('active', b.dataset.period === 'all'));
   renderTransactions(loadState());
+  goView('journal');
+};
+window.showCatTx = (type, key) => {
+  TXF.q = ''; const inp = document.getElementById('txSearch'); if (inp) inp.value = '';
+  TXF.cat = `${type}:${key}`; TXF.wallet = '';
+  currentTxFilter = 'all'; currentTxMonth = '';
+  document.querySelectorAll('#txFilters .filter-btn').forEach(b => b.classList.toggle('active', b.dataset.period === 'all'));
+  renderTransactions(loadState());
+  goView('journal');
 };
 
 // ========== 👨‍👩‍👧 ЗАПИСИ, ВИДИМОСТ, ЧЛЕНОВЕ ==========
 // Помощници за записите и видимостта (за синхронизацията през папка и бъдещото семейство).
 const SYNC_COLLS = ['wallets', 'pockets', 'assets', 'assetTxs', 'transactions', 'wishlist', 'history', 'recurring', 'contracts', 'nudges'];
 const USER_KEYS = ['consent', 'summaryHidden', 'histCfg', 'exchWallet', 'csvPay', 'tourSeen', 'newsSeen', 'privacyOnOpen', 'tabSlots', 'hiddenSecs', 'catRules', 'order', 'monthlyExpense', 'autoExpense', 'btcPrice', 'contractIgnore', 'layoutOrder', 'layoutV', 'walletsOrdered', 'tagsV',
-  'cars', 'carDefault', 'pets', 'petDefault', 'reminders', 'carParts', 'nicknames', 'hiddenCats', 'hiddenTags', 'onboarded', 'splitRules', 'settleSeen', 'contacts', 'nudgeSeen', 'notifyDays', 'lowDays', 'debtRemindDays', 'alerts', 'bigExpense', 'entryRemind'];
+  'cars', 'carDefault', 'pets', 'petDefault', 'reminders', 'carParts', 'nicknames', 'hiddenCats', 'hiddenTags', 'tagMeta', 'onboarded', 'splitRules', 'settleSeen', 'contacts', 'nudgeSeen', 'notifyDays', 'lowDays', 'debtRemindDays', 'alerts', 'bigExpense', 'entryRemind'];
 const SYNC_BASE = 'finance_sync_base';
 let lastSyncOk = 0, syncError = '';
 
@@ -6604,7 +6627,7 @@ function tradeRow(s, tx) {
       <div class="tx-amount" style="color:var(--accent)">${money ? `${buy ? '→' : '←'} ${fmtEur2(tx.amount)}` : x.type === 'receive' && x.price ? `+ ${fmtEur2(tx.amount)}` : ''}</div>
       <div class="action-btns">
         <button class="icon-btn" onclick="openAssetTxModal('${x.assetId}','${x.id}')">✎</button>
-        <button class="icon-btn" onclick="delAssetTx('${x.id}','${x.assetId}')">×</button>
+        <button class="icon-btn" aria-label="Изтрий" onclick="delAssetTx('${x.id}','${x.assetId}')">🗑</button>
       </div>
     </div>
   </div>`;
@@ -8684,8 +8707,14 @@ const SORT_KINDS = {
   budgets: { title: '🎯 Бюджети', items: s => ordered(s, 'budgets', Object.keys(s.budgets), k => k).map(k => ({ id: k, label: `${catInfo(s, 'expense', k).icon} ${catInfo(s, 'expense', k).label}` })) },
   summary: { title: '📌 Накратко', items: s => LAST_SUMMARY_KEYS.map(k => ({ id: k, label: k })) },
   catsExpense: { title: '🏷️ Категории (разходи)', items: s => catKeys(s, 'expense').map(k => ({ id: k, label: `${catInfo(s, 'expense', k).icon} ${catInfo(s, 'expense', k).label}` })) },
+  tags: { title: '#️⃣ ' + C3('Тагове', 'Tags', 'Tags'), items: s => tagsOrdered(s).map(g => ({ id: g, label: `${tagIcon(s, g) || '#'} ${g}` })) },
   catsIncome: { title: '🏷️ Категории (приходи)', items: s => catKeys(s, 'income').map(k => ({ id: k, label: `${catInfo(s, 'income', k).icon} ${catInfo(s, 'income', k).label}` })) }
 };
+function tagsOrdered(s) {
+  const c = {}; s.transactions.forEach(t => (t.tags || []).forEach(g => { c[g] = (c[g] || 0) + 1; }));
+  return ordered(s, 'tags', Object.keys(c).sort((a, b) => c[b] - c[a]), g => g);
+}
+const tagIcon = (s, g) => (s.tagMeta || {})[g]?.icon || '';
 let LAST_SUMMARY_KEYS = [], LAST_SUMMARY_ALL = [];
 window.openSorter = kind => {
   const s = loadState(), k = SORT_KINDS[kind];
