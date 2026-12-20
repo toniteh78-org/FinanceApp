@@ -87,6 +87,25 @@ final class AppModel: ObservableObject {
     func pageLoaded() {
         pageReady = true
         pushTab()
+        if let go = pendingGo { pendingGo = nil; openFromNotification(go) }
+        for nid in UserDefaults.standard.stringArray(forKey: "notifOffPending") ?? [] { run("window.appNotifOff && appNotifOff('\(nid)')") }
+        UserDefaults.standard.removeObject(forKey: "notifOffPending")
+    }
+
+    /// 2.55: тап на известие → таблото отваря точно това, за което е (сметка, договор, кола …)
+    private var pendingGo: String?
+    func openFromNotification(_ go: String) {
+        guard !go.isEmpty else { return }
+        guard pageReady else { pendingGo = go; return }
+        let safe = go.replacingOccurrences(of: "\\", with: "").replacingOccurrences(of: "'", with: "")
+        run("window.appNotifGo && appNotifGo('\(safe)')")
+    }
+
+    /// „Изключи“ от известието: таблото запомня да не напомня повече за това
+    func notificationOff(_ nid: String) {
+        let safe = nid.replacingOccurrences(of: "\\", with: "").replacingOccurrences(of: "'", with: "")
+        if pageReady { run("window.appNotifOff && appNotifOff('\(safe)')") }
+        else { var l = UserDefaults.standard.stringArray(forKey: "notifOffPending") ?? []; l.append(safe); UserDefaults.standard.set(l, forKey: "notifOffPending") }
     }
 
     func pushTab() {

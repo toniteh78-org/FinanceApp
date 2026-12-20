@@ -40,8 +40,40 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
+        // 2.55: бутони в известията — Отложи 1 / 3 / 7 дни и Изключи
+        let acts = [
+            UNNotificationAction(identifier: "snooze1", title: "⏰ 1 ден", options: []),
+            UNNotificationAction(identifier: "snooze3", title: "⏰ 3 дни", options: []),
+            UNNotificationAction(identifier: "snooze7", title: "⏰ 7 дни", options: []),
+            UNNotificationAction(identifier: "off", title: "🔕 Изключи", options: [.destructive])
+        ]
+        UNUserNotificationCenter.current().setNotificationCategories([
+            UNNotificationCategory(identifier: "FIN", actions: acts, intentIdentifiers: [], options: [])
+        ])
         WidgetSync.shared.start()
         return true
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                didReceive response: UNNotificationResponse,
+                                withCompletionHandler completionHandler: @escaping () -> Void) {
+        let n = response.notification.request.content
+        let go = (n.userInfo["go"] as? String) ?? ""
+        let nid = (n.userInfo["nid"] as? String) ?? response.notification.request.identifier
+        switch response.actionIdentifier {
+        case "snooze1", "snooze3", "snooze7":
+            let days = Double(response.actionIdentifier.dropFirst(6)) ?? 1
+            let c = UNMutableNotificationContent()
+            c.title = n.title; c.body = n.body; c.sound = .default
+            c.categoryIdentifier = "FIN"; c.userInfo = n.userInfo
+            let t = UNTimeIntervalNotificationTrigger(timeInterval: days * 86400, repeats: false)
+            center.add(UNNotificationRequest(identifier: "snz-" + nid + "-" + String(Int(Date().timeIntervalSince1970)), content: c, trigger: t))
+        case "off":
+            Task { @MainActor in AppModel.shared.notificationOff(nid) }
+        default:
+            Task { @MainActor in AppModel.shared.openFromNotification(go) }
+        }
+        completionHandler()
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter,

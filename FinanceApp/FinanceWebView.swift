@@ -73,6 +73,9 @@ struct FinanceWebView: UIViewRepresentable {
                 share(name: name, text: json)
             case "notify":
                 TaxNotifications.schedule(body["items"] as? [[String: Any]] ?? [], group: (body["group"] as? String) ?? "tax")
+            case "haptic":
+                let style: UIImpactFeedbackGenerator.FeedbackStyle = (body["style"] as? String) == "heavy" ? .heavy : (body["style"] as? String) == "light" ? .light : .medium
+                UIImpactFeedbackGenerator(style: style).impactOccurred()
             case "shareText":
                 if let text = body["text"] as? String { shareText(text) }
             case "shareImage":
@@ -332,7 +335,18 @@ enum TaxNotifications {
                     content.title = title
                     content.body = text
                     content.sound = .default
-                    let trigger: UNNotificationTrigger = (item["now"] as? Bool) == true
+                    content.categoryIdentifier = "FIN"
+                    content.userInfo = ["go": (item["go"] as? String) ?? "", "nid": prefix + id]
+                    // 2.55: днешно известие, чийто час вече е минал, идва веднага — но само веднъж за деня
+                    var now = (item["now"] as? Bool) == true
+                    if !now, let fire = Calendar.current.date(from: when), fire < Date() {
+                        guard Calendar.current.isDateInToday(fire) else { continue }
+                        let key = "fired-" + prefix + id
+                        if UserDefaults.standard.bool(forKey: key) { continue }
+                        UserDefaults.standard.set(true, forKey: key)
+                        now = true
+                    }
+                    let trigger: UNNotificationTrigger = now
                         ? UNTimeIntervalNotificationTrigger(timeInterval: 2, repeats: false)
                         : UNCalendarNotificationTrigger(dateMatching: when, repeats: false)
                     center.add(UNNotificationRequest(identifier: prefix + id, content: content, trigger: trigger))

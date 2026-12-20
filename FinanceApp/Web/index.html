@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.54.1">
-<meta name="finance-build" content="202612201540">
+<meta name="finance-version" content="2.55.1">
+<meta name="finance-build" content="202612201709">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -456,6 +456,47 @@ html[data-glass="on"] .ct-row{background:rgba(var(--surface2-rgb),.5);border-col
 #anTiles{display:none}body.in-app #anTiles{display:block}
 #anTiles .sum-grid{margin-bottom:20px}
 body.in-app[data-tab="stats"] section.an-src:not(.an-in){display:none!important}
+#modal.qa-silent{opacity:0!important;pointer-events:none!important}
+.tx-row.sw-del{box-shadow:inset -6px 0 0 var(--red),0 0 0 1px var(--red)}.tx-row.sw-edit{box-shadow:inset 6px 0 0 var(--accent),0 0 0 1px var(--accent)}
+.gs-sum{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border-radius:14px;background:var(--surface2);border:1px solid var(--border);margin-bottom:10px;font-size:13px}.gs-sum .btn-sm{margin-left:auto}
+.gs-add{border:1px solid var(--accent)!important;background:color-mix(in srgb,var(--accent) 14%,transparent)!important}
+/* 2.55: един стил стъкло за всички прозорци */
+html[data-glass="on"] .sh-panel{border-top:1px solid var(--glass-border)}
+html[data-glass="on"] .ctile,html[data-glass="on"] .attn,html[data-glass="on"] .mini-k{-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
+.modal-content,.sh-panel{border-radius:24px}.sh-panel{border-radius:26px 26px 0 0}
+#anFull.on{animation:anIn .26s cubic-bezier(.2,.8,.2,1)}@keyframes anIn{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#anFull.on{animation:none}}
+.qa-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 10px}
+.qa-row button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:18px;border:1px solid var(--border);background:rgba(var(--surface2-rgb),.6);color:var(--text);font:600 12px inherit;font-family:inherit;cursor:pointer;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.qa-row button:active{transform:scale(.96)}
+.qa-i{width:38px;height:38px;border-radius:14px;display:grid;place-items:center;font-size:22px;font-weight:800;color:#fff;box-shadow:0 6px 16px -6px currentColor}
+.qa-exp{background:linear-gradient(145deg,#fb7185,#e11d48)}.qa-inc{background:linear-gradient(145deg,#34d399,#059669)}.qa-trf{background:linear-gradient(145deg,#a78bfa,#6d28d9)}
+.attn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border-radius:14px;border:1px solid var(--border);background:rgba(var(--surface2-rgb),.55);color:var(--text);font-family:inherit;cursor:pointer}
+.attn-i{font-size:18px}.attn-t{flex:1;min-width:0;display:flex;flex-direction:column}.attn-t b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.attn-t small{font-size:11px;color:var(--muted)}.attn-c{color:var(--muted);font-size:18px}
+.attn-red{border-color:color-mix(in srgb,var(--red) 45%,transparent);background:color-mix(in srgb,var(--red) 12%,transparent)}
+.attn-amber{border-color:color-mix(in srgb,#f59e0b 45%,transparent);background:color-mix(in srgb,#f59e0b 10%,transparent)}
+.qa-amt{display:flex;align-items:center;justify-content:center;gap:6px;font-size:38px;font-weight:800}.qa-amt.expense{color:var(--red)}.qa-amt.income{color:var(--green)}
+.qa-amt input{width:5.5em;background:none;border:0;outline:none;color:inherit;font:inherit;text-align:center}
+.qa-cats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 4px}
+.qa-cat{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:var(--text);font:500 10.5px inherit;font-family:inherit;cursor:pointer;padding:4px 0;border-radius:12px}
+.qa-cat span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qa-cat .st-ico{width:44px;height:44px;font-size:20px;transition:transform .15s}.qa-cat.on .st-ico{transform:scale(1.12);outline:3px solid var(--accent);outline-offset:2px}
+.qa-save{width:100%;padding:14px;font-size:16px;border-radius:14px;justify-content:center}
+#anTiles .an-dots{display:flex;gap:4px;margin:6px 0 2px}#anTiles .an-dots .st-ico{width:24px;height:24px;font-size:12px;border-radius:30%}
+.ctile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ctile{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:5px;text-align:left;padding:12px;border-radius:18px;border:1px solid color-mix(in srgb,var(--cc) 35%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--cc) 26%,var(--surface2)),var(--surface2) 70%);color:var(--text);font-family:inherit;cursor:pointer;min-width:0;transition:transform .15s}
+.ctile:active{transform:scale(.97)}.ctile .st-ico{width:42px;height:42px}
+.ct-n{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ct-a{font-size:18px;font-weight:800}
+.ct-b{height:5px;border-radius:9px;background:color-mix(in srgb,var(--cc) 18%,transparent);overflow:hidden}.ct-b i{display:block;height:100%;background:var(--cc);border-radius:9px}
+.ct-p{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:600}
+.cat-hero{display:flex;gap:14px;align-items:center;padding:16px;border-radius:20px;background:linear-gradient(150deg,color-mix(in srgb,var(--cc) 40%,var(--surface2)),var(--surface2));border:1px solid color-mix(in srgb,var(--cc) 40%,transparent);margin-bottom:10px}
+.cat-hero .st-ico{width:60px;height:60px;font-size:28px}.cat-hero div{display:flex;flex-direction:column}.cat-hero b{font-size:28px;font-weight:800}.cat-hero small{font-size:12px;color:var(--muted)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.mini-k{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin-bottom:8px}.mini-k small{display:block;font-size:11px;color:var(--muted)}.mini-k b{font-size:16px}
+.cat-bars{display:flex;align-items:flex-end;gap:4px;height:70px;margin-top:6px}.cat-bars i{flex:1;border-radius:5px 5px 2px 2px;cursor:pointer}
+#anTiles .an-add{border-style:dashed;background:transparent}
+html[data-glass="on"] #anFull,html[data-glass="on"] .sh-panel{background:rgba(var(--surface-rgb),.72);-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4)}
+html[data-glass="on"] .an-bar{background:transparent}
 #anFull{position:fixed;inset:0;z-index:900;background:var(--bg);display:none;flex-direction:column}#anFull.on{display:flex}
 .an-bar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;border-bottom:1px solid var(--border)}
 .an-back{background:var(--accent);border:0;color:#fff;font-size:15px;font-weight:700;padding:9px 15px 9px 12px;border-radius:999px;cursor:pointer;font-family:inherit}.an-title{font-size:17px;font-weight:700}
@@ -465,6 +506,8 @@ section.an-in .mini-line,section.an-in .layout-controls,section.an-in .section-h
 section.an-in .section-head{justify-content:flex-end}
 .tf-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:9px 11px;margin:6px 0;color:var(--text);font-family:inherit;cursor:pointer}.tf-row.on{border-color:var(--accent);background:rgba(139,92,246,.14)}
 .tf-n{flex:1;min-width:0;display:flex;flex-direction:column;font-weight:600;font-size:14px}.tf-n>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tf-n small{font-weight:400;font-size:11px;color:var(--muted)}.tf-p{color:var(--muted);font-size:13px;font-weight:600}.tf-a{font-size:14px;font-weight:700;white-space:nowrap;text-align:right}
+svg.cico{width:58%;height:58%;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.st-ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 12px -4px rgba(0,0,0,.45)}
 .tx-fbtn{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:10px;font-size:15px;font-family:inherit;cursor:pointer;text-align:left}.tx-fbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tx-fbtn.on{border-color:var(--accent);background:rgba(139,92,246,.14)}.tx-fbtn::after{content:'▾';color:var(--muted);flex:none}
 
 /* Мениджър на категории */
@@ -559,7 +602,7 @@ html[data-glass="on"] .seg{background:rgba(var(--surface2-rgb),.55);border-color
 html[data-glass="on"] .st-cat{background:rgba(var(--surface2-rgb),.5);border-color:var(--glass-border)}
 .st-cat>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer}
 .st-cat>summary::-webkit-details-marker{display:none}
-.st-ico{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none;color:#fff}
+.st-ico{width:40px;height:40px;border-radius:32%;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none;color:#fff}
 .st-name{flex:1;min-width:0;font-weight:700;font-size:15px}
 .st-name>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.2}
 .st-name small{display:block;font-weight:500;font-size:11px;color:var(--muted);margin-top:2px}
@@ -662,7 +705,7 @@ section.sec-hidden:not(.view-on){display:none!important}
 .csh-cell.on{background:color-mix(in srgb,var(--accent) 18%,transparent)}.csh-cell .st-ico{width:44px;height:44px;font-size:22px}
 .csh-n{font-size:11px;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-align:center;overflow-wrap:anywhere}
 /* 2.50: горната част на Дневник и Портфолио е фиксирана; молив по-ясен */
-.tx-top,.pf-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);margin:0 -22px 8px;padding:8px 22px 2px;border-bottom:1px solid transparent}
+.tx-top,.pf-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);margin:-22px -22px 8px;padding:22px 22px 2px;border-bottom:1px solid transparent;border-radius:17px 17px 0 0}
 .tx-top .filters{margin-bottom:6px;padding-bottom:6px}.tx-top .section-head,.pf-top .section-head{margin-bottom:6px}
 #transactionsList .tx-row .action-btns .icon-btn:first-child{background:var(--accent);border-color:var(--accent);color:#fff;font-size:16px}
 /* 2.50: джобове — малки плочки */
@@ -851,7 +894,9 @@ matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => {
     <div id="brokerBanner"></div>
     <div id="viewSeg"></div>
     <div class="hero-label">Общо нетно богатство</div>
-    <div class="hero-value" id="heroNetWorth">0 €</div>
+    <div class="hero-value" id="heroNetWorth" role="button" onclick="goTo('money','sec-wallets')">0 €</div>
+    <div class="qa-row"><button type="button" onclick="openQuickAdd('expense')"><span class="qa-i qa-exp">−</span><span>Разход</span></button><button type="button" onclick="openQuickAdd('income')"><span class="qa-i qa-inc">＋</span><span>Приход</span></button><button type="button" onclick="openTransferModal()"><span class="qa-i qa-trf">⇄</span><span>Трансфер</span></button></div>
+    <div id="attnBox"></div>
     <div class="hero-sub">
       <div>💳 В сметки<span id="heroCash">0 €</span></div>
       <div>📈 Инвестиции<span id="heroInvest">0 €</span></div>
@@ -1353,6 +1398,7 @@ function tidyAmounts(s) {
 }
 function saveState(s, opts = {}) {
   tidyAmounts(s);
+  if (AUTH && s.family) { const since = s.family.since || ''; (s.transactions || []).forEach(t => { if (!t._by && (t.date || '') >= since) t._by = AUTH.user.id; }); }
   if (PREVIEW) { PREVIEW.state = JSON.parse(JSON.stringify(s)); return; }
   if (storageBroken) return;
   if (s.wallets.length || s.assets.length) takeSnapshot(s);
@@ -1376,7 +1422,14 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) persi
 // ========== БЕЗ СЪРВЪР ==========
 // Данните са само в телефона (и в избраната от теб папка/iCloud). Няма Umbrel, няма вход, няма акаунти.
 const IN_APP = !!(window.FINANCE_APP && window.webkit?.messageHandlers?.net);
-const AUTH = null;   // семейството ще дойде през споделена шифрована папка (стъпка 31.4)
+// 2.55 (31.4): 👨‍👩‍👧 Семейство без сървър — общи данни в споделена шифрована папка, всеки телефон знае кой е
+let AUTH = null;
+const FAM_ME = 'finance_family_me';
+function famRefresh(s) {
+  const f = s && s.family, mine = (() => { try { return localStorage.getItem(FAM_ME); } catch { return null; } })();
+  const m = f && (f.members || []).find(x => x.id === mine);
+  AUTH = f && (f.members || []).length > 1 && m ? { user: { id: m.id, name: m.name }, members: f.members, householdName: f.name || '', role: 'admin' } : null;
+}
 // ========== 🎨 ИКОНИ И ТЪРСЕНЕ (2.34) ==========
 // Иконите са вградени (без външни файлове). Стил по избор: стъкло / цветна сянка / само знак.
 const ICO = {
@@ -1625,6 +1678,7 @@ window.moveSection = (id, direction) => {
 
 // ========== RENDER ==========
 function render() {
+  famRefresh(loadState());
   privUpdate(loadState());
   renderLayout();
   addSortButtons();
@@ -1670,6 +1724,7 @@ function render() {
   renderStats(s);
   if (typeof renderInvStats === 'function') renderInvStats(s);
   try { renderAreaCards(s); syncAreaNotifications(s); renderMiniCards(s); anTilesRender(); } catch (e) { console.error(e); }
+  try { renderAttn(s); } catch (e) { console.error(e); }
   const hiddenTags = new Set(s.hiddenTags || []);
   document.getElementById('tagList').innerHTML = allTags(s).filter(t => !hiddenTags.has(t)).map(t => `<option value="${esc(t)}">`).join('');
   renderBudgets(sv);
@@ -2178,6 +2233,7 @@ function renderTransactions(s) {
     else if (TXF.cat.startsWith('kind:')) { if (!txKindHit(s, t, TXF.cat.slice(5))) return false; }
     else if (TXF.cat && `${t.type}:${t.category}` !== TXF.cat) return false;
     if (TXF.wallet && ![t.walletId, t.fromWalletId, t.toWalletId].includes(TXF.wallet)) return false;
+    if (TXF.cs) { const cs0 = (s.customStats || []).find(c => c.id === TXF.cs); if (cs0 && !csMatch(s, cs0, t)) return false; }
     if (!q) return true;
     const hay = [t.name, t.sub, t.comment, t.note, ...(t.tags || []), ...(t._trade ? [t._trade.place, t._trade.toPlace, t._trade.to, t._trade.note, t._asset?.name] : []), t.type === 'expense' || t.type === 'income' ? catInfo(s, t.type, t.category).label : '', t.amount.toFixed(2), String(t.amount).replace('.', ',')].join(' ').toLowerCase();
     return stemHit(hay, q);
@@ -2188,7 +2244,7 @@ function renderTransactions(s) {
     el.innerHTML = `<div style="color:var(--muted);font-size:14px;">${q || TXF.cat || TXF.wallet ? 'Нищо не отговаря на търсенето.' : 'Няма записи за този период.'}</div>`;
     return;
   }
-  const found = q || TXF.cat || TXF.wallet;
+  const found = q || TXF.cat || TXF.wallet || TXF.cs;
 
   const row = tx => {
     if (tx.type === 'trade') return tradeRow(s, tx);
@@ -2277,7 +2333,16 @@ function renderTransactions(s) {
     : '');
 }
 const TX_PAGE = 14;
-const TXF = { q: '', cat: '', wallet: '' };
+const TXF = { q: '', cat: '', wallet: '', cs: '' };
+// 2.55: от всякъде към Дневник с готов филтър (период, категория, търсене, собствена статистика)
+window.goJournal = (o = {}) => {
+  try { closeModal(); } catch {} try { closeSheet(); } catch {} try { while (AN_SEC) { const x = AN_SEC; anClose(); if (AN_SEC === x) break; } } catch {}
+  if (o.from) { TXRANGE = { from: o.from, to: o.to || o.from }; currentTxMonth = ''; document.querySelectorAll('#txFilters .filter-btn').forEach(b => b.classList.remove('active')); const mp = document.getElementById('txMonthPicker'); if (mp) mp.value = ''; txRangeUi(); }
+  TXF.cat = o.cat || ''; TXF.q = o.q || ''; TXF.wallet = o.wallet || ''; TXF.cs = o.cs || ''; txDaysShown = 9999;
+  const si = document.getElementById('txSearch'); if (si) si.value = TXF.q;
+  renderTransactions(loadState());
+  goView('journal');
+};
 document.getElementById('txSearch').addEventListener('input', e => { TXF.q = e.target.value; txDaysShown = TX_PAGE; renderTransactions(loadState()); });
 document.getElementById('txCatF').addEventListener('change', e => { TXF.cat = e.target.value; txDaysShown = TX_PAGE; renderTransactions(loadState()); });
 document.getElementById('txWalletF').addEventListener('change', e => { TXF.wallet = e.target.value; txDaysShown = TX_PAGE; renderTransactions(loadState()); });
@@ -4599,6 +4664,9 @@ function hasOwnLook(s, type, key) {
   const label = base?.label || key;
   return (base && base.icon !== '📦') || CAT_DEFAULTS.some(([re]) => re.test(label));
 }
+// 2.55: собствени линейни икони за категориите (без външни файлове); непознато емоджи остава емоджи
+const CICO = {"🏠": "M4 11l8-7 8 7M6 10v10h12V10M10 20v-5h4v5", "🛒": "M3 4h2.5l2.2 11h10.6L20 8H6.6M9 19.5a1 1 0 1 0 0 .1M17 19.5a1 1 0 1 0 0 .1", "✈️": "M10.5 13.5 4 11l1.5-1.5 7 .5 4.5-4.5c1-1 2.6-1.3 3-.9s.1 2-.9 3L14.5 12l.5 7L13.5 20.5 11 14l-3 3v2.5L6.5 21l-1-3.5L2 16.5 3.5 15H6l3-3", "🛡️": "M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6zM9 12l2 2 4-4", "💊": "M8.5 15.5 15.5 8.5M10 20a4.9 4.9 0 0 1-6.9-6.9L13.1 3.1a4.9 4.9 0 0 1 6.9 6.9z", "⛽": "M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M6.5 8h5M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3", "🚗": "M4 16v-4l2.2-5h11.6l2.2 5v4zM4 16v2.5h3V16M17 16v2.5h3V16M8 13h.01M16 13h.01", "🎁": "M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-1.5-3-5-3.5-5-1.2C7 7 9 7 12 7M12 7c1.5-3 5-3.5 5-1.2C17 7 15 7 12 7", "🌐": "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9", "📱": "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1M11 18h2", "⚡": "M13 3 5 13.5h6L10 21l8-10.5h-6z", "💻": "M5 5h14v10H5zM3 19h18", "🚬": "M3 15h14v3H3zM19 15v3M21 15v3M17 11c0-2-2-2-2-4s2-2 2-4", "🔁": "M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5", "🍎": "M12 7c-2-1.5-6-1-6 4 0 4 3 9 6 8 3 1 6-4 6-8 0-5-4-5.5-6-4M12 7c0-2 1-3.5 3-4", "🅿️": "M5 3h14v18H5zM9.5 17V7h3.5a3 3 0 0 1 0 6H9.5", "🏛️": "M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18", "🌾": "M12 21V9M12 13c-3 0-4-2-4-4 2 0 4 1 4 4M12 13c3 0 4-2 4-4-2 0-4 1-4 4M12 17c-3 0-4-2-4-4 2 0 4 1 4 4M12 17c3 0 4-2 4-4-2 0-4 1-4 4M12 9c-1.5-1-1.5-3 0-5 1.5 2 1.5 4 0 5", "🏦": "M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18", "₿": "M9 5v14M9 6h4.5a3 3 0 0 1 0 6H9M9 12h5a3 3 0 0 1 0 6H9M11 3.5v2.5M11 18v2.5", "☕": "M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3", "🎉": "M4 20l4.5-12 7.5 7.5zM14 4l1 2M19 9l2-1M17 3l-1 3 3-1M10 9l5 5", "📺": "M3 7h18v12H3zM8 3l4 4 4-4", "🐾": "M12 12.5c-3 0-5 3-5 5.5 0 1.3 1.3 2 2.4 2 1.2 0 1.6-.8 2.6-.8s1.4.8 2.6.8c1.1 0 2.4-.7 2.4-2 0-2.5-2-5.5-5-5.5M5.5 9a1.6 1.6 0 1 0 0 .1M18.5 9a1.6 1.6 0 1 0 0 .1M9 5.5a1.6 1.6 0 1 0 0 .1M15 5.5a1.6 1.6 0 1 0 0 .1", "👤": "M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5", "🚇": "M6 3h12a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2M4 11h16M8 15h.01M16 15h.01M7 21l2-3M17 21l-2-3", "💼": "M3 8h18v11H3zM9 8V5h6v3M3 13h18", "📈": "M4 19h16M5 15l4-5 4 3 6-7M15 6h4v4", "💸": "M3 7h18v10H3zM12 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M6 10v4M18 10v4", "📦": "M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5 12 12l9-4.5M12 12v9", "🍻": "M5 8h9v11H5zM14 10h2a2 2 0 0 1 0 6h-2M5 8c0-2 1.5-3 3-3 .5-1.5 3.5-1.5 4 0 1.5 0 2 1.5 2 3M8 11v5M11 11v5", "🧾": "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3", "🎯": "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M12 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2", "🏥": "M4 21V6h16v15M10 10h4M12 8v4M3 21h18M9 21v-4h6v4", "👕": "M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3a3 3 0 0 1-8 0", "🎓": "M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5M22 9v6", "🍽️": "M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2 6 0 8v10", "🏋️": "M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11", "👶": "M12 4a6 6 0 1 0 0 12a6 6 0 1 0 0-12M10 10h.01M14 10h.01M10.5 13c.8.7 2.2.7 3 0M8 20c1-1.5 2.4-2.2 4-2.2s3 .7 4 2.2", "🎮": "M7 8h10a4 4 0 0 1 4 4v1a3 3 0 0 1-5.4 1.8L14.5 14h-5l-1.1.8A3 3 0 0 1 3 13v-1a4 4 0 0 1 4-4M7.5 10.5v3M6 12h3M15.5 11h.01M17.5 13h.01", "💰": "M12 3c1.5 1 2 2 2 3H10c0-1 .5-2 2-3M7 9h10c2 3 3 5 3 7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5c0-2 1-4 3-7M12 11v7M10 12.5h3a1.3 1.3 0 0 1 0 2.5h-2a1.3 1.3 0 0 0 0 2.5h3"};
+const cicoInner = ic => { const k = String(ic || '').replace(/\uFE0F/g, ''), d = CICO[ic] || CICO[k] || CICO[k + '\uFE0F']; return d ? `<svg class="cico" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>` : esc(ic || '📦'); };
 function catInfo(s, type, key) {
   const base = (type === 'income' ? INCOME_CATEGORIES : CATEGORIES)[key];
   const meta = s.catMeta?.[`${type}:${key}`] || {};
@@ -4727,20 +4795,209 @@ function anEnsure() {
   }
   return el;
 }
+// 2.55: собствени статистики (напр. „Детето“, „Хоби“): категории и/или тагове, карта в Анализ по избор
+const csMatch = (s, c, t) => t.type === 'expense' && !isSettle(t) && (((c.cats || []).includes(t.category)) || (t.tags || []).some(g => (c.tags || []).includes(g)));
+const csSum = (s, c, f, e) => sumAmt(s.transactions.filter(t => csMatch(s, c, t) && (!f || t.date >= f) && (!e || t.date <= e)));
+function anItems(s) {
+  const base = AN_SECS.filter(id => { const sec = document.getElementById(id); return sec && sec.dataset.empty !== '1' && !sec.classList.contains('sec-hidden'); }).map(id => ({ id }));
+  const cs = (s.customStats || []).filter(c => c.card !== false).map(c => ({ id: 'cs:' + c.id }));
+  return ordered(s, 'anTiles', [{ id: 'x:cats' }, ...base, ...cs]);
+}
 function anTilesRender() {
+  if (OV && OV.anEdit) return;
   const stats = document.getElementById('sec-stats'); if (!stats) return;
   let w = document.getElementById('anTiles');
-  if (!w) { if (AN_SEC === 'sec-stats' || !stats.parentNode || stats.parentNode.id === 'anBody') return; w = document.createElement('section'); w.id = 'anTiles'; w.dataset.tab = 'stats'; stats.parentNode.insertBefore(w, stats); }
-  const out = [];
-  AN_SECS.forEach(id => {
-    const sec = document.getElementById(id); if (!sec || sec.dataset.empty === '1' || sec.classList.contains('sec-hidden')) return;
-    const A = anAreaOf(id), line = (sec.querySelector('.mini-line span')?.textContent || '').split(' · ').filter(Boolean);
+  if (!w) { if (!stats.parentNode || stats.parentNode.id === 'anBody') return; w = document.createElement('section'); w.id = 'anTiles'; w.dataset.tab = 'stats'; stats.parentNode.insertBefore(w, stats); }
+  const s = loadState(), out = [], tod = todayStr(), ym = tod.slice(0, 7), yy = tod.slice(0, 4);
+  const click = id => `if(OV||Date.now()<SUM_SUPPRESS)return;anOpen('${id}')`;
+  anItems(s).forEach(({ id }) => {
+    if (id === 'x:cats') {
+      const [f, e] = stRange({ ...ST, period: 'month', anchor: new Date() }).map(localDate), rows = catRows(s, 'expense', f, e);
+      out.push(`<div class="sum-card an-cats" data-id="x:cats" role="button" tabindex="0" onclick="${click(id)}"><div class="l">🗂 ${esc(C3('Категории', 'Kategorien', 'Categories'))}</div><div class="an-dots">${rows.slice(0, 5).map(r => `<span class="st-ico" style="background:${r.info.color}">${cicoInner(r.info.icon)}</span>`).join('')}</div><div class="s">${rows[0] ? esc(rows[0].info.label + ' · ' + fmtEur(rows[0].sum)) : esc(C3('няма разходи този месец', 'keine Ausgaben', 'no spending'))}</div></div>`);
+      return;
+    }
+    if (id.startsWith('cs:')) {
+      const c = (s.customStats || []).find(x => 'cs:' + x.id === id); if (!c) return;
+      const m = csSum(s, c, ym + '-01', ym + '-31'), y = csSum(s, c, yy + '-01-01', yy + '-12-31');
+      out.push(`<div class="sum-card" data-id="${esc(id)}" role="button" tabindex="0" onclick="${click(id)}"><div class="l">${esc((c.icon || '📊') + ' ' + c.name)}</div><div class="v">${esc(fmtEur(m))}</div><div class="s">${esc(C3('този месец', 'diesen Monat', 'this month'))} · ${esc(fmtEur(y))} ${esc(C3('година', 'Jahr', 'year'))}</div></div>`);
+      return;
+    }
+    const sec = document.getElementById(id), A = anAreaOf(id), line = (sec.querySelector('.mini-line span')?.textContent || '').split(' · ').filter(Boolean);
     const l = id === 'sec-stats' ? '📊 ' + C3('Статистика', 'Statistik', 'Statistics') : id === 'sec-invstats' ? '📈 ' + C3('Инвестиции', 'Investitionen', 'Investments') : A.icon + ' ' + (sec.querySelector('.car-line-t b')?.textContent.trim() || A.all());
-    out.push(`<div class="sum-card" role="button" tabindex="0" onclick="anOpen('${id}')"><div class="l">${esc(l)}</div><div class="v">${esc(line[0] || '—')}</div><div class="s">${esc(line.slice(1).join(' · ') || C3('Детайли ›', 'Details ›', 'Details ›'))}</div></div>`);
+    out.push(`<div class="sum-card" data-id="${id}" role="button" tabindex="0" onclick="${click(id)}"><div class="l">${esc(l)}</div><div class="v">${esc(line[0] || '—')}</div><div class="s">${esc(line.slice(1).join(' · ') || C3('Детайли ›', 'Details ›', 'Details ›'))}</div></div>`);
   });
+  out.push(`<div class="sum-card an-add" role="button" tabindex="0" onclick="if(OV)return;openStatsManager()"><div class="l">＋ ${esc(C3('Моите статистики', 'Meine Statistiken', 'My statistics'))}</div><div class="v">${(s.customStats || []).length}</div><div class="s">${esc(C3('добави или махни', 'hinzufügen oder entfernen', 'add or remove'))}</div></div>`);
   w.innerHTML = `<div class="sum-grid">${out.join('')}</div>`;
 }
+window.anEdit = () => {
+  const box = document.querySelector('#anTiles .sum-grid'); if (!box || OV) return;
+  SUM_EDIT = false;
+  ovOpen({ title: '📊 ' + C3('Анализ', 'Analyse', 'Analysis'), compact: true, moveBack: true, anEdit: true, box, cardSel: '.sum-card[data-id]',
+    hint: C3('Влачи плочка на ново място · излизаш само с „✓ Готово“', 'Kachel ziehen · beenden nur mit „✓ Fertig“', 'Drag a tile · finish only with “✓ Done”'),
+    onSave: ids => { const s = loadState(); s.order = { ...(s.order || {}), anTiles: ids }; saveState(s); },
+    onClose: () => anTilesRender() });
+};
+// ---- 👨‍👩‍👧 Семейство
+const FAM_COLORS = ['#8b5cf6', '#10b981', '#f59e0b', '#ec4899', '#0ea5e9', '#ef4444'];
+window.openFamily = () => {
+  const s = loadState(), f = s.family, mine = (() => { try { return localStorage.getItem(FAM_ME); } catch { return null; } })();
+  if (!f) return openModal('👨‍👩‍👧 ' + C3('Семейство', 'Familie', 'Family'), `
+    <p class="help-p">${C3('Общ бюджет с партньора или семейството: едни и същи сметки, записи и договори на всеки телефон. Всеки вижда кой какво е записал, а дълговете между вас се смятат сами.', 'Gemeinsames Budget: dieselben Konten, Einträge und Verträge auf jedem Handy. Jeder sieht, wer was eingetragen hat; Schulden untereinander werden berechnet.', 'A shared budget: the same accounts, entries and contracts on every phone. Everyone sees who entered what; debts between you are calculated.')}</p>
+    <p class="help-p" style="color:var(--muted)">${C3('Без сървър: данните отиват само в папка, която вие споделяте (напр. iCloud Drive), шифровани с ключ, който имат само вашите телефони. Всеки член вижда всичко в общия бюджет.', 'Ohne Server: Daten nur in einem Ordner, den ihr teilt (z. B. iCloud Drive), verschlüsselt mit einem Schlüssel nur auf euren Handys. Jedes Mitglied sieht alles im gemeinsamen Budget.', 'No server: data only goes to a folder you share (e.g. iCloud Drive), encrypted with a key only your phones have. Every member sees everything in the shared budget.')}</p>
+    <div class="field"><label>${C3('Име на домакинството', 'Name des Haushalts', 'Household name')}</label><input id="famName" placeholder="${esc(C3('напр. Вкъщи', 'z. B. Zuhause', 'e.g. Home'))}"></div>
+    <div class="field-row"><div class="field"><label>${C3('Ти', 'Du', 'You')}</label><input id="famMe" placeholder="${esc(C3('твоето име', 'dein Name', 'your name'))}"></div>
+      <div class="field"><label>${C3('Партньор', 'Partner', 'Partner')}</label><input id="famOther" placeholder="${esc(C3('име', 'Name', 'name'))}"></div></div>
+    <div class="modal-actions"><button class="btn-primary" onclick="famCreate()">${C3('Създай семейство', 'Familie anlegen', 'Create family')}</button></div>`);
+  const step = (n, txt) => `<div style="display:flex;gap:10px;margin:8px 0;font-size:14px;line-height:1.5"><b style="flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:13px">${n}</b><span>${txt}</span></div>`;
+  openModal('👨‍👩‍👧 ' + esc(f.name || C3('Семейство', 'Familie', 'Family')), `
+    <div class="csh-h" style="margin-top:0">${C3('Членове', 'Mitglieder', 'Members')}</div>
+    ${f.members.map(m => `<div class="tf-row" style="cursor:default"><span class="st-ico" style="background:${m.color}">${esc(initials(m.name))}</span><span class="tf-n"><span>${esc(m.name)}</span><small>${m.id === mine ? C3('този телефон', 'dieses Handy', 'this phone') : ''}</small></span>
+      ${m.id !== mine ? `<button class="btn-sm" onclick="famIAm('${m.id}')">${C3('Това съм аз', 'Das bin ich', 'This is me')}</button>` : '✓'}</div>`).join('')}
+    <div style="display:flex;gap:8px;margin:8px 0 4px"><input id="famAdd" placeholder="${esc(C3('добави член', 'Mitglied hinzufügen', 'add member'))}" style="flex:1"><button class="btn-sm" onclick="famAddMember()">＋</button></div>
+    <div class="csh-h">${C3('Свържи втория телефон', 'Zweites Handy verbinden', 'Connect the second phone')}</div>
+    ${step(1, C3('В „Файлове“ направи папка в iCloud Drive, задръж я → Сподели → покани партньора.', 'In „Dateien“ einen Ordner in iCloud Drive anlegen, gedrückt halten → Teilen → Partner einladen.', 'In Files, make a folder in iCloud Drive, hold it → Share → invite your partner.'))}
+    ${step(2, C3('Тук: 🔄 Синхронизация → избери тази папка.', 'Hier: 🔄 Synchronisierung → diesen Ordner wählen.', 'Here: 🔄 Sync → choose that folder.'))}
+    ${step(3, C3('Пак там: 🔑 Код за други устройства → покажи го на партньора (само лично, не по чат).', 'Dort: 🔑 Code für andere Geräte → dem Partner zeigen (nur persönlich, nicht im Chat).', 'There: 🔑 Code for other devices → show it to your partner in person (not by chat).'))}
+    ${step(4, C3('На неговия телефон: Синхронизация → същата папка → въведи кода → Семейство → „Това съм аз“.', 'Auf seinem Handy: Synchronisierung → gleicher Ordner → Code eingeben → Familie → „Das bin ich“.', 'On their phone: Sync → same folder → enter the code → Family → “This is me”.'))}
+    <div class="modal-actions">${FSYNC ? `<button class="btn-primary" onclick="closeModal();openFsync()">🔄 ${C3('Синхронизация', 'Synchronisierung', 'Sync')}</button>` : ''}<button class="btn-sm" onclick="famLeave()">${C3('Спри семейството на този телефон', 'Familie auf diesem Handy beenden', 'Stop family on this phone')}</button></div>`);
+};
+window.famCreate = () => {
+  const me0 = document.getElementById('famMe').value.trim(), other = document.getElementById('famOther').value.trim();
+  if (!me0 || !other) return toast(C3('Напиши двете имена', 'Beide Namen eingeben', 'Enter both names'), 'error');
+  const s = loadState(), id1 = 'm' + Date.now().toString(36), id2 = 'm' + (Date.now() + 1).toString(36);
+  try { takeSnapshot(s); } catch {}
+  // досегашното „me“ (без семейство) става твоят член, за да не се загубят деленията и дълговете
+  const s2 = JSON.parse(JSON.stringify(s).replace(/"me"/g, JSON.stringify(id1)));
+  s2.family = { name: document.getElementById('famName').value.trim() || C3('Вкъщи', 'Zuhause', 'Home'), since: todayStr(), members: [{ id: id1, name: me0, color: FAM_COLORS[0] }, { id: id2, name: other, color: FAM_COLORS[1] }] };
+  try { localStorage.setItem(FAM_ME, id1); } catch {}
+  saveState(s2); famRefresh(s2); closeModal(); render(); sfx('save'); openFamily();
+};
+window.famIAm = id => { try { localStorage.setItem(FAM_ME, id); } catch {} famRefresh(loadState()); render(); openFamily(); };
+window.famAddMember = () => {
+  const n = document.getElementById('famAdd').value.trim(); if (!n) return;
+  const s = loadState(); s.family.members.push({ id: 'm' + Date.now().toString(36), name: n, color: FAM_COLORS[s.family.members.length % FAM_COLORS.length] });
+  saveState(s); famRefresh(s); openFamily();
+};
+window.famLeave = () => {
+  if (!confirm(C3('Този телефон спира да е член. Данните остават тук. Продължи?', 'Dieses Handy ist dann kein Mitglied mehr. Daten bleiben. Weiter?', 'This phone stops being a member. Data stays. Continue?'))) return;
+  try { localStorage.removeItem(FAM_ME); } catch {} famRefresh(loadState()); closeModal(); render();
+};
+// ---- мениджър и редактор на собствените статистики
+window.openStatsManager = () => {
+  const s = loadState(), L = s.customStats || [];
+  openSheet(`<div class="csh-h" style="margin-top:0">📊 ${C3('Моите статистики', 'Meine Statistiken', 'My statistics')}</div>
+    ${L.map(c => `<div class="tf-row" style="cursor:default"><span class="st-ico" style="background:var(--surface)">${esc(c.icon || '📊')}</span><span class="tf-n"><span>${esc(c.name)}</span><small>${c.card === false ? C3('без карта в Анализ', 'ohne Karte', 'no card') : C3('карта в Анализ', 'Karte in Analyse', 'card in Analysis')}</small></span><button class="btn-sm" onclick="closeSheet();anOpen('cs:${c.id}')">▶</button><button class="btn-sm" onclick="closeSheet();openCustomStat('${c.id}')">✏️</button></div>`).join('') || `<div class="dr-empty">${C3('Още нямаш свои статистики. Например „Детето“ или „Хоби“.', 'Noch keine eigenen Statistiken, z. B. „Kind“ oder „Hobby“.', 'No own statistics yet, e.g. “Child” or “Hobby”.')}</div>`}
+    <button class="btn-primary" style="width:100%;margin-top:12px" onclick="closeSheet();openCustomStat()">＋ ${C3('Нова статистика', 'Neue Statistik', 'New statistic')}</button>
+    <div class="csh-h">${C3('Коли и любимци', 'Autos und Haustiere', 'Cars and pets')}</div>
+    <div style="display:flex;gap:8px"><button class="btn-sm" style="flex:1" onclick="closeSheet();openArea('car')">🚗 ${C3('Коли', 'Autos', 'Cars')}</button><button class="btn-sm" style="flex:1" onclick="closeSheet();openArea('pet')">🐾 ${C3('Любимци', 'Haustiere', 'Pets')}</button></div>`);
+};
+window.openCustomStat = id => {
+  const s = loadState(), c = (s.customStats || []).find(x => x.id === id) || { name: '', icon: '📊', cats: [], tags: [], card: true };
+  const cats = catKeys(s, 'expense');
+  openModal(id ? '✏️ ' + C3('Статистика', 'Statistik', 'Statistic') : '＋ ' + C3('Нова статистика', 'Neue Statistik', 'New statistic'), `
+    <div class="field-row"><div class="field" style="flex:0 0 72px"><label>${C3('Икона', 'Symbol', 'Icon')}</label><input id="csIcon" value="${esc(c.icon || '📊')}" maxlength="4" style="text-align:center;font-size:22px"></div>
+      <div class="field"><label>${C3('Име', 'Name', 'Name')}</label><input id="csName" value="${esc(c.name)}" placeholder="${esc(C3('напр. Детето', 'z. B. Kind', 'e.g. Child'))}"></div></div>
+    <div class="field"><label>${C3('Категории (разходи)', 'Kategorien (Ausgaben)', 'Categories (expenses)')}</label>
+      <div class="chips" id="csCats">${cats.map(k => { const i = catInfo(s, 'expense', k); return `<button type="button" class="chip ${(c.cats || []).includes(k) ? 'on' : ''}" data-k="${esc(k)}" onclick="this.classList.toggle('on')">${i.icon} ${esc(i.label)}</button>`; }).join('')}</div></div>
+    <div class="field"><label>${C3('Тагове (със запетая)', 'Tags (mit Komma)', 'Tags (comma separated)')}</label><input id="csTags" list="tagList" value="${esc((c.tags || []).join(', '))}"></div>
+    <label style="display:flex;gap:10px;align-items:center;margin:8px 0"><input type="checkbox" class="sw" id="csCard" ${c.card !== false ? 'checked' : ''}><span>${C3('Карта в Анализ', 'Karte in Analyse', 'Card in Analysis')}</span></label>
+    <div style="font-size:12px;color:var(--muted);line-height:1.5">${C3('Брои разходите, които са в избраните категории ИЛИ имат някой от таговете.', 'Zählt Ausgaben in den gewählten Kategorien ODER mit einem der Tags.', 'Counts expenses in the chosen categories OR with one of the tags.')}</div>
+    <div class="modal-actions"><button class="btn-primary" onclick="saveCustomStat('${id || ''}')">${C3('Запази', 'Speichern', 'Save')}</button>${id ? `<button class="btn-sm" style="color:var(--red)" onclick="delCustomStat('${id}')">🗑</button>` : ''}</div>`);
+};
+window.saveCustomStat = id => {
+  const name = document.getElementById('csName').value.trim(); if (!name) return toast(C3('Напиши име', 'Name eingeben', 'Enter a name'), 'error');
+  const cats = [...document.querySelectorAll('#csCats .chip.on')].map(b => b.dataset.k), tags = document.getElementById('csTags').value.split(',').map(x => x.trim()).filter(Boolean);
+  if (!cats.length && !tags.length) return toast(C3('Избери категория или таг', 'Kategorie oder Tag wählen', 'Pick a category or tag'), 'error');
+  const s = loadState(); s.customStats = s.customStats || [];
+  const o = { id: id || 'cs' + Date.now().toString(36), name, icon: document.getElementById('csIcon').value.trim() || '📊', cats, tags, card: document.getElementById('csCard').checked };
+  const i = s.customStats.findIndex(x => x.id === id); if (i >= 0) s.customStats[i] = o; else s.customStats.push(o);
+  saveState(s); closeModal(); render(); toast('✓', 'success');
+};
+window.delCustomStat = id => { const s = loadState(); s.customStats = (s.customStats || []).filter(x => x.id !== id); saveState(s); closeModal(); render(); };
+let CS_PER = 'month';
+function csBody(id) {
+  const s = loadState(), c = (s.customStats || []).find(x => x.id === id); if (!c) return '';
+  const tod = todayStr(), r = { month: [tod.slice(0, 7) + '-01', tod.slice(0, 7) + '-31'], year: [tod.slice(0, 4) + '-01-01', tod.slice(0, 4) + '-12-31'], all: ['', ''] }[CS_PER];
+  const list = s.transactions.filter(t => csMatch(s, c, t) && (!r[0] || t.date >= r[0]) && t.date <= (r[1] || '9999')).sort((a, b) => b.date.localeCompare(a.date)), tot = sumAmt(list);
+  const first = list.length ? list[list.length - 1].date : tod, months = CS_PER === 'month' ? 1 : CS_PER === 'year' ? Math.max(1, +tod.slice(5, 7)) : Math.max(1, Math.round((new Date(tod + 'T12:00') - new Date(first + 'T12:00')) / 864e5 / 30.44));
+  return `<div class="seg" style="margin-bottom:12px">${[['month', C3('Месец', 'Monat', 'Month')], ['year', C3('Година', 'Jahr', 'Year')], ['all', C3('Всичко', 'Alles', 'All')]].map(([k, l]) => `<button class="${CS_PER === k ? 'on' : ''}" onclick="CS_PER='${k}';anRefreshCustom('${id}')">${l}</button>`).join('')}</div>
+    <div class="st-total" style="color:var(--red)">−${fmtEur2(tot)}</div>
+    <div class="st-sub"><span>${list.length} ${C3('записа', 'Einträge', 'entries')}</span><span>Ø ${fmtEur2(tot / months)} ${C3('на месец', 'pro Monat', 'per month')}</span></div>
+    <div style="display:flex;gap:8px;margin:12px 0"><button class="btn-sm" style="flex:1" onclick="goJournal({${r[0] ? `from:'${r[0]}',to:'${tod < r[1] ? tod : r[1]}',` : `from:'2000-01-01',to:'${tod}',`}cs:'${id}'})">📝 ${C3('Покажи в Дневник', 'Im Journal zeigen', 'Show in journal')}</button><button class="btn-sm" onclick="anClose();openCustomStat('${id}')">✏️</button></div>
+    <div class="history-list">${list.slice(0, 60).map(t => { const i = catInfo(s, t.type, t.category); return `<div class="history-row" style="cursor:pointer" onclick="anClose();openTxModal('${t.id}')"><span>${i.icon} ${esc(txTitle(t))}<br><small style="color:var(--muted)">${fmtDate(t.date)}</small></span><b>−${fmtEur2(t.amount)}</b></div>`; }).join('') || `<div class="st-empty">${C3('Няма разходи за този период.', 'Keine Ausgaben in diesem Zeitraum.', 'No expenses in this period.')}</div>`}</div>`;
+}
+window.anRefreshCustom = id => { const b = document.getElementById('anBody'); if (b && AN_SEC === 'cs:' + id) b.innerHTML = csBody(id); };
+// ---- 🗂 Категории като плочки + екран за всяка категория (2.55)
+function catRows(s, type, f, e) {
+  const m = {}; s.transactions.forEach(t => { if (t.type === type && !isSettle(t) && t.date >= f && t.date <= e) (m[t.category] ||= []).push(t); });
+  return Object.entries(m).map(([k, l]) => ({ k, l, sum: sumAmt(l), info: catInfo(s, type, k) })).sort((a, b) => b.sum - a.sum);
+}
+function catTilesHtml(s, type, f, e, pick) {
+  const rows = catRows(s, type, f, e), tot = rows.reduce((a, r) => a + r.sum, 0);
+  const [pf, pe] = stCmpRange([new Date(f + 'T12:00'), new Date(e + 'T12:00')]).map(localDate), prev = Object.fromEntries(catRows(s, type, pf, pe).map(r => [r.k, r.sum]));
+  if (!rows.length) return `<div class="st-empty">${type === 'expense' ? C3('Няма разходи за този период.', 'Keine Ausgaben in diesem Zeitraum.', 'No spending in this period.') : C3('Няма приходи за този период.', 'Keine Einnahmen in diesem Zeitraum.', 'No income in this period.')}</div>`;
+  return `<div class="st-bar" style="margin:4px 0 12px">${rows.map(r => `<i style="flex:${r.sum} 0 0;background:${r.info.color}"></i>`).join('')}</div>
+    <div class="ctile-grid">${rows.map(r => { const pct = tot ? Math.round(r.sum / tot * 100) : 0, pv = prev[r.k], d = pv ? Math.round((r.sum - pv) / pv * 100) : null;
+      return `<button type="button" class="ctile" style="--cc:${r.info.color}" onclick="${pick(r.k)}"><span class="st-ico" style="background:${r.info.color}">${cicoInner(r.info.icon)}</span>
+        <span class="ct-n">${esc(r.info.label)}</span><b class="ct-a">${fmtEur2(r.sum)}</b><span class="ct-b"><i style="width:${Math.max(3, pct)}%"></i></span>
+        <span class="ct-p"><span>${pct}% · ${r.l.length}</span>${d == null ? '' : `<span style="color:${(d > 0) === (type === 'expense') ? 'var(--red)' : 'var(--green)'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)}%</span>`}</span></button>`; }).join('')}</div>`;
+}
+function catsScreen() {
+  const s = viewOf(loadState()), [f, e] = stRange().map(localDate);
+  const per = [['week', C3('Седмица', 'Woche', 'Week')], ['month', C3('Месец', 'Monat', 'Month')], ['year', C3('Година', 'Jahr', 'Year')]];
+  return `<div class="seg" style="margin-bottom:10px">${[['expense', C3('Разходи', 'Ausgaben', 'Expenses')], ['income', C3('Приходи', 'Einnahmen', 'Income')]].map(([k, l]) => `<button class="${ST.type === k ? 'on' : ''}" onclick="ST.type='${k}';anRefresh()">${l}</button>`).join('')}</div>
+    <div class="filters" style="justify-content:center">${per.map(([k, l]) => `<button class="filter-btn ${ST.period === k ? 'active' : ''}" onclick="ST.period='${k}';ST.anchor=new Date();anRefresh()">${l}</button>`).join('')}</div>
+    <div class="st-nav"><button onclick="Object.assign(ST,stShifted(-1));anRefresh()" aria-label="‹">‹</button><div class="st-label">${stLabel(stRange())}</div><button onclick="Object.assign(ST,stShifted(1));anRefresh()" aria-label="›">›</button></div>
+    ${catTilesHtml(s, ST.type, f, e, k => `anOpen('x:cat:${ST.type}:'+decodeURIComponent('${encodeURIComponent(k)}'))`)}`;
+}
+function catScreen(type, key) {
+  const s = viewOf(loadState()), [f, e] = stRange().map(localDate), info = catInfo(s, type, key), sg = type === 'expense' ? '−' : '+';
+  const list = s.transactions.filter(t => t.type === type && t.category === key && !isSettle(t) && t.date >= f && t.date <= e).sort((a, b) => b.date.localeCompare(a.date)), tot = sumAmt(list);
+  const [pf, pe] = stCmpRange(stRange()).map(localDate), prev = sumAmt(s.transactions.filter(t => t.type === type && t.category === key && !isSettle(t) && t.date >= pf && t.date <= pe));
+  const months = []; const end = stRange()[1]; for (let i = 11; i >= 0; i--) months.push(localDate(new Date(end.getFullYear(), end.getMonth() - i, 1)).slice(0, 7));
+  const mv = months.map(m => sumAmt(s.transactions.filter(t => t.type === type && t.category === key && !isSettle(t) && t.date.startsWith(m)))), mx = Math.max(...mv, 1), avg = mv.reduce((a, b) => a + b, 0) / 12;
+  const b = type === 'expense' && s.budgets[key], spent = b ? sumAmt(s.transactions.filter(t => t.type === 'expense' && t.category === key && t.date >= getPeriodStart(b.period))) : 0;
+  const by = fn => { const m = {}; list.forEach(t => fn(t).forEach(k => { if (k) m[k] = (m[k] || 0) + t.amount; })); return Object.entries(m).sort((a, x) => x[1] - a[1]); };
+  const subs = by(t => [t.sub]), tags = by(t => t.tags || []), enc = encodeURIComponent;
+  const go = extra => `goJournal({from:'${f}',to:'${e}',cat:'${type}:'+decodeURIComponent('${enc(key)}')${extra || ''}})`;
+  return `<div class="cat-hero" style="--cc:${info.color}"><span class="st-ico" style="background:${info.color}">${cicoInner(info.icon)}</span>
+      <div><small>${esc(stLabel(stRange()))}</small><b>${sg}${fmtEur2(tot)}</b><small>${prev ? `${tot >= prev ? '▲' : '▼'} ${Math.abs(Math.round((tot - prev) / prev * 100))}% ${C3('спрямо преди', 'zum Vorher', 'vs before')}` : `${list.length} ${C3('записа', 'Einträge', 'entries')}`}</small></div></div>
+    <div class="g2"><div class="mini-k"><small>Ø ${C3('на месец', 'pro Monat', 'per month')}</small><b>${fmtEur2(avg)}</b></div>
+      <div class="mini-k" ${b ? '' : `onclick="anClose();anClose();goTo('money','sec-budgets')" role="button"`}><small>${C3('Бюджет', 'Budget', 'Budget')}</small><b>${b ? `${fmtEur(spent)} / ${fmtEur(b.amount)}` : '＋'}</b></div></div>
+    <div class="mini-k"><small>${C3('Последните 12 месеца', 'Letzte 12 Monate', 'Last 12 months')}</small><div class="cat-bars">${mv.map((v, i) => `<i title="${months[i]}" style="height:${Math.max(3, v / mx * 100)}%;background:${info.color};opacity:${i === 11 ? 1 : .55}" onclick="goJournal({from:'${months[i]}-01',to:'${months[i]}-31',cat:'${type}:'+decodeURIComponent('${enc(key)}')})"></i>`).join('')}</div></div>
+    ${subs.length ? `<div class="csh-h">${C3('Подкатегории', 'Unterkategorien', 'Subcategories')}</div><div class="chips">${subs.map(([k, v]) => `<button class="chip" onclick="${go(`,q:decodeURIComponent('${enc(k)}')`)}">${esc(k)} · ${fmtEur(v)}</button>`).join('')}</div>` : ''}
+    ${tags.length ? `<div class="csh-h">${C3('Тагове', 'Tags', 'Tags')}</div><div class="chips">${tags.map(([k, v]) => `<button class="chip" onclick="${go(`,q:decodeURIComponent('${enc(k)}')`)}">#${esc(k)} · ${fmtEur(v)}</button>`).join('')}</div>` : ''}
+    <div class="csh-h">${C3('Записи', 'Einträge', 'Entries')}</div>
+    <div class="history-list">${list.slice(0, 8).map(t => `<div class="history-row" style="cursor:pointer" onclick="anClose();anClose();openTxModal('${t.id}')"><span>${esc(txTitle(t))}<br><small style="color:var(--muted)">${fmtDate(t.date)}</small></span><b>${sg}${fmtEur2(t.amount)}</b></div>`).join('') || `<div class="st-empty">${C3('Няма записи.', 'Keine Einträge.', 'No entries.')}</div>`}</div>
+    <button class="btn-primary" style="width:100%;margin-top:12px" onclick="${go()}">📝 ${C3('Всички', 'Alle', 'All')} ${list.length} ${C3('в Дневник', 'im Journal', 'in journal')} ›</button>
+    <button class="btn-sm" style="width:100%;margin-top:8px" onclick="openCatMeta('${type}', decodeURIComponent('${enc(key)}'))">⚙️ ${C3('Икона и цвят', 'Symbol und Farbe', 'Icon and colour')}</button>`;
+}
+window.anRefresh = () => {
+  const el = document.getElementById('anFull'); if (!el || !AN_SEC || !AN_SEC.startsWith('x:')) return;
+  const b = el.querySelector('#anBody'), y = b.scrollTop;
+  if (AN_SEC === 'x:cats') b.innerHTML = catsScreen();
+  else { const [, , type, ...k] = AN_SEC.split(':'); b.innerHTML = catScreen(type, k.join(':')); }
+  b.scrollTop = y;
+};
 window.anOpen = id => {
+  if (id.startsWith('x:')) {
+    const el = anEnsure(), wasOn = AN_SEC && AN_SEC.startsWith('x:');
+    if (AN_SEC && !wasOn) anClose();
+    AN_SEC = id; AN_HOME = null; AN_PREV = null;
+    if (id === 'x:cats') el.querySelector('#anTitle').textContent = '🗂 ' + C3('Категории', 'Kategorien', 'Categories');
+    else { const [, , type, ...k] = id.split(':'); el.querySelector('#anTitle').textContent = catInfo(loadState(), type, k.join(':')).label; }
+    el.querySelector('.an-back').textContent = '‹ ' + (id === 'x:cats' ? C3('Анализ', 'Analyse', 'Analysis') : C3('Категории', 'Kategorien', 'Categories'));
+    anRefresh(); el.querySelector('#anBody').scrollTop = 0;
+    el.classList.add('on'); document.body.classList.add('ov-lock'); ovNative(true); sfx('tap'); return;
+  }
+  if (id.startsWith('cs:')) {
+    const c = (loadState().customStats || []).find(x => 'cs:' + x.id === id); if (!c) return;
+    if (AN_SEC) anClose();
+    const el = anEnsure(); AN_SEC = id; AN_HOME = null; AN_PREV = null;
+    el.querySelector('#anTitle').textContent = (c.icon || '📊') + ' ' + c.name;
+    const b = el.querySelector('#anBody'); b.innerHTML = csBody(id.slice(3)); b.scrollTop = 0;
+    el.classList.add('on'); document.body.classList.add('ov-lock'); ovNative(true); return;
+  }
   const sec = document.getElementById(id); if (!sec) return;
   if (AN_SEC) anClose();
   const el = anEnsure(), A = anAreaOf(id);
@@ -4754,6 +5011,8 @@ window.anOpen = id => {
 };
 window.anClose = () => {
   if (!AN_SEC) return;
+  if (AN_SEC.startsWith('x:cat:')) return anOpen('x:cats');
+  if (AN_SEC.startsWith('cs:') || AN_SEC === 'x:cats') { AN_SEC = null; const bk = document.querySelector('#anFull .an-back'); if (bk) bk.textContent = '‹ ' + C3('Анализ', 'Analyse', 'Analysis'); document.getElementById('anFull')?.classList.remove('on'); if (!OV) { document.body.classList.remove('ov-lock'); ovNative(false); } try { anTilesRender(); } catch {} return; }
   const id = AN_SEC, sec = document.getElementById(id), H = AN_HOME, A = anAreaOf(id); AN_SEC = null;
   sec.classList.remove('an-in');
   if (H && H.p && H.p.isConnected) H.p.insertBefore(sec, H.n && H.n.parentNode === H.p ? H.n : null);
@@ -4852,7 +5111,7 @@ function renderStats(s0) {
     const k = `s:st:${ST.type}:${gid}:${r.key}`;
     return `<details class="st-cat" data-k="${esc(k)}" ${openAttr(k)}>
       <summary>
-        <span class="st-ico" style="background:${r.info.color}">${r.info.icon}</span>
+        <span class="st-ico" style="background:${r.info.color}">${cicoInner(r.info.icon)}</span>
         <span class="st-name"><span>${esc(r.info.label)}</span><small>${r.txs.length} ${r.txs.length === 1 ? 'запис' : 'записа'} ${delta(r.total, prevByCat[r.key])}</small></span>
         <span class="st-pct">${total ? Math.round(r.total / total * 100) : 0}%</span>
         <span class="st-amt">${fmtEur2(r.total)}</span>
@@ -4862,7 +5121,7 @@ function renderStats(s0) {
         <div class="st-meta" style="margin-top:0"><span>Последните 12 месеца</span><span>Ø ${fmtEur2(r.total / days)} на ден</span></div>
         ${budgetLine(r.key)}
         <div style="margin-top:6px">${tagRows(r.key, r.txs)}</div>
-        ${r.key.startsWith('~') ? '' : `<div class="st-meta"><button class="btn-sm" data-st-edit="${esc(r.key)}">✏️ Иконка и цвят</button></div>`}
+        ${r.key.startsWith('~') ? '' : `<div class="st-meta"><button class="btn-sm" data-st-go="${esc(r.key)}">📝 ${C3('Покажи в Дневник', 'Im Journal zeigen', 'Show in journal')}</button><button class="btn-sm" data-st-edit="${esc(r.key)}">✏️ Иконка и цвят</button></div>`}
       </div>
     </details>`;
   }).join('')}
@@ -4893,7 +5152,7 @@ function renderStats(s0) {
 }
 
 const statsClick = e => {
-  const b = e.target.closest('[data-st-type],[data-st-period],[data-st-shift],[data-st-tag],[data-st-edit],[data-st-nofixed],[data-st-share],[data-st-bucket]');
+  const b = e.target.closest('[data-st-type],[data-st-period],[data-st-shift],[data-st-tag],[data-st-edit],[data-st-go],[data-st-nofixed],[data-st-share],[data-st-bucket]');
   if (!b || b.disabled) return;
   const d = b.dataset;
   if (d.stBucket) { const [f, t] = d.stBucket.split('|'); return openPeriodTx(f, t); }
@@ -4902,8 +5161,9 @@ const statsClick = e => {
   else if (d.stType) ST.type = d.stType;
   else if (d.stPeriod) { ST.period = d.stPeriod; ST.anchor = new Date(); if (d.stPeriod === 'custom' && !ST.from) { ST.from = localDate(new Date(new Date().getFullYear(), new Date().getMonth(), 1)); ST.to = todayStr(); } }
   else if (d.stShift) Object.assign(ST, stShifted(Number(d.stShift)));
+  else if (d.stGo !== undefined) { const [f, t2] = stRange().map(localDate); return goJournal({ from: f, to: t2, cat: `${ST.type}:${d.stGo}` }); }
   else if (d.stEdit !== undefined) return openCatMeta(ST.type, d.stEdit);
-  else if (d.stTag !== undefined) return openStatTx(d.stCat, d.stTag);
+  else if (d.stTag !== undefined) { if (!d.stTag) return openStatTx(d.stCat, d.stTag); const [f, t2] = stRange().map(localDate); return goJournal({ from: f, to: t2, cat: `${ST.type}:${d.stCat}`, q: d.stTag }); }
   renderStats(loadState());
 };
 document.getElementById('statsBox').addEventListener('click', statsClick);
@@ -5207,7 +5467,7 @@ function renderContracts(s) {
       ? `<span class="badge warn">${last.amount > c.amount ? '▲' : '▼'} последно ${fmtEur2(last.amount)}</span>` : '';
     const stt = contractStatus(s, c);
     return `<div class="ct-row" onclick="openContractModal('${c.id}')">
-      <span class="st-ico" style="background:${info.color}">${info.icon}</span>
+      <span class="st-ico" style="background:${info.color}">${cicoInner(info.icon)}</span>
       <span class="n"><b>${esc(c.name)}${c.recurringId ? '<span class="badge auto">🔁 авто</span>' : ''}${change}${stt ? statusBadge(stt) : ''}</b>
         <small>${esc(info.label)}${c.sub ? ' › ' + esc(c.sub) : ''} · ${periodText(c)}, на ${c.day}-о${w ? ' · ' + esc(w.name) : ''}</small>${contractShareLine(s, c, last)}${cancelLine(c)}</span>
       <span class="r"><b>${fmtEur2(stt?.tx ? stt.tx.amount : c.amount)}</b><small>${stt?.st === 'paid' ? esc(stt.tx.date) : dueText(due)}</small>
@@ -5218,14 +5478,14 @@ function renderContracts(s) {
       <div style="font-size:13px;color:var(--muted);text-align:right">${Math.abs(mineMonthly - monthly) > 0.004 ? `твоят дял <b style="color:var(--text)">${fmtEur2(mineMonthly)}</b>` : `${fmtEur(monthly * 12)} /год`}<br>${list.length} ${list.length === 1 ? 'договор' : 'договора'}</div></div>` : ''}
     <div class="ct-grid">${contractsSorted(s).map(row).join('')}</div>
     ${loose.map(r => `<div class="ct-row" onclick="contractFromRecurring('${r.id}')">
-      <span class="st-ico" style="background:${catInfo(s, r.type, r.category).color}">${catInfo(s, r.type, r.category).icon}</span>
+      <span class="st-ico" style="background:${catInfo(s, r.type, r.category).color}">${cicoInner(catInfo(s, r.type, r.category).icon)}</span>
       <span class="n"><b>${esc(r.name || catInfo(s, r.type, r.category).label)}<span class="badge auto">🔁 авто</span></b><small>${r.type === 'income' ? 'Приход' : 'Повтарящ се запис'} · следващ ${esc(r.next)}</small></span>
       <span class="r"><b>${fmtEur2(r.amount)}</b><small>докосни за договор</small></span></div>`).join('')}
     ${!list.length && !loose.length && !suggestions.length ? `<div class="st-empty">Още няма договори. Добави с „+ Договор“.</div>` : ''}
     ${suggestions.length ? `<details class="grp soft" data-k="ct:sugg" ${openAttr('ct:sugg', !list.length)} style="margin-top:10px">
       <summary><span><span class="chev">▶</span>💡 Открити в записите<span class="cnt">${suggestions.length}</span></span></summary>
       ${suggestions.map((d, i) => `<div class="ct-row" style="cursor:default">
-        <span class="st-ico" style="background:${catInfo(s, 'expense', d.category).color}">${catInfo(s, 'expense', d.category).icon}</span>
+        <span class="st-ico" style="background:${catInfo(s, 'expense', d.category).color}">${cicoInner(catInfo(s, 'expense', d.category).icon)}</span>
         <span class="n"><b>${esc(d.name)}</b><small>${esc(catInfo(s, 'expense', d.category).label)} · ${d.count} плащания, около ${d.day}-о</small></span>
         <span class="r"><b>${fmtEur2(d.amount)}</b>
           <span style="display:flex;gap:6px;margin-top:4px;justify-content:flex-end">
@@ -5570,7 +5830,7 @@ function ovUp() {
   SUM_SUPPRESS = Date.now() + 500;
   [...d.par.children].forEach(c => { c.style.order = ''; });
   d.ids.forEach(id => { const n = [...d.par.children].find(c => c.dataset.id === id); if (n) d.par.appendChild(n); });
-  OV.onSave?.(d.ids);
+  OV.onSave?.(d.ids); try { sfx('move'); } catch (e) {}
 }
 // 2.42: ЕДИН жест за подреждане навсякъде — задръж това, което искаш да преместиш:
 //   карта в „Накратко“ → картите; блок (където и да е) → един екран с превключвател Елементи | Блокове (2.43)
@@ -5580,7 +5840,7 @@ function ovUp() {
   document.addEventListener('pointerdown', e => {
     if (OV || e.button === 2) return;
     const x = e.clientX, y = e.clientY;
-    const card = e.target.closest('#summaryBox .sum-card');
+    const card = e.target.closest('#summaryBox .sum-card, #anTiles .sum-card[data-id]');
     const secEl = !card && e.target.closest('section.card');
     const sec = secEl && secEl.id;
     if (!card && !(sec && CARD_IDS.includes(sec))) return;
@@ -5589,13 +5849,13 @@ function ovUp() {
     lp = setTimeout(() => {
       lp = null; SUM_SUPPRESS = Date.now() + 700;
       try { getSelection()?.removeAllRanges(); } catch (er) {}
-      if (card) return sumEdit(true);
+      if (card) return card.closest('#anTiles') ? anEdit() : sumEdit(true);
       arrangeFor(sec);
     }, 480);
     const cancel = ev => { if (ev.type === 'pointermove' && Math.hypot(ev.clientX - x, ev.clientY - y) < 10) return; clearTimeout(lp); lp = null; document.removeEventListener('pointermove', cancel); document.removeEventListener('pointerup', cancel); document.removeEventListener('pointercancel', cancel); };
     document.addEventListener('pointermove', cancel); document.addEventListener('pointerup', cancel); document.addEventListener('pointercancel', cancel);
   }, true);
-  document.addEventListener('contextmenu', e => { if (e.target.closest('#summaryBox .sum-card,section.card')) e.preventDefault(); });
+  document.addEventListener('contextmenu', e => { if (e.target.closest('#summaryBox .sum-card,#anTiles .sum-card,section.card')) e.preventDefault(); });
   document.addEventListener('selectstart', e => { if (lp && e.target.closest?.('section.card,#summaryBox')) e.preventDefault(); }, true);
 })();
 // ↕️ секциите (Сметки, Джобове, Договори …) на един екран — подреждане с влачене
@@ -5839,7 +6099,7 @@ window.openCatManager = (tab = CM) => {
       return { k, n: txs.length, sum: sumAmt(txs), info: catInfo(s, tab, k) };
     }).sort((a, b) => b.n - a.n || a.info.label.localeCompare(b.info.label, 'bg'));
     body = rows.map(r => `<button type="button" class="cm-row cm-tap" style="${hid.has(`${tab}:${r.k}`) ? 'opacity:.5' : ''}" onclick="setBackTo(()=>openCatManager('${tab}'));openCatPage('${tab}', decodeURIComponent('${encodeURIComponent(r.k)}'))">
-      <span class="st-ico" style="background:${r.info.color}">${r.info.icon}</span>
+      <span class="st-ico" style="background:${r.info.color}">${cicoInner(r.info.icon)}</span>
       <span class="n"><b>${esc(r.info.label)}${catOwner(s, tab, r.k) === me() && AUTH ? ' <span class="badge auto">👤 лична</span>' : ''}${hid.has(`${tab}:${r.k}`) ? ' 🙈' : ''}</b><small>${r.n ? `${r.n} записа · ${fmtEur(r.sum)}` : 'неизползвана'}${subsOf(s, tab, r.k).length ? ` · 🗂 ${subsOf(s, tab, r.k).length}` : ''}</small></span><span class="cm-go">›</span></button>`).join('');
   }
   openModal('🏷️ Категории и тагове', `
@@ -6004,7 +6264,7 @@ window.showCatTx = (type, key) => {
 // ========== 👨‍👩‍👧 ЗАПИСИ, ВИДИМОСТ, ЧЛЕНОВЕ ==========
 // Помощници за записите и видимостта (за синхронизацията през папка и бъдещото семейство).
 const SYNC_COLLS = ['wallets', 'pockets', 'assets', 'assetTxs', 'transactions', 'wishlist', 'history', 'recurring', 'contracts', 'nudges'];
-const USER_KEYS = ['consent', 'summaryHidden', 'histCfg', 'exchWallet', 'csvPay', 'tourSeen', 'newsSeen', 'privacyOnOpen', 'tabSlots', 'hiddenSecs', 'catRules', 'order', 'monthlyExpense', 'autoExpense', 'btcPrice', 'contractIgnore', 'layoutOrder', 'layoutV', 'walletsOrdered', 'tagsV',
+const USER_KEYS = ['notifOff', 'consent', 'summaryHidden', 'histCfg', 'exchWallet', 'csvPay', 'tourSeen', 'newsSeen', 'privacyOnOpen', 'tabSlots', 'hiddenSecs', 'catRules', 'order', 'monthlyExpense', 'autoExpense', 'btcPrice', 'contractIgnore', 'layoutOrder', 'layoutV', 'walletsOrdered', 'tagsV',
   'cars', 'carDefault', 'pets', 'petDefault', 'reminders', 'carParts', 'nicknames', 'hiddenCats', 'hiddenTags', 'tagMeta', 'customTags', 'tagCats', 'onboarded', 'splitRules', 'settleSeen', 'contacts', 'nudgeSeen', 'notifyDays', 'lowDays', 'debtRemindDays', 'alerts', 'bigExpense', 'entryRemind'];
 const SYNC_BASE = 'finance_sync_base';
 let lastSyncOk = 0, syncError = '';
@@ -6037,7 +6297,7 @@ function toRecords(s) {
   const u = {}; USER_KEYS.forEach(k => { if (s[k] !== undefined) u[k] = s[k]; });
   u.walletOrder = s.wallets.map(w => w.id);
   r[`settings/user:${uidp}`] = u;
-  r['settings/household'] = { catMeta: s.catMeta || {} };
+  r['settings/household'] = { catMeta: s.catMeta || {}, family: s.family || null, customStats: s.customStats || [] };
   return r;
 }
 function fromRecords(r) {
@@ -6049,7 +6309,7 @@ function fromRecords(r) {
     const i = k.indexOf('/'), coll = k.slice(0, i), id = k.slice(i + 1);
     if (SYNC_COLLS.includes(coll)) s[coll].push(o);
     else if (coll === 'budgets') { const { cat, ...b } = o; s.budgets[cat || id] = b; }
-    else if (coll === 'settings' && id === 'household') s.catMeta = o.catMeta || {};
+    else if (coll === 'settings' && id === 'household') { s.catMeta = o.catMeta || {}; if (o.family) s.family = o.family; if (o.customStats) s.customStats = o.customStats; }
     else if (coll === 'settings' && id === `user:${uidp}`) { USER_KEYS.forEach(key => { if (o[key] !== undefined) s[key] = o[key]; }); order = o.walletOrder; }
   }
   if (order) s.wallets.sort((a, b) => (order.indexOf(a.id) + 1 || 1e9) - (order.indexOf(b.id) + 1 || 1e9));
@@ -6762,7 +7022,7 @@ function catSheetHtml() {
   const keys = catKeysFor(s, type), cnt = {};
   s.transactions.forEach(t => { if (t.type === type && !isSettle(t)) cnt[t.category] = (cnt[t.category] || 0) + 1; });
   const byUse = [...keys].sort((a, b) => (cnt[b] || 0) - (cnt[a] || 0));
-  const cell = k => { const i = catInfo(s, type, k); return `<button type="button" class="csh-cell ${k === cur && type === document.getElementById('txType')?.value ? 'on' : ''}" onclick="catSheetPick('${type}', decodeURIComponent('${encodeURIComponent(k)}'))"><span class="st-ico" style="background:${i.color}">${i.icon}</span><span class="csh-n">${esc(i.label)}</span></button>`; };
+  const cell = k => { const i = catInfo(s, type, k); return `<button type="button" class="csh-cell ${k === cur && type === document.getElementById('txType')?.value ? 'on' : ''}" onclick="catSheetPick('${type}', decodeURIComponent('${encodeURIComponent(k)}'))"><span class="st-ico" style="background:${i.color}">${cicoInner(i.icon)}</span><span class="csh-n">${esc(i.label)}</span></button>`; };
   const seg = `<div class="seg" style="margin:0 0 10px">${[['expense', 'Разходи'], ['income', 'Приходи']].map(([k, l]) => `<button type="button" class="${type === k ? 'on' : ''}" onclick="catSheetType('${k}')">${l}</button>`).join('')}</div>`;
   const search = `<input type="search" class="set-search" id="cshQ" placeholder="🔍 ${C3('Търси категория', 'Kategorie suchen', 'Search category')}" value="${esc(CSH.q || '')}" oninput="catSheetQ(this.value)" style="margin-bottom:12px">`;
   let body;
@@ -6808,9 +7068,10 @@ function catPickerWire(sel) {
   const b = document.createElement('button'); b.type = 'button'; b.id = 'txCatBtn'; b.className = 'cat-btn';
   sel.classList.add('sel-hidden'); sel.after(b); sel.tabIndex = -1;
   const upd = () => {
-    const s = loadState(), type = document.getElementById('txType').value, k = sel.value;
+    const tt = document.getElementById('txType'); if (!tt || !b.isConnected) return;
+    const s = loadState(), type = tt.value, k = sel.value;
     if (!k || k === '__new') b.innerHTML = `<span class="cb-t" style="color:var(--muted)">${C3('Избери категория', 'Kategorie wählen', 'Choose category')}</span><span class="cb-c">⌄</span>`;
-    else { const i = catInfo(s, type, k); b.innerHTML = `<span class="st-ico" style="background:${i.color}">${i.icon}</span><span class="cb-t">${esc(i.label)}</span><span class="cb-c">⌄</span>`; }
+    else { const i = catInfo(s, type, k); b.innerHTML = `<span class="st-ico" style="background:${i.color}">${cicoInner(i.icon)}</span><span class="cb-t">${esc(i.label)}</span><span class="cb-c">⌄</span>`; }
   };
   b.onclick = () => openCatSheet();
   sel.addEventListener('change', () => { upd(); setTimeout(subChipsRender, 0); });
@@ -6909,7 +7170,12 @@ window.openTxFilter = kind => {
   let body = '';
   const all = row('', kind === 'cat' ? '🗂' : '💳', 'var(--surface)', kind === 'cat' ? C3('Всички категории', 'Alle Kategorien', 'All categories') : C3('Всички сметки', 'Alle Konten', 'All accounts'), real.length, null, '');
   if (kind === 'cat') {
+    const rng = TXRANGE ? [TXRANGE.from, TXRANGE.to] : (() => { const d = txs.map(t => t.date).sort(); return [d[0] || todayStr(), d[d.length - 1] || todayStr()]; })();
     ['expense', 'income'].forEach(type => {
+      if (!real.some(t => t.type === type)) return;
+      body += `<div class="csh-h">${type === 'expense' ? C3('Разходи', 'Ausgaben', 'Expenses') : C3('Приходи', 'Einnahmen', 'Income')}</div>` + catTilesHtml(s, type, rng[0], rng[1], k => `txFilterPick('cat','${type}:'+decodeURIComponent('${encodeURIComponent(k)}'))`);
+    });
+    if (false) ['expense', 'income'].forEach(type => {
       const m = {}; real.filter(t => t.type === type).forEach(t => { (m[t.category] ||= []).push(t); });
       const rows = Object.entries(m).map(([k, l]) => ({ k, l, sum: sumAmt(l), info: catInfo(s, type, k) })).sort((a, b) => b.sum - a.sum), tot = rows.reduce((a, r) => a + r.sum, 0);
       if (!rows.length) return;
@@ -6929,7 +7195,25 @@ function txRangeLabel() {
   if (TXRANGE) return TXRANGE.from === TXRANGE.to ? fmtDate(TXRANGE.from) : fmtDate(TXRANGE.from) + ' – ' + fmtDate(TXRANGE.to);
   const b = document.querySelector('.tx-top .filter-btn.active'); return b ? b.textContent.trim() : '';
 }
-window.txFilterPick = (kind, v) => { closeSheet(); const sel = document.getElementById(kind === 'cat' ? 'txCatF' : 'txWalletF'); sel.value = v; sel.dispatchEvent(new Event('change')); };
+window.txFilterPick = (kind, v) => { TXF.cs = ''; closeSheet(); const sel = document.getElementById(kind === 'cat' ? 'txCatF' : 'txWalletF'); sel.value = v; sel.dispatchEvent(new Event('change')); };
+// 2.55: плъзни запис ← изтрий · → промени
+(() => {
+  const L = document.getElementById('transactionsList'); let S = null, SUPP = 0;
+  L.addEventListener('touchstart', e => { const r = e.target.closest('.tx-row[data-txid]'); if (!r || e.touches.length > 1) return; S = { r, x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, on: false }; }, { passive: true });
+  L.addEventListener('touchmove', e => {
+    if (!S) return; const dx = e.touches[0].clientX - S.x, dy = e.touches[0].clientY - S.y;
+    if (!S.on) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { S = null; return; } if (Math.abs(dx) < 14) return; S.on = true; S.r.style.transition = 'none'; }
+    S.dx = Math.max(-140, Math.min(140, dx)); S.r.style.transform = `translateX(${S.dx}px)`;
+    S.r.classList.toggle('sw-del', S.dx < -70); S.r.classList.toggle('sw-edit', S.dx > 70);
+  }, { passive: true });
+  const end = () => {
+    if (!S) return; const { r, dx, on } = S; S = null; if (!on) return;
+    SUPP = Date.now() + 400; r.style.transition = 'transform .2s'; r.style.transform = ''; setTimeout(() => r.classList.remove('sw-del', 'sw-edit'), 200);
+    if (dx < -70) { sfx('del'); delTx(r.dataset.txid); } else if (dx > 70) { sfx('tap'); openTxModal(r.dataset.txid); }
+  };
+  L.addEventListener('touchend', end); L.addEventListener('touchcancel', end);
+  L.addEventListener('click', e => { if (Date.now() < SUPP) { e.stopPropagation(); e.preventDefault(); } }, true);
+})();
 // Запис в Дневник → детайли отдолу (✏️ Промени / 🗑 Изтрий)
 document.getElementById('transactionsList').addEventListener('click', e => {
   if (e.target.closest('button,a,summary,input,select')) return;
@@ -7632,7 +7916,7 @@ function fsMerge(L, R, B) {
 function fsApply(cur, objs) {
   const fr = fromRecords(objs), s = { ...cur };
   SYNC_COLLS.forEach(c => s[c] = fr[c]);
-  s.budgets = fr.budgets; s.catMeta = fr.catMeta;
+  s.budgets = fr.budgets; s.catMeta = fr.catMeta; if (fr.family) s.family = fr.family; if (fr.customStats) s.customStats = fr.customStats;
   const u = objs[`settings/user:${me()}`] || {};
   USER_KEYS.forEach(k => { if (u[k] !== undefined) s[k] = u[k]; });
   return s;
@@ -9119,7 +9403,7 @@ const walletFree = (s, wid) => {
 };
 function runAutoPockets() {
   if (PREVIEW || storageBroken) return;
-  if (AUTH && !lastSyncOk) return;      // в семейство: първо да дойдат промените на другите, за да няма двойна вноска
+  try { if (AUTH && fsOn() && !localStorage.getItem(FS_LAST)) return; } catch (e) {}   // в семейство: първо да дойдат промените на другите      // в семейство: първо да дойдат промените на другите, за да няма двойна вноска
   const s = loadState(), today = todayStr(), done = [], short = [];
   let changed = false;
   for (const p of s.pockets || []) {
@@ -9157,7 +9441,7 @@ function autoNotifications(s) {
     const due = autoNextDue(p.auto);
     if (!due || due < todayStr()) continue;
     const amt = autoAmount(p, due);
-    if (amt > 0) out.push({ id: `au-${p.id}-${due}`, date: due, hour: 8, minute: 0, title: `🔁 Днес: ${fmtEur2(amt)} → ${p.icon} ${p.name}`, body: 'Ще се прехвърли, щом отвориш Финанси.' });
+    if (amt > 0) out.push({ id: `au-${p.id}-${due}`, date: due, go: `pocket:${p.id}`, hour: 8, minute: 0, title: `🔁 Днес: ${fmtEur2(amt)} → ${p.icon} ${p.name}`, body: 'Ще се прехвърли, щом отвориш Финанси.' });
   }
   return out.sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
 }
@@ -9382,13 +9666,106 @@ function addSortButtons() {
   }
 }
 
+
+// ========== 2.55: ⚡ Внимание на Начало + бърз запис ==========
+function attnItems(s) {
+  const out = [], today = todayStr();
+  try { const seenW = new Set(); contractShortfalls(s).filter(x => !seenW.has(x.w.id) && seenW.add(x.w.id)).slice(0, 3).forEach(x => out.push({ lvl: 'red', ic: '⚠️', t: `${x.w.name}: ${C3('не стигат', 'reicht nicht', 'not enough')} ${fmtEur2(ceil2(x.missing))}`, sub: `${x.c.name} · ${fmtDate(x.date)}`, go: `appNotifGo('wallet:${x.w.id}')` })); } catch (e) {}
+  try { (s.contracts || []).filter(c => c.active !== false).forEach(c => { const d = daysTo(nextDue(c)); if (d >= 0 && d <= 2 && !out.some(o => o.sub?.startsWith(c.name))) out.push({ lvl: 'amber', ic: '📅', t: `${c.name} ${d === 0 ? C3('днес', 'heute', 'today') : d === 1 ? C3('утре', 'morgen', 'tomorrow') : C3('след 2 дни', 'in 2 Tagen', 'in 2 days')}`, sub: fmtEur2(c.amount), go: `appNotifGo('contract:${c.id}')` }); }); } catch (e) {}
+  try { Object.entries(s.budgets || {}).forEach(([k, b]) => { const sp = sumAmt(s.transactions.filter(t => t.type === 'expense' && t.category === k && t.date >= getPeriodStart(b.period))), p = b.amount ? sp / b.amount * 100 : 0; if (p >= 80) out.push({ lvl: p >= 100 ? 'red' : 'amber', ic: '🎯', t: `${catInfo(s, 'expense', k).label} ${Math.round(p)}%`, sub: `${fmtEur(sp)} / ${fmtEur(b.amount)}`, go: 'openBudgetsSheet()' }); }); } catch (e) {}
+  try { Object.values(AREAS).forEach(A => entsOf(s, A).forEach(e => { const nd = areaNextDue(s, A, e.id); if (nd && (nd.level === 'late' || nd.level === 'soon')) out.push({ lvl: nd.level === 'late' ? 'red' : 'amber', ic: A.icon, t: `${entName(A, e)}: ${nd.r.title.replace(/^\S+\s/, '')}`, sub: remindText(nd).split(' · ')[0], go: `openArea('${A.type}')` }); })); } catch (e) {}
+  try { const L = ledger(s), owed = Object.values(L).reduce((a, e) => a + (e.net > 0 ? e.net : 0), 0); if (owed > 0.5) out.push({ lvl: 'ok', ic: '🤝', t: `${C3('Дължат ти', 'Man schuldet dir', 'You are owed')} ${fmtEur2(owed)}`, sub: C3('уреди', 'ausgleichen', 'settle'), go: 'openDebtsSheet()' }); } catch (e) {}
+  return out.sort((a, b) => ({ red: 0, amber: 1, ok: 2 })[a.lvl] - ({ red: 0, amber: 1, ok: 2 })[b.lvl]).slice(0, 4);
+}
+function renderAttn(s) {
+  const el = document.getElementById('attnBox'); if (!el) return;
+  const L = attnItems(s);
+  el.innerHTML = L.length ? L.map(x => `<button type="button" class="attn attn-${x.lvl}" onclick="${x.go}"><span class="attn-i">${x.ic}</span><span class="attn-t"><b>${esc(x.t)}</b><small>${esc(x.sub || '')}</small></span><span class="attn-c">›</span></button>`).join('')
+    : `<div class="attn attn-ok" style="cursor:default"><span class="attn-i">✨</span><span class="attn-t"><b>${C3('Всичко е наред', 'Alles in Ordnung', 'All good')}</b><small>${C3('няма нищо спешно', 'nichts Dringendes', 'nothing urgent')}</small></span></div>`;
+}
+let QA = { type: 'expense', cat: '', wal: '', amt: '' };
+window.openQuickAdd = (type = 'expense') => {
+  const s = loadState();
+  try { closeModal(); } catch {}
+  const lastW = [...s.transactions].reverse().find(t => t.walletId && t.type === type)?.walletId;
+  QA = { type, cat: '', wal: (s.wallets.find(w => w.id === lastW) || s.wallets[0] || {}).id || '', amt: '' };
+  if (!s.wallets.length) return openTxModal();
+  openSheet('<div id="qaBox"></div>');
+  qaRender(true);
+};
+function qaRender(focus) {
+  const s = loadState(), box = document.getElementById('qaBox'); if (!box) return;
+  const cnt = {}; s.transactions.forEach(t => { if (t.type === QA.type) cnt[t.category] = (cnt[t.category] || 0) + 1; });
+  const keys = catKeysFor(s, QA.type).sort((a, b) => (cnt[b] || 0) - (cnt[a] || 0)).slice(0, 9);
+  box.innerHTML = `<div class="seg" style="margin:0 0 10px">${[['expense', C3('Разход', 'Ausgabe', 'Expense')], ['income', C3('Приход', 'Einnahme', 'Income')]].map(([k, l]) => `<button type="button" class="${QA.type === k ? 'on' : ''}" onclick="QA.type='${k}';QA.cat='';qaRender()">${l}</button>`).join('')}</div>
+    <div class="qa-amt ${QA.type}"><span>${QA.type === 'expense' ? '−' : '+'}</span><input id="qaAmt" type="text" inputmode="decimal" placeholder="0,00" value="${esc(QA.amt)}" oninput="QA.amt=this.value" autocomplete="off"><span>€</span></div>
+    <input id="qaName" class="set-search" placeholder="${esc(C3('Какво? (по желание) — напр. Lidl', 'Was? (optional) — z. B. Lidl', 'What? (optional) — e.g. Lidl'))}" style="margin:10px 0">
+    <div class="qa-cats">${keys.map(k => { const i = catInfo(s, QA.type, k); return `<button type="button" class="qa-cat ${QA.cat === k ? 'on' : ''}" onclick="QA.cat=decodeURIComponent('${encodeURIComponent(k)}');qaRender();sfx('tap')"><span class="st-ico" style="background:${i.color}">${cicoInner(i.icon)}</span><span>${esc(i.label)}</span></button>`; }).join('')}
+      <button type="button" class="qa-cat" onclick="qaFull()"><span class="st-ico" style="background:var(--surface)">⋯</span><span>${C3('Още', 'Mehr', 'More')}</span></button></div>
+    <div class="chips" style="margin:10px 0;flex-wrap:nowrap;overflow-x:auto">${walletsInOrder(s).map(w => `<button type="button" class="chip ${QA.wal === w.id ? 'on' : ''}" onclick="QA.wal='${w.id}';qaRender()">${esc(w.icon)} ${esc(w.name)}</button>`).join('')}</div>
+    <button type="button" class="btn-primary qa-save" onclick="qaSave()">✓ ${C3('Запиши', 'Speichern', 'Save')}</button>
+    <button type="button" class="btn-sm" style="width:100%;margin-top:8px" onclick="qaFull()">${C3('Всички полета (тагове, делене, бележка) ›', 'Alle Felder (Tags, Teilen, Notiz) ›', 'All fields (tags, split, note) ›')}</button>`;
+  const n = document.getElementById('qaName'); if (n && QA.name) n.value = QA.name;
+  n && n.addEventListener('input', () => { QA.name = n.value; });
+  if (focus) setTimeout(() => document.getElementById('qaAmt')?.focus(), 250);
+}
+function qaFill() {
+  const set = (id, v) => { const e = document.getElementById(id); if (e && v != null) { e.value = v; e.dispatchEvent(new Event('change')); e.dispatchEvent(new Event('input')); } };
+  set('txType', QA.type);
+  set('txAmount', String(QA.amt || '').replace(',', '.'));
+  if (QA.cat) set('txCategory', QA.cat);
+  if (QA.wal) set('txWalletPocket', 'w_' + QA.wal);
+  if (QA.name) set('txName', QA.name);
+}
+window.qaFull = () => { closeSheet(); openTxModal(); qaFill(); };
+window.qaSave = () => {
+  const a = parseFloat(String(QA.amt || '').replace(/\s/g, '').replace(',', '.'));
+  if (!(a > 0)) { document.getElementById('qaAmt')?.focus(); return toast(C3('Въведи сума', 'Betrag eingeben', 'Enter an amount'), 'error'); }
+  if (!QA.cat) return toast(C3('Избери категория', 'Kategorie wählen', 'Pick a category'), 'error');
+  QA.amt = String(a);
+  const m = document.getElementById('modal'); m.classList.add('qa-silent');
+  try { closeSheet(); openTxModal(); qaFill(); saveTx(''); } finally { setTimeout(() => m.classList.remove('qa-silent'), 50); }
+  if (m.classList.contains('show')) { m.classList.remove('qa-silent'); return; }   // нещо не е наред → формата остава отворена
+  sfx('save'); toast('✓ ' + C3('Записано', 'Gespeichert', 'Saved') + ` · ${fmtEur2(a)}`, 'success');
+};
+
 // ========== 🔔 ИЗВЕСТИЯ: плащания и стари дългове ==========
+// 2.55: тап на известие → право на мястото; „Изключи“ → не напомня повече за това
+window.appNotifGo = go => {
+  const [k, id] = String(go || '').split(':');
+  try { closeModal(); closeSheet(); anClose(); } catch {}
+  const later = f => setTimeout(f, IN_APP ? 420 : 0);
+  if (k === 'wallet') { goView('money'); later(() => openWalletModal(id)); }
+  else if (k === 'contract') { goView('money'); later(() => openContractModal(id)); }
+  else if (k === 'pocket') { goView('money'); later(() => openPocketQuick(id)); }
+  else if (k === 'debts') later(() => openDebtsSheet());
+  else if (k === 'car' || k === 'pet') later(() => openArea(k));
+  else if (k === 'tab') goView(id);
+  else if (k === 'add') later(() => openQuickAdd());
+};
+window.appNotifOff = nid => { const s = loadState(); s.notifOff = [...new Set([...(s.notifOff || []), nid])].slice(-300); saveState(s); toast('🔕 ' + C3('Няма да напомням за това', 'Keine Erinnerung mehr dazu', 'No more reminders for this'), 'success'); };
+// 2.55: лек отклик (вибрация) и звук при важни действия
+const SSFX_KEY = 'finance_sfx';
+const sfxOn = () => { try { return localStorage.getItem(SFX_KEY) !== 'off'; } catch { return true; } };
+let AUD = null;
+window.sfx = (kind = 'tap') => {
+  if (!sfxOn()) return;
+  try { window.webkit?.messageHandlers?.finance?.postMessage({ type: 'haptic', style: kind === 'del' ? 'heavy' : kind === 'tap' ? 'light' : 'medium' }); } catch {}
+  try {
+    AUD = AUD || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AUD.createOscillator(), g = AUD.createGain(), t0 = AUD.currentTime;
+    const f = { save: [660, 990], del: [330, 220], tap: [880, 880], move: [520, 700] }[kind] || [660, 880];
+    o.type = 'sine'; o.frequency.setValueAtTime(f[0], t0); o.frequency.exponentialRampToValueAtTime(f[1], t0 + .09);
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(kind === 'tap' ? .03 : .07, t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + .16);
+    o.connect(g); g.connect(AUD.destination); o.start(t0); o.stop(t0 + .18);
+  } catch {}
+};
 const notifyKeys = {};
 function postNotify(group, items) {
   const fin = window.webkit?.messageHandlers?.finance;
   if (!fin || PREVIEW) return;
-  const hide = privEnabled();
-  items = items.map(it => ({ ...it, title: hide ? maskText(tr.msg(it.title)) : tr.msg(it.title), body: hide ? maskText(tr.msg(it.body)) : tr.msg(it.body) }));
+  const hide = privEnabled(), off = new Set(loadState().notifOff || []);
+  items = items.filter(it => !off.has(`${group}-${it.id}`)).map(it => ({ ...it, title: hide ? maskText(tr.msg(it.title)) : tr.msg(it.title), body: hide ? maskText(tr.msg(it.body)) : tr.msg(it.body) }));
   const key = JSON.stringify(items);
   if (notifyKeys[group] === key) return;
   notifyKeys[group] = key;
@@ -9409,7 +9786,7 @@ function syncPlanNotifications(s) {
         if (when >= today) {
           const w = s.wallets.find(x => x.id === c.walletId);
           const share = c.split && Object.keys(c.split).length ? ` · твоят дял ${fmtEur2(c.amount * myPctOf(c))}` : '';
-          pay.push({ id: `${c.id}-${d}`, date: when,
+          pay.push({ id: `${c.id}-${d}`, date: when, go: `contract:${c.id}`,
             title: `📅 ${Number(days) === 0 ? 'Днес' : Number(days) === 1 ? 'Утре' : `След ${days} дни`}: ${c.name}`,
             body: `${fmtEur2(c.amount)}${w ? ` от ${w.name}` : ''}${share}` });
         }
@@ -9418,7 +9795,7 @@ function syncPlanNotifications(s) {
     });
   }
   // ⚠️ няма пари: заменя обикновеното напомняне за същия договор и дата
-  const low = lowNotifications(s), lowKeys = new Set(low.map(x => x.id.split('-').slice(1, -1).join('-')));
+  const low = lowNotifications(s), lowKeys = new Set(contractShortfalls(s).map(x => `${x.c.id}-${x.date}`));
   const payAll = pay.filter(x => !lowKeys.has(x.id)).concat(low);
   payAll.sort((a, b) => a.date.localeCompare(b.date));
   postNotify('pay', payAll.slice(0, 15));
@@ -9431,7 +9808,7 @@ function syncPlanNotifications(s) {
       let when = addDays(oldest, Number(rd));
       while (when <= today) when = addDays(when, 7);
       const age = Math.round((new Date(when + 'T12:00') - new Date(oldest + 'T12:00')) / 864e5);
-      debt.push({ id: `${o}-${when}`, date: when, hour: 18, title: '🤝 Неуредена сметка',
+      debt.push({ id: `${o}-${when}`, date: when, hour: 18, go: 'debts', title: '🤝 Неуредена сметка',
         body: `${memberName(o, s)} ти дължи ${fmtEur2(e.net)} от ${age} дни. Финанси → 🤝 → Напомни / Изпрати.` });
     });
   }
@@ -9461,6 +9838,8 @@ window.openNotifySettings = () => {
       <select id="nfEntryDay" style="margin-top:8px;display:${s.entryRemind?.mode === 'weekly' ? '' : 'none'}">
         ${['Неделя', 'Понеделник', 'Вторник', 'Сряда', 'Четвъртък', 'Петък', 'Събота'].map((d, i) => `<option value="${i}" ${Number(s.entryRemind?.day ?? 0) === i ? 'selected' : ''}>${d}</option>`).join('')}</select>
       <div style="font-size:11px;color:var(--muted2);margin-top:4px">Не идва, ако вече си въвел нещо през деня (седмицата).</div></div>
+    <div class="field"><label class="sw-row"><span>🔊 ${C3('Звук и вибрация при запис, изтриване и подреждане', 'Ton und Vibration beim Speichern, Löschen, Ordnen', 'Sound and haptics on save, delete, reorder')}</span><input type="checkbox" class="sw" ${sfxOn() ? 'checked' : ''} onchange="try{localStorage.setItem(SFX_KEY,this.checked?'on':'off')}catch(e){};sfx('tap')"></label>
+      ${(loadState().notifOff || []).length ? `<button class="btn-sm" style="margin-top:6px" onclick="(()=>{const s=loadState();s.notifOff=[];saveState(s);toast('✓','success')})()">🔔 ${C3('Върни изключените известия', 'Ausgeschaltete wieder an', 'Restore muted reminders')} (${(loadState().notifOff || []).length})</button>` : ''}</div>
     <div class="field"><label>⚡ Веднага, когато…</label>
       ${[['budget', '🎯 бюджет стигне 80% и 100%'], ['price', '📑 договор поскъпне или поевтинее']].map(([k, l]) =>
         `<label class="sw-row"><span>${l}</span><input type="checkbox" class="sw" id="nfA_${k}" ${(s.alerts || {})[k] !== false ? 'checked' : ''}></label>`).join('')}</div>
@@ -9535,6 +9914,7 @@ AN_SECS.forEach(id => document.getElementById(id)?.classList.add('an-src'));
 if (IN_APP) { document.body.classList.add('in-app'); document.body.dataset.tab = 'home'; }
 window.appQuickAdd = kind => {
   closeModal();
+  if (!kind || kind === 'expense' || kind === 'income') return openQuickAdd(kind === 'income' ? 'income' : 'expense');
   if (kind === 'transfer') return openTransferModal();
   if (kind === 'pocket') return openPocketQuick();
   openTxModal();
@@ -9781,7 +10161,7 @@ function drEntries() {
       E('settings', '🎨', 'Тема', 'closeDrawer();openThemeModal()', 'theme dark light'),
       E('settings', '⚙️', 'Настройки', 'closeDrawer();openSettings()', 'settings'),
       E('settings', '📜', 'Условия и данни', 'showConsent(true)', 'terms privacy')],
-    top: [E('top', '🚗', C3('Автомобили'), "closeDrawer();openArea('car')", 'car auto'), E('top', '🐾', C3('Любимци'), "closeDrawer();openArea('pet')", 'pet haustier')],
+    top: [E('top', '👨‍👩‍👧', C3('Семейство', 'Familie', 'Family'), "closeDrawer();openFamily()", 'family партньор съпруг споделен'), E('top', '📊', C3('Моите статистики', 'Meine Statistiken', 'My statistics'), "closeDrawer();openStatsManager()", 'car auto pet haustier кола любимец дете хоби statistic статистика')],
     bottom: [E('bottom', '📝', C3('Доклад', 'Bericht', 'Report'), 'closeDrawer();openReport()', 'report бъг'), E('bottom', '❓', 'Помощ', 'openHelp()', 'help hilfe')]
   };
 }
@@ -10847,6 +11227,7 @@ window.openPeriodTrades = (from, to, type = IT.type, assetId = null) => {
   const a0 = assetId && s.assets.find(x => x.id === assetId);
   openModal(`${a0 ? esc(a0.name) + ' · ' : ''}${from === to ? fmtDate(from) : fmtDate(from) + ' – ' + fmtDate(to)}`, `
     <div class="st-total" style="font-size:22px;color:${tot < 0 ? 'var(--accent)' : 'var(--green)'}">${tot < 0 ? '−' : '+'}${fmtEur2(Math.abs(tot))}</div>
+    <button class="btn-sm" style="width:100%;margin-bottom:10px" onclick="goJournal({from:'${from}',to:'${to}',cat:'${type === 'all' ? 'trade' : 'trade:' + type}',q:decodeURIComponent('${encodeURIComponent(a0 ? a0.name : '')}')})">📝 ${C3('Покажи в Дневник за този период', 'Im Journal für diesen Zeitraum', 'Show in journal for this period')}</button>
     <div class="history-list">${list.map(t => { const a = s.assets.find(x => x.id === t.assetId), L = txLine(t, a);
       return `<div class="history-row" style="cursor:pointer" onclick="openAssetDetails('${t.assetId}')"><span><span style="color:${L.k.color};font-weight:600">${L.title}</span><br><small style="color:var(--muted)">${fmtDate(t.date)}${t.price ? ' · ' + fmtPrice(t.price) : ''}${L.sub ? ' · ' + L.sub : ''}</small></span>
         <b style="color:${t.type === 'sell' ? 'var(--green)' : 'inherit'}">${t.type === 'sell' ? '+' : '−'}${fmtEur2(tradeEur(t))}</b></div>`; }).join('') || '<div class="st-empty">Няма записи.</div>'}</div>`);
@@ -11016,15 +11397,20 @@ function contractShortfalls(s, horizon = 35) {
 }
 const lowDaysOf = s => s.lowDays ?? 3;
 const ceil2 = v => Math.ceil(v * 100) / 100;
+// 2.55 (П25): една бележка на сметка — всички плащания, за които няма да стигнат парите; тап отваря сметката
 function lowNotifications(s) {
   const days = lowDaysOf(s), today = todayStr(), items = [];
   if (days === 'off') return items;
-  contractShortfalls(s).forEach(x => {
+  const byW = {};
+  contractShortfalls(s).forEach(x => (byW[x.w.id] ||= { w: x.w, list: [] }).list.push(x));
+  Object.values(byW).forEach(({ w, list }) => {
+    list.sort((a, b) => a.date.localeCompare(b.date));
+    const first = list[0].date, need = list.reduce((a, x) => a + Number(x.c.amount || 0), 0), have = Math.max(0, list[0].have), miss = ceil2(Math.max(...list.map(x => x.missing)));
     for (let k = Number(days); k >= 0; k--) {
-      const when = addDays(x.date, -k); if (when < today) continue;
-      items.push({ id: `low-${x.c.id}-${x.date}-${k}`, date: when,
-        title: `⚠️ ${k === 0 ? 'Днес' : k === 1 ? 'Утре' : `След ${k} дни`}: ${x.c.name}`,
-        body: `${fmtEur2(x.c.amount)} от ${x.w.name} — има ${fmtEur2(Math.max(0, x.have))}, зареди поне ${fmtEur2(ceil2(x.missing))}.` });
+      const when = addDays(first, -k); if (when < today) continue;
+      items.push({ id: `low-${w.id}-${first}-${k}`, date: when, go: `wallet:${w.id}`,
+        title: `⚠️ ${w.icon || ''} ${w.name}: ${list.length === 1 ? list[0].c.name : list.length + ' ' + C3('плащания', 'Zahlungen', 'payments')} ${k === 0 ? C3('днес', 'heute', 'today') : k === 1 ? C3('утре', 'morgen', 'tomorrow') : C3(`след ${k} дни`, `in ${k} Tagen`, `in ${k} days`)}`,
+        body: `${C3('Трябват', 'Nötig', 'Needed')} ${fmtEur2(need)}, ${C3('има', 'vorhanden', 'available')} ${fmtEur2(have)} — ${C3('зареди поне', 'lade mindestens', 'top up at least')} ${fmtEur2(miss)}. ${[...new Set(list.map(x => x.c.name))].join(', ')}` });
     }
   });
   return items;
@@ -11034,7 +11420,7 @@ function renderLowBanners(s) {
   const html = list.slice(0, 3).map(x => `<div class="low-bar"><span>⚠️ <b>${esc(x.c.name)}</b> ${fmtEur2(x.c.amount)} · ${dueText(new Date(x.date + 'T12:00'))}<br>
       <small>${esc(x.w.icon)} ${esc(x.w.name)}: <span>има</span> ${fmtEur2(Math.max(0, x.have))} · <span>липсват</span> ${fmtEur2(ceil2(x.missing))}</small></span>
       <button class="btn-sm" onclick="lowTopUp('${x.w.id}', ${ceil2(x.missing)}, '${esc(x.c.name).replace(/'/g, '&#39;')}')">🔀 Зареди</button></div>`).join('');
-  ['lowBanner', 'lowBannerC'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = html; });
+  ['lowBannerC'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = html; });
 }
 window.lowTopUp = (toId, amount, name) => {
   const s = loadState();
@@ -11166,25 +11552,40 @@ function stemHit(hay, q) { return hay.includes(q) || q.split(/\s+/).filter(Boole
 const srchNorm = v => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 window.openSearch = () => {
   openModal('🔍 ' + LX('Търси'), `
-    <input type="text" inputmode="search" enterkeyhint="search" id="gsQ" placeholder="${LX('Магазин, таг, коментар, сума или раздел')}" autocomplete="off" oninput="searchRun(this.value)" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:16px;outline-color:var(--accent)">
+    <input type="text" inputmode="search" enterkeyhint="search" id="gsQ" placeholder="${LX('Магазин, таг, коментар, сума или раздел')}" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();document.querySelector('#gsRes .set-item, #gsRes .ctile')?.click()}" oninput="searchRun(this.value)" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:16px;outline-color:var(--accent)">
     <div id="gsRes" style="margin-top:12px"></div>`);
   searchRun('');
   setTimeout(() => document.getElementById('gsQ')?.focus(), 60);
 };
 window.searchRun = q => {
   const box = document.getElementById('gsRes'); if (!box) return;
-  const n = srchNorm(q).trim();
+  let n = srchNorm(q).trim();
+  // 2.55: „lidl 23“ → бърз запис; „застраховки 2026“ → само тази година
+  const raw = String(q || '').trim(), mA = /^(.*?[^\d\s.,].*?)\s+(\d+(?:[.,]\d{1,2})?)$/.exec(raw), mB = /^(\d+(?:[.,]\d{1,2})?)\s+(.*\D.*)$/.exec(raw);
+  const pair = mA ? [mA[1], mA[2]] : mB ? [mB[2], mB[1]] : null;
+  let addHtml = '';
+  if (pair && !/^(19|20)\d\d$/.test(pair[1])) {
+    const nm = pair[0].trim(), am = pair[1];
+    addHtml = `<div class="set-list"><button class="set-item gs-add" onclick="gsQuickAdd(decodeURIComponent('${encodeURIComponent(nm)}'), '${am}')"><span class="ic">➕</span><span>${C3('Запиши разход', 'Ausgabe speichern', 'Save expense')} „${esc(nm)}“ <b>${esc(am)} €</b><small>${C3('Enter или тап', 'Enter oder Tippen', 'Enter or tap')}</small></span></button></div>`;
+  }
+  const yM = /(?:^|\s)((?:19|20)\d\d)(?:\s|$)/.exec(n), yr = yM ? yM[1] : ''; if (yr) n = n.replace(yr, '').trim();
   const item = (ic, title, sub, js) => `<button class="set-item" onclick="${js}"><span class="ic">${ic}</span><span>${title}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
   const places = SEARCH_PLACES().filter(p => !n || srchNorm(p.l).includes(n) || srchNorm(tr(p.l)).includes(n));
   let html = places.length ? `<div class="set-sep">${LX('Раздели и настройки')}</div><div class="set-list">${places.slice(0, n ? 12 : 8).map(p => item(p.ic, esc(p.l), '', p.js)).join('')}</div>` : '';
-  if (n) {
+  if (n || yr) {
     const s = loadState(), num = n.replace(',', '.');
     const hits = s.transactions.filter(t => {
+      if (yr && !t.date.startsWith(yr)) return false;
+      if (!n) return true;
       const cat = catInfo(s, t.type, t.category)?.label || '';
       const w = s.wallets.find(x => x.id === t.walletId)?.name || '';
       const hay = srchNorm([t.name, t.sub, (t.tags || []).join(' '), cat, tr(cat), w, t.amount].join(' '));
       return stemHit(hay, n) || (/^\d+([.]\d+)?$/.test(num) && String(t.amount).startsWith(num));
     }).sort((a, b) => b.date.localeCompare(a.date));
+    const out = sumAmt(hits.filter(t => t.type === 'expense')), inc = sumAmt(hits.filter(t => t.type === 'income'));
+    const cats = [...new Set(s.transactions.map(t => t.type + ':' + t.category))].map(k => { const [ty, ...r] = k.split(':'); return { ty, k: r.join(':'), i: catInfo(s, ty, r.join(':')) }; }).filter(c => n && stemHit(srchNorm(c.i.label), n)).slice(0, 4);
+    if (cats.length) html = `<div class="set-sep">${C3('Категории', 'Kategorien', 'Categories')}</div><div class="ctile-grid">${cats.map(c => `<button class="ctile" style="--cc:${c.i.color}" onclick="closeModal();ST.type='${c.ty}';${yr ? `ST.period='year';ST.anchor=new Date(${yr},5,1);` : ''}anOpen('x:cat:${c.ty}:'+decodeURIComponent('${encodeURIComponent(c.k)}'))"><span class="st-ico" style="background:${c.i.color}">${cicoInner(c.i.icon)}</span><span class="ct-n">${esc(c.i.label)}</span></button>`).join('')}</div>` + html;
+    if (hits.length) html = `<div class="gs-sum"><span>${yr ? yr + ' · ' : ''}${hits.length} ${C3('записа', 'Einträge', 'entries')}</span>${out ? `<b style="color:var(--red)">−${fmtEur2(out)}</b>` : ''}${inc ? `<b style="color:var(--green)">+${fmtEur2(inc)}</b>` : ''}<button class="btn-sm" onclick="goJournal({from:'${yr ? yr + '-01-01' : '2000-01-01'}',to:'${yr ? yr + '-12-31' : todayStr()}',q:decodeURIComponent('${encodeURIComponent(n)}')})">📝 ${C3('В Дневник', 'Im Journal', 'In journal')} ›</button></div>` + html;
     html += `<div class="set-sep">${LX('Записи')} · ${hits.length}</div>`;
     html += hits.length ? `<div class="set-list">${hits.slice(0, 40).map(t => {
       const cat = catInfo(s, t.type, t.category);
@@ -11192,7 +11593,11 @@ window.searchRun = q => {
       return item(esc(cat?.icon || '📦'), esc(txTitle(t)), `${esc(t.date)} · ${sign}${fmtEur2(t.amount)}`, `closeModal();openTxModal('${t.id}')`);
     }).join('')}</div>` : `<div style="font-size:13px;color:var(--muted);padding:6px 2px">${LX('Нищо не отговаря на търсенето.')}</div>`;
   }
-  box.innerHTML = html;
+  box.innerHTML = addHtml + html;
+};
+window.gsQuickAdd = (nm, am) => {
+  const s = loadState(), same = [...s.transactions].reverse().find(t => t.type === 'expense' && srchNorm(txTitle(t)) === srchNorm(nm));
+  closeModal(); openQuickAdd('expense'); QA.amt = String(am).replace('.', ','); QA.name = nm; if (same) { QA.cat = same.category; if (same.walletId) QA.wal = same.walletId; } qaRender();
 };
 
 // ========== ☁️ БЕКЪП В iCLOUD (Finance Dev, само телефон) ==========
