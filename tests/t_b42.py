@@ -31,8 +31,8 @@ with sync_playwright() as pw:
     R['mig']=p.evaluate("(()=>{const s=loadState();return [s.order.summary,s.summaryHidden,s.summarySize]})()")
     # 6) следващо теглене
     p.evaluate("openNextDue()"); p.wait_for_timeout(200)
-    R['next']=p.evaluate("[...document.querySelectorAll('#modalBody .set-item')].map(b=>b.textContent.replace(/\\s+/g,' ').trim())")
-    p.evaluate("closeModal()")
+    R['next']=p.evaluate("[...document.querySelectorAll('#shBody .set-item')].map(b=>b.textContent.replace(/\\s+/g,' ').trim())")
+    p.evaluate("closeModal();closeSheet()")
     # 4) Настройки: Назад + търсачка
     p.evaluate("openSettings()"); p.wait_for_timeout(300)
     R['back0']=p.evaluate("getComputedStyle(document.getElementById('modalBack')).display")

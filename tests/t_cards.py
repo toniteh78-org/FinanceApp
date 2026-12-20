@@ -84,14 +84,14 @@ with sync_playwright() as pw:
     p.evaluate("document.body.dataset.tab='home'"); p.wait_for_timeout(200)
     R['home budgets card']=p.evaluate("(()=>{const c=[...document.querySelectorAll('.sum-card')].find(x=>x.innerText.includes('Бюджети'));if(!c)return 'няма карта';c.click();return 'клик'})()")
     p.wait_for_timeout(500)
-    R['after home click']=(p.evaluate("document.body.dataset.tab"), vis('sec-budgets'))
+    R['after home click']=(p.evaluate("document.body.dataset.tab"), p.evaluate("document.getElementById('sheetRoot')?.classList.contains('show')"))
     for k,v in R.items(): print(k,'=>',v)
     print('errors',errs)
     D,K,H='Детайли ›','Скрий ⌃',None
     exp={'start':(D,0,False),'after gear':(D,0,True),'hide details':(D,0,True),'done':(D,0,False),'large hide':(D,0,False),
          'stats start':[K,False,False],'stats click':[D,True,False],'stats gear':[D,True,True],'stats open+gear':[K,False,True],
          'budgets visible':True,'budgets hidden':False,'drawer has budgets':True,'drawer has cards':True,'budgets as view':True,
-         'home budgets card':'клик','after home click':('money',True)}
+         'home budgets card':'клик','after home click':('home',True)}
     for k,v in exp.items(): assert R[k]==v,(k,R[k],v)
     assert R['gear+details'][0]==K and R['gear+details'][1]>0 and R['gear+details'][2]
     assert R['large'][0]==K and R['large'][1]>0

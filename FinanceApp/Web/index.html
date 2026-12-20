@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.50.1">
-<meta name="finance-build" content="202612201256">
+<meta name="finance-version" content="2.51.1">
+<meta name="finance-build" content="202612201335">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -658,6 +658,17 @@ section.sec-hidden:not(.view-on){display:none!important}
 .pk-amt{font-weight:700;font-size:16px}.pk-of{font-size:11px;color:var(--muted)}
 .pk-bar{height:5px;background:var(--bg);border-radius:3px;overflow:hidden;margin-top:3px}.pk-bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
 .pk-dl{font-size:10px;margin-top:2px}.pk-dl *{font-size:10px!important}
+/* 2.51: плочки — активи в Портфолио (по две) и договори */
+#assetsList details.grp[open]{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}
+#assetsList details.grp[open]>summary{grid-column:1/-1}
+#assetsList .asset-card{flex-direction:column;align-items:stretch;gap:4px;padding:10px 11px;margin:0;border-radius:14px;min-width:0}
+#assetsList .asset-info{padding:0;min-width:0}#assetsList .asset-name{font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block}
+#assetsList .asset-qty{display:none}#assetsList .asset-value{text-align:left;white-space:normal}#assetsList .asset-total{font-size:15px}
+#assetsList .asset-value>div:nth-child(n+3){display:none}
+.ct-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.ct-grid .ct-row{flex-direction:column;align-items:stretch;gap:4px;padding:10px 11px;margin:0;border-radius:14px;min-width:0}
+.ct-grid .ct-row>.st-ico{align-self:flex-start}.ct-grid .ct-row .n b{font-size:13px}.ct-grid .ct-row .n small,.ct-grid .ct-row .n .badge.auto{display:none}
+.ct-grid .ct-row .r{max-width:none;align-items:flex-start;text-align:left;white-space:normal}.ct-grid .ct-row .r b{font-size:15px}
 .dr-list{flex:1;padding:6px 8px}
 .dr-sep{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:12px 8px 4px}
 .dr-item{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:var(--text);text-align:left;padding:11px 8px;border-radius:10px;font-size:15px;cursor:pointer}
@@ -2191,7 +2202,7 @@ function renderTransactions(s) {
     }
 
     return `
-      <div class="tx-row">
+      <div class="tx-row" ${isTrf ? '' : `data-txid="${tx.id}" style="cursor:pointer"`}>
         <div class="tx-info">
           <div class="tx-desc">${storeIcon((tx.tags || []).join(' ') + ' ' + tx.name)}${title}${whoChip(tx)}${tx.receipt ? `<span style="cursor:pointer" title="Бележка" onclick="event.stopPropagation();showReceipt('${tx.id}')"> 🧾</span>` : ''} <span style="font-size:11px;color:var(--muted)">${isTrf ? icon : catInfo(s, tx.type, tx.category).icon}</span>${tx.name ? (tx.tags || []).map(t => `<span class="tag" onclick="event.stopPropagation();searchTag(decodeURIComponent('${encodeURIComponent(t)}'))"${(s.tagMeta || {})[t]?.color ? ` style="color:${esc(s.tagMeta[t].color)}"` : ''}>${tagIcon(s, t) ? tagIcon(s, t) + ' ' : ''}${esc(t)}</span>`).join('') : ''}</div>
           <div class="tx-date">${tx.sub ? `🗂 ${esc(tx.sub)} · ` : ''}${walletStr || esc(tx.date)}</div>
@@ -2958,9 +2969,12 @@ window.openTxModal = (editId = null) => {
       <select id="txSub"></select>
     </div>
     <div id="txAreaWrap" style="display:none"></div>
-    <div class="field">
-      <label>Таг / магазин (няколко със запетая)</label>
-      <input type="text" id="txTags" list="tagList" value="${esc((tx?.tags || []).join(', '))}" placeholder="напр. Lidl">
+    <div class="field" id="txTagField">
+      <button type="button" class="cat-btn" id="txTagToggle" onclick="tagToggle()"><span class="cb-t">🏷️ ${C3('Тагове', 'Tags', 'Tags')}<span id="txTagSum" style="color:var(--muted)"></span></span><span class="cb-c" id="txTagArr">＋</span></button>
+      <div id="txTagBox" style="display:${(tx?.tags || []).length ? '' : 'none'};margin-top:8px">
+        <label>Таг / магазин (няколко със запетая)</label>
+        <input type="text" id="txTags" list="tagList" value="${esc((tx?.tags || []).join(', '))}" placeholder="напр. Lidl">
+      </div>
     </div>
     <div class="field">
       <label>Коментар (по желание)</label>
@@ -5126,7 +5140,7 @@ function renderContracts(s) {
   el.innerHTML = `
     ${list.length ? `<div class="ct-total"><div><div style="font-size:12px;color:var(--muted)">Фиксирани разходи</div><b>${fmtEur2(monthly)} <span style="font-size:14px;color:var(--muted);font-weight:600">/мес</span></b></div>
       <div style="font-size:13px;color:var(--muted);text-align:right">${Math.abs(mineMonthly - monthly) > 0.004 ? `твоят дял <b style="color:var(--text)">${fmtEur2(mineMonthly)}</b>` : `${fmtEur(monthly * 12)} /год`}<br>${list.length} ${list.length === 1 ? 'договор' : 'договора'}</div></div>` : ''}
-    ${contractsSorted(s).map(row).join('')}
+    <div class="ct-grid">${contractsSorted(s).map(row).join('')}</div>
     ${loose.map(r => `<div class="ct-row" onclick="contractFromRecurring('${r.id}')">
       <span class="st-ico" style="background:${catInfo(s, r.type, r.category).color}">${catInfo(s, r.type, r.category).icon}</span>
       <span class="n"><b>${esc(r.name || catInfo(s, r.type, r.category).label)}<span class="badge auto">🔁 авто</span></b><small>${r.type === 'income' ? 'Приход' : 'Повтарящ се запис'} · следващ ${esc(r.next)}</small></span>
@@ -5261,9 +5275,9 @@ window.openNextDue = () => {
   if (!list.length) return goTo('money', 'sec-contracts');
   if (list.length === 1) return openContractModal(list[0].id);
   const wn = id => { const w = s.wallets.find(x => x.id === id); return w ? `${w.icon} ${esc(w.name)}` : '—'; };
-  openModal('📅 ' + C3('Предстоящи тегления', 'Anstehende Abbuchungen', 'Upcoming withdrawals'), `<div class="ov-list" style="gap:8px">${list.map(c => {
+  openSheet(`<div class="csh-h" style="margin-top:0">📅 ${C3('Предстоящи тегления', 'Anstehende Abbuchungen', 'Upcoming withdrawals')}</div><div class="ov-list" style="gap:8px">${list.map(c => {
     const d = nextDue(c);
-    return `<button type="button" class="set-item" onclick="closeModal();openContractModal('${esc(c.id)}')"><span class="ic">${esc(catInfo(s, 'expense', c.category).icon || '📑')}</span><span><b>${esc(c.name)}</b> · ${fmtEur2(c.amount)}<small>${fmtDate(localDate(d))} · ${dueText(d)} · ${wn(c.walletId)}</small></span></button>`;
+    return `<button type="button" class="set-item" onclick="closeSheet();openContractModal('${esc(c.id)}')"><span class="ic">${esc(catInfo(s, 'expense', c.category).icon || '📑')}</span><span><b>${esc(c.name)}</b> · ${fmtEur2(c.amount)}<small>${fmtDate(localDate(d))} · ${dueText(d)} · ${wn(c.walletId)}</small></span></button>`;
   }).join('')}</div>`);
 };
 function renderSummary(s) {
@@ -5347,7 +5361,7 @@ function renderSummary(s) {
   el.innerHTML = all.map((x, i) => {
     if (x.wide) { n = 0; return x.html; }
     const sz = szOf(x), [tab, sec, l, v, sub, col] = x.c;
-    const go = `if(SUM_EDIT||Date.now()<SUM_SUPPRESS)return;${tab === '__debts' ? 'openDebts()' : tab === '__next' ? 'openNextDue()' : `goTo('${tab}','${sec}')`}`;
+    const go = `if(SUM_EDIT||Date.now()<SUM_SUPPRESS)return;${tab === '__debts' ? 'openDebtsSheet()' : tab === '__next' ? 'openNextDue()' : sec === 'sec-budgets' ? 'openBudgetsSheet()' : `goTo('${tab}','${sec}')`}`;
     const emo = String(l).split(' ')[0], nm = String(l).split(' ').slice(1).join(' ');
     const btn = `<button type="button" class="sz-btn" aria-label="${esc(LX('Размер'))}" onclick="event.stopPropagation();sumSize(this.closest('.sum-card').dataset.id)">⤢</button>`;
     const common = `data-id="${esc(x.id)}" role="button" tabindex="0" onclick="${go}"`;
@@ -6748,8 +6762,19 @@ function subChipsRender() {
   });
 }
 // ---- тагове ----
+window.tagToggle = (open) => {
+  const b = document.getElementById('txTagBox'); if (!b) return;
+  const show = open === undefined ? b.style.display === 'none' : !!open;
+  b.style.display = show ? '' : 'none'; tagSum();
+};
+function tagSum() {
+  const b = document.getElementById('txTagBox'), a = document.getElementById('txTagArr'), s = document.getElementById('txTagSum'); if (!b) return;
+  const n = tagListNow().length; if (a) a.textContent = b.style.display === 'none' ? '＋' : '⌃';
+  if (s) s.textContent = n ? ' · ' + tagListNow().join(', ') : '';
+}
+
 const tagListNow = () => parseTags(document.getElementById('txTags')?.value || '');
-function tagSet(list) { const i = document.getElementById('txTags'); i.value = list.join(', '); i.dispatchEvent(new Event('change')); i.dispatchEvent(new Event('input')); tagChipsRender(); }
+function tagSet(list) { const i = document.getElementById('txTags'); i.value = list.join(', '); i.dispatchEvent(new Event('change')); i.dispatchEvent(new Event('input')); tagChipsRender(); tagSum(); }
 function tagChipsRender() {
   const w = document.getElementById('txTagChips'); if (!w) return;
   const s = loadState(), cur = tagListNow(), top = tagsOrdered(s).slice(0, 8);
@@ -6763,7 +6788,7 @@ function tagChipsRender() {
 function tagChipsWire() {
   const inp = document.getElementById('txTags'); if (!inp || document.getElementById('txTagChips')) return;
   const w = document.createElement('div'); w.id = 'txTagChips'; w.className = 'chips'; w.style.marginTop = '8px'; inp.after(w);
-  inp.addEventListener('input', tagChipsRender); tagChipsRender();
+  inp.addEventListener('input', () => { tagChipsRender(); tagSum(); }); tagChipsRender(); tagSum();
 }
 let TSH = { q: '' };
 function tagSheetHtml() {
@@ -6782,6 +6807,39 @@ window.tagSheetNew = () => {
   const s = loadState(); s.customTags = [...new Set([...(s.customTags || []), n])]; saveState(s);
   tagSet([...new Set([...tagListNow(), n])]); const b = document.getElementById('shBody'); b.innerHTML = tagSheetHtml();
 };
+
+
+// 2.51: бърз поглед в прозорец отдолу (без смяна на раздела)
+window.openDebtsSheet = () => {
+  const s = loadState(), L = ledger(s), people = partiesOf(s).filter(m => Math.abs((L[m.id] || { net: 0 }).net) > 0.004);
+  openSheet(`<div class="csh-h" style="margin-top:0">🤝 ${C3('Дългове', 'Schulden', 'Debts')}</div>
+    ${people.length ? people.map(m => { const e = L[m.id]; return `<div class="history-row" style="padding:10px 2px"><span class="av" style="background:${memberColor(m.id)};margin-right:8px">${esc(initials(memberName(m.id, s)))}</span><b style="flex:1;color:${e.net > 0 ? 'var(--green)' : 'var(--red)'}">${debtText(m.id, e.net, s)}</b>${e.items.length ? `<button class="btn-sm" onclick="closeSheet();openSettle('${m.id}')">🤝 ${C3('Уреди', 'Begleichen', 'Settle')}</button>` : ''}</div>`; }).join('') : `<div class="dr-empty">${C3('Няма неуредени дългове', 'Keine offenen Schulden', 'No open debts')}</div>`}
+    <button class="btn-sm" style="width:100%;margin-top:12px" onclick="closeSheet();openDebts()">${C3('Всички подробности', 'Alle Details', 'All details')}</button>`);
+};
+window.openBudgetsSheet = () => {
+  const s = loadState(), rows = Object.entries(s.budgets);
+  openSheet(`<div class="csh-h" style="margin-top:0">🎯 ${C3('Бюджети', 'Budgets', 'Budgets')}</div>
+    ${rows.length ? rows.map(([k, b]) => {
+      const cat = catInfo(s, 'expense', k), spent = sumAmt(s.transactions.filter(t => t.type === 'expense' && t.category === k && t.date >= getPeriodStart(b.period))), pct = b.amount > 0 ? spent / b.amount * 100 : 0;
+      return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>${cat.icon} ${esc(cat.label)}</span><b>${fmtEur(spent)} / ${fmtEur(b.amount)}</b></div>
+        <div class="budget-bar" style="margin-top:6px"><div class="budget-fill ${pct >= 100 ? 'bg-red' : pct >= 80 ? 'bg-yellow' : 'bg-green'}" style="width:${Math.min(pct, 100)}%"></div></div></div>`; }).join('') : `<div class="dr-empty">${C3('Няма бюджети', 'Keine Budgets', 'No budgets')}</div>`}
+    <button class="btn-sm" style="width:100%;margin-top:12px" onclick="closeSheet();goTo('money','sec-budgets')">${C3('Към Бюджети', 'Zu Budgets', 'Go to Budgets')}</button>`);
+};
+// Запис в Дневник → детайли отдолу (✏️ Промени / 🗑 Изтрий)
+document.getElementById('transactionsList').addEventListener('click', e => {
+  if (e.target.closest('button,a,summary,input,select')) return;
+  const row = e.target.closest('.tx-row'); if (!row) return;
+  const tid = row.dataset.txid; if (!tid) return;
+  const s = loadState(), tx = s.transactions.find(x => x.id === tid); if (!tx) return;
+  const info = catInfo(s, tx.type, tx.category), w = s.wallets.find(x => x.id === tx.walletId);
+  const line = (k, v) => v ? `<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--border);font-size:14px"><span style="color:var(--muted)">${k}</span><span style="text-align:right">${v}</span></div>` : '';
+  openSheet(`<div class="csh-h" style="margin-top:0">${info.icon} ${esc(txTitle(tx))}</div>
+    <div style="font-size:24px;font-weight:700;margin:4px 0 10px;color:${tx.type === 'income' ? 'var(--green)' : 'var(--red)'}">${tx.type === 'income' ? '+' : '−'}${fmtEur2(tx.amount)}</div>
+    ${line(C3('Дата', 'Datum', 'Date'), fmtDate(tx.date))}${line(C3('Категория', 'Kategorie', 'Category'), esc(info.label) + (tx.sub ? ' › ' + esc(tx.sub) : ''))}
+    ${line(C3('Сметка', 'Konto', 'Account'), w ? esc(w.icon + ' ' + w.name) : '')}${line(C3('Тагове', 'Tags', 'Tags'), (tx.tags || []).map(esc).join(', '))}${line(C3('Бележка', 'Notiz', 'Note'), esc(tx.note || ''))}
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn-primary" style="flex:1" onclick="closeSheet();openTxModal('${tx.id}')">✏️ ${C3('Промени', 'Ändern', 'Edit')}</button>
+      <button class="btn-sm" style="color:var(--red)" onclick="closeSheet();delTx('${tx.id}')">🗑</button></div>`);
+});
 
 // ===== 2.38: подкатегории =====
 const subsOf = (s, type, key) => (s.subcats?.[`${type}:${key}`] || []);

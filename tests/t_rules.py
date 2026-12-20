@@ -35,17 +35,17 @@ with sync_playwright() as pw:
     st("(c=>{const s=loadState();s.catRules=[{id:'r1',text:'lidl',type:'expense',cat:c,on:true}];saveState(s)})('%s')"%A)
     p.evaluate("document.getElementById('modal').classList.remove('show')"); p.evaluate("openTxModal()"); p.wait_for_timeout(300)
     p.select_option('#txCategory',Bc); p.evaluate("delete document.getElementById('txCategory').dataset.touched")
-    p.fill('#txTags','Lidl Filiale'); p.dispatch_event('#txTags','change'); p.wait_for_timeout(250)
+    p.evaluate("tagToggle(true)"); p.fill('#txTags','Lidl Filiale'); p.dispatch_event('#txTags','change'); p.wait_for_timeout(250)
     assert p.eval_on_selector('#txCategory','e=>e.value')==A, 'правилото не попълни категорията'
     assert 'Lidl'.lower() in hint().lower() and '🪄' in hint(), hint()
     # 2) ръчен избор е по-важен
-    p.select_option('#txCategory',Bc); p.fill('#txTags','Lidl 2'); p.dispatch_event('#txTags','change'); p.wait_for_timeout(250)
+    p.select_option('#txCategory',Bc); p.evaluate("tagToggle(true)"); p.fill('#txTags','Lidl 2'); p.dispatch_event('#txTags','change'); p.wait_for_timeout(250)
     assert p.eval_on_selector('#txCategory','e=>e.value')==Bc, 'презаписа ръчния избор'
     # 3) предложение от историята (без правило)
     st("(a=>{const s=loadState();s.catRules=[];['2026-11-01','2026-11-05','2026-11-09'].forEach((d,i)=>s.transactions.push({id:'h'+i,type:'expense',date:d,walletId:'w1',category:a,tags:['Aldi'],name:'',amount:10+i}));saveState(s)})('%s')"%A)
     p.evaluate("closeModal();openTxModal()"); p.wait_for_timeout(300)
     p.evaluate("document.getElementById('txCategory').value='%s'"%Bc)
-    p.fill('#txTags','Aldi'); p.dispatch_event('#txTags','change'); p.wait_for_timeout(250)
+    p.evaluate("tagToggle(true)"); p.fill('#txTags','Aldi'); p.dispatch_event('#txTags','change'); p.wait_for_timeout(250)
     assert p.query_selector('#txRuleUse'), 'няма предложение: '+hint()
     assert p.eval_on_selector('#txCategory','e=>e.value')==Bc, 'предложението не бива да сменя само'
     p.click('#txRuleUse'); p.wait_for_timeout(200); v=p.eval_on_selector('#txCategory','e=>e.value'); assert v==A,(v,A,Bc,hint())

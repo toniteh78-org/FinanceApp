@@ -38,6 +38,7 @@ with sync_playwright() as pw:
     p.click('#txSubChips button[data-sub="Масло"]'); p.wait_for_timeout(100)
     R['sub']=p.evaluate("document.getElementById('txSub').value")
     # тагове
+    p.evaluate("tagToggle(true)")
     R['tagchips']=p.evaluate("[...document.querySelectorAll('#txTagChips button')].map(b=>b.innerText.trim())")
     p.click('#txTagChips button[data-g="Lidl"]'); p.wait_for_timeout(100)
     R['tagval']=p.evaluate("document.getElementById('txTags').value")
