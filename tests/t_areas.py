@@ -35,18 +35,20 @@ with sync_playwright() as pw:
     p.fill('#txAmount','89'); p.select_option('#txCategory','car'); p.evaluate("areaToggle()")
     p.select_option('#arKind','repair'); p.fill('#txName','Ölwechsel ATU'); p.dispatch_event('#txName','input'); p.wait_for_timeout(100)
     print('rem box on:', p.evaluate("document.getElementById('arRemOn')?.checked"), p.evaluate("document.getElementById('arRemKind').value"), p.evaluate("document.getElementById('arRemKm').value"))
-    p.select_option('#arRemKm','20000'); p.fill('#carKm','52000')
+    p.evaluate("(()=>{const c=document.getElementById('arRemOn'); if(c&&!c.checked)c.click()})()"); p.select_option('#arRemKm','20000'); p.fill('#carKm','52000')
     p.evaluate("saveTx()"); p.wait_for_timeout(300)
     r=[x for x in S()['reminders'] if x['kind']=='oil'][0]; print('oil rem:', r['last'], r['lastKm'], r['km'])
     # TÜV new reminder via expense
     p.evaluate("openTxModal()"); p.wait_for_timeout(200)
     p.fill('#txAmount','140'); p.select_option('#txCategory','car'); p.evaluate("areaToggle()"); p.select_option('#arKind','tuv'); p.wait_for_timeout(100)
+    p.evaluate("(()=>{const c=document.getElementById('arRemOn'); if(c&&!c.checked)c.click()})()"); p.wait_for_timeout(100)
     print('tuv box:', p.evaluate("document.getElementById('arRemOn')?.checked"), p.evaluate("document.getElementById('arRemMonths').value"))
     p.evaluate("saveTx()"); p.wait_for_timeout(300)
     t=[x for x in S()['reminders'] if x['kind']=='tuv'][0]; print('tuv rem:', t['last'], t['months'], t.get('lead'))
     # pet worm via meds
     p.evaluate("openTxModal()"); p.wait_for_timeout(200)
     p.fill('#txAmount','25'); p.select_option('#txCategory','pets'); p.evaluate("areaToggle()"); p.select_option('#arKind','meds'); p.fill('#txName','Bravecto'); p.dispatch_event('#txName','input'); p.wait_for_timeout(100)
+    p.evaluate("(()=>{const c=document.getElementById('arRemOn'); if(c&&!c.checked)c.click()})()"); p.wait_for_timeout(100)
     print('pet guess:', p.evaluate("document.getElementById('arRemKind').value"), p.evaluate("document.getElementById('arRemOn').checked"))
     p.evaluate("saveTx()"); p.wait_for_timeout(300)
     # ordinary repair: off by default
