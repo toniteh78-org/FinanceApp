@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.51.1">
-<meta name="finance-build" content="202612201335">
+<meta name="finance-version" content="2.52.1">
+<meta name="finance-build" content="202612201439">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -237,7 +237,8 @@ body.in-app .modal-body>.modal-actions:last-child{padding-bottom:18px}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.success{border-color:var(--green);color:var(--green)}
 .toast.error{border-color:var(--red);color:var(--red)}
-section.collapsed > *:not(.section-head):not(.layout-controls){display:none!important}
+section.collapsed > *:not(.section-head):not(.layout-controls):not(.pf-top):not(.tx-top){display:none!important}
+section.collapsed .pf-top ~ *,section.collapsed .tx-top ~ *{display:none!important}
 section.collapsed .section-head{margin-bottom:0}
 .wallet-move{display:none;gap:6px;margin-right:10px}
 body.edit-layout .wallet-move{display:flex}
@@ -520,7 +521,7 @@ input.need{outline:2px solid var(--accent,#8b5cf6);outline-offset:2px}
 .bk-steps{margin:0 0 6px 18px;padding:0;font-size:13px;line-height:1.55;color:var(--muted)}.bk-steps li{margin-bottom:6px}
 .bk-secret{-webkit-text-security:disc;font-family:monospace}
 .acc-card{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--surface2);margin-bottom:8px}
-.acc-card .av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex:none}
+.acc-card .av,.sh-body .av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex:none}
 .acc-card .n{flex:1;min-width:0}.acc-card .n b{display:block}.acc-card .n small{color:var(--muted);font-size:11px}
 .code-box{font-family:ui-monospace,Menlo,monospace;font-size:22px;letter-spacing:.12em;text-align:center;padding:14px;border:1px dashed var(--accent);border-radius:12px;margin:10px 0;user-select:all;-webkit-user-select:all}
 body.readonly .btn-add,body.readonly .icon-btn,body.readonly .pocket-actions,body.readonly .btn-danger,body.readonly [data-st-edit],
@@ -10938,14 +10939,16 @@ window.lowTopUp = (toId, amount, name) => {
 
 // ========== COLLAPSE ==========
 const COLLAPSE_KEY = 'finance_collapsed';
+const IN_APP_MAIN = ['sec-assets', 'sec-transactions'];   // 2.52: главните раздели на Портфолио и Дневник не се свиват (главата им беше скрита)
 let collapsed = [];
 try { collapsed = JSON.parse(localStorage.getItem(COLLAPSE_KEY)) || []; } catch {}
 document.querySelectorAll('section.card').forEach(sec => {
   const h = sec.querySelector('.section-head h2');
   if (!h) return;   // компактните карти (🚗) нямат заглавие за свиване
   h.style.cursor = 'pointer'; h.title = 'Свий / разгъни'; h.tabIndex = 0;
-  sec.classList.toggle('collapsed', collapsed.includes(sec.id));
+  sec.classList.toggle('collapsed', collapsed.includes(sec.id) && !IN_APP_MAIN.includes(sec.id));
   h.onclick = () => {
+    if (IN_APP_MAIN.includes(sec.id)) return;
     sec.classList.toggle('collapsed');
     collapsed = [...document.querySelectorAll('section.collapsed')].map(x => x.id);
     localStorage.setItem(COLLAPSE_KEY, JSON.stringify(collapsed));

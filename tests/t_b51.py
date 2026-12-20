@@ -34,7 +34,12 @@ with sync_playwright() as pw:
     R['next']=p.evaluate("[document.getElementById('sheetRoot').classList.contains('show'), document.querySelectorAll('#shBody .set-item').length]")
     p.evaluate("closeSheet(); openDebtsSheet()"); p.wait_for_timeout(300)
     R['debt']=p.evaluate("document.getElementById('sheetRoot').classList.contains('show')")
-    p.evaluate("closeSheet(); goView('journal')"); p.wait_for_timeout(400)
+    p.evaluate("localStorage.setItem('finance_collapsed', JSON.stringify(['sec-assets','sec-transactions']))")
+    p.reload(); p.wait_for_timeout(1300); p.evaluate("closeModal();goView('invest')"); p.wait_for_timeout(400)
+    R['coll']=p.evaluate("[document.getElementById('sec-assets').classList.contains('collapsed'), Math.round(document.querySelector('#sec-assets .pf-top').getBoundingClientRect().height)]")
+    p.evaluate("document.querySelector('#sec-assets .section-head h2').click()")
+    R['coll2']=p.evaluate("document.getElementById('sec-assets').classList.contains('collapsed')")
+    p.evaluate("goView('journal')"); p.wait_for_timeout(400)
     p.evaluate("document.querySelector('#transactionsList details.grp').open=true"); p.wait_for_timeout(200)
     p.click('#transactionsList .tx-row .tx-date'); p.wait_for_timeout(300)
     R['row']=p.evaluate("[document.getElementById('sheetRoot').classList.contains('show'), document.getElementById('shBody').innerText.includes('Lidl')]")
@@ -51,5 +56,6 @@ assert R['next'][0] and R['next'][1]==2,R
 assert R['debt'],R
 assert R['row'][0] and R['row'][1],R
 assert R['tag0']=='none' and R['tag1']!='none',R
+assert R['coll'][0] is False and R['coll'][1]>20 and R['coll2'] is False,R
 assert not errs,errs
 print('OK t_b51')
