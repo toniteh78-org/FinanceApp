@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.48.1">
-<meta name="finance-build" content="202612200647">
+<meta name="finance-version" content="2.49.2">
+<meta name="finance-build" content="202612201235">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -23,6 +23,7 @@
   --accent:#8b5cf6; --yellow:#f59e0b; --blue:#3b82f6;
 }
 *{box-sizing:border-box;margin:0;padding:0}
+html,body{max-width:100%;overflow-x:clip}
 body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:20px 16px 80px;-webkit-tap-highlight-color:transparent}
 .app{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;}
 
@@ -621,6 +622,10 @@ section.sec-hidden:not(.view-on){display:none!important}
 .dr-head b{display:block;font-size:16px}.dr-head small{font-size:12px;color:var(--muted)}
 .dr-avatar{width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex:none}
 .dr-bal{font-size:13px;margin-top:2px}
+/* 2.49: меню — търсене, групи, стрелка */
+.dr-search{padding:8px 12px 2px}.dr-search input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:15px;font-family:inherit}
+.dr-chev{margin-left:auto;color:var(--muted);font-size:20px}.dr-back-row{margin-bottom:4px}.dr-back-row .ic{font-size:24px}
+.dr-sep:empty{border-top:1px solid var(--border);margin:8px 8px}.dr-empty{padding:16px 10px;color:var(--muted);font-size:14px}
 .dr-list{flex:1;padding:6px 8px}
 .dr-sep{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:12px 8px 4px}
 .dr-item{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:var(--text);text-align:left;padding:11px 8px;border-radius:10px;font-size:15px;cursor:pointer}
@@ -1250,13 +1255,14 @@ function defaultState() {
   };
 }
 
+const NEW_USER_HIDDEN = ['sec-contracts', 'sec-invstats', 'sec-cars', 'sec-pets', 'sec-wishlist'];
 let storageBroken = false;
 // 👁 Симулация (админ): данните са само в паметта, нищо не се записва и не се синхронизира
 let PREVIEW = null;
 function loadState() {
   if (PREVIEW) return JSON.parse(JSON.stringify(PREVIEW.state));
   const raw = localStorage.getItem(STORAGE_KEY);
-  if (!raw) return defaultState();
+  if (!raw) return { ...defaultState(), hiddenSecs: NEW_USER_HIDDEN.slice() };   // 2.49: нов потребител — само 5 основни карти
   try {
     const d = JSON.parse(raw);
     if (!d || !Array.isArray(d.wallets) || !Array.isArray(d.assets) || !Array.isArray(d.transactions)) throw new Error();
@@ -9246,7 +9252,15 @@ function a11yApply() {
   const a = a11yGet(), c = document.documentElement.classList;
   c.toggle('a11y-t1', a.text === 1); c.toggle('a11y-t2', a.text === 2); c.toggle('a11y-hc', !!a.hc); c.toggle('a11y-tap', !!a.tap);
 }
-window.a11ySet = (k, v) => { const a = a11yGet(); a[k] = v; try { localStorage.setItem(A11Y_KEY, JSON.stringify(a)); } catch {} a11yApply(); openA11y(); };
+window.a11ySet = (k, v, re) => { const a = a11yGet(); a[k] = v; try { localStorage.setItem(A11Y_KEY, JSON.stringify(a)); } catch {} a11yApply(); (re || openA11y)(); };
+window.openTextSize = () => {
+  const a = a11yGet();
+  const chip = (v, l, px) => `<button type="button" class="chip ${a.text === v ? 'on' : ''}" style="font-size:${px}px" onclick="a11ySet('text',${v},openTextSize)">${l}</button>`;
+  openModal('🔠 ' + C3('Размер на текста', 'Textgröße', 'Text size'), `
+    <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:12px">${C3('Важи само за това устройство. Не променя данните ти.', 'Gilt nur für dieses Gerät. Deine Daten bleiben unverändert.', 'Applies to this device only. Your data is unchanged.')}</div>
+    <div class="chips" style="margin-bottom:14px">${chip(0, C3('Обикновен', 'Normal', 'Normal'), 14)}${chip(1, C3('Голям', 'Groß', 'Large'), 16)}${chip(2, C3('Много голям', 'Sehr groß', 'Very large'), 18)}</div>
+    <div class="card" style="padding:12px;font-size:14px;line-height:1.5">${C3('Така изглежда текстът в приложението.', 'So sieht der Text in der App aus.', 'This is how text looks in the app.')}</div>`);
+};
 window.openA11y = () => {
   const a = a11yGet();
   const chip = (v, l) => `<button type="button" class="chip ${a.text === v ? 'on' : ''}" onclick="a11ySet('text',${v})">${l}</button>`;
@@ -9297,40 +9311,75 @@ window.openPocketQuick = (pocketId) => {
 };
 
 // ========== ☰ СТРАНИЧНО МЕНЮ ==========
+// 2.49: меню с 9 реда, търсене и три групи
+let DR_PAGE = '';
+function drEntries() {
+  const s = loadState(), slots = IN_APP ? tabSlots(s) : [];
+  const E = (g, ic, l, js, kw = '') => ({ g, ic, l, js, kw });
+  const sec = [E('sec', '🏠', C3('Начало', 'Start', 'Home'), "goView('home')"),
+    ...Object.entries(TAB_CATALOG).filter(([k]) => !slots.includes(k)).map(([k, v]) => E('sec', v.icon, v.label, `goView('${k}')`))];
+  const secAll = Object.entries(TAB_CATALOG).filter(([k]) => slots.includes(k)).map(([k, v]) => E('hid', v.icon, v.label, `goView('${k}')`));
+  return {
+    sec, secAll,
+    money: [
+      ...(BROKERS_LOCAL ? [E('money', '🔑', 'Брокери', 'closeDrawer();openBrokers()', 'api ключ borsa')] : []),
+      E('money', '💶', 'Пари към борса', 'closeDrawer();openExchangeTopUp()', 'exchange'),
+      E('money', '⬆️', 'Импорт от CSV', 'closeDrawer();importTradesCsv()', 'import'),
+      E('money', '⬇️', 'Бекъп (експорт)', "closeDrawer();document.getElementById('exportBtn').click()", 'backup export резервно копие'),
+      ...(window.FINANCE_ICLOUD ? [E('money', '☁️', 'Бекъп в iCloud', 'closeDrawer();openICloud()', 'icloud')] : [])],
+    order: [
+      E('order', '🏷️', 'Категории и тагове', 'closeDrawer();openCatManager()', 'tags kategorien'),
+      E('order', '🪄', C3('Правила за категории'), 'closeDrawer();openCatRules()', 'rules'),
+      E('order', '🧩', C3('Карти и подредба'), 'closeDrawer();openCards()', 'karten cards'),
+      ...(IN_APP ? [E('order', '📱', 'Долна лента', 'closeDrawer();openTabBar()', 'tab bar')] : [])],
+    settings: [
+      E('settings', '🔔', 'Известия и напомняния', 'closeDrawer();openNotifySettings()', 'notifications'),
+      E('settings', '🌐', 'Език', 'closeDrawer();openLangModal()', 'language sprache'),
+      E('settings', '🔠', C3('Размер на текста', 'Textgröße', 'Text size'), 'closeDrawer();openTextSize()', 'шрифт голям text'),
+      E('settings', '♿', C3('Достъпност', 'Barrierefreiheit', 'Accessibility'), 'closeDrawer();openA11y()', 'контраст'),
+      E('settings', '🎨', 'Тема', 'closeDrawer();openThemeModal()', 'theme dark light'),
+      E('settings', '⚙️', 'Настройки', 'closeDrawer();openSettings()', 'settings'),
+      E('settings', '📜', 'Условия и данни', 'showConsent(true)', 'terms privacy')],
+    top: [E('top', '🚗', C3('Автомобили'), "closeDrawer();openArea('car')", 'car auto'), E('top', '🐾', C3('Любимци'), "closeDrawer();openArea('pet')", 'pet haustier')],
+    bottom: [E('bottom', '📝', C3('Доклад', 'Bericht', 'Report'), 'closeDrawer();openReport()', 'report бъг'), E('bottom', '❓', 'Помощ', 'openHelp()', 'help hilfe')]
+  };
+}
+const DR_GROUPS = () => ({
+  sec: ['📂', C3('Раздели', 'Bereiche', 'Sections')], money: ['💶', C3('Пари и данни', 'Geld und Daten', 'Money and data')],
+  order: ['🧩', C3('Подредба', 'Anordnung', 'Layout')], settings: ['⚙️', C3('Настройки', 'Einstellungen', 'Settings')]
+});
+const drBtn = e => `<button class="dr-item" onclick="${e.js}"><span class="ic">${e.ic}</span><span>${e.l}${e.sub ? `<small>${e.sub}</small>` : ''}</span></button>`;
+function drBody(q) {
+  const E = drEntries(), G = DR_GROUPS();
+  q = srchNorm(q || '').trim();
+  if (q) {
+    const gname = { sec: G.sec[1], hid: G.sec[1], money: G.money[1], order: G.order[1], settings: G.settings[1], top: '', bottom: '' };
+    const all = [...E.sec, ...E.secAll, ...E.top, ...E.money, ...E.order, ...E.settings, ...E.bottom]
+      .filter(e => stemHit(srchNorm(e.l + ' ' + e.kw), q));
+    return all.length ? all.map(e => drBtn({ ...e, sub: gname[e.g] || '' })).join('') : `<div class="dr-empty">${C3('Няма нищо със „' + esc(q) + '“', 'Nichts gefunden', 'Nothing found')}</div>`;
+  }
+  if (DR_PAGE && G[DR_PAGE]) {
+    const items = DR_PAGE === 'sec' ? [...E.sec, ...E.secAll] : E[DR_PAGE];
+    return `<button class="dr-item dr-back-row" onclick="drPage('')"><span class="ic">‹</span><span><b>${G[DR_PAGE][1]}</b></span></button>` + items.map(drBtn).join('');
+  }
+  const grp = k => `<button class="dr-item" onclick="drPage('${k}')"><span class="ic">${G[k][0]}</span><span>${G[k][1]}</span><span class="dr-chev">›</span></button>`;
+  return drBtn(E.sec[0]) + grp('sec') + E.top.map(drBtn).join('') + grp('money') + grp('order') + grp('settings') +
+    '<div class="dr-sep"></div>' + E.bottom.map(drBtn).join('');
+}
+window.drPage = p => { DR_PAGE = p; const q = document.getElementById('drQ'); if (q) q.value = ''; document.getElementById('drBody').innerHTML = drBody(''); };
+window.drSearch = v => { document.getElementById('drBody').innerHTML = drBody(v); };
 function drawerHtml() {
   const s = loadState();
   const name = '', role = '';
   const bal = LAST_NET != null ? fmtEur(LAST_NET) : '';
-  const slots = IN_APP ? tabSlots(s) : [];
-  const it = (ic, label, js, sub = '') => `<button class="dr-item" onclick="${js}"><span class="ic">${ic}</span><span>${label}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
   const sync = lastSyncOk ? new Date(lastSyncOk).toLocaleString(LOC(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
   return `
     <div class="dr-head">
       <div class="dr-avatar">${esc(([...(name || '💸')][0] || '').toUpperCase())}</div>
       <div><b>${esc(name || C3('Финанси', 'Finanzen', 'Finances'))}</b>${role ? `<small>${role}</small>` : ''}${bal ? `<div class="dr-bal"><span>Нетно</span>: ${bal}</div>` : ''}</div>
     </div>
-    <div class="dr-list">
-      <div class="dr-sep">Раздели</div>
-      ${it('🏠', 'Начало', "goView('home')")}
-      ${Object.entries(TAB_CATALOG).filter(([k]) => !slots.includes(k)).map(([k, v]) => it(v.icon, v.label, `goView('${k}')`)).join('')}
-      <div class="dr-sep">Инструменти</div>
-      ${it('🏷️', 'Категории и тагове', 'closeDrawer();openCatManager()')}
-      ${it('🪄', C3('Правила за категории'), 'closeDrawer();openCatRules()')}
-      ${it('🔔', 'Известия и напомняния', 'closeDrawer();openNotifySettings()')}
-      ${BROKERS_LOCAL ? it('🔑', 'Брокери', 'closeDrawer();openBrokers()') : ''}
-      ${it('🚗', C3('Автомобили'), 'closeDrawer();openArea(\'car\')')}
-      ${it('🐾', C3('Любимци'), 'closeDrawer();openArea(\'pet\')')}
-      ${it('💶', 'Пари към борса', 'closeDrawer();openExchangeTopUp()')}
-      ${it('⬆️', 'Импорт от CSV', 'closeDrawer();importTradesCsv()')}
-      ${it('⬇️', 'Бекъп (експорт)', "closeDrawer();document.getElementById('exportBtn').click()")}
-      ${it('🌐', 'Език', 'closeDrawer();openLangModal()')}
-      ${it('♿', C3('Достъпност', 'Barrierefreiheit', 'Accessibility'), 'closeDrawer();openA11y()')}
-      ${it('🧩', C3('Карти и подредба'), 'closeDrawer();openCards()')}
-      ${IN_APP ? it('📱', 'Долна лента', 'closeDrawer();openTabBar()') : ''}
-      ${it('⚙️', 'Настройки', 'closeDrawer();openSettings()')}
-      ${it('❓', 'Помощ', 'openHelp()')}
-      ${it('📜', 'Условия и данни', 'showConsent(true)')}
-    </div>
+    <div class="dr-search"><input id="drQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="🔍 ${C3('Търси раздел или действие', 'Bereich oder Aktion suchen', 'Search section or action')}" oninput="drSearch(this.value)"></div>
+    <div class="dr-list" id="drBody">${drBody('')}</div>
     <div class="dr-foot">
       ${sync ? `<div>🔄 ${sync}</div>` : ''}
       <div>🧩 ${document.querySelector('meta[name="finance-version"]') ? 'Табло ' + document.querySelector('meta[name="finance-version"]').content + ' · ' : ''}${FINANCE_BUILD.replace(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/, '$3.$2.$1')}</div>
@@ -9338,6 +9387,7 @@ function drawerHtml() {
 }
 window.openDrawer = () => {
   const d = document.getElementById('drawer'); if (!d) return;
+  DR_PAGE = '';
   d.querySelector('.dr-panel').innerHTML = drawerHtml();
   d.classList.add('show');
 };
@@ -9491,11 +9541,10 @@ function addHelpButtons() {
 
 // ▶️ Обиколка: 5 кратки стъпки (за нови членове веднъж; после от ❓ Помощ)
 const TOUR = [
-  { icon: '👋', t: { bg: 'Добре дошъл', de: 'Willkommen', en: 'Welcome' }, x: { bg: 'Кратка обиколка в 5 стъпки. Можеш да я пропуснеш и да я пуснеш пак от ❓ Помощ.', de: 'Eine kurze Tour in 5 Schritten. Du kannst sie überspringen und später unter ❓ Hilfe neu starten.', en: 'A short tour in 5 steps. You can skip it and start it again from ❓ Help.' } },
-  { icon: '➕', t: { bg: 'Нов запис', de: 'Neuer Eintrag', en: 'New entry' }, x: { bg: '➕ долу вдясно добавя разход. Задръж го за приход, трансфер или пари в джоб.', de: '➕ unten rechts fügt eine Ausgabe hinzu. Halte es für Einnahme, Umbuchung oder Geld in einen Topf.', en: '➕ at the bottom right adds an expense. Hold it for income, a transfer or money into a pot.' } },
-  { icon: '☰', t: { bg: 'Меню', de: 'Menü', en: 'Menu' }, x: { bg: '☰ горе вляво или плъзгане от левия край — всички раздели, категории, семейство, импорт и настройки.', de: '☰ oben links oder Wischen vom linken Rand – alle Bereiche, Kategorien, Familie, Import und Einstellungen.', en: '☰ at the top left or a swipe from the left edge – all sections, categories, family, import and settings.' } },
-  { icon: '🙈', t: { bg: 'Скрити суми', de: 'Ausgeblendete Beträge', en: 'Hidden amounts' }, x: { bg: 'Сумите са скрити при отваряне. Задръж пръст навсякъде, за да ги видиш.', de: 'Beträge sind beim Öffnen ausgeblendet. Halte den Finger irgendwo, um sie zu sehen.', en: 'Amounts are hidden on open. Press and hold anywhere to see them.' } },
-  { icon: 'ⓘ', t: { bg: 'Помощ навсякъде', de: 'Hilfe überall', en: 'Help everywhere' }, x: { bg: 'ⓘ до всяко заглавие обяснява раздела. Всичко е и в ☰ → ❓ Помощ, с търсене.', de: 'ⓘ neben jeder Überschrift erklärt den Bereich. Alles auch unter ☰ → ❓ Hilfe, mit Suche.', en: 'ⓘ next to each heading explains the section. Everything is also in ☰ → ❓ Help, with search.' } }
+  { icon: '👋', t: { bg: 'Добре дошъл', de: 'Willkommen', en: 'Welcome' }, x: { bg: 'Започваш само с няколко основни карти, за да е чисто. Още карти включваш от ☰ → Подредба → Карти. Обиколката е 4 стъпки и можеш да я пуснеш пак от ❓ Помощ.', de: 'Du startest nur mit ein paar Hauptkarten, damit es übersichtlich bleibt. Weitere Karten schaltest du unter ☰ → Layout → Karten ein. Die Tour hat 4 Schritte und lässt sich jederzeit unter ❓ Hilfe wiederholen.', en: 'You start with just a few main cards to keep things clean. Turn on more under ☰ → Layout → Cards. The tour has 4 steps and can be replayed from ❓ Help.' } },
+  { icon: '➕', t: { bg: 'Нов запис', de: 'Neuer Eintrag', en: 'New entry' }, x: { bg: '➕ долу вдясно добавя разход. Задръж го за приход, трансфер или пари в джоб.', de: '➕ unten rechts fügt eine Ausgabe hinzu. Halte es gedrückt für Einnahme, Übertrag oder Geld in einen Topf.', en: '➕ at the bottom right adds an expense. Press and hold it for income, a transfer or money to a pot.' } },
+  { icon: '☰', t: { bg: 'Меню с търсене', de: 'Menü mit Suche', en: 'Menu with search' }, x: { bg: '☰ горе вляво или плъзгане от левия край. Най-горе има търсене: напиши например „език“ или „бекъп“ и отиваш направо там. Останалото е в три групи: Пари и данни, Подредба, Настройки.', de: '☰ oben links oder Wischen vom linken Rand. Ganz oben steht die Suche: Tippe z. B. „Sprache“ oder „Backup“ und du springst direkt dorthin. Der Rest steckt in drei Gruppen: Geld und Daten, Layout, Einstellungen.', en: '☰ at the top left or swipe from the left edge. There is a search at the top: type e.g. “language” or “backup” and jump straight there. The rest is in three groups: Money and data, Layout, Settings.' } },
+  { icon: '🙈', t: { bg: 'Скрити суми и помощ', de: 'Ausgeblendete Beträge und Hilfe', en: 'Hidden amounts and help' }, x: { bg: 'Сумите са скрити при отваряне. Задръж пръст навсякъде, за да ги видиш. ⓘ до всяко заглавие обяснява раздела; текстът може да е по-голям от ☰ → Настройки → Размер на текста.', de: 'Beträge sind beim Öffnen ausgeblendet. Halte den Finger irgendwo gedrückt, um sie zu sehen. ⓘ neben jeder Überschrift erklärt den Bereich; die Schrift lässt sich unter ☰ → Einstellungen → Textgröße vergrößern.', en: 'Amounts are hidden on open. Press and hold anywhere to see them. ⓘ next to each heading explains the section; text can be made larger under ☰ → Settings → Text size.' } }
 ];
 let TOUR_I = 0;
 window.startTour = () => { TOUR_I = 0; tourStep(); };
