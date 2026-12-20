@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.52.1">
-<meta name="finance-build" content="202612201439">
+<meta name="finance-version" content="2.53.1">
+<meta name="finance-build" content="202612201509">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -453,6 +453,16 @@ html[data-glass="on"] .ct-row{background:rgba(var(--surface2-rgb),.5);border-col
 .tx-search input,.tx-search select{width:100%;min-width:0;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:10px;font-size:16px;font-family:inherit;outline:none}
 .tx-search input{grid-column:1/-1}
 .tx-search input:focus,.tx-search select:focus{border-color:var(--accent)}
+.an-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.an-tile{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:12px;color:var(--text);font-family:inherit;cursor:pointer;min-width:0}
+.an-h{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:600}.an-i{font-size:18px}
+.an-b{font-size:20px;min-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.an-s{font-size:12px;color:var(--muted);min-height:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.an-go{align-self:flex-start;margin-top:4px;font-size:12px;font-weight:700;color:var(--accent);background:rgba(139,92,246,.14);padding:4px 10px;border-radius:999px}
+#anFull{position:fixed;inset:0;z-index:900;background:var(--bg);display:none;flex-direction:column}#anFull.on{display:flex}
+.an-bar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;border-bottom:1px solid var(--border)}
+.an-back{background:var(--accent);border:0;color:#fff;font-size:15px;font-weight:700;padding:9px 15px 9px 12px;border-radius:999px;cursor:pointer;font-family:inherit}.an-title{font-size:17px;font-weight:700}
+.an-body{flex:1;overflow-y:auto;padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 24px)}
+.tx-fbtn{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:10px;font-size:15px;font-family:inherit;cursor:pointer;text-align:left}.tx-fbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tx-fbtn.on{border-color:var(--accent);background:rgba(139,92,246,.14)}.tx-fbtn::after{content:'▾';color:var(--muted);flex:none}
 
 /* Мениджър на категории */
 .cm-row{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--border)}
@@ -1042,8 +1052,10 @@ matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => {
     </div>
     <div class="tx-search">
       <input type="search" id="txSearch" placeholder="🔍 Търси магазин, коментар, сума…" autocomplete="off">
-      <select id="txCatF"></select>
-      <select id="txWalletF"></select>
+      <select id="txCatF" class="sel-hidden" tabindex="-1"></select>
+      <select id="txWalletF" class="sel-hidden" tabindex="-1"></select>
+      <button type="button" class="tx-fbtn" id="txCatBtn2" onclick="openTxFilter('cat')"></button>
+      <button type="button" class="tx-fbtn" id="txWalBtn" onclick="openTxFilter('wal')"></button>
     </div>
     </div>
     <div id="transactionsList"></div>
@@ -2137,20 +2149,25 @@ function renderTransactions(s) {
   
   // Филтри: търсене, категория, сметка
   const catSel = document.getElementById('txCatF'), walSel = document.getElementById('txWalletF');
-  const usedCats = [...new Set(s.transactions.filter(t => t.type !== 'transfer').map(t => `${t.type}:${t.category}`))]
+  const baseTxs0 = (TXRANGE ? [...s.transactions, ...tradeRows(s)].filter(t => t.date >= TXRANGE.from && t.date <= TXRANGE.to) : filterData([...s.transactions, ...tradeRows(s)], 'date', currentTxFilter, currentTxMonth));
+  const usedCats = [...new Set(baseTxs0.filter(t => t.type === 'expense' || t.type === 'income').map(t => `${t.type}:${t.category}`).concat(/^(expense|income):/.test(TXF.cat) ? [TXF.cat] : []))]
     .map(k => { const [type, ...rest] = k.split(':'); const key = rest.join(':'); return { k, type, key, info: catInfo(s, type, key) }; })
     .sort((a, b) => a.info.label.localeCompare(b.info.label, 'bg'));
   const kindOpts = Object.entries(TX_KINDS).filter(([k]) => s.transactions.some(t => txKindHit(s, t, k)))
     .map(([k, v]) => `<option value="kind:${k}">${v.icon} ${esc(v.l())}</option>`).join('');
   catSel.innerHTML = `<option value="">Всички категории</option>` + (kindOpts ? `<optgroup label="${esc(C3('Видове', 'Arten', 'Kinds'))}">${kindOpts}</optgroup>` : '') + ((s.assetTxs || []).length ? `<option value="trade">📈 Сделки с активи</option>` + Object.entries(TX_KIND).filter(([k]) => s.assetTxs.some(t => t.type === k))
     .map(([k, v]) => `<option value="trade:${k}">　${v.icon} ${{ buy: 'Купени', sell: 'Продадени', move: 'Преместени', send: 'Изпратени', receive: 'Получени' }[k]}</option>`).join('') : '') + usedCats.map(c => `<option value="${esc(c.k)}">${c.info.icon} ${esc(c.info.label)}${c.type === 'income' ? ' (приход)' : ''}</option>`).join('');
-  walSel.innerHTML = `<option value="">Всички сметки</option>` + walletsInOrder(s).map(w => `<option value="${w.id}">${esc(w.icon)} ${esc(w.name)}</option>`).join('');
+  walSel.innerHTML = `<option value="">Всички сметки</option>` + walletsInOrder(s).filter(w => w.id === TXF.wallet || baseTxs0.some(t => [t.walletId, t.fromWalletId, t.toWalletId].includes(w.id))).map(w => `<option value="${w.id}">${esc(w.icon)} ${esc(w.name)}</option>`).join('');
   catSel.value = TXF.cat; walSel.value = TXF.wallet;
   if (catSel.value !== TXF.cat) TXF.cat = '';
   if (walSel.value !== TXF.wallet) TXF.wallet = '';
+  { const cb = document.getElementById('txCatBtn2'), wb = document.getElementById('txWalBtn');
+    const lab = (sel, all) => sel.value ? sel.selectedOptions[0].textContent.replace(/^[\s\u3000]+/, '') : all;
+    if (cb) { cb.innerHTML = `<span>${esc(lab(catSel, '🗂 ' + C3('Всички категории', 'Alle Kategorien', 'All categories')))}</span>`; cb.classList.toggle('on', !!catSel.value); }
+    if (wb) { wb.innerHTML = `<span>${esc(lab(walSel, '💳 ' + C3('Всички сметки', 'Alle Konten', 'All accounts')))}</span>`; wb.classList.toggle('on', !!walSel.value); } }
 
   const q = TXF.q.trim().toLowerCase();
-  const filteredTxs = (TXRANGE ? [...s.transactions, ...tradeRows(s)].filter(t => t.date >= TXRANGE.from && t.date <= TXRANGE.to) : filterData([...s.transactions, ...tradeRows(s)], 'date', currentTxFilter, currentTxMonth)).filter(t => {
+  const filteredTxs = baseTxs0.filter(t => {
     if (TXF.cat === 'trade') { if (t.type !== 'trade') return false; }
     else if (TXF.cat.startsWith('trade:')) { if (t.type !== 'trade' || t._trade.type !== TXF.cat.slice(6)) return false; }
     else if (TXF.cat.startsWith('kind:')) { if (!txKindHit(s, t, TXF.cat.slice(5))) return false; }
@@ -4692,6 +4709,32 @@ function stLabel([s0, e0], st = ST) {
 }
 const sumAmt = list => list.reduce((a, t) => a + t.amount, 0);
 
+// 2.53: Анализ на плочки; „Детайли“ отваря цял екран само с тази част
+let AN_PARTS = {}, AN_OPEN = null;
+function anEnsure() {
+  let el = document.getElementById('anFull');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'anFull';
+    el.innerHTML = '<div class="an-bar"><button type="button" class="an-back" onclick="anClose()">‹ ' + C3('Анализ', 'Analyse', 'Analysis') + '</button><div class="an-title" id="anTitle"></div></div><div class="an-body" id="anBody"></div>';
+    document.body.appendChild(el);
+    el.querySelector('#anBody').addEventListener('click', statsClick);
+  }
+  return el;
+}
+function anUpdate() {
+  if (!AN_OPEN) return;
+  const part = AN_PARTS[AN_OPEN]; if (!part || !part.h) return anClose();
+  const el = anEnsure(), b = el.querySelector('#anBody'), y = b.scrollTop;
+  el.querySelector('#anTitle').textContent = part.t; b.innerHTML = part.h; b.scrollTop = y;
+}
+window.anOpen = k => {
+  AN_OPEN = k; const el = anEnsure(); anUpdate();
+  el.classList.add('on'); document.body.classList.add('ov-lock'); el.querySelector('#anBody').scrollTop = 0; ovNative(true);
+};
+window.anClose = () => {
+  AN_OPEN = null; document.getElementById('anFull')?.classList.remove('on');
+  if (!OV) { document.body.classList.remove('ov-lock'); ovNative(false); }
+};
 function renderStats(s0) {
   const el = document.getElementById('statsBox');
   if (!el) return;
@@ -4765,6 +4808,47 @@ function renderStats(s0) {
   };
 
   const X = statsExtraHtml(s, list, range, prevRange, fixedOut);
+  const anDist = `    <div class="st-bar">${rows.map(r => `<i title="${esc(r.info.label)}" style="flex:${r.total} 0 0;background:${r.info.color}"></i>`).join('')}</div>
+<div class="st-total" style="color:${isExp ? 'var(--red)' : 'var(--green)'}">${isExp ? '−' : '+'}${fmtEur2(total)}</div>
+<div class="st-sub">
+  ${prevTotal ? `<span>${delta(total, prevTotal)} ${histCfg('stats').cmp === 'yoy' ? 'спрямо миналата година' : 'спрямо предишния период'} (${fmtEur(prevTotal)})</span>` : `<span>${histCfg('stats').cmp === 'yoy' ? 'Няма данни за миналата година' : 'Няма данни за предишния период'}</span>`}
+  <span>Ø ${fmtEur2(total / days)} на ден</span>
+  ${ST.period === 'year' || ST.period === 'custom' ? `<span>Ø ${fmtEur(total / monthsIn)} на месец</span>` : ''}
+</div>`;
+  const anCats = `    <div class="st-list">
+  ${rows.length ? groups.map(([gid, gic, glbl, gl]) => { const gt = sumAmt(gl), gr = mkRows(gl), gkk = `stg:${ST.type}:${gid}`;
+    return `<details class="grp" data-k="${gkk}" ${openAttr(gkk, true)}>
+    <summary><span><span class="chev">▶</span>${gic} <span>${glbl}</span><span class="cnt">${gr.length}</span></span>
+      <span class="sum">${fmtEur2(gt)} <small style="color:var(--muted)">${total ? Math.round(gt / total * 100) : 0}%</small></span></summary>
+    ${gr.map(r => {
+    const k = `s:st:${ST.type}:${gid}:${r.key}`;
+    return `<details class="st-cat" data-k="${esc(k)}" ${openAttr(k)}>
+      <summary>
+        <span class="st-ico" style="background:${r.info.color}">${r.info.icon}</span>
+        <span class="st-name"><span>${esc(r.info.label)}</span><small>${r.txs.length} ${r.txs.length === 1 ? 'запис' : 'записа'} ${delta(r.total, prevByCat[r.key])}</small></span>
+        <span class="st-pct">${total ? Math.round(r.total / total * 100) : 0}%</span>
+        <span class="st-amt">${fmtEur2(r.total)}</span>
+      </summary>
+      <div class="st-body">
+        <div style="color:${r.info.color}">${spark(r.key)}</div>
+        <div class="st-meta" style="margin-top:0"><span>Последните 12 месеца</span><span>Ø ${fmtEur2(r.total / days)} на ден</span></div>
+        ${budgetLine(r.key)}
+        <div style="margin-top:6px">${tagRows(r.key, r.txs)}</div>
+        ${r.key.startsWith('~') ? '' : `<div class="st-meta"><button class="btn-sm" data-st-edit="${esc(r.key)}">✏️ Иконка и цвят</button></div>`}
+      </div>
+    </details>`;
+  }).join('')}
+  </details>`; }).join('') : `<div class="st-empty">Няма ${isExp ? 'разходи' : 'приходи'} за този период.</div>`}
+</div>`;
+  const topRow = rows[0];
+  const anTile = (k, ico, title, big, sub) => `<button type="button" class="an-tile" onclick="anOpen('${k}')"><span class="an-h"><span class="an-i">${ico}</span><span>${title}</span></span><b class="an-b">${big}</b><small class="an-s">${sub}</small><span class="an-go">${C3('Детайли', 'Details', 'Details')} ›</span></button>`;
+  const anTiles = `<div class="an-grid">
+    ${anTile('dist', '📊', C3('Общо', 'Gesamt', 'Total'), `<span style="color:${isExp ? 'var(--red)' : 'var(--green)'}">${isExp ? '−' : '+'}${fmtEur2(total)}</span>`, prevTotal ? delta(total, prevTotal) + ' ' + C3('спрямо преди', 'zum Vorher', 'vs before') : 'Ø ' + fmtEur2(total / days) + ' ' + C3('на ден', 'pro Tag', 'per day'))}
+    ${anTile('cats', '🗂', C3('Категории', 'Kategorien', 'Categories'), String(rows.length), topRow ? `${topRow.info.icon} ${esc(topRow.info.label)} · ${total ? Math.round(topRow.total / total * 100) : 0}%` : C3('няма данни', 'keine Daten', 'no data'))}
+    ${X.bars ? anTile('time', '📈', C3('Във времето', 'Im Zeitverlauf', 'Over time'), '', C3('стълбове по период', 'Balken je Zeitraum', 'bars per period')) : ''}
+    ${X.extra ? anTile('acc', '💳', C3('По сметки', 'Nach Konten', 'By account'), '', C3('къде са платени', 'wo bezahlt', 'where paid')) : ''}
+  </div>`;
+  AN_PARTS = { dist: { t: '📊 ' + C3('Общо', 'Gesamt', 'Total'), h: anDist }, cats: { t: '🗂 ' + C3('Категории', 'Kategorien', 'Categories'), h: anCats }, time: { t: '📈 ' + C3('Във времето', 'Im Zeitverlauf', 'Over time'), h: X.bars }, acc: { t: '💳 ' + C3('По сметки', 'Nach Konten', 'By account'), h: X.extra } };
   el.innerHTML = `
     <div class="seg">${[['expense', 'РАЗХОДИ'], ['income', 'ПРИХОДИ']].map(([k, l]) =>
       `<button class="${ST.type === k ? 'on' : ''}" data-st-type="${k}">${l}</button>`).join('')}</div>
@@ -4782,43 +4866,12 @@ function renderStats(s0) {
       <button data-st-shift="1" aria-label="Следващ" ${nextDisabled ? 'disabled' : ''}>›</button>
     </div>
     ${X.cards}
-    <div class="st-bar">${rows.map(r => `<i title="${esc(r.info.label)}" style="flex:${r.total} 0 0;background:${r.info.color}"></i>`).join('')}</div>
-    <div class="st-total" style="color:${isExp ? 'var(--red)' : 'var(--green)'}">${isExp ? '−' : '+'}${fmtEur2(total)}</div>
-    <div class="st-sub">
-      ${prevTotal ? `<span>${delta(total, prevTotal)} ${histCfg('stats').cmp === 'yoy' ? 'спрямо миналата година' : 'спрямо предишния период'} (${fmtEur(prevTotal)})</span>` : `<span>${histCfg('stats').cmp === 'yoy' ? 'Няма данни за миналата година' : 'Няма данни за предишния период'}</span>`}
-      <span>Ø ${fmtEur2(total / days)} на ден</span>
-      ${ST.period === 'year' || ST.period === 'custom' ? `<span>Ø ${fmtEur(total / monthsIn)} на месец</span>` : ''}
-    </div>
-    ${X.bars}
-    <div class="st-list">
-      ${rows.length ? groups.map(([gid, gic, glbl, gl]) => { const gt = sumAmt(gl), gr = mkRows(gl), gkk = `stg:${ST.type}:${gid}`;
-        return `<details class="grp" data-k="${gkk}" ${openAttr(gkk, true)}>
-        <summary><span><span class="chev">▶</span>${gic} <span>${glbl}</span><span class="cnt">${gr.length}</span></span>
-          <span class="sum">${fmtEur2(gt)} <small style="color:var(--muted)">${total ? Math.round(gt / total * 100) : 0}%</small></span></summary>
-        ${gr.map(r => {
-        const k = `s:st:${ST.type}:${gid}:${r.key}`;
-        return `<details class="st-cat" data-k="${esc(k)}" ${openAttr(k)}>
-          <summary>
-            <span class="st-ico" style="background:${r.info.color}">${r.info.icon}</span>
-            <span class="st-name"><span>${esc(r.info.label)}</span><small>${r.txs.length} ${r.txs.length === 1 ? 'запис' : 'записа'} ${delta(r.total, prevByCat[r.key])}</small></span>
-            <span class="st-pct">${total ? Math.round(r.total / total * 100) : 0}%</span>
-            <span class="st-amt">${fmtEur2(r.total)}</span>
-          </summary>
-          <div class="st-body">
-            <div style="color:${r.info.color}">${spark(r.key)}</div>
-            <div class="st-meta" style="margin-top:0"><span>Последните 12 месеца</span><span>Ø ${fmtEur2(r.total / days)} на ден</span></div>
-            ${budgetLine(r.key)}
-            <div style="margin-top:6px">${tagRows(r.key, r.txs)}</div>
-            ${r.key.startsWith('~') ? '' : `<div class="st-meta"><button class="btn-sm" data-st-edit="${esc(r.key)}">✏️ Иконка и цвят</button></div>`}
-          </div>
-        </details>`;
-      }).join('')}
-      </details>`; }).join('') : `<div class="st-empty">Няма ${isExp ? 'разходи' : 'приходи'} за този период.</div>`}
-    </div>
-    ${X.extra}`;
+    ${anTiles}
+`;
+  anUpdate();
 }
 
-document.getElementById('statsBox').addEventListener('click', e => {
+const statsClick = e => {
   const b = e.target.closest('[data-st-type],[data-st-period],[data-st-shift],[data-st-tag],[data-st-edit],[data-st-nofixed],[data-st-share],[data-st-bucket]');
   if (!b || b.disabled) return;
   const d = b.dataset;
@@ -4831,7 +4884,8 @@ document.getElementById('statsBox').addEventListener('click', e => {
   else if (d.stEdit !== undefined) return openCatMeta(ST.type, d.stEdit);
   else if (d.stTag !== undefined) return openStatTx(d.stCat, d.stTag);
   renderStats(loadState());
-});
+};
+document.getElementById('statsBox').addEventListener('click', statsClick);
 document.getElementById('statsBox').addEventListener('change', e => {
   if (e.target.id === 'stFrom') ST.from = e.target.value;
   else if (e.target.id === 'stTo') ST.to = e.target.value;
@@ -6826,6 +6880,23 @@ window.openBudgetsSheet = () => {
         <div class="budget-bar" style="margin-top:6px"><div class="budget-fill ${pct >= 100 ? 'bg-red' : pct >= 80 ? 'bg-yellow' : 'bg-green'}" style="width:${Math.min(pct, 100)}%"></div></div></div>`; }).join('') : `<div class="dr-empty">${C3('Няма бюджети', 'Keine Budgets', 'No budgets')}</div>`}
     <button class="btn-sm" style="width:100%;margin-top:12px" onclick="closeSheet();goTo('money','sec-budgets')">${C3('Към Бюджети', 'Zu Budgets', 'Go to Budgets')}</button>`);
 };
+// 2.53: филтър на Дневник като панел с икони (само категории/сметки с движения за избрания период)
+window.openTxFilter = kind => {
+  const sel = document.getElementById(kind === 'cat' ? 'txCatF' : 'txWalletF'); if (!sel) return;
+  const cell = o => { const txt = o.textContent.replace(/^[\s\u3000]+/, ''), m = /^(\S+)\s+(.*)$/.exec(txt), ico = o.value ? (m ? m[1] : '•') : (kind === 'cat' ? '🗂' : '💳'), nm = o.value ? (m ? m[2] : txt) : txt;
+    return `<button type="button" class="csh-cell ${o.value === sel.value ? 'on' : ''}" onclick="txFilterPick('${kind}', decodeURIComponent('${encodeURIComponent(o.value)}'))"><span class="st-ico" style="background:var(--surface2)">${esc(ico)}</span><span class="csh-n">${esc(nm)}</span></button>`; };
+  const groups = [...sel.children].filter(c => c.tagName === 'OPTGROUP').map(c => [c.label, [...c.children]]);
+  const plain = [...sel.children].filter(c => c.tagName === 'OPTION');
+  openSheet(`<div class="csh-h" style="margin-top:0">${kind === 'cat' ? '🗂 ' + C3('Категория', 'Kategorie', 'Category') : '💳 ' + C3('Сметка', 'Konto', 'Account')} <span style="text-transform:none;letter-spacing:0">· ${esc(txRangeLabel())}</span></div>
+    <div class="csh-grid">${plain.map(cell).join('')}</div>
+    ${groups.map(([l, os]) => `<div class="csh-h">${esc(l)}</div><div class="csh-grid">${os.map(cell).join('')}</div>`).join('')}
+    ${plain.length <= 1 && !groups.length ? `<div class="dr-empty">${C3('Няма движения за този период', 'Keine Buchungen in diesem Zeitraum', 'No entries in this period')}</div>` : ''}`);
+};
+function txRangeLabel() {
+  if (TXRANGE) return TXRANGE.from === TXRANGE.to ? fmtDate(TXRANGE.from) : fmtDate(TXRANGE.from) + ' – ' + fmtDate(TXRANGE.to);
+  const b = document.querySelector('.tx-top .filter-btn.active'); return b ? b.textContent.trim() : '';
+}
+window.txFilterPick = (kind, v) => { closeSheet(); const sel = document.getElementById(kind === 'cat' ? 'txCatF' : 'txWalletF'); sel.value = v; sel.dispatchEvent(new Event('change')); };
 // Запис в Дневник → детайли отдолу (✏️ Промени / 🗑 Изтрий)
 document.getElementById('transactionsList').addEventListener('click', e => {
   if (e.target.closest('button,a,summary,input,select')) return;
