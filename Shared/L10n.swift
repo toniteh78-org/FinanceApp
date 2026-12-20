@@ -24,6 +24,12 @@ enum L10n {
 
     private static let table: [String: (String, String)] = [
         "Начало": ("Start", "Home"),
+        "днес": ("heute", "today"), "утре": ("morgen", "tomorrow"), "Днес можеш": ("Heute frei", "Today left"),
+        "до утре": ("bis morgen", "until tomorrow"), "СЛЕДВАЩО": ("NÄCHSTE", "NEXT"), "липсват": ("fehlen", "missing"),
+        "Месец": ("Monat", "Month"), "тап = запис": ("tippen = Eintrag", "tap = add"),
+        "ФИНАНСИ": ("FINANZEN", "FINANCES"), "Дължат ти": ("Man schuldet dir", "You are owed"),
+        "Нетно": ("Netto", "Net"), "Други": ("Andere", "Other"), "Насочи камерата към QR кода на другия телефон": ("Kamera auf den QR-Code des anderen Handys richten", "Point the camera at the other phone's QR code"),
+        "Днес можеш, бърз запис, бюджети, следващо плащане и сатоши.": ("Heute frei, schneller Eintrag, Budgets, nächste Zahlung und Sats.", "Today left, quick add, budgets, next payment and sats."),
         "Пари": ("Geld", "Money"),
         "Анализ": ("Analyse", "Analysis"),
         "Портфолио": ("Portfolio", "Portfolio"),

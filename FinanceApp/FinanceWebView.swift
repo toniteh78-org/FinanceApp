@@ -27,6 +27,8 @@ struct FinanceWebView: UIViewRepresentable {
             ucc.addScriptMessageHandler(ReceiptBridge(), contentWorld: .page, name: "receipts")
             // 🔄 синхронизация през папка по избор (iCloud Drive, Google Drive, OneDrive, Dropbox…)
             ucc.addScriptMessageHandler(FolderSyncBridge(), contentWorld: .page, name: "fsync")
+            // 👨‍👩‍👧 семейство: сканиране на QR кода от другия телефон
+            ucc.addScriptMessageHandler(QRScanBridge(), contentWorld: .page, name: "qrscan")
         }
         // 🧱 Без WebRTC: иначе страница може да изпрати данни покрай мрежовия филтър
         ucc.addUserScript(WKUserScript(source: NetFilter.noRTC, injectionTime: .atDocumentStart, forMainFrameOnly: false))
@@ -41,6 +43,13 @@ struct FinanceWebView: UIViewRepresentable {
         webView.navigationDelegate = context.coordinator
         context.coordinator.webView = webView
         AppModel.shared.webView = webView
+        // 2.56: страницата никога не се увеличава/измества; прищипването сменя размера на текста
+        webView.scrollView.minimumZoomScale = 1
+        webView.scrollView.maximumZoomScale = 1
+        webView.scrollView.bouncesZoom = false
+        let pinch = UIPinchGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.pinched(_:)))
+        pinch.delegate = context.coordinator
+        webView.addGestureRecognizer(pinch)
 
         // Страницата се зарежда чак след като мрежовият филтър е включен
         NetFilter.apply(to: ucc) { [weak coordinator = context.coordinator] in coordinator?.loadPage() }
@@ -51,8 +60,18 @@ struct FinanceWebView: UIViewRepresentable {
     func updateUIView(_ uiView: WKWebView, context: Context) {}
 
     @MainActor
-    final class Coordinator: NSObject, WKScriptMessageHandler, WKUIDelegate, WKNavigationDelegate {
+    final class Coordinator: NSObject, WKScriptMessageHandler, WKUIDelegate, WKNavigationDelegate, UIGestureRecognizerDelegate {
         weak var webView: WKWebView?
+
+        /// 2.56: два пръста → по-голям/по-малък текст в цялото табло (без изместване встрани)
+        @objc func pinched(_ g: UIPinchGestureRecognizer) {
+            guard let webView else { return }
+            webView.scrollView.pinchGestureRecognizer?.isEnabled = false
+            let phase = g.state == .ended || g.state == .cancelled ? "end" : g.state == .began ? "start" : "move"
+            let js = "window.appPinch && appPinch(\(g.scale), '\(phase)')"
+            webView.evaluateJavaScript(js, completionHandler: nil)
+        }
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
         /// Зарежда вграденото табло (само от приложението — без сървър)
         func loadPage() {
             guard let webView,
@@ -240,6 +259,8 @@ struct FinanceWebView: UIViewRepresentable {
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            webView.scrollView.pinchGestureRecognizer?.isEnabled = false
+            webView.scrollView.setZoomScale(1, animated: false)
             AppModel.shared.pageLoaded()
         }
 

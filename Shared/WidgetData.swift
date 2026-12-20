@@ -14,6 +14,9 @@ struct Holding: Codable, Equatable {
     var locked: Double = 0    // крипто, още в срок
 }
 
+struct BudgetItem: Codable, Equatable, Hashable { var name: String; var color: String; var pct: Double }
+struct QuickCat: Codable, Equatable, Hashable { var key: String; var name: String; var color: String }
+
 struct WidgetData: Codable, Equatable {
     var holdings: [Holding]? = nil
     var accent: String? = nil         // "139,92,246"
@@ -32,6 +35,26 @@ struct WidgetData: Codable, Equatable {
     var updated: Date? = nil
     var lang: String? = nil           // "bg" / "de" / "en" — езикът от таблото
     var privacy: Bool? = nil          // 🙈 скриване на сумите (джаджи, часовник, заключен екран)
+    // 2.56: днес, бюджети, следващо плащане, липса, сатоши, семейство, календар, бързи категории
+    var monthSpend: Double? = nil
+    var monthIncome: Double? = nil
+    var monthLimit: Double? = nil
+    var todayLeft: Double? = nil
+    var budgets: [BudgetItem]? = nil
+    var nextName: String? = nil
+    var nextAmount: Double? = nil
+    var nextDays: Int? = nil
+    var nextWallet: String? = nil
+    var shortWallet: String? = nil
+    var shortAmount: Double? = nil
+    var shortFor: String? = nil
+    var sats: Double? = nil
+    var btcEur: Double? = nil
+    var owed: Double? = nil
+    var heat: [Int]? = nil
+    var heatStart: Int? = nil
+    var quick: [QuickCat]? = nil
+    var family: String? = nil
 
     private static let key = "widgetData"
 
@@ -206,6 +229,28 @@ extension Color {
         let s = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
         guard s.count == 6, let v = UInt32(s, radix: 16) else { return nil }
         self.init(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
+    }
+}
+
+extension WidgetData {
+    /// Колко от бюджета за деня е похарчено (0…1) — за пръстена
+    var todayRatio: Double {
+        guard let left = todayLeft, let limit = monthLimit, limit > 0 else { return 0 }
+        let perDay = limit / 30.4
+        return perDay > 0 ? min(1, max(0, 1 - left / perDay)) : 0
+    }
+    var nextLine: String? {
+        guard let n = nextName, let a = nextAmount else { return nil }
+        let d = nextDays ?? 0
+        let when = d == 0 ? L10n.t("днес", lang) : d == 1 ? L10n.t("утре", lang) : L10n.inDays(d, lang)
+        return "\(n) · \(when) · −\(Fmt.eur(a))"
+    }
+    static func satsText(_ v: Double?) -> String {
+        guard let v else { return "—" }
+        if Fmt.hidden { return Fmt.mask }
+        if v >= 1_000_000 { return String(format: "%.2fM", v / 1_000_000).replacingOccurrences(of: ".", with: ",") }
+        if v >= 10_000 { return String(format: "%.0fk", v / 1_000) }
+        return String(format: "%.0f", v)
     }
 }
 

@@ -50,6 +50,12 @@ final class WidgetSync: NSObject, WCSessionDelegate {
         }
     }
 
+    /// 2.56: разход, записан на часовника → таблото
+    func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
+        guard let json = userInfo["add"] as? String else { return }
+        Task { @MainActor in AppModel.shared.watchAdd(json) }
+    }
+
     func sessionDidBecomeInactive(_ session: WCSession) {}
 
     func sessionDidDeactivate(_ session: WCSession) {

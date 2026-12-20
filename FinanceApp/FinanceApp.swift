@@ -31,6 +31,8 @@ struct FinanceApp: App {
             .animation(.easeInOut(duration: 0.25), value: model.background)
             .onChange(of: phase) { _, newPhase in lock.handle(newPhase) }
             .task { lock.handle(.active) }
+            // 2.56: джаджа → finansi://add?type=expense&cat=food → бърз запис
+            .onOpenURL { url in model.openURL(url) }
         }
     }
 }

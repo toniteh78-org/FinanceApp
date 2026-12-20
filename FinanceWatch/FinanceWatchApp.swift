@@ -1,6 +1,7 @@
 import SwiftUI
 import WatchConnectivity
 import WidgetKit
+import WatchKit
 
 @main
 struct FinanceWatchApp: App {
@@ -13,7 +14,7 @@ struct FinanceWatchApp: App {
     }
 }
 
-/// Получава обобщението от iPhone и го дава на complications.
+/// Получава обобщението от iPhone и го дава на complications. 2.56: праща разходи от часовника към iPhone.
 final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
     @Published var data: WidgetData? = WidgetData.load()
 
@@ -47,6 +48,29 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
         WidgetCenter.shared.reloadAllTimelines()
         DispatchQueue.main.async { self.data = value }
     }
+
+    /// Разход от часовника: стига до iPhone, дори ако сега не е наблизо (опашка на WatchConnectivity)
+    func addExpense(_ amount: Double, cat: String) {
+        let dict: [String: Any] = ["amount": (amount * 100).rounded() / 100, "cat": cat, "type": "expense"]
+        guard let json = try? JSONSerialization.data(withJSONObject: dict), let text = String(data: json, encoding: .utf8) else { return }
+        WCSession.default.transferUserInfo(["add": text])
+    }
+}
+
+private let ringBg = Color.white.opacity(0.14)
+
+struct Ring: View {
+    var ratio: Double
+    var color: Color
+    var width: CGFloat = 9
+    var body: some View {
+        ZStack {
+            Circle().stroke(ringBg, lineWidth: width)
+            Circle().trim(from: 0, to: max(0.02, min(1, ratio)))
+                .stroke(color, style: StrokeStyle(lineWidth: width, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+        }
+    }
 }
 
 struct WatchHome: View {
@@ -54,45 +78,13 @@ struct WatchHome: View {
 
     var body: some View {
         if let d = store.data {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(L10n.t("Нетно богатство")).font(.caption2).foregroundStyle(.secondary)
-                        Text(Fmt.eur(d.netWorth))
-                            .font(.title3.bold())
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.5)
-                            .privacySensitive()
-                    }
-
-                    gauge(L10n.t("⏳ Месеци живот"), d.months, levelColor(d.months))
-                    gauge(L10n.t("💵 Само с кеш"), d.cashMonths, levelColor(d.cashMonths, good: 3, ok: 1))
-
-                    HStack {
-                        stat("💳", Fmt.short(d.cash))
-                        Spacer()
-                        stat("📈", Fmt.short(d.invest))
-                    }
-
-                    if let line = d.taxLine() {
-                        Text(line)
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(.yellow)
-                    }
-                    if d.taxFreeValue > 0 {
-                        Text(L10n.t("✅ Без данък") + ": " + Fmt.eur(d.taxFreeValue))
-                            .font(.footnote)
-                            .foregroundStyle(.green)
-                    }
-
-                    if let updated = d.updated {
-                        (Text(L10n.t("Обновено") + " ") + Text(updated, style: .relative))
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+            TabView {
+                TodayPage(d: d)
+                BudgetPage(d: d)
+                QuickAddPage(d: d)
+                MorePage(d: d)
             }
+            .tabViewStyle(.verticalPage)
         } else {
             VStack(spacing: 8) {
                 Text("💸").font(.largeTitle)
@@ -102,24 +94,119 @@ struct WatchHome: View {
             }
         }
     }
+}
 
-    private func gauge(_ title: String, _ months: Double, _ color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack {
-                Text(title).font(.caption2)
-                Spacer()
-                Text(Fmt.months(months) + " " + L10n.t("мес")).font(.caption2.bold()).foregroundStyle(color)
+/// 1. Днес: колко можеш да похарчиш, следващо плащане, липса
+struct TodayPage: View {
+    let d: WidgetData
+    var body: some View {
+        VStack(spacing: 6) {
+            ZStack {
+                Ring(ratio: 1 - d.todayRatio, color: d.todayRatio < 0.8 ? .green : d.todayRatio < 1 ? .yellow : .red, width: 11)
+                VStack(spacing: 0) {
+                    Text(Fmt.eur(d.todayLeft ?? 0)).font(.title3.weight(.heavy)).minimumScaleFactor(0.5).lineLimit(1).privacySensitive()
+                    Text(L10n.t("днес")).font(.caption2).foregroundStyle(.secondary)
+                }
             }
-            Gauge(value: gaugeMonths(months), in: 0...12) { EmptyView() }
-                .gaugeStyle(.accessoryLinearCapacity)
-                .tint(color)
+            .frame(width: 104, height: 104)
+            if let w = d.shortWallet, let a = d.shortAmount {
+                Text("⚠️ " + w + ": −" + Fmt.eur(a)).font(.footnote.bold()).foregroundStyle(.red).lineLimit(1).minimumScaleFactor(0.6).privacySensitive()
+            } else if let line = d.nextLine {
+                Text("📅 " + line).font(.footnote).lineLimit(2).minimumScaleFactor(0.6).multilineTextAlignment(.center).privacySensitive()
+            }
         }
     }
+}
 
-    private func stat(_ icon: String, _ value: String) -> some View {
-        HStack(spacing: 3) {
-            Text(icon)
-            Text(value).font(.footnote.bold()).privacySensitive()
+/// 2. Пръстени на бюджетите (като Активност)
+struct BudgetPage: View {
+    let d: WidgetData
+    var body: some View {
+        let items = Array((d.budgets ?? []).prefix(3))
+        VStack(spacing: 6) {
+            ZStack {
+                ForEach(Array(items.enumerated()), id: \.offset) { i, b in
+                    Ring(ratio: b.pct / 100, color: b.pct >= 100 ? .red : (Color(hex: b.color) ?? .green), width: 10)
+                        .padding(CGFloat(i) * 13)
+                }
+                if items.isEmpty {
+                    Ring(ratio: (d.monthSpend ?? 0) / max(1, d.monthLimit ?? 1), color: .purple, width: 12)
+                }
+            }
+            .frame(width: 112, height: 112)
+            HStack(spacing: 6) {
+                ForEach(Array(items.enumerated()), id: \.offset) { _, b in
+                    Text("\(b.name.prefix(6)) \(Int(b.pct))%").font(.system(size: 10, weight: .bold)).foregroundStyle(Color(hex: b.color) ?? .green).lineLimit(1)
+                }
+            }
+            .minimumScaleFactor(0.6)
+            if items.isEmpty {
+                Text(L10n.t("Месец") + " −" + Fmt.eur(d.monthSpend ?? 0)).font(.footnote.bold()).privacySensitive()
+            }
         }
+    }
+}
+
+/// 3. Бърз разход: короната върти сумата, тап на категория записва
+struct QuickAddPage: View {
+    let d: WidgetData
+    @EnvironmentObject private var store: WatchStore
+    @State private var amount: Double = 10
+    @State private var saved: String?
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Text(String(format: "%.2f €", amount).replacingOccurrences(of: ".", with: ","))
+                .font(.system(size: 30, weight: .heavy))
+                .foregroundStyle(Color(red: 0.98, green: 0.44, blue: 0.52))
+                .focusable(true)
+                .digitalCrownRotation($amount, from: 0.5, through: 500, by: 0.5, sensitivity: .medium, isContinuous: false, isHapticFeedbackEnabled: true)
+            let cats = (d.quick ?? []).isEmpty ? [QuickCat(key: "other", name: L10n.t("Други"), color: "#64748B")] : Array((d.quick ?? []).prefix(4))
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
+                ForEach(cats, id: \.self) { c in
+                    Button {
+                        store.addExpense(amount, cat: c.key)
+                        WKInterfaceDeviceHaptic.success()
+                        saved = c.name
+                    } label: {
+                        Text(c.name).font(.system(size: 12, weight: .bold)).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity)
+                    }
+                    .tint(Color(hex: c.color) ?? .purple)
+                }
+            }
+            if let saved {
+                Text("✓ " + saved).font(.caption2.bold()).foregroundStyle(.green)
+            }
+        }
+    }
+}
+
+/// 4. Семейство и сатоши
+struct MorePage: View {
+    let d: WidgetData
+    var body: some View {
+        VStack(spacing: 8) {
+            if let fam = d.family, let owed = d.owed, owed > 0.01 {
+                Text("👨‍👩‍👧 " + fam).font(.caption2).foregroundStyle(.secondary)
+                Text(L10n.t("Дължат ти")).font(.caption2)
+                Text(Fmt.eur(owed)).font(.title2.weight(.heavy)).foregroundStyle(.green).privacySensitive()
+            }
+            HStack(spacing: 6) {
+                Text("₿").font(.title3.bold()).foregroundStyle(.orange)
+                Text(WidgetData.satsText(d.sats) + " sats").font(.headline).privacySensitive()
+            }
+            Text(L10n.t("Нетно") + " " + Fmt.short(d.netWorth)).font(.footnote).privacySensitive()
+            if let updated = d.updated {
+                (Text(L10n.t("Обновено") + " ") + Text(updated, style: .relative)).font(.caption2).foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+enum WKInterfaceDeviceHaptic {
+    static func success() {
+        #if os(watchOS)
+        WKInterfaceDevice.current().play(.success)
+        #endif
     }
 }

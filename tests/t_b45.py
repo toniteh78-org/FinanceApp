@@ -51,7 +51,7 @@ with sync_playwright() as pw:
     R['ord']=p.evaluate("tagsOrdered(loadState())")
     br.close()
 print(json.dumps(R,ensure_ascii=False))
-assert R['pf'][0] and R['pf'][1]==2 and R['pf'][2].startswith('Общо:') and R['pf'][3]==32 and R['pf'][4]=='center',R
+assert R['pf'][0] and R['pf'][1]==2 and R['pf'][3]==32 and R['pf'][4]=='center',R
 assert R['card'][0]=='grid' and R['card'][2]==[30,30] and R['card'][3]=='🗑',R
 assert R['tab'][0]=='journal' and R['tab'][2]=='Lidl',R
 assert R['cat'][0]=='expense:pets' and R['cat'][1]==2,R

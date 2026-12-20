@@ -2,15 +2,15 @@
 <html lang="bg">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline' https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob: https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/; font-src 'self' file: data:; media-src blob: data:; connect-src 'self' https://api.frankfurter.dev https://api.coingecko.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <title>💸 Финанси</title>
 
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.55.1">
-<meta name="finance-build" content="202612201709">
+<meta name="finance-version" content="2.56.1">
+<meta name="finance-build" content="202612201840">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -24,6 +24,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{max-width:100%;overflow-x:clip}
+.app{zoom:var(--uiz,1)}
 body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:20px 16px 80px;-webkit-tap-highlight-color:transparent}
 .app{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;}
 
@@ -354,6 +355,8 @@ body.edit-layout header .actions > #layoutBtn{display:flex!important}
 .sum-grid.editing .sz-btn{display:flex}
 .sum-grid.editing .sum-card.drag{animation:none;z-index:20;opacity:.95;box-shadow:0 12px 32px rgba(0,0,0,.5);transition:none;cursor:grabbing}
 @keyframes sumWiggle{from{transform:rotate(-.9deg)}to{transform:rotate(.9deg)}}
+.ov-tiles .ov-tile{cursor:grab;touch-action:none;animation:sumWiggle .26s ease-in-out infinite alternate}.ov-tiles .ov-tile:nth-child(even){animation-delay:-.13s}.ov-tiles .ov-tile.drag{animation:none;z-index:20;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+@media (prefers-reduced-motion:reduce){.ov-tiles .ov-tile{animation:none;outline:2px dashed var(--border)}}
 @media (prefers-reduced-motion:reduce){.sum-grid.editing .sum-card{animation:none;outline:2px dashed var(--border)}}
 /* 2.39: подреждане на цял екран с размазан фон */
 /* 2.40 П23/П24 */
@@ -483,6 +486,38 @@ html[data-glass="on"] .ctile,html[data-glass="on"] .attn,html[data-glass="on"] .
 .qa-cat .st-ico{width:44px;height:44px;font-size:20px;transition:transform .15s}.qa-cat.on .st-ico{transform:scale(1.12);outline:3px solid var(--accent);outline-offset:2px}
 .qa-save{width:100%;padding:14px;font-size:16px;border-radius:14px;justify-content:center}
 #anTiles .an-dots{display:flex;gap:4px;margin:6px 0 2px}#anTiles .an-dots .st-ico{width:24px;height:24px;font-size:12px;border-radius:30%}
+.fam-row{display:flex;justify-content:center;gap:16px;margin:4px 0 14px}.fam-av{display:flex;flex-direction:column;align-items:center;gap:6px}.fam-av b{width:56px;height:56px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:20px;color:#fff;box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--c)}.fam-av small{font-size:12px;font-weight:700}
+.fam-box{text-align:center;padding:16px;border-radius:22px;background:var(--surface2);border:1px solid var(--border)}.fam-box b{display:block;font-size:16px}.fam-box small{font-size:12.5px;color:var(--muted)}
+.fam-qr{display:inline-block;padding:12px;background:#fff;border-radius:20px}
+.tag-cloud{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.tg-c{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;border:1px solid color-mix(in srgb,var(--tc) 45%,transparent);background:color-mix(in srgb,var(--tc) 18%,transparent);color:var(--text);font-weight:800;font-family:inherit;cursor:pointer}.tg-c small{font-size:11.5px;font-weight:600;color:var(--muted)}
+.tag-sug{display:flex;align-items:center;gap:10px;padding:12px;border-radius:18px;background:linear-gradient(140deg,rgba(139,124,255,.25),rgba(139,124,255,.06));border:1px solid rgba(139,124,255,.4);margin-bottom:10px}
+.tag-sug>span:nth-child(2){flex:1;display:flex;flex-direction:column;font-size:13px}.tag-sug small{color:var(--muted)}.tag-sug button{padding:9px 12px;border-radius:12px;border:0;background:#fff;color:#2A1F7A;font-weight:800;font-family:inherit;cursor:pointer}
+.cc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}
+.cc-t{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px;border-radius:22px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:inherit;text-align:left;cursor:pointer;min-height:92px}
+.cc-t.on{background:linear-gradient(150deg,#A594FF,#6D4DF2);border-color:transparent;color:#fff}.cc-t small{font-size:11.5px;font-weight:600;opacity:.85}.cc-i{font-size:22px}
+.cc-wide{display:flex;justify-content:space-between;width:100%;padding:14px;border-radius:18px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:600 14px inherit;font-family:inherit;cursor:pointer;margin-bottom:6px}
+.dr-hd{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 10px 4px}
+.sats-hero{text-align:center;padding:20px 16px;border-radius:24px;background:linear-gradient(150deg,rgba(247,147,26,.32),rgba(247,147,26,.05));border:1px solid rgba(247,147,26,.42);margin-bottom:12px}
+.sats-hero b{display:block;font-size:36px;font-weight:800;letter-spacing:-.03em;margin-top:8px}.sats-hero small{font-size:12.5px;color:#FDE2BF;font-weight:600}
+.sats-sw{display:flex;align-items:center;gap:12px;margin:12px 2px 8px}.sats-sw span{flex:1;display:flex;flex-direction:column}.sats-sw small{font-size:11.5px;color:var(--muted)}
+.pf-hero{text-align:center;margin:2px 0 10px}.pf-hero>b{display:block;font-size:40px;font-weight:800;letter-spacing:-.04em}
+.pf-chg{display:inline-block;font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;margin:2px 0 10px}
+.pf-seg{margin:0 0 8px}.pf-line{width:100%;height:90px;display:block}
+.tx-cal{margin:4px 0 14px;padding:14px 12px;border-radius:24px;background:linear-gradient(160deg,rgba(124,58,237,.2),rgba(255,255,255,.03) 55%);border:1px solid rgba(165,148,255,.28)}
+.tc-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px}.tc-top small{display:block;font-size:11.5px;color:var(--muted)}.tc-top b{font-size:26px;font-weight:800;letter-spacing:-.03em}
+.tc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 40px;gap:5px;align-items:end}
+.tc-h{text-align:center;font-style:normal;font-size:10.5px;font-weight:700;color:var(--muted)}.tc-w{font-style:normal;text-align:right;font-size:11px;font-weight:800;color:var(--muted);align-self:center}
+.tc-d{position:relative;height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.045);overflow:hidden;padding:0;cursor:pointer;font-family:inherit;color:var(--text)}
+.tc-f{position:absolute;left:3px;right:3px;bottom:3px;border-radius:8px;background:linear-gradient(180deg,#C4B5FD,#7C3AED);opacity:.8}
+.tc-d.tc-max .tc-f{background:linear-gradient(180deg,#FDA4AF,#E11D48);opacity:1}
+.tc-n{position:absolute;left:6px;top:4px;font-size:11px;font-weight:800}
+.tc-d.tc-today{border-color:#A594FF;box-shadow:0 0 0 2px rgba(139,124,255,.3)}
+.cats-total{text-align:center;margin:4px 0 12px}.cats-total b{display:block;font-size:40px;font-weight:800;letter-spacing:-.03em}.cats-total small{font-size:12.5px;color:var(--muted)}
+.mt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
+.mtile{position:relative;overflow:hidden;display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:flex-start!important;gap:5px;text-align:left;padding:13px!important;margin:0!important;border-radius:20px!important;border:1px solid color-mix(in srgb,var(--cc) 35%,transparent)!important;background:linear-gradient(160deg,color-mix(in srgb,var(--cc) 24%,var(--surface2)),var(--surface2) 70%)!important;color:var(--text);cursor:pointer;min-width:0;transition:transform .15s}
+.mtile:active{transform:scale(.97)}.mtile .st-ico{width:40px;height:40px;margin-bottom:4px}.mtile .ct-n,.mtile .ct-s{max-width:100%}
+.ct-s{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.mtile .ct-b{width:100%}
 .ctile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ctile{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:5px;text-align:left;padding:12px;border-radius:18px;border:1px solid color-mix(in srgb,var(--cc) 35%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--cc) 26%,var(--surface2)),var(--surface2) 70%);color:var(--text);font-family:inherit;cursor:pointer;min-width:0;transition:transform .15s}
 .ctile:active{transform:scale(.97)}.ctile .st-ico{width:42px;height:42px}
@@ -1326,6 +1361,33 @@ window.setLang = v => { localStorage.setItem(LANG_KEY, v); location.reload(); };
 let currentStatFilter = 'monthly';
 let currentStatMonth = '';
 let currentTxFilter = 'monthly';
+// 2.56: календар на месеца в Дневник — всеки ден се пълни според похарченото; тап = записите на деня
+function txCalHtml(s, list) {
+  let ym = null;
+  if (TXRANGE && TXRANGE.from.slice(0, 7) === TXRANGE.to.slice(0, 7)) ym = TXRANGE.from.slice(0, 7);
+  else if (!TXRANGE && currentTxMonth) ym = currentTxMonth;
+  else if (!TXRANGE && currentTxFilter === 'monthly') ym = todayStr().slice(0, 7);
+  if (!ym) return '';
+  const [y, m] = ym.split('-').map(Number), dim = new Date(y, m, 0).getDate(), lead = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+  const day = {}; let out = 0, inc = 0;
+  list.forEach(t => { if (t.date.slice(0, 7) !== ym || isSettle(t)) return; if (t.type === 'expense') { day[+t.date.slice(8, 10)] = (day[+t.date.slice(8, 10)] || 0) + t.amount; out += t.amount; } else if (t.type === 'income') inc += t.amount; });
+  const vals = Object.values(day), mx = Math.max(1, ...vals), top = vals.length ? +Object.keys(day).find(k => day[k] === Math.max(...vals)) : 0, today = todayStr();
+  const passed = ym === today.slice(0, 7) ? +today.slice(8, 10) : dim, cells = Array(lead).fill(null).concat([...Array(dim)].map((_, i) => i + 1));
+  while (cells.length % 7) cells.push(null);
+  const wk = [C3('П', 'M', 'M'), C3('В', 'D', 'T'), C3('С', 'M', 'W'), C3('Ч', 'D', 'T'), C3('П', 'F', 'F'), C3('С', 'S', 'S'), C3('Н', 'S', 'S')];
+  let g = wk.map(d => `<i class="tc-h">${d}</i>`).join('') + `<i class="tc-h tc-w">${C3('седм.', 'Wo.', 'wk')}</i>`;
+  for (let w = 0; w < cells.length / 7; w++) {
+    let tot = 0;
+    cells.slice(w * 7, w * 7 + 7).forEach(d => {
+      if (!d) { g += '<i></i>'; return; }
+      const v = day[d] || 0, ds = `${ym}-${String(d).padStart(2, '0')}`; tot += v;
+      g += `<button type="button" class="tc-d${ds === today ? ' tc-today' : ''}${d === top && v ? ' tc-max' : ''}" onclick="txCalDay('${ds}')" aria-label="${fmtDate(ds)} ${fmtEur2(v)}">${v ? `<span class="tc-f" style="height:${Math.round(14 + v / mx * 72)}%"></span>` : ''}<span class="tc-n">${d}</span></button>`;
+    });
+    g += `<i class="tc-w" style="${tot > out / 4 * 1.25 && tot ? 'color:var(--red)' : ''}">${tot ? fmtEur(tot).replace(/\s?€/, '€') : ''}</i>`;
+  }
+  return `<div class="tx-cal"><div class="tc-top"><div><small>${new Date(y, m - 1, 1).toLocaleDateString(LOC(), { month: 'long', year: 'numeric' })}</small><b>−${fmtEur2(out)}</b><small>Ø ${fmtEur2(out / Math.max(1, passed))}/${C3('ден', 'Tag', 'day')}${top ? ` · <span style="color:#FDA4AF">${C3('най-скъп', 'teuerster', 'top')} ${top}. · ${fmtEur(day[top])}</span>` : ''}</small></div>${inc ? `<div style="text-align:right"><b style="color:var(--green);font-size:16px">+${fmtEur2(inc)}</b><small>${C3('приходи', 'Einnahmen', 'income')}</small></div>` : ''}</div><div class="tc-grid">${g}</div></div>`;
+}
+window.txCalDay = ds => { if (TXRANGE && TXRANGE.from === ds && TXRANGE.to === ds) return clearTxRange(); TXRANGE = { from: ds, to: ds }; currentTxMonth = ''; document.querySelectorAll('#txFilters .filter-btn').forEach(b => b.classList.remove('active')); txRangeUi(); txDaysShown = 9999; renderTransactions(loadState()); try { sfx('tap'); } catch (e) {} };
 let currentTxMonth = '';
 let TX_BASE = null;
 let TXRANGE = null;   // 2.50: период от дата до дата {from,to}
@@ -1749,6 +1811,8 @@ function render() {
   setTimeout(runAutoPockets, 50);
 }
 
+const WCOLORS = ['#8B5CF6', '#14B8A6', '#3B82F6', '#F97316', '#EC4899', '#22C55E', '#0EA5E9', '#F59E0B', '#64748B'];
+const walletColor = w => { if (w.color) return w.color; let h = 0; for (const ch of String(w.name || w.id)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return WCOLORS[h % WCOLORS.length]; };
 function renderWallets(s, totalCash) {
   const el = document.getElementById('walletsList');
   if (s.wallets.length === 0) {
@@ -1762,24 +1826,14 @@ function renderWallets(s, totalCash) {
     const available = wEur(w, s) - inPockets;
     const foreign = curOf(w) !== 'EUR', noRate = foreign && fxOf(curOf(w), s) == null;
 
-    return `
-      <div class="wallet-card" onclick="openWalletModal('${w.id}')">
-        <div class="wallet-info">
-          <div class="wallet-icon">${esc(w.icon)}</div>
-          <div>
-            <div class="wallet-name">${esc(w.name)}</div>
-            <div class="wallet-pct">Достъпни: ${fmtEur2(available)} <br>В джобове: ${fmtEur2(inPockets)}</div>
-          </div>
-        </div>
-        <div class="wallet-move" onclick="event.stopPropagation()">
-          <button class="btn-sm" aria-label="Нагоре" onclick="moveWallet('${w.id}', -1)">▲</button>
-          <button class="btn-sm" aria-label="Надолу" onclick="moveWallet('${w.id}', 1)">▼</button>
-        </div>
-        <div class="wallet-amount" style="color:${w.balance < 0 ? 'var(--red)' : 'var(--text)'};text-align:right">
-          ${fmtCur(w.balance, curOf(w))}${foreign ? `<div style="font-size:11px;color:var(--muted);font-weight:500">${noRate ? 'няма курс' : '≈ ' + fmtEur2(wEur(w, s))}</div>` : ''}
-        </div>
-      </div>
-    `;
+    const col = walletColor(w), pct = wEur(w, s) > 0 ? Math.round(inPockets / wEur(w, s) * 100) : 0;
+    return `<div class="mtile wallet-card" style="--cc:${col}" role="button" tabindex="0" data-id="${w.id}" onclick="openWalletModal('${w.id}')">
+      <span class="st-ico" style="background:${col}">${cicoInner(w.icon)}</span>
+      <span class="ct-n">${esc(w.name)}</span>
+      <b class="ct-a" style="${w.balance < 0 ? 'color:var(--red)' : ''}">${fmtCur(w.balance, curOf(w))}</b>
+      <span class="ct-s">${foreign ? (noRate ? 'няма курс' : '≈ ' + fmtEur2(wEur(w, s))) : (inPockets ? C3('свободни', 'frei', 'free') + ' ' + fmtEur(available) : C3('всичко свободно', 'alles frei', 'all free'))}</span>
+      ${inPockets ? `<span class="ct-b"><i style="width:${Math.min(100, pct)}%"></i></span>` : ''}
+    </div>`;
   };
 
   el.innerHTML = Object.entries(WALLET_GROUPS).map(([g, meta]) => {
@@ -1791,11 +1845,11 @@ function renderWallets(s, totalCash) {
       <details class="grp" data-k="w:${g}" ${openAttr('w:' + g)}>
         <summary><span><span class="chev">▶</span>${meta.icon} ${meta.label}<span class="cnt">${list.length}</span></span>
           <span class="sum" style="color:${total < 0 ? 'var(--red)' : 'var(--text)'}">${fmtEur2(total)}</span></summary>
-        ${full.map(card).join('')}
+        <div class="mt-grid">${full.map(card).join('')}</div>
         ${empty.length ? `
           <details class="grp" data-k="w:${g}:0" ${openAttr('w:' + g + ':0')}>
             <summary><span><span class="chev">▶</span>+ още ${empty.length} ${empty.length === 1 ? 'празна' : 'празни'}</span></summary>
-            ${empty.map(card).join('')}
+            <div class="mt-grid">${empty.map(card).join('')}</div>
           </details>` : ''}
       </details>`;
   }).join('');
@@ -1869,7 +1923,7 @@ function renderPockets(s) {
   el.className = 'pk-grid';
   el.innerHTML = pocketsSorted(s).map(p => {
     const pct = p.target > 0 ? (p.balance / p.target * 100) : 0;
-    return `<button type="button" class="pk-tile" onclick="openPocketQuick('${p.id}')">
+    return `<button type="button" class="pk-tile" data-id="${p.id}" onclick="openPocketQuick('${p.id}')">
       <span class="pk-top"><span class="pk-ic">${esc(p.icon || '💼')}</span><span class="pk-nm">${esc(p.name)}</span></span>
       <span class="pk-amt">${fmtEur2(p.balance)}</span>
       <span class="pk-of">${C3('от', 'von', 'of')} ${fmtEur(p.target)} · ${Math.round(pct)}%</span>
@@ -2047,29 +2101,20 @@ function renderBudgets(s) {
       calcText = `≈ ${fmtEur(b.amount / 12)} / месец  ·  ${fmtEur(b.amount / 52)} / седмица`;
     }
 
-    html += `
-      <div class="budget-item">
-        <div class="bud-top">
-          <span class="bud-name">${cat.icon} ${esc(cat.label)} <small>(${periodLbl})</small></span>
-          <span class="bud-amt">${fmtEur(spent)} / ${fmtEur(b.amount)}</span>
-          <span class="bud-act"><button class="icon-btn" onclick="openBudgetModal('${catId}')">✏️</button><button class="icon-btn" onclick="delBudget('${catId}')">×</button></span>
-        </div>
-        <div class="budget-bar" style="margin-top:8px">
-          <div class="budget-fill ${colorClass}" style="width:${Math.min(pct, 100)}%"></div>
-        </div>
-        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:11px;color:var(--muted)">
-          <span>${pct.toFixed(1)}% изразходвани</span>
-          <span>${rem >= 0 ? 'Остават: ' + fmtEur(rem) : 'Надхвърлен с: ' + fmtEur(Math.abs(rem))}</span>
-        </div>
-        <div style="font-size:10px; color:var(--muted2); margin-top:4px; text-align:right;">${calcText}</div>
-      </div>
-    `;
+    const ci = catInfo(s, 'expense', catId), bcol = pct >= 100 ? 'var(--red)' : pct >= 80 ? '#F59E0B' : ci.color;
+    html += `<div class="mtile budget-item" style="--cc:${ci.color}" role="button" tabindex="0" data-id="${esc(catId)}" onclick="openBudgetModal('${catId}')">
+      <span class="st-ico" style="background:${ci.color}">${cicoInner(ci.icon)}</span>
+      <span class="ct-n">${esc(ci.label)}</span>
+      <b class="ct-a">${fmtEur(spent)} <small style="font-size:12px;color:var(--muted);font-weight:600">/ ${fmtEur(b.amount)}</small></b>
+      <span class="ct-b"><i style="width:${Math.min(pct, 100)}%;background:${bcol}"></i></span>
+      <span class="ct-s" style="${rem < 0 ? 'color:var(--red)' : ''}">${rem >= 0 ? C3('остават', 'übrig', 'left') + ' ' + fmtEur(rem) : C3('над', 'über', 'over') + ' ' + fmtEur(Math.abs(rem))} · ${periodLbl}</span>
+    </div>`;
   }
   const n = Object.keys(s.budgets).length;
   const status = over ? `<span style="color:var(--red)">${over} над лимита</span>`
     : warn ? `<span style="color:var(--yellow)">${warn} близо до лимита</span>`
     : `<span style="color:var(--green)">всичко е наред</span>`;
-  el.innerHTML = `<div style="padding-top:6px">${html}</div>`;
+  el.innerHTML = `<div class="mt-grid" style="padding-top:6px">${html}</div>`;
 }
 
 function assetIcon(a) {
@@ -2160,6 +2205,7 @@ function renderAssets(s, details, totalNW, mExp) {
 
 let allocSel = null, allocNames = [];
 function pickAlloc(i) { const n = allocNames[i]; allocSel = n === allocSel ? null : n; render(); }
+let PF_PER = 'month';
 function renderAllocationChart(s, details, totalAssetValue) {
   const box = document.getElementById('allocBox');
   if (!box) return;
@@ -2173,9 +2219,21 @@ function renderAllocationChart(s, details, totalAssetValue) {
   const colors = [cssVar('--accent'), '#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#ec4899', '#14b8a6', '#f97316'];
   if (allocSel && !data.some(x => x.name === allocSel)) allocSel = null;
   const d = data.find(x => x.name === allocSel);
-  box.innerHTML = `<div class="pf-tot">${d
+  // 2.56: голяма стойност, печалба/загуба за избрания период и графика във времето (от пазените дневни снимки)
+  const dAgo = n => localDate(new Date(Date.now() - n * 864e5)), from = { week: dAgo(7), month: dAgo(30), year: dAgo(365), all: '0000' }[PF_PER];
+  const hist = (s.history || []).filter(h => h.date >= from && h.invest != null);
+  const base = hist.length ? hist[0].invest : null, chg = base != null ? totalAssetValue - base : null, chgP = base ? chg / base * 100 : null;
+  const cost = Object.values(details).filter(x => x.qty > 0).reduce((a2, x) => a2 + x.totalCost, 0), pnl = totalAssetValue - cost;
+  const shown = PF_PER === 'all' || chg == null ? pnl : chg, shownP = PF_PER === 'all' || chg == null ? (cost ? pnl / cost * 100 : 0) : chgP;
+  const pts = hist.concat([{ invest: totalAssetValue }]), mxv = Math.max(...pts.map(x => x.invest)), mnv = Math.min(...pts.map(x => x.invest)), rg = mxv - mnv || 1;
+  const poly = pts.length > 2 ? pts.map((x, i) => `${(i / (pts.length - 1) * 354).toFixed(1)},${(84 - (x.invest - mnv) / rg * 74).toFixed(1)}`).join(' ') : '';
+  const up = shown >= 0, pc = up ? 'var(--green)' : 'var(--red)';
+  const hero = `<div class="pf-hero"><b>${fmtEur2(totalAssetValue)}</b><span class="pf-chg" style="color:${pc};background:color-mix(in srgb,${pc} 14%,transparent)">${up ? '▲ +' : '▼ −'}${fmtEur2(Math.abs(shown))} · ${shownP >= 0 ? '+' : ''}${shownP.toFixed(1).replace('.', ',')}%</span>
+    <div class="seg pf-seg">${[['week', '1С'], ['month', '1М'], ['year', '1Г'], ['all', C3('Всичко', 'Alles', 'All')]].map(([k, l]) => `<button type="button" class="${PF_PER === k ? 'on' : ''}" onclick="PF_PER='${k}';render()">${l}</button>`).join('')}</div>
+    ${poly ? `<svg class="pf-line" viewBox="0 0 354 90" preserveAspectRatio="none" role="img" aria-label="${esc(C3('Стойност във времето', 'Wert im Zeitverlauf', 'Value over time'))}"><polygon points="${poly} 354,90 0,90" fill="${up ? 'rgba(52,211,153,.16)' : 'rgba(251,113,133,.16)'}"></polygon><polyline points="${poly}" fill="none" stroke="${up ? '#34D399' : '#FB7185'}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"></polyline></svg>` : ''}</div>`;
+  box.innerHTML = hero + `<div class="pf-tot">${d
       ? `<span>${esc(d.name)}:</span>${fmtEur2(d.value)} <span style="margin:0 0 0 6px">${(d.value / totalAssetValue * 100).toFixed(1)}%</span>`
-      : `<span>Общо:</span>${fmtEur2(totalAssetValue)}`}</div>
+      : `<span style="font-size:12px">${esc(C3('Тапни цвят в лентата за актив', 'Tippe eine Farbe für ein Asset', 'Tap a colour for an asset'))}</span>`}</div>
     <div class="pf-bar${d ? ' sel' : ''}">${data.map((x, i) => `<i class="${x.name === allocSel ? 'on' : ''}" style="width:${(x.value / totalAssetValue * 100).toFixed(2)}%;background:${colors[i % colors.length]}" title="${esc(x.name)}: ${(x.value / totalAssetValue * 100).toFixed(1)}%" onclick="pickAlloc(${i})"></i>`).join('')}</div>`;
 }
 
@@ -2318,7 +2376,7 @@ function renderTransactions(s) {
     }
     return kindBox + `<div style="font-size:12px;color:var(--muted);margin-bottom:8px">Намерени: <b style="color:var(--text)">${txs.length}</b>${out ? ` · разходи <b style="color:var(--red)">−${fmtEur2(out)}</b>` : ''}${inc ? ` · приходи <b style="color:var(--green)">+${fmtEur2(inc)}</b>` : ''}</div>`;
   })() : '';
-  el.innerHTML = summary + keys.slice(0, txDaysShown).map((d, i) => {
+  el.innerHTML = summary + txCalHtml(s, filteredTxs) + keys.slice(0, txDaysShown).map((d, i) => {
     const list = days[d];
     const out = list.filter(t => t.type === 'expense' && !isSettle(t)).reduce((a, t) => a + t.amount, 0);
     const inc = list.filter(t => t.type === 'income' && !isSettle(t)).reduce((a, t) => a + t.amount, 0);
@@ -2348,17 +2406,33 @@ document.getElementById('txCatF').addEventListener('change', e => { TXF.cat = e.
 document.getElementById('txWalletF').addEventListener('change', e => { TXF.wallet = e.target.value; txDaysShown = TX_PAGE; renderTransactions(loadState()); });
 let txDaysShown = TX_PAGE;
 
+// 2.56: ₿ стекът в сатоши (sats / ₿ / €) и „Покупки в сатоши“ с вкл./изкл.
+const SATS_U = 'finance_sats_unit', SATS_B = 'finance_sats_buys';
+const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
+window.satsUnit = u => { try { localStorage.setItem(SATS_U, u); } catch {} renderWishlist(loadState()); };
+window.satsBuys = on => { try { localStorage.setItem(SATS_B, on ? '1' : '0'); } catch {} renderWishlist(loadState()); };
+function satsHeroHtml(s, px) {
+  const det = calcPortfolio(s).details, qty = s.assets.filter(a => /^(btc|bitcoin)$/i.test(a.symbol || '') || /bitcoin/i.test(a.name || '')).reduce((a, x) => a + (det[x.id]?.qty || 0), 0);
+  const u = lsGet(SATS_U, 'sats'), sats = Math.round(qty * 1e8), nf = new Intl.NumberFormat(NUMLOC);
+  const big = PRIV_MASK ? '••••' : u === 'sats' ? nf.format(sats) : u === 'btc' ? qty.toFixed(4).replace('.', ',') + ' ₿' : fmtEur2(qty * px);
+  const on = lsGet(SATS_B, '1') === '1', last = s.transactions.filter(x => x.type === 'expense' && !isSettle(x)).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
+  return `<div class="sats-hero"><span class="st-ico" style="background:#F7931A;width:52px;height:52px;margin:0 auto">${cicoInner('₿')}</span>
+    <b>${big}</b><small>${u === 'sats' ? C3('сатоши', 'Sats', 'sats') + ' · ' : ''}${qty.toFixed(4).replace('.', ',')} ₿ · ${fmtEur2(qty * px)}</small>
+    <div class="seg" style="margin-top:12px">${[['sats', 'sats'], ['btc', '₿'], ['eur', '€']].map(([k, l]) => `<button type="button" class="${u === k ? 'on' : ''}" onclick="satsUnit('${k}')">${l}</button>`).join('')}</div></div>
+    <label class="sats-sw"><span><b>${C3('Покупки в сатоши', 'Einkäufe in Sats', 'Purchases in sats')}</b><small>${C3('Последните ти разходи, превърнати в сатоши', 'Deine letzten Ausgaben in Sats', 'Your latest spending in sats')}</small></span><input type="checkbox" class="sw" ${on ? 'checked' : ''} onchange="satsBuys(this.checked)"></label>
+    ${on && last.length ? `<div class="mt-grid">${last.map(x => { const ci = catInfo(s, 'expense', x.category); return `<div class="mtile" style="--cc:${ci.color}" role="button" tabindex="0" onclick="openTxModal('${x.id}')"><span class="st-ico" style="background:${ci.color}">${cicoInner(ci.icon)}</span><span class="ct-n">${esc(txTitle(x))}</span><b class="ct-a">${PRIV_MASK ? '••••' : nf.format(Math.round(x.amount / px * 1e8))}</b><span class="ct-s">${C3('сатоши', 'Sats', 'sats')} · ${fmtEur2(x.amount)}</span></div>`; }).join('')}</div>` : ''}`;
+}
 function renderWishlist(s) {
   const el = document.getElementById('wishlistContainer');
   if (!s.wishlist || s.wishlist.length === 0) {
-    el.innerHTML = '<div style="color:var(--muted);font-size:14px;">Няма добавени желания.</div>';
+    el.innerHTML = satsHeroHtml(s, s.btcPrice || 60000) + '<div style="color:var(--muted);font-size:14px;margin-top:10px">Няма добавени желания.</div>';
     return;
   }
 
   const currentBtcPrice = s.btcPrice || 60000;
   const wRange = stRange(WST);
 
-  el.innerHTML = wishBarHtml(s) + ordered(s, 'wishlist', [...s.wishlist]).map(w => {
+  el.innerHTML = satsHeroHtml(s, currentBtcPrice) + wishBarHtml(s) + ordered(s, 'wishlist', [...s.wishlist]).map(w => {
     const sats = (w.priceEur / currentBtcPrice) * 100000000;
     const btc = sats / 100000000;
     
@@ -3266,6 +3340,7 @@ window.openBudgetModal = (editCatId = null) => {
     </div>
     <div class="modal-actions">
       <button class="btn-primary" onclick="saveBudget('${editCatId || ''}')">Запази</button>
+      ${editCatId ? `<button class="btn-sm" style="color:var(--red)" onclick="closeModal();delBudget('${editCatId}')">🗑 ${C3('Изтрий', 'Löschen', 'Delete')}</button><button class="btn-sm" onclick="closeModal();goJournal({from:getPeriodStart(loadState().budgets['${editCatId}']?.period||'monthly'),to:todayStr(),cat:'expense:${editCatId}'})">📝 ${C3('Записи', 'Einträge', 'Entries')}</button>` : ''}
     </div>
   `);
 };
@@ -3419,6 +3494,28 @@ function syncWidget(s, base) {
     taxFreeValue: r(freeV), taxLockedValue: r(lockedV),
     nextFreeQty: next ? next.qty : null, nextFreeSymbol: next ? next.sym : null, nextFreeDate: next ? next.free : null
   };
+  // 2.56: повече за джаджите и часовника (днес, бюджети, следващо плащане, липса, сатоши, семейство, календар, бързи категории)
+  try {
+    const tod = todayStr(), ym = tod.slice(0, 7), [y, m] = ym.split('-').map(Number), dim = new Date(y, m, 0).getDate(), dleft = dim - Number(tod.slice(8, 10)) + 1;
+    const exp = s.transactions.filter(x => x.type === 'expense' && !isSettle(x)), mon = exp.filter(x => x.date.startsWith(ym));
+    const spent = sumAmt(mon), inc = sumAmt(s.transactions.filter(x => x.type === 'income' && x.date.startsWith(ym)));
+    const B = Object.entries(s.budgets || {}).filter(([, b]) => b.period === 'monthly'), btot = B.reduce((a2, [, b]) => a2 + b.amount, 0);
+    const limit = btot || base.expense || 0, today = sumAmt(mon.filter(x => x.date === tod));
+    data.monthSpend = r(spent); data.monthIncome = r(inc); data.monthLimit = r(limit);
+    data.todayLeft = r(Math.max(0, (limit - spent + today) / Math.max(1, dleft) - today));
+    data.budgets = B.map(([k, b]) => { const sp = sumAmt(exp.filter(x => x.category === k && x.date >= getPeriodStart(b.period))); const ci = catInfo(s, 'expense', k); return { name: ci.label, color: ci.color, pct: Math.round(sp / b.amount * 100) }; }).sort((a2, b2) => b2.pct - a2.pct).slice(0, 3);
+    const nx = (s.contracts || []).filter(c => c.active !== false).map(c => ({ c, d: nextDue(c) })).sort((a2, b2) => a2.d - b2.d)[0];
+    if (nx) { const w = s.wallets.find(x => x.id === nx.c.walletId); data.nextName = nx.c.name; data.nextAmount = r(nx.c.amount); data.nextDays = Math.max(0, daysTo(nx.d)); data.nextWallet = w ? w.name : null; }
+    const sf = contractShortfalls(s)[0]; if (sf) { data.shortWallet = sf.w.name; data.shortAmount = r(Math.ceil(sf.missing * 100) / 100); data.shortFor = sf.c.name; }
+    const btcA = s.assets.filter(a2 => /^(btc|bitcoin)$/i.test(a2.symbol || '') || /bitcoin/i.test(a2.name || '')), bq = btcA.reduce((a2, x) => a2 + (det[x.id]?.qty || 0), 0);
+    data.sats = Math.round(bq * 1e8); data.btcEur = r(btcA[0]?.currentPrice || s.btcPrice || 0);
+    const L = ledger(s); data.owed = r(Object.values(L).reduce((a2, e) => a2 + (e.net > 0 ? e.net : 0), 0));
+    const byDay = Array(dim).fill(0); mon.forEach(x => { byDay[Number(x.date.slice(8, 10)) - 1] += x.amount; }); const mx = Math.max(1, ...byDay);
+    data.heat = byDay.map(v => v ? Math.min(4, 1 + Math.floor(v / mx * 3.999)) : 0); data.heatStart = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+    const cnt = {}; exp.forEach(x => { cnt[x.category] = (cnt[x.category] || 0) + 1; });
+    data.quick = Object.keys(cnt).sort((a2, b2) => cnt[b2] - cnt[a2]).slice(0, 4).map(k => { const ci = catInfo(s, 'expense', k); return { key: k, name: ci.label, color: ci.color }; });
+    data.family = inFamily() ? AUTH.householdName || null : null;
+  } catch (e) { console.error(e); }
   const key = JSON.stringify(data);
   if (key === lastWidgetKey) return;
   lastWidgetKey = key;
@@ -4848,18 +4945,86 @@ window.openFamily = () => {
     <div class="field-row"><div class="field"><label>${C3('Ти', 'Du', 'You')}</label><input id="famMe" placeholder="${esc(C3('твоето име', 'dein Name', 'your name'))}"></div>
       <div class="field"><label>${C3('Партньор', 'Partner', 'Partner')}</label><input id="famOther" placeholder="${esc(C3('име', 'Name', 'name'))}"></div></div>
     <div class="modal-actions"><button class="btn-primary" onclick="famCreate()">${C3('Създай семейство', 'Familie anlegen', 'Create family')}</button></div>`);
-  const step = (n, txt) => `<div style="display:flex;gap:10px;margin:8px 0;font-size:14px;line-height:1.5"><b style="flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:13px">${n}</b><span>${txt}</span></div>`;
+  const others = f.members.filter(m => m.id !== mine);
   openModal('👨‍👩‍👧 ' + esc(f.name || C3('Семейство', 'Familie', 'Family')), `
-    <div class="csh-h" style="margin-top:0">${C3('Членове', 'Mitglieder', 'Members')}</div>
-    ${f.members.map(m => `<div class="tf-row" style="cursor:default"><span class="st-ico" style="background:${m.color}">${esc(initials(m.name))}</span><span class="tf-n"><span>${esc(m.name)}</span><small>${m.id === mine ? C3('този телефон', 'dieses Handy', 'this phone') : ''}</small></span>
-      ${m.id !== mine ? `<button class="btn-sm" onclick="famIAm('${m.id}')">${C3('Това съм аз', 'Das bin ich', 'This is me')}</button>` : '✓'}</div>`).join('')}
-    <div style="display:flex;gap:8px;margin:8px 0 4px"><input id="famAdd" placeholder="${esc(C3('добави член', 'Mitglied hinzufügen', 'add member'))}" style="flex:1"><button class="btn-sm" onclick="famAddMember()">＋</button></div>
-    <div class="csh-h">${C3('Свържи втория телефон', 'Zweites Handy verbinden', 'Connect the second phone')}</div>
-    ${step(1, C3('В „Файлове“ направи папка в iCloud Drive, задръж я → Сподели → покани партньора.', 'In „Dateien“ einen Ordner in iCloud Drive anlegen, gedrückt halten → Teilen → Partner einladen.', 'In Files, make a folder in iCloud Drive, hold it → Share → invite your partner.'))}
-    ${step(2, C3('Тук: 🔄 Синхронизация → избери тази папка.', 'Hier: 🔄 Synchronisierung → diesen Ordner wählen.', 'Here: 🔄 Sync → choose that folder.'))}
-    ${step(3, C3('Пак там: 🔑 Код за други устройства → покажи го на партньора (само лично, не по чат).', 'Dort: 🔑 Code für andere Geräte → dem Partner zeigen (nur persönlich, nicht im Chat).', 'There: 🔑 Code for other devices → show it to your partner in person (not by chat).'))}
-    ${step(4, C3('На неговия телефон: Синхронизация → същата папка → въведи кода → Семейство → „Това съм аз“.', 'Auf seinem Handy: Synchronisierung → gleicher Ordner → Code eingeben → Familie → „Das bin ich“.', 'On their phone: Sync → same folder → enter the code → Family → “This is me”.'))}
-    <div class="modal-actions">${FSYNC ? `<button class="btn-primary" onclick="closeModal();openFsync()">🔄 ${C3('Синхронизация', 'Synchronisierung', 'Sync')}</button>` : ''}<button class="btn-sm" onclick="famLeave()">${C3('Спри семейството на този телефон', 'Familie auf diesem Handy beenden', 'Stop family on this phone')}</button></div>`);
+    <div class="fam-row">${f.members.map(m => `<span class="fam-av" style="--c:${m.color}"><b>${esc(initials(m.name))}</b><small>${esc(m.name)}${m.id === mine ? ' · ' + C3('аз', 'ich', 'me') : ''}</small></span>`).join('')}</div>
+    <div class="fam-box"><b>${C3('Свържи другия телефон', 'Anderes Handy verbinden', 'Connect the other phone')}</b>
+      <small>${C3('Само на живо: единият показва QR, другият го сканира.', 'Nur persönlich: einer zeigt den QR, der andere scannt ihn.', 'In person only: one shows the QR, the other scans it.')}</small>
+      ${others.length ? `<div class="chips" style="margin:10px 0 4px;justify-content:center">${others.map(m => `<button type="button" class="chip" onclick="famShowQr('${m.id}')">▦ QR ${C3('за', 'für', 'for')} ${esc(m.name)}</button>`).join('')}</div>` : ''}
+      <button type="button" class="btn-primary" style="width:100%;margin-top:8px;justify-content:center" onclick="famScan()">📷 ${C3('Сканирай QR от другия телефон', 'QR vom anderen Handy scannen', 'Scan the QR from the other phone')}</button></div>
+    <div style="display:flex;gap:8px;margin:12px 0"><input id="famAdd" placeholder="${esc(C3('добави член', 'Mitglied hinzufügen', 'add member'))}" style="flex:1"><button class="btn-sm" onclick="famAddMember()">＋</button></div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.5">🔐 ${C3('Данните са шифровани на телефоните и минават само през папка, която вие споделяте (iCloud Drive). Никой сървър не ги вижда.', 'Daten sind auf den Handys verschlüsselt und gehen nur über einen geteilten Ordner (iCloud Drive). Kein Server sieht sie.', 'Data is encrypted on the phones and only goes through a folder you share (iCloud Drive). No server sees it.')}</div>
+    <div class="modal-actions"><button class="btn-sm" onclick="famLeave()">${C3('Спри семейството на този телефон', 'Familie auf diesem Handy beenden', 'Stop family on this phone')}</button></div>`);
+};
+// ---- QR: показване (код за ключа + кой член е другият) и сканиране
+// 2.56: малък QR кодер (байтов режим, ниво M, версии 1–10) — без външни файлове
+function qrMatrix(text) {
+  const ECC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], BLK = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+  const bytes = [...new TextEncoder().encode(text)];
+  const raw = v => { let r = (16 * v + 128) * v + 64; if (v >= 2) { const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; } return r; };
+  const cap = v => Math.floor(raw(v) / 8) - ECC[v] * BLK[v];
+  let ver = 1; while (ver <= 10 && 4 + (ver < 10 ? 8 : 16) + bytes.length * 8 > cap(ver) * 8) ver++;
+  if (ver > 10) throw new Error('qr too long');
+  const bits = [], put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+  put(4, 4); put(bytes.length, ver < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+  const capBits = cap(ver) * 8; put(0, Math.min(4, capBits - bits.length)); put(0, (8 - bits.length % 8) % 8);
+  for (let p = 0xEC; bits.length < capBits; p ^= 0xEC ^ 0x11) put(p, 8);
+  const data = []; for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z & 255; };
+  const n = ECC[ver], div = Array(n).fill(0); div[n - 1] = 1; let root = 1;
+  for (let i = 0; i < n; i++) { for (let j = 0; j < n; j++) { div[j] = mul(div[j], root); if (j + 1 < n) div[j] ^= div[j + 1]; } root = mul(root, 2); }
+  const rem = d => { const r = Array(n).fill(0); d.forEach(b => { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => r[i] ^= mul(c, f)); }); return r; };
+  const nb = BLK[ver], rawCw = Math.floor(raw(ver) / 8), nShort = nb - rawCw % nb, shortLen = Math.floor(rawCw / nb), blocks = [];
+  for (let i = 0, k = 0; i < nb; i++) { const len = shortLen - n + (i < nShort ? 0 : 1), d = data.slice(k, k + len); k += len; const e = rem(d); if (i < nShort) d.push(0); blocks.push(d.concat(e)); }
+  const all = []; for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - n || j >= nShort) all.push(b[i]); });
+  const size = ver * 4 + 17, M = [...Array(size)].map(() => Array(size).fill(false)), F = [...Array(size)].map(() => Array(size).fill(false));
+  const set = (x, y, v) => { M[y][x] = v; F[y][x] = true; };
+  for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  [[3, 3], [size - 4, 3], [3, size - 4]].forEach(([cx, cy]) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy)); if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, d !== 2 && d !== 4); } });
+  if (ver > 1) { const na = Math.floor(ver / 7) + 2, step = Math.ceil((ver * 4 + 4) / (na * 2 - 2)) * 2, pos = [6]; for (let p = size - 7; pos.length < na; p -= step) pos.splice(1, 0, p);
+    pos.forEach((a, i) => pos.forEach((b, j) => { if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) return; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(a + dx, b + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); })); }
+  const fmt = mask => { const d = (0 << 3) | mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537); const b = ((d << 10) | r) ^ 0x5412, bit = i => ((b >>> i) & 1) === 1;
+    for (let i = 0; i <= 5; i++) set(8, i, bit(i)); set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8)); for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+    for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(i)); for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(i)); set(8, size - 8, true); };
+  fmt(0);
+  if (ver >= 7) { let r = ver; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25); const b = (ver << 12) | r; for (let i = 0; i < 18; i++) { const v = ((b >>> i) & 1) === 1, a = size - 11 + i % 3, c = Math.floor(i / 3); set(a, c, v); set(c, a, v); } }
+  let i = 0;
+  for (let right = size - 1; right >= 1; right -= 2) { if (right === 6) right = 5;
+    for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) { const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
+      if (!F[y][x] && i < all.length * 8) { M[y][x] = ((all[i >>> 3] >>> (7 - (i & 7))) & 1) === 1; i++; } } }
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!F[y][x] && (x + y) % 2 === 0) M[y][x] = !M[y][x];
+  fmt(0);
+  return M;
+}
+function qrSvg(text, px = 220) {
+  const M = qrMatrix(text), n = M.length, q = 4, s = n + 2 * q; let d = '';
+  M.forEach((row, y) => row.forEach((v, x) => { if (v) d += `M${x + q} ${y + q}h1v1h-1z`; }));
+  return `<svg width="${px}" height="${px}" viewBox="0 0 ${s} ${s}" shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="${s}" height="${s}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+
+window.famShowQr = async otherId => {
+  if (!FSYNC) return toast(C3('Само в приложението', 'Nur in der App', 'App only'), 'error');
+  if (!fsOn()) { toast(C3('Първо избери споделена папка в Синхронизация', 'Zuerst geteilten Ordner in Synchronisierung wählen', 'First choose a shared folder in Sync'), 'error'); return openFsync(); }
+  let r; try { r = await fsNative({ action: 'showCode' }); } catch (e) { return; }
+  const f = loadState().family, payload = `FINFAM1;${r.code};${otherId};${(f && f.name) || ''}`;
+  let left = 120;
+  openModal('▦ ' + C3('Покажи на другия телефон', 'Dem anderen Handy zeigen', 'Show to the other phone'), `<div style="text-align:center"><div class="fam-qr">${qrSvg(payload, 240)}</div>
+    <div style="font-size:13px;color:var(--muted);margin-top:8px">${C3('Само на живо, не го снимай и не го пращай.', 'Nur persönlich, nicht fotografieren oder senden.', 'In person only, do not photograph or send it.')} <b id="famQrT">2:00</b></div></div>`);
+  const tm = setInterval(() => { left--; const el = document.getElementById('famQrT'); if (!el || left <= 0) { clearInterval(tm); if (el) closeModal(); return; } el.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; }, 1000);
+};
+window.famScan = async () => {
+  const qs = window.webkit?.messageHandlers?.qrscan; if (!qs) return toast(C3('Само в приложението', 'Nur in der App', 'App only'), 'error');
+  let r; try { r = await qs.postMessage({}); } catch (e) { return; }
+  const m = /^FINFAM1;([^;]+);([^;]+);(.*)$/.exec((r && r.text) || '');
+  if (!m) return toast(C3('Това не е QR на Финанси', 'Kein Finanzen-QR', 'Not a Finances QR'), 'error');
+  try {
+    if (!fsOn()) { toast(C3('Избери същата споделена папка', 'Wähle den gleichen geteilten Ordner', 'Choose the same shared folder'), 'success'); FS_STATUS = await fsNative({ action: 'choose' }); localStorage.setItem(FS_ON, '1'); }
+    FS_STATUS = await fsNative({ action: 'importCode', code: m[1] });
+    localStorage.removeItem(FS_ERR); localStorage.removeItem(FS_BASE); localStorage.removeItem(FS_LAST);
+    try { localStorage.setItem(FAM_ME, m[2]); } catch {}
+    await fsSyncNow(true); famRefresh(loadState()); render(); sfx('save');
+    toast('✓ ' + C3('Свързани', 'Verbunden', 'Connected') + (m[3] ? ' · ' + m[3] : ''), 'success'); closeModal(); openFamily();
+  } catch (e) { toast('⚠️ ' + fsErr(e), 'error'); }
 };
 window.famCreate = () => {
   const me0 = document.getElementById('famMe').value.trim(), other = document.getElementById('famOther').value.trim();
@@ -4948,6 +5113,8 @@ function catsScreen() {
   return `<div class="seg" style="margin-bottom:10px">${[['expense', C3('Разходи', 'Ausgaben', 'Expenses')], ['income', C3('Приходи', 'Einnahmen', 'Income')]].map(([k, l]) => `<button class="${ST.type === k ? 'on' : ''}" onclick="ST.type='${k}';anRefresh()">${l}</button>`).join('')}</div>
     <div class="filters" style="justify-content:center">${per.map(([k, l]) => `<button class="filter-btn ${ST.period === k ? 'active' : ''}" onclick="ST.period='${k}';ST.anchor=new Date();anRefresh()">${l}</button>`).join('')}</div>
     <div class="st-nav"><button onclick="Object.assign(ST,stShifted(-1));anRefresh()" aria-label="‹">‹</button><div class="st-label">${stLabel(stRange())}</div><button onclick="Object.assign(ST,stShifted(1));anRefresh()" aria-label="›">›</button></div>
+    ${(() => { const rows = catRows(s, ST.type, f, e), tot = rows.reduce((x, r) => x + r.sum, 0), [pf, pe] = stCmpRange(stRange()).map(localDate), prev = catRows(s, ST.type, pf, pe).reduce((x, r) => x + r.sum, 0), days = Math.max(1, Math.round((Math.min(new Date(e + 'T12:00'), new Date()) - new Date(f + 'T12:00')) / 864e5) + 1), d = prev ? Math.round((tot - prev) / prev * 100) : null, ex = ST.type === 'expense';
+      return `<div class="cats-total"><b style="color:${ex ? 'var(--red)' : 'var(--green)'}">${ex ? '−' : '+'}${fmtEur2(tot)}</b><small>${d == null ? '' : `${d >= 0 ? '▲' : '▼'} ${Math.abs(d)}% ${C3('спрямо преди', 'zum Vorher', 'vs before')} · `}Ø ${fmtEur2(tot / days)} ${C3('на ден', 'pro Tag', 'per day')}</small></div>`; })()}
     ${catTilesHtml(s, ST.type, f, e, k => `anOpen('x:cat:${ST.type}:'+decodeURIComponent('${encodeURIComponent(k)}'))`)}`;
 }
 function catScreen(type, key) {
@@ -5466,7 +5633,7 @@ function renderContracts(s) {
     const change = last && Math.abs(last.amount - c.amount) / c.amount > 0.02
       ? `<span class="badge warn">${last.amount > c.amount ? '▲' : '▼'} последно ${fmtEur2(last.amount)}</span>` : '';
     const stt = contractStatus(s, c);
-    return `<div class="ct-row" onclick="openContractModal('${c.id}')">
+    return `<div class="ct-row" data-id="${c.id}" onclick="openContractModal('${c.id}')">
       <span class="st-ico" style="background:${info.color}">${cicoInner(info.icon)}</span>
       <span class="n"><b>${esc(c.name)}${c.recurringId ? '<span class="badge auto">🔁 авто</span>' : ''}${change}${stt ? statusBadge(stt) : ''}</b>
         <small>${esc(info.label)}${c.sub ? ' › ' + esc(c.sub) : ''} · ${periodText(c)}, на ${c.day}-о${w ? ' · ' + esc(w.name) : ''}</small>${contractShareLine(s, c, last)}${cancelLine(c)}</span>
@@ -5893,9 +6060,20 @@ window.openArrange = (kind, seg) => {
   const K = SORT_KINDS[kind], items = K.items(loadState());
   if (items.length < 2) return toast('Няма какво да се подрежда', 'error');
   const start = items.map(i => i.id).join('|'), box = document.createElement('div'); box.className = 'ov-list';
-  box.innerHTML = items.map(it => `<div class="ov-row" data-id="${esc(it.id)}"><span class="ov-nm">${esc(it.label)}${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</span><span class="ov-grip">⠿</span></div>`).join('');
+  // 2.56: където има плочки — същите плочки трептят като на iPhone
+  const TILE_SRC = { wallets: '#walletsList .mtile[data-id]', budgets: '#budgetsList .mtile[data-id]', pockets: '.pk-tile[data-id]', contracts: '.ct-grid .ct-row[data-id]' };
+  const src = TILE_SRC[kind] && [...document.querySelectorAll(TILE_SRC[kind])];
+  let tileMode = false;
+  if (src && src.length >= 2) {
+    const byId = Object.fromEntries(src.map(e => [e.dataset.id, e]));
+    if (items.every(it => byId[it.id])) {
+      tileMode = true; box.className = 'mt-grid ov-tiles';
+      box.innerHTML = items.map(it => { const c = byId[it.id].cloneNode(true); c.removeAttribute('onclick'); c.classList.add('ov-tile'); return c.outerHTML.replace(/^<button/, '<div').replace(/<\/button>$/, '</div>'); }).join('');
+    }
+  }
+  if (!tileMode) box.innerHTML = items.map(it => `<div class="ov-row" data-id="${esc(it.id)}"><span class="ov-nm">${esc(it.label)}${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</span><span class="ov-grip">⠿</span></div>`).join('');
   const sg = seg ? { ...seg, cur: 'items', to: m => openArrangeSecs(seg.tab, seg) } : null;
-  ovOpen({ title: '↕️ ' + K.title, box, cardSel: '.ov-row', seg: sg,
+  ovOpen({ title: '↕️ ' + K.title, box, cardSel: tileMode ? '.ov-tile' : '.ov-row', seg: sg,
     hint: C3('Влачи за ред · горе превключваш към подреждане на блоковете · излизаш само с „✓ Готово“', 'Ziehen zum Ordnen · oben wechselst du zu den Blöcken · beenden nur mit „✓ Fertig“', 'Drag to reorder · switch to blocks at the top · exit only with “✓ Done”'),
     onSave: ids => applySort(kind, ids, start) });
 };
@@ -6037,6 +6215,9 @@ window.ruleApply = id => {
 window.openSettings = async () => {
   const item = (ic, title, sub, js, cls = '') => `<button class="set-item ${cls}" onclick="setBackTo(openSettings);${js}"><span class="ic">${ic}</span><span>${title}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
   openModal('⚙️ Настройки', `<div class="set-sw"><input type="search" class="set-search" id="setSearch" placeholder="🔍 ${esc(C3('Търси в настройките…', 'In Einstellungen suchen …', 'Search settings…'))}" oninput="setFilter(this.value)"></div><div class="set-list">
+    ${(() => { const s0 = loadState(), cc = (ic, l, on, js) => `<button type="button" class="cc-t ${on ? 'on' : ''}" onclick="${js}"><span class="cc-i">${ic}</span><b>${l}</b><small>${on ? C3('вкл.', 'an', 'on') : C3('изкл.', 'aus', 'off')}</small></button>`;
+      return `<div class="cc-grid">${cc('🙈', C3('Скрий сумите', 'Beträge verbergen', 'Hide amounts'), privEnabled(s0), 'togglePrivacy(true);openSettings()')}${cc('🔔', C3('Известия', 'Mitteilungen', 'Notifications'), (s0.notifyDays ?? 3) !== 'off', 'setBackTo(openSettings);openNotifySettings()')}${cc('🔊', C3('Звук', 'Ton', 'Sound'), sfxOn(), "try{localStorage.setItem(SFX_KEY,sfxOn()?'off':'on')}catch(e){};sfx('tap');openSettings()")}${cc('🔄', C3('Синхрон', 'Sync', 'Sync'), typeof fsOn === 'function' && fsOn(), FSYNC ? 'setBackTo(openSettings);openFsync()' : "toast('—')")}</div>
+        <button type="button" class="cc-wide" onclick="setBackTo(openSettings);openTextSize()"><span>🔠 ${C3('Размер на текста', 'Textgröße', 'Text size')}</span><b>${a11yGet().zoom || 100}%</b></button>`; })()}
     <div class="set-sep">Изглед</div>
     ${item('🎨', 'Тема', 'режим, цвят, стъкло' + (IN_APP ? ', иконка' : ''), 'openThemeModal()')}
     ${item('✨', 'Икони и търсене', 'стъкло, цветна сянка или само знак', 'openIconPrefs()')}
@@ -6078,6 +6259,11 @@ window.setFilter = q => {
 };
 // ========== 🏷️ КАТЕГОРИИ И ТАГОВЕ ==========
 let CM = 'expense';
+window.tagBulk = name => {
+  const s = loadState(); let n = 0;
+  s.transactions.forEach(x => { if (x.type === 'expense' && !(x.tags || []).length && (x.name || '').trim() === name) { x.tags = [name]; n++; } });
+  saveState(s); render(); sfx('save'); toast(`#${name} · ${n}`, 'success'); openCatManager('tags');
+};
 window.openCatManager = (tab = CM) => {
   CM = tab;
   const s = loadState();
@@ -6086,7 +6272,14 @@ window.openCatManager = (tab = CM) => {
     const count = {}, total = {};
     s.transactions.forEach(t => (t.tags || []).forEach(g => { count[g] = (count[g] || 0) + 1; total[g] = (total[g] || 0) + (t.type === 'expense' ? t.amount : 0); }));
     const tags = tagsOrdered(s);
-    body = `<button type="button" class="btn-sm" style="width:100%;margin-bottom:8px" onclick="addTagManual()">＋ ${C3('Нов таг', 'Neuer Tag', 'New tag')}</button>` + (tags.length ? tags.map(g => `<button type="button" class="cm-row cm-tap" style="${(s.hiddenTags || []).includes(g) ? 'opacity:.5' : ''}" onclick="setBackTo(()=>openCatManager('tags'));openTagPage(decodeURIComponent('${encodeURIComponent(g)}'))">
+    // 2.56: облак по сума + умно предложение за записи без таг
+    const top = Object.keys(total).sort((x, y) => total[y] - total[x]).slice(0, 14), mxT = Math.max(1, ...top.map(g => total[g]));
+    const TC = ['#3B82F6', '#F97316', '#8B5CF6', '#14B8A6', '#F59E0B', '#EC4899', '#EF4444', '#64748B'];
+    const cloud = top.length ? `<div class="tag-cloud">${top.map((g, i) => `<button type="button" class="tg-c" style="--tc:${TC[i % TC.length]};font-size:${Math.round(12 + total[g] / mxT * 10)}px" onclick="setBackTo(()=>openCatManager('tags'));openTagPage(decodeURIComponent('${encodeURIComponent(g)}'))">#${esc(g)}<small>${fmtEur(total[g])}</small></button>`).join('')}</div>` : '';
+    const un = {}; s.transactions.forEach(x => { if (x.type === 'expense' && !(x.tags || []).length && x.name && x.name.trim().length > 1) { const k = x.name.trim(); (un[k] ||= []).push(x.id); } });
+    const sug = Object.entries(un).filter(([, l]) => l.length >= 3).sort((a2, b2) => b2[1].length - a2[1].length)[0];
+    const sugH = sug ? `<div class="tag-sug"><span class="st-ico" style="background:#7C6CF5">✨</span><span><b>${sug[1].length} ${C3('записа', 'Einträge', 'entries')} „${esc(sug[0])}“ ${C3('са без таг', 'ohne Tag', 'without a tag')}</b><small>${C3('с един тап', 'mit einem Tipp', 'with one tap')}</small></span><button type="button" onclick="tagBulk(decodeURIComponent('${encodeURIComponent(sug[0])}'))">#${esc(sug[0])}</button></div>` : '';
+    body = cloud + sugH + `<button type="button" class="btn-sm" style="width:100%;margin-bottom:8px" onclick="addTagManual()">＋ ${C3('Нов таг', 'Neuer Tag', 'New tag')}</button>` + (tags.length ? tags.map(g => `<button type="button" class="cm-row cm-tap" style="${(s.hiddenTags || []).includes(g) ? 'opacity:.5' : ''}" onclick="setBackTo(()=>openCatManager('tags'));openTagPage(decodeURIComponent('${encodeURIComponent(g)}'))">
       <span style="width:32px;text-align:center;flex:none">${tagIcon(s, g) || storeIcon(g) || '<span class="hash" style="color:var(--muted2);font-weight:700">#</span>'}</span>
       <span class="n"><b>${esc(g)}${(s.hiddenTags || []).includes(g) ? ' 🙈' : ''}</b><small>${count[g] || 0} записа · ${fmtEur(total[g] || 0)}${(s.tagCats || {})[g] ? ' · ' + esc(catInfo(s, 'expense', s.tagCats[g]).label) : ''}</small></span><span class="cm-go">›</span></button>`).join('')
       : `<div class="st-empty">Още няма тагове.</div>`);
@@ -9732,7 +9925,7 @@ window.qaSave = () => {
 // ========== 🔔 ИЗВЕСТИЯ: плащания и стари дългове ==========
 // 2.55: тап на известие → право на мястото; „Изключи“ → не напомня повече за това
 window.appNotifGo = go => {
-  const [k, id] = String(go || '').split(':');
+  const [k, id, x3] = String(go || '').split(':');
   try { closeModal(); closeSheet(); anClose(); } catch {}
   const later = f => setTimeout(f, IN_APP ? 420 : 0);
   if (k === 'wallet') { goView('money'); later(() => openWalletModal(id)); }
@@ -9741,7 +9934,20 @@ window.appNotifGo = go => {
   else if (k === 'debts') later(() => openDebtsSheet());
   else if (k === 'car' || k === 'pet') later(() => openArea(k));
   else if (k === 'tab') goView(id);
-  else if (k === 'add') later(() => openQuickAdd());
+  else if (k === 'add') later(() => { openQuickAdd(id === 'income' ? 'income' : 'expense'); if (x3) { QA.cat = x3; qaRender(); } });
+};
+// 2.56: ⌚ разход от часовника: сума + категория → записва се в основната сметка
+window.appWatchAdd = o => {
+  try {
+    if (!o || !(o.amount > 0)) return;
+    const s = loadState(), lastW = [...s.transactions].reverse().find(t => t.walletId && t.type === (o.type || 'expense'))?.walletId;
+    QA = { type: o.type === 'income' ? 'income' : 'expense', cat: o.cat || 'other', wal: (s.wallets.find(w => w.id === lastW) || s.wallets[0] || {}).id || '', amt: String(o.amount), name: o.name || '' };
+    if (!QA.wal) return;
+    const m = document.getElementById('modal'); m.classList.add('qa-silent');
+    try { openTxModal(); qaFill(); saveTx(''); } finally { setTimeout(() => m.classList.remove('qa-silent'), 50); }
+    if (m.classList.contains('show')) { m.classList.remove('qa-silent'); closeModal(); }
+    toast('⌚ ' + C3('От часовника', 'Von der Uhr', 'From the watch') + ' · ' + fmtEur2(o.amount), 'success');
+  } catch (e) { console.error(e); }
 };
 window.appNotifOff = nid => { const s = loadState(); s.notifOff = [...new Set([...(s.notifOff || []), nid])].slice(-300); saveState(s); toast('🔕 ' + C3('Няма да напомням за това', 'Keine Erinnerung mehr dazu', 'No more reminders for this'), 'success'); };
 // 2.55: лек отклик (вибрация) и звук при важни действия
@@ -10065,17 +10271,28 @@ window.moveCard = (id, dir) => {
 };
 // ========== ♿ ДОСТЪПНОСТ (само за това устройство) ==========
 const A11Y_KEY = 'finance_a11y';
-const a11yGet = () => { try { return Object.assign({ text: 0, hc: false, tap: false }, JSON.parse(localStorage.getItem(A11Y_KEY) || '{}')); } catch { return { text: 0, hc: false, tap: false }; } };
+const a11yGet = () => { try { return Object.assign({ text: 0, hc: false, tap: false, zoom: 100 }, JSON.parse(localStorage.getItem(A11Y_KEY) || '{}')); } catch { return { text: 0, hc: false, tap: false }; } };
 function a11yApply() {
   const a = a11yGet(), c = document.documentElement.classList;
   c.toggle('a11y-t1', a.text === 1); c.toggle('a11y-t2', a.text === 2); c.toggle('a11y-hc', !!a.hc); c.toggle('a11y-tap', !!a.tap);
+  document.documentElement.style.setProperty('--uiz', String((a.zoom || 100) / 100));
 }
+// 2.56: прищипване с два пръста = размер на текста (страницата не се увеличава и не се измества)
+let PINCH0 = null;
+window.appPinch = (scale, phase) => {
+  const a = a11yGet(); if (phase === 'start' || PINCH0 == null) PINCH0 = a.zoom || 100;
+  const z = Math.round(Math.max(80, Math.min(150, PINCH0 * scale)) / 5) * 5;
+  document.documentElement.style.setProperty('--uiz', String(z / 100));
+  if (phase === 'end') { a.zoom = z; try { localStorage.setItem(A11Y_KEY, JSON.stringify(a)); } catch {} PINCH0 = null; toast('🔠 ' + z + '%', 'success'); }
+};
 window.a11ySet = (k, v, re) => { const a = a11yGet(); a[k] = v; try { localStorage.setItem(A11Y_KEY, JSON.stringify(a)); } catch {} a11yApply(); (re || openA11y)(); };
 window.openTextSize = () => {
   const a = a11yGet();
   const chip = (v, l, px) => `<button type="button" class="chip ${a.text === v ? 'on' : ''}" style="font-size:${px}px" onclick="a11ySet('text',${v},openTextSize)">${l}</button>`;
   openModal('🔠 ' + C3('Размер на текста', 'Textgröße', 'Text size'), `
     <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:12px">${C3('Важи само за това устройство. Не променя данните ти.', 'Gilt nur für dieses Gerät. Deine Daten bleiben unverändert.', 'Applies to this device only. Your data is unchanged.')}</div>
+    <div class="field"><label>${C3('Мащаб на екрана', 'Bildschirm-Zoom', 'Screen zoom')}: <b id="tzV">${a.zoom || 100}%</b></label><input type="range" min="80" max="150" step="5" value="${a.zoom || 100}" style="width:100%" oninput="document.getElementById('tzV').textContent=this.value+'%';document.documentElement.style.setProperty('--uiz',this.value/100)" onchange="(()=>{const a=a11yGet();a.zoom=+this.value;try{localStorage.setItem(A11Y_KEY,JSON.stringify(a))}catch(e){}})()">
+      <div style="font-size:11.5px;color:var(--muted);margin-top:4px">${C3('Или прищипи с два пръста навсякъде в приложението.', 'Oder überall mit zwei Fingern zoomen.', 'Or pinch with two fingers anywhere.')}</div></div>
     <div class="chips" style="margin-bottom:14px">${chip(0, C3('Обикновен', 'Normal', 'Normal'), 14)}${chip(1, C3('Голям', 'Groß', 'Large'), 16)}${chip(2, C3('Много голям', 'Sehr groß', 'Very large'), 18)}</div>
     <div class="card" style="padding:12px;font-size:14px;line-height:1.5">${C3('Така изглежда текстът в приложението.', 'So sieht der Text in der App aus.', 'This is how text looks in the app.')}</div>`);
 };
@@ -10184,8 +10401,13 @@ function drBody(q) {
     return `<button class="dr-item dr-back-row" onclick="drPage('')"><span class="ic">‹</span><span><b>${G[DR_PAGE][1]}</b></span></button>` + items.map(drBtn).join('');
   }
   const grp = k => `<button class="dr-item" onclick="drPage('${k}')"><span class="ic">${G[k][0]}</span><span>${G[k][1]}</span><span class="dr-chev">›</span></button>`;
-  return drBtn(E.sec[0]) + grp('sec') + E.top.map(drBtn).join('') + grp('money') + grp('order') + grp('settings') +
-    '<div class="dr-sep"></div>' + E.bottom.map(drBtn).join('');
+  // 2.56: без подменюта — три групи с всичко на едно място
+  const hd = l => `<div class="dr-hd">${l}</div>`;
+  const bt = { ...E.sec[0], ic: '₿', l: C3('Биткойн стандарт', 'Bitcoin-Standard', 'Bitcoin standard'), js: "closeDrawer();goView('bitcoin')" };
+  const sync = FSYNC ? [{ ic: '🔄', l: C3('Синхронизация', 'Synchronisierung', 'Sync'), js: 'closeDrawer();openFsync()' }] : [];
+  return hd(C3('Често', 'Häufig', 'Frequent')) + E.top.map(drBtn).join('') + drBtn(bt) +
+    hd(C3('Данни', 'Daten', 'Data')) + [...sync, ...E.money].map(drBtn).join('') +
+    hd(C3('Приложение', 'App', 'App')) + drBtn({ ic: '⚙️', l: C3('Настройки', 'Einstellungen', 'Settings'), js: 'closeDrawer();openSettings()' }) + E.bottom.map(drBtn).join('');
 }
 window.drPage = p => { DR_PAGE = p; const q = document.getElementById('drQ'); if (q) q.value = ''; document.getElementById('drBody').innerHTML = drBody(''); };
 window.drSearch = v => { document.getElementById('drBody').innerHTML = drBody(v); };

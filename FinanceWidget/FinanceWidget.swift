@@ -59,6 +59,7 @@ struct FinanceWidgetView: View {
         switch family {
         case .systemSmall: small(d)
         case .systemMedium: medium(d)
+        case .systemLarge: large(d)
         case .accessoryCircular: circular(d)
         case .accessoryInline: inline(d)
         default: rectangular(d)
@@ -77,7 +78,7 @@ struct FinanceWidgetView: View {
     @ViewBuilder
     private var background: some View {
         #if os(iOS)
-        if renderingMode == .fullColor && (family == .systemSmall || family == .systemMedium) {
+        if renderingMode == .fullColor && (family == .systemSmall || family == .systemMedium || family == .systemLarge) {
             ZStack {
                 Color(red: 0.05, green: 0.07, blue: 0.11)
                 LinearGradient(
@@ -95,58 +96,48 @@ struct FinanceWidgetView: View {
 
     private var accent: Color { entry.data?.accentColor ?? .purple }
 
-    // MARK: Заключен екран и часовник
+    // MARK: Заключен екран и часовник (2.56: днес можеш, следващо плащане, сатоши)
 
     private func circular(_ d: WidgetData) -> some View {
-        Gauge(value: gaugeMonths(d.months), in: 0...12) {
-            Text(L10n.t("мес"))
+        Gauge(value: 1 - d.todayRatio, in: 0...1) {
+            Text(L10n.t("днес"))
         } currentValueLabel: {
-            Text(Fmt.months(d.months)).privacySensitive()
+            Text(Fmt.short(d.todayLeft ?? 0).replacingOccurrences(of: " €", with: "€")).privacySensitive()
         }
         .gaugeStyle(.accessoryCircular)
-        .tint(levelColor(d.months))
+        .tint(d.todayRatio < 0.8 ? .green : d.todayRatio < 1 ? .yellow : .red)
         .widgetAccentable()
     }
 
     private func rectangular(_ d: WidgetData) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text("💸 \(Fmt.eur(d.netWorth))")
-                .font(.headline)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .privacySensitive()
-                .widgetAccentable()
-            Text("⏳ " + Fmt.months(d.months) + " " + L10n.t("мес") + " · 💵 " + Fmt.months(d.cashMonths))
-                .font(.caption)
-                .lineLimit(1)
-                .privacySensitive()
-            if let line = d.taxLine(at: entry.date) {
-                Text(line).font(.caption2).lineLimit(1).minimumScaleFactor(0.7)
+            if let w = d.shortWallet, let a = d.shortAmount {
+                Text("⚠️ " + w).font(.headline).lineLimit(1).widgetAccentable()
+                Text(L10n.t("липсват") + " " + Fmt.eur(a)).font(.caption).privacySensitive()
+                if let f = d.shortFor { Text(f).font(.caption2).lineLimit(1) }
+            } else if let line = d.nextLine {
+                Text("📅 " + L10n.t("СЛЕДВАЩО")).font(.caption2.bold()).widgetAccentable()
+                Text(line).font(.caption).lineLimit(2).minimumScaleFactor(0.7).privacySensitive()
+            } else {
+                Text("💸 \(Fmt.eur(d.netWorth))").font(.headline).lineLimit(1).minimumScaleFactor(0.6).privacySensitive().widgetAccentable()
+                Text("⏳ " + Fmt.months(d.months) + " " + L10n.t("мес")).font(.caption).privacySensitive()
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func inline(_ d: WidgetData) -> some View {
-        Text("💸 " + Fmt.short(d.netWorth) + " · " + Fmt.months(d.months) + " " + L10n.t("мес")).privacySensitive()
+        Text("₿ " + WidgetData.satsText(d.sats) + " · " + L10n.t("днес") + " " + Fmt.short(d.todayLeft ?? 0)).privacySensitive()
     }
 
     #if os(watchOS)
     private func corner(_ d: WidgetData) -> some View {
-        Text(Fmt.months(d.months))
+        Text(Fmt.short(d.todayLeft ?? 0).replacingOccurrences(of: " €", with: "€"))
             .font(.title3.bold())
             .privacySensitive()
             .widgetLabel {
-                Gauge(value: gaugeMonths(d.months), in: 0...12) {
-                    Text(L10n.t("мес"))
-                } currentValueLabel: {
-                    Text(Fmt.months(d.months))
-                } minimumValueLabel: {
-                    Text("0")
-                } maximumValueLabel: {
-                    Text("12")
-                }
-                .tint(levelColor(d.months))
+                Gauge(value: 1 - d.todayRatio, in: 0...1) { Text(L10n.t("днес")) }
+                    .tint(d.todayRatio < 0.8 ? .green : .orange)
             }
     }
     #endif
@@ -154,58 +145,121 @@ struct FinanceWidgetView: View {
     // MARK: Начален екран (iPhone)
 
     #if os(iOS)
+    private var fg: Color { renderingMode == .fullColor ? .white : .primary }
+
+    private func ring(_ ratio: Double, _ color: Color, _ size: CGFloat, _ w: CGFloat) -> some View {
+        ZStack {
+            Circle().stroke(Color.white.opacity(0.14), lineWidth: w)
+            Circle().trim(from: 0, to: max(0.02, ratio)).stroke(color, style: StrokeStyle(lineWidth: w, lineCap: .round)).rotationEffect(.degrees(-90))
+        }
+        .frame(width: size, height: size)
+    }
+
     private func small(_ d: WidgetData) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(L10n.t("НЕТНО БОГАТСТВО"))
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(.secondary)
-            Text(Fmt.eur(d.netWorth))
-                .font(.title3.bold())
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .privacySensitive()
-                .widgetAccentable()
+        VStack(alignment: .leading, spacing: 6) {
+            Text(L10n.t("Днес можеш")).font(.system(size: 11, weight: .bold)).foregroundStyle(fg.opacity(0.8))
+            HStack(spacing: 10) {
+                ZStack {
+                    ring(1 - d.todayRatio, d.todayRatio < 0.8 ? .green : d.todayRatio < 1 ? .yellow : .red, 54, 7)
+                    Text("\(Int(((1 - d.todayRatio) * 100).rounded()))%").font(.system(size: 11, weight: .heavy))
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(Fmt.eur(d.todayLeft ?? 0)).font(.title3.weight(.heavy)).lineLimit(1).minimumScaleFactor(0.5).privacySensitive()
+                    Text(L10n.t("до утре")).font(.system(size: 10)).foregroundStyle(fg.opacity(0.7))
+                }
+            }
             Spacer(minLength: 0)
-            stat("⏳", Fmt.months(d.months) + " " + L10n.t("мес"), levelColor(d.months))
-            stat("💵", Fmt.months(d.cashMonths) + " " + L10n.t("мес"), levelColor(d.cashMonths, good: 3, ok: 1))
+            if let line = d.nextLine {
+                Text("📅 " + line).font(.system(size: 10, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.7).privacySensitive()
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .foregroundStyle(renderingMode == .fullColor ? Color.white : Color.primary)
+        .foregroundStyle(fg)
     }
 
     private func medium(_ d: WidgetData) -> some View {
-        HStack(alignment: .top, spacing: 16) {
-            small(d)
-            VStack(alignment: .leading, spacing: 6) {
-                row(L10n.t("💳 Сметки"), Fmt.eur(d.cash))
-                row(L10n.t("📈 Инвестиции"), Fmt.eur(d.invest))
-                row(L10n.t("🧾 Без данък"), Fmt.eur(d.taxFreeValue))
-                Spacer(minLength: 0)
-                if let line = d.taxLine(at: entry.date) {
-                    Text(line)
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.yellow)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.7)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(L10n.t("Месец")).font(.system(size: 12, weight: .heavy))
+                Text("−" + Fmt.eur(d.monthSpend ?? 0)).font(.system(size: 12, weight: .heavy)).foregroundStyle(Color(red: 1, green: 0.45, blue: 0.52)).privacySensitive()
+                Spacer()
+                Text(L10n.t("тап = запис")).font(.system(size: 10)).foregroundStyle(fg.opacity(0.6))
+            }
+            HStack(spacing: 8) {
+                quickButton("minus", L10n.t("Разход"), Color(red: 0.96, green: 0.25, blue: 0.37), "add?type=expense")
+                quickButton("plus", L10n.t("Приход"), Color(red: 0.06, green: 0.73, blue: 0.51), "add?type=income")
+                ForEach((d.quick ?? []).prefix(2), id: \.self) { q in
+                    quickButton("circle.fill", q.name, Color(hex: q.color) ?? .purple, "add?type=expense&cat=" + (q.key.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""))
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .foregroundStyle(renderingMode == .fullColor ? Color.white : Color.primary)
+            if let b = d.budgets, !b.isEmpty {
+                HStack(spacing: 6) {
+                    ForEach(b.prefix(3), id: \.self) { x in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(x.name + " \(Int(x.pct))%").font(.system(size: 9, weight: .bold)).lineLimit(1)
+                            GeometryReader { g in
+                                ZStack(alignment: .leading) {
+                                    Capsule().fill(Color.white.opacity(0.12))
+                                    Capsule().fill(x.pct >= 100 ? Color.red : x.pct >= 80 ? Color.yellow : (Color(hex: x.color) ?? .green)).frame(width: g.size.width * min(1, x.pct / 100))
+                                }
+                            }.frame(height: 5)
+                        }
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .foregroundStyle(fg)
+    }
+
+    private func quickButton(_ sf: String, _ title: String, _ color: Color, _ path: String) -> some View {
+        Link(destination: URL(string: "finansi://" + path) ?? URL(string: "finansi://add")!) {
+            VStack(spacing: 4) {
+                Image(systemName: sf).font(.system(size: 16, weight: .bold)).foregroundStyle(.white)
+                    .frame(width: 38, height: 38).background(RoundedRectangle(cornerRadius: 12).fill(color))
+                Text(title).font(.system(size: 9, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity)
         }
     }
 
-    private func stat(_ icon: String, _ text: String, _ color: Color) -> some View {
-        HStack(spacing: 4) {
-            Text(icon)
-            Text(text).bold().foregroundStyle(color).privacySensitive()
+    private func large(_ d: WidgetData) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(L10n.t("ФИНАНСИ")).font(.system(size: 11, weight: .heavy)).foregroundStyle(fg.opacity(0.7))
+                    Text(Fmt.eur(d.netWorth)).font(.system(size: 28, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5).privacySensitive()
+                    Text("⏳ " + Fmt.months(d.months) + " " + L10n.t("мес") + " · ₿ " + WidgetData.satsText(d.sats)).font(.caption2).privacySensitive()
+                }
+                Spacer()
+                ZStack { ring(1 - d.todayRatio, .green, 50, 7); Text(Fmt.short(d.todayLeft ?? 0).replacingOccurrences(of: " €", with: "€")).font(.system(size: 10, weight: .heavy)).privacySensitive() }
+            }
+            heatGrid(d)
+            if let w = d.shortWallet, let a = d.shortAmount {
+                Text("⚠️ " + w + ": " + L10n.t("липсват") + " " + Fmt.eur(a)).font(.caption.bold()).foregroundStyle(Color(red: 1, green: 0.65, blue: 0.7)).lineLimit(1).privacySensitive()
+            }
+            if let line = d.nextLine { Text("📅 " + line).font(.caption.bold()).lineLimit(1).privacySensitive() }
+            Spacer(minLength: 0)
         }
-        .font(.caption)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .foregroundStyle(fg)
     }
 
-    private func row(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(label).font(.system(size: 10)).foregroundStyle(.secondary)
-            Text(value).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.6).privacySensitive()
+    private func heatGrid(_ d: WidgetData) -> some View {
+        let heat = d.heat ?? [], lead = d.heatStart ?? 0
+        let cells: [Int] = Array(repeating: -1, count: lead) + heat
+        let rows = Int((Double(cells.count) / 7).rounded(.up))
+        let shades: [Color] = [Color.white.opacity(0.07), Color(red: 0.77, green: 0.71, blue: 0.99).opacity(0.45), Color(red: 0.65, green: 0.55, blue: 0.98).opacity(0.7), Color(red: 0.49, green: 0.23, blue: 0.93), Color(red: 0.88, green: 0.11, blue: 0.28)]
+        return VStack(spacing: 3) {
+            ForEach(0..<max(rows, 1), id: \.self) { r in
+                HStack(spacing: 3) {
+                    ForEach(0..<7, id: \.self) { c in
+                        let i = r * 7 + c
+                        let v = i < cells.count ? cells[i] : -1
+                        RoundedRectangle(cornerRadius: 4).fill(v < 0 ? Color.clear : shades[min(4, max(0, v))]).frame(height: 16)
+                    }
+                }
+            }
         }
     }
     #endif
@@ -219,13 +273,13 @@ struct FinanceWidget: Widget {
             FinanceWidgetView(entry: entry)
         }
         .configurationDisplayName(L10n.t("Финанси", WidgetData.load()?.lang))
-        .description(L10n.t("Нетно богатство, месеци живот и данъчен срок.", WidgetData.load()?.lang))
+        .description(L10n.t("Днес можеш, бърз запис, бюджети, следващо плащане и сатоши.", WidgetData.load()?.lang))
         .supportedFamilies(Self.families)
     }
 
     static var families: [WidgetFamily] {
         #if os(iOS)
-        return [.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline]
+        return [.systemSmall, .systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular, .accessoryInline]
         #else
         return [.accessoryCircular, .accessoryRectangular, .accessoryInline, .accessoryCorner]
         #endif

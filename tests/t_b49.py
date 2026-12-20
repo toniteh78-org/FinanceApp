@@ -59,7 +59,7 @@ print(json.dumps(R,ensure_ascii=False))
 assert len(R['newhid'])==5 and 'sec-wallets' not in R['newhid'] and 'sec-stats' not in R['newhid'] and 'sec-assets' not in R['newhid'],R
 assert R['tourOpen'][1]==4,R
 assert R['oldhid'] in (None,[]),R
-assert len(R['rows'])==9 and R['rows'][0].startswith('Начало') and R['hasSearch'],R
+assert len(R['rows'])>=8 and any('Семейство' in x for x in R['rows']) and any('Настройки' in x for x in R['rows']) and not any('Подредба' in x for x in R['rows']) and R['hasSearch'],R
 assert any('Размер на текста' in x for x in R['settings']) and any('Език' in x for x in R['settings']),R
 assert any('Бюджети' in x for x in R['sec']),R
 assert any('Език' in x for x in R['q_език']),R

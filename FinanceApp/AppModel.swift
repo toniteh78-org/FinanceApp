@@ -90,6 +90,25 @@ final class AppModel: ObservableObject {
         if let go = pendingGo { pendingGo = nil; openFromNotification(go) }
         for nid in UserDefaults.standard.stringArray(forKey: "notifOffPending") ?? [] { run("window.appNotifOff && appNotifOff('\(nid)')") }
         UserDefaults.standard.removeObject(forKey: "notifOffPending")
+        let w = pendingWatch; pendingWatch = []
+        w.forEach { watchAdd($0) }
+    }
+
+    /// 2.56: отваряне от джаджата (finansi://add?type=…&cat=…)
+    func openURL(_ url: URL) {
+        guard url.scheme == "finansi" else { return }
+        let q = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        let clean: (String?) -> String = { ($0 ?? "").replacingOccurrences(of: "\\", with: "").replacingOccurrences(of: "'", with: "") }
+        let type = clean(q.first { $0.name == "type" }?.value), cat = clean(q.first { $0.name == "cat" }?.value)
+        let go = url.host == "add" ? "add:\(type == "income" ? "income" : "expense"):\(cat)" : "tab:home"
+        openFromNotification(go)
+    }
+
+    /// 2.56: разход от часовника → запис в таблото (или чака, докато страницата се зареди)
+    private var pendingWatch: [String] = []
+    func watchAdd(_ json: String) {
+        guard pageReady else { pendingWatch.append(json); return }
+        run("window.appWatchAdd && appWatchAdd(\(json))")
     }
 
     /// 2.55: тап на известие → таблото отваря точно това, за което е (сметка, договор, кола …)
