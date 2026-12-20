@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.45.1">
-<meta name="finance-build" content="202612190713">
+<meta name="finance-version" content="2.48.1">
+<meta name="finance-build" content="202612200637">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -327,7 +327,7 @@ body.in-app[data-tab="invest"] section[data-tab]:not([data-tab="invest"]),
 body.in-app[data-tab="journal"] section[data-tab]:not([data-tab="journal"]){display:none!important}
 body.in-app .layout-controls,body.in-app #layoutBtn{display:none!important}
 /* Горе остава само ⚙️ (другите бутони са в панела) */
-header .actions > button:not(#settingsBtn):not(#eyeBtn):not(#searchBtn){display:none!important}
+header .actions > button:not(#settingsBtn):not(#eyeBtn):not(#searchBtn):not(#reportBtn){display:none!important}
 body.edit-layout header .actions > #layoutBtn{display:flex!important}
 .set-list{display:flex;flex-direction:column;gap:8px}
 .set-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface2);border:1px solid var(--border);color:var(--text);
@@ -475,7 +475,7 @@ body.in-app header{position:sticky;top:6px;z-index:120;flex-wrap:nowrap;align-it
 body.in-app header h1{flex:1;min-width:0;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px;gap:6px}
 body.in-app header .drawer-btn{background:none;border:0;font-size:19px;padding:4px 4px 4px 0;min-width:30px;min-height:30px}
 body.in-app header .actions{flex:none;flex-wrap:nowrap;gap:6px}
-body.in-app header #settingsBtn,body.in-app header #eyeBtn{padding:0;width:34px;height:34px;min-width:34px;min-height:34px;justify-content:center;font-size:16px;border-radius:50%;background:color-mix(in srgb,var(--text) 10%,transparent);border:0}
+body.in-app header #settingsBtn,body.in-app header #eyeBtn,body.in-app header #reportBtn{padding:0;width:34px;height:34px;min-width:34px;min-height:34px;justify-content:center;font-size:16px;border-radius:50%;background:color-mix(in srgb,var(--text) 10%,transparent);border:0}
 #eyeBtn[hidden]{display:none!important}
 .sec-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px;margin:0 0 14px}
 .sec-actions button{width:100%;justify-content:center;white-space:nowrap;padding:9px 4px;font-size:12px}
@@ -494,7 +494,7 @@ html.a11y-hc{--muted:#c9d1dc;--muted2:#b1bbc8;--border:#5b6678;--border-strong:#
 html.a11y-hc[data-mode="light"]{--muted:#334155;--muted2:#3f4c5f;--border:#8593a8;--border-strong:#64748b}
 html.a11y-hc *{text-shadow:none!important}
 html.a11y-tap button,html.a11y-tap .chip,html.a11y-tap .btn-sm,html.a11y-tap .set-item,html.a11y-tap .dr-item,html.a11y-tap select,html.a11y-tap input:not([type=checkbox]):not([type=radio]):not([type=range]){min-height:48px}
-html.a11y-tap .icon-btn,html.a11y-tap .drawer-btn,html.a11y-tap .modal-close,html.a11y-tap #eyeBtn,html.a11y-tap #settingsBtn{min-width:48px;min-height:48px}
+html.a11y-tap .icon-btn,html.a11y-tap .drawer-btn,html.a11y-tap .modal-close,html.a11y-tap #eyeBtn,html.a11y-tap #settingsBtn,html.a11y-tap #reportBtn{min-width:48px;min-height:48px}
 .cd-to{display:inline-flex;align-items:center;gap:4px;margin-top:3px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
 
 .section-head .mini-gear{margin-left:auto;flex:none}
@@ -681,6 +681,21 @@ section.card{scroll-margin-top:72px}
 .tx-amount{min-width:84px;text-align:right}
 .tx-right .action-btns{justify-content:flex-end}
 .tx-info .tx-date{overflow-wrap:anywhere}
+/* 2.48: Доклад */
+header h1{min-width:0}
+#reportBtn{font-size:15px}
+.rp-note{font-size:12px;color:var(--muted);margin:6px 0 10px;line-height:1.4}
+.rp-item{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.rp-item .rp-h{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px}
+.rp-item .rp-h span{flex:1}
+.rp-item p{margin:6px 0 0;font-size:13px;white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rp-th{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.rp-th img{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--border)}
+.rp-th .rp-x{position:relative}
+.rp-kind{display:flex;gap:6px;margin:0 0 10px}
+.rp-kind button{flex:1;padding:8px 4px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px}
+.rp-kind button.on{background:var(--accent);border-color:transparent;color:#fff}
+#rpText{width:100%;min-height:120px;box-sizing:border-box;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:10px;font:inherit;font-size:14px;resize:vertical}
 /* 2.45: Дневник — всеки запис е отделна карта; ред 1: име + сума, ред 2: сметка + ✎ 🗑; ден = лента, между дните по-голямо разстояние */
 #transactionsList details.grp{margin-bottom:20px}
 #transactionsList details.grp.soft>summary{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px 12px;margin-bottom:8px}
@@ -746,6 +761,7 @@ matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => {
     <h1>💸 Финанси<span id="syncDot" class="sync-dot" hidden title="Синхронизация"></span></h1>
     <div class="actions">
       <button id="eyeBtn" type="button" hidden aria-label="Покажи сумите">🙈</button>
+      <button id="reportBtn" type="button" onclick="openReport()" aria-label="Доклад" title="Доклад">📝</button>
       <button id="settingsBtn" onclick="openSettings()" aria-label="Настройки">⚙️ Настройки</button>
       <button onclick="openThemeModal()">🎨 Тема</button>
       <button id="layoutBtn" class="btn-layout">🔀 Подредба</button>
@@ -6802,6 +6818,107 @@ window.exportTaxCsv = y => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
   a.download = name; a.click();
+};
+
+// ========== 📝 ДОКЛАД (2.48) ==========
+// Записи с текст и смалени скрийншоти. Пазят се САМО на този телефон (отделен ключ, не влиза в състоянието, резервните копия и синхронизацията).
+// „Приключи доклада“ прави един .html файл и го дава през менюто „Запази във Файлове“. Нищо не се праща по мрежата.
+const RP_KEY = 'finance_reports_v1', RP_MAX = 20, RP_IMGS = 3;
+let RP_DRAFT = { kind: 'bug', imgs: [] };
+const rpVer = () => (typeof FINANCE_VERSION !== 'undefined' ? FINANCE_VERSION : (document.querySelector('meta[name="finance-version"]')?.content || ''));
+const rpShort = () => rpVer().split('.').slice(0, 2).join('.');
+function rpLoad() { try { const d = JSON.parse(localStorage.getItem(RP_KEY) || ''); if (d && Array.isArray(d.items)) { d.counters = d.counters || {}; return d; } } catch (e) {} return { items: [], counters: {} }; }
+function rpSave(d) { try { localStorage.setItem(RP_KEY, JSON.stringify(d)); return true; } catch (e) { return false; } }
+const rpKindLabel = k => ({ bug: C3('Бъг', 'Fehler', 'Bug'), idea: C3('Предложение', 'Vorschlag', 'Idea'), ask: C3('Въпрос', 'Frage', 'Question') })[k] || k;
+window.openReport = () => {
+  const d = rpLoad(), n = d.items.length;
+  openModal('📝 ' + C3('Доклад', 'Bericht', 'Report'), `
+    <div class="rp-note">${C3('Версия на таблото', 'Version des Dashboards', 'Dashboard version')}: <b>${esc(rpVer() ? 'Табло ' + rpVer() : '—')}</b><br>
+      ${C3('Записите се пазят само на този телефон, извън резервните копия, и не се пращат никъде. „Приключи доклада“ прави един файл, който запазваш във Файлове.',
+           'Die Einträge bleiben nur auf diesem Telefon, außerhalb der Backups, und werden nirgends hingeschickt. „Bericht abschließen“ erstellt eine Datei, die du in „Dateien“ sicherst.',
+           'Entries stay on this phone only, outside backups, and are sent nowhere. “Finish report” makes one file that you save to Files.')}</div>
+    <button class="btn-primary" style="width:100%;margin-bottom:12px" onclick="openReportNew()" ${n >= RP_MAX ? 'disabled' : ''}>＋ ${C3('Нов запис', 'Neuer Eintrag', 'New entry')}</button>
+    <div id="rpList">${n ? d.items.map(it => `<div class="rp-item">
+        <div class="rp-h"><span>${esc(it.label)} · ${esc(rpKindLabel(it.kind))}</span><button class="icon-btn" aria-label="Изтрий" onclick="rpDel('${it.id}')">🗑</button></div>
+        ${it.text ? `<p>${esc(it.text)}</p>` : ''}
+        ${it.imgs.length ? `<div class="rp-th">${it.imgs.map(u => `<img src="${u}" alt="">`).join('')}</div>` : ''}</div>`).join('')
+      : `<div class="rp-note">${C3('Още няма записи.', 'Noch keine Einträge.', 'No entries yet.')}</div>`}</div>
+    ${n ? `<button class="btn-primary" style="width:100%;margin-top:6px" onclick="rpFinish()">${C3('Приключи доклада', 'Bericht abschließen', 'Finish report')} (${n})</button>
+    <button class="btn-sm" style="width:100%;margin-top:8px;color:var(--red)" onclick="rpClearAsk()">🗑 ${C3('Изчисти всички записи', 'Alle Einträge löschen', 'Clear all entries')}</button>` : ''}
+    ${n >= RP_MAX ? `<div class="rp-note">${C3('Достигнат е лимитът от 20 записа. Приключи доклада.', 'Limit von 20 Einträgen erreicht. Bericht abschließen.', 'Limit of 20 entries reached. Finish the report.')}</div>` : ''}`);
+};
+window.openReportNew = () => {
+  RP_DRAFT = { kind: 'bug', imgs: [] };
+  setBackTo(openReport);
+  openModal('📝 ' + C3('Нов запис', 'Neuer Eintrag', 'New entry'), `
+    <div class="rp-kind">${['bug', 'idea', 'ask'].map(k => `<button type="button" data-k="${k}" class="${k === 'bug' ? 'on' : ''}" onclick="rpKind('${k}')">${esc(rpKindLabel(k))}</button>`).join('')}</div>
+    <textarea id="rpText" placeholder="${esc(C3('Опиши какво не е наред или какво предлагаш', 'Beschreibe, was nicht stimmt oder was du vorschlägst', 'Describe what is wrong or what you suggest'))}"></textarea>
+    <input type="file" id="rpFile" accept="image/*" multiple hidden onchange="rpPick(this)">
+    <button class="btn-sm" style="width:100%;margin:10px 0 0" onclick="document.getElementById('rpFile').click()">📷 ${C3('Добави скрийншот', 'Screenshot hinzufügen', 'Add screenshot')}</button>
+    <div class="rp-th" id="rpThumbs"></div>
+    <div class="rp-note">${C3('Скрийншотът се смалява автоматично (до около 100 KB). До 3 на запис.', 'Der Screenshot wird automatisch verkleinert (ca. 100 KB). Bis zu 3 pro Eintrag.', 'The screenshot is shrunk automatically (about 100 KB). Up to 3 per entry.')}</div>
+    <button class="btn-primary" style="width:100%" onclick="rpSaveEntry()">${C3('Запази записа', 'Eintrag speichern', 'Save entry')}</button>`);
+};
+window.rpKind = k => { RP_DRAFT.kind = k; document.querySelectorAll('.rp-kind button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); };
+function rpShrink(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      try {
+        const m = 1000, k = Math.min(1, m / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.6));
+      } catch (e) { rej(e); }
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('img')); };
+    im.src = url;
+  });
+}
+function rpThumbs() {
+  const el = document.getElementById('rpThumbs'); if (!el) return;
+  el.innerHTML = RP_DRAFT.imgs.map((u, i) => `<span class="rp-x"><img src="${u}" alt=""><button class="icon-btn" style="position:absolute;top:-6px;right:-6px;width:22px;height:22px;min-width:22px;min-height:22px;font-size:11px" aria-label="Махни" onclick="rpImgDel(${i})">✕</button></span>`).join('');
+}
+window.rpImgDel = i => { RP_DRAFT.imgs.splice(i, 1); rpThumbs(); };
+window.rpPick = async inp => {
+  const files = [...(inp.files || [])];
+  for (const f of files) {
+    if (RP_DRAFT.imgs.length >= RP_IMGS) { toast(C3('До 3 скрийншота на запис', 'Bis zu 3 Screenshots pro Eintrag', 'Up to 3 screenshots per entry'), 'error'); break; }
+    try { RP_DRAFT.imgs.push(await rpShrink(f)); } catch (e) { toast(C3('Снимката не се чете', 'Bild nicht lesbar', 'Image unreadable'), 'error'); }
+  }
+  inp.value = ''; rpThumbs();
+};
+window.rpSaveEntry = () => {
+  const text = (document.getElementById('rpText')?.value || '').trim();
+  if (!text && !RP_DRAFT.imgs.length) { toast(C3('Напиши текст или добави скрийншот', 'Text schreiben oder Screenshot hinzufügen', 'Write text or add a screenshot'), 'error'); return; }
+  const d = rpLoad(); if (d.items.length >= RP_MAX) return;
+  const v = rpShort(); d.counters[v] = (d.counters[v] || 0) + 1;
+  d.items.push({ id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), label: `${v} #${d.counters[v]}`, ver: rpVer(), kind: RP_DRAFT.kind, at: new Date().toISOString(), text, imgs: RP_DRAFT.imgs.slice() });
+  if (!rpSave(d)) { toast(C3('Няма място. Приключи доклада и го изчисти.', 'Kein Platz. Bericht abschließen und leeren.', 'No space. Finish and clear the report.'), 'error'); return; }
+  RP_DRAFT = { kind: 'bug', imgs: [] };
+  toast(C3('Записано', 'Gespeichert', 'Saved'), 'success'); openReport();
+};
+window.rpDel = id => { const d = rpLoad(); d.items = d.items.filter(x => x.id !== id); rpSave(d); openReport(); };
+window.rpClearAsk = () => {
+  setBackTo(openReport);
+  openModal('🗑 ' + C3('Изчисти записите', 'Einträge löschen', 'Clear entries'), `
+    <p style="margin:0 0 12px;font-size:14px">${C3('Всички записи и скрийншоти в доклада ще се изтрият от приложението. Файлът, който си запазил във Файлове, остава.', 'Alle Einträge und Screenshots werden aus der App gelöscht. Die in „Dateien“ gesicherte Datei bleibt.', 'All entries and screenshots will be deleted from the app. The file you saved to Files stays.')}</p>
+    <button class="btn-primary" style="width:100%;background:var(--red)" onclick="rpClear()">${C3('Изтрий', 'Löschen', 'Delete')}</button>`);
+};
+window.rpClear = () => { const d = rpLoad(); d.items = []; rpSave(d); toast(C3('Изчистено', 'Gelöscht', 'Cleared'), 'success'); openReport(); };
+function rpHtml(d) {
+  const e = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const rows = d.items.map(it => `<section><h2>${e(it.label)} · ${e(rpKindLabel(it.kind))}</h2><div class="m">${e(new Date(it.at).toLocaleString('bg-BG'))} · Табло ${e(it.ver || '')}</div>${it.text ? `<p>${e(it.text)}</p>` : ''}${it.imgs.map(u => `<img src="${u}" alt="">`).join('')}</section>`).join('');
+  return `<!doctype html><html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Доклад ${e(rpShort())}</title>
+<style>body{font-family:-apple-system,sans-serif;max-width:720px;margin:0 auto;padding:16px;line-height:1.4}h1{font-size:20px}h2{font-size:16px;margin:0}section{border:1px solid #ccc;border-radius:10px;padding:12px;margin:12px 0}.m{color:#666;font-size:12px;margin:2px 0 8px}p{white-space:pre-wrap}img{max-width:100%;border:1px solid #ddd;border-radius:8px;margin:6px 0;display:block}</style></head><body>
+<h1>Доклад · Табло ${e(rpVer())} · ${e(new Date().toLocaleDateString('bg-BG'))}</h1><div class="m">${d.items.length} ${d.items.length === 1 ? 'запис' : 'записа'}</div>${rows}</body></html>`;
+}
+window.rpFinish = () => {
+  const d = rpLoad(); if (!d.items.length) return;
+  const name = `doklad-${rpShort()}-${todayStr()}.html`, html = rpHtml(d);
+  if (IN_APP) { window.webkit.messageHandlers.finance.postMessage({ type: 'export', name, json: html }); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = name; a.click();
 };
 
 // ========== 📷 СНИМКА НА БЕЛЕЖКА ==========
