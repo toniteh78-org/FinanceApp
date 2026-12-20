@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.59.1">
-<meta name="finance-build" content="202612202122">
+<meta name="finance-version" content="2.60.1">
+<meta name="finance-build" content="202612202346">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -1069,6 +1069,198 @@ body.in-app #sec-hero{padding-top:4px}
 #modalBody .set-list.n59-sg>.set-item small{display:none}
 #modalBody .set-list.n59-sg>.set-item .ic{width:42px!important;height:42px;border-radius:14px;background:color-mix(in srgb,var(--accent) 22%,transparent);font-size:20px}
 #modalBody .set-list.n59-sg>.set-item>span:not(.ic){font-size:12px;font-weight:700;line-height:1.25}
+
+#helpQ{width:100%!important;padding:13px 14px;border-radius:16px;box-sizing:border-box}
+.n60-at{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.n60-at .n57-chip{flex-direction:column;justify-content:center;padding:12px 4px;border-radius:18px;gap:6px}
+.n60-at .n57-chip .n60-sq{width:40px;height:40px;border-radius:13px}
+/* ======================= 2.60 ======================= */
+.n60-sq{display:inline-flex;align-items:center;justify-content:center;flex:none;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+.n60-lbl{font-size:12px;font-weight:800;color:var(--muted);margin:14px 4px 8px;letter-spacing:.04em;text-transform:uppercase}
+.n60-hide{display:none!important}
+.n60-one>.field{flex:1}
+/* подложка за наши малки прозорци (дата, снимка) — над всички прозорци */
+.n60-ov{position:fixed;inset:0;z-index:1300;background:rgba(5,4,14,.66);display:none;align-items:flex-end;justify-content:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.n60-ov.on{display:flex}
+.n60-sheet{width:100%;max-width:480px;border-radius:30px 30px 0 0;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 12%,var(--surface)),var(--surface) 60%);border-top:1px solid rgba(255,255,255,.14);padding:0 16px calc(18px + env(safe-area-inset-bottom));animation:slideUp .2s ease-out}
+.n60-grab{width:40px;height:5px;border-radius:9px;background:rgba(127,127,127,.4);margin:10px auto 6px}
+.n60-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:2px 2px 12px}.n60-bar b{font-size:16px}
+.n60-bar button{justify-self:start;background:none;border:0;color:var(--muted);font:600 15px inherit;font-family:inherit;padding:6px 0;cursor:pointer}
+.n60-seg3,.n60-qa{display:flex;gap:8px;flex-wrap:wrap}
+.n60-seg3 button,.n60-qa button{flex:1;min-width:0;padding:10px 8px;border-radius:14px;border:1px solid color-mix(in srgb,var(--text) 9%,transparent);background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text);font:800 13px inherit;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.n60-seg3 button.on{background:linear-gradient(150deg,#A594FF,#6D4DF2);color:#fff;border-color:transparent}
+.n60-qa{margin-top:8px}
+.n60-mh{display:flex;justify-content:space-between;align-items:center;margin:16px 2px 10px}.n60-mh b{font-size:17px;text-transform:capitalize}
+.n60-mh button{width:38px;height:38px;border-radius:13px;border:0;background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.n60-dw,.n60-dg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.n60-dw{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.n60-dg button{aspect-ratio:1;border:0;border-radius:14px;background:none;color:var(--text);font:700 15px inherit;font-family:inherit;cursor:pointer}
+.n60-dg button.td{box-shadow:inset 0 0 0 2px #8B7CFF}.n60-dg button.on{background:linear-gradient(150deg,#A594FF,#6D4DF2);color:#fff;box-shadow:0 10px 22px -10px #6D4DF2}
+.n60-date{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--text) 12%,transparent);background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text);font:700 15px inherit;font-family:inherit;cursor:pointer;text-align:left}
+.n60-date span{flex:1}.n60-date svg:first-child{color:#A594FF}.n60-date.empty{color:var(--muted)}
+/* икона и цвят */
+.n60-icg{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}
+.n60-icg button{aspect-ratio:1;border-radius:12px;border:0;background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.n60-icg button.on{background:linear-gradient(150deg,#A594FF,#6D4DF2);color:#fff;box-shadow:0 0 0 2px var(--surface),0 0 0 4px #fff}
+.n60-cog{display:flex;gap:10px;flex-wrap:wrap}.n60-cog button{width:28px;height:28px;border-radius:50%;border:0;cursor:pointer;padding:0}
+.n60-cog button.on{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--c,#fff)}
+/* сметки като карти */
+.n60-wc{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px;scrollbar-width:none}.n60-wc::-webkit-scrollbar{display:none}
+.n60-wc button{flex:none;position:relative;width:128px;min-height:64px;border-radius:18px;border:0;padding:9px 11px;color:#fff;text-align:left;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;opacity:.5;transition:opacity .15s,transform .15s}
+.n60-wc button small{font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.92}.n60-wc button b{font-size:16px}
+.n60-wc button.on{opacity:1;box-shadow:0 0 0 2.5px #fff,0 12px 26px -14px var(--c,#6d4df2);transform:translateY(-1px)}
+.n60-wc button.pk{background:color-mix(in srgb,var(--c) 22%,var(--surface2));border:1px solid color-mix(in srgb,var(--c) 45%,transparent);color:var(--text);padding-right:42px}.n60-wc .pk .r{position:absolute;top:8px;right:8px}
+.n60-wc button.none{background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text);justify-content:center}
+/* категории като икони */
+.n60-cg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 4px}
+.n60-cg button{display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;color:var(--text);font:700 10.5px inherit;font-family:inherit;cursor:pointer;padding:0;min-width:0}
+.n60-cg button span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.n60-cg button .n60-sq{transition:transform .12s}.n60-cg button.on .n60-sq{box-shadow:0 0 0 2px var(--surface),0 0 0 4.5px #fff;transform:scale(1.04)}
+.n60-cg button.nil>svg{width:44px;height:44px;padding:11px;border-radius:15px;background:color-mix(in srgb,var(--text) 8%,transparent)}
+/* горе „Запази“, долу голям бутон */
+.n60-hsave{background:none;border:0;color:#A594FF;font:800 15px inherit;font-family:inherit;cursor:pointer;padding:6px 8px;margin-left:auto}
+#modalBody .modal-actions{position:sticky;bottom:-22px;z-index:5;margin:16px -18px -22px;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,var(--surface) 38%);flex-wrap:wrap}
+#modalBody .modal-actions .btn-primary{flex:1 1 100%;order:-1;padding:16px;border-radius:20px;font-size:16px;font-weight:800;background:linear-gradient(150deg,#A594FF,#6D4DF2);border:0;color:#fff;box-shadow:0 18px 40px -16px #6D4DF2}
+/* голяма сума отгоре */
+.n60-amt{text-align:center;margin:4px 0 12px}.n60-amt b{display:block;font-size:44px;font-weight:800;letter-spacing:-.04em;line-height:1.1}.n60-amt small{font-size:13px;color:var(--muted);font-weight:600}
+.n60-trf{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;padding:16px 12px;border-radius:24px;background:radial-gradient(120% 120% at 0% 0%,color-mix(in srgb,var(--accent) 30%,transparent),transparent 70%),color-mix(in srgb,var(--text) 4%,transparent);border:1px solid color-mix(in srgb,var(--text) 9%,transparent);margin-bottom:12px}
+.n60-trf .n60-amt{flex:1;margin:0}
+.n60-swap{width:44px;height:44px;border-radius:50%;border:0;background:linear-gradient(150deg,#A594FF,#6D4DF2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;box-shadow:0 10px 22px -10px #6D4DF2}
+.n60-pk2{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;min-width:0}.n60-pk2 b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.n60-pk2>small{font-size:12px;color:var(--muted)}
+.n60-arr{flex:none;width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--text) 10%,transparent);display:inline-flex;align-items:center;justify-content:center}
+.n60-range{width:100%;margin-top:10px;accent-color:#8B7CFF}
+.n60-plan{margin-top:8px;padding:10px 12px;border-radius:14px;background:rgba(52,211,153,.12);color:#86efac;font-size:12.5px;font-weight:700;display:flex;gap:8px;align-items:center}
+html[data-mode="light"] .n60-plan{color:#047857}
+.n60-pkp{display:flex;flex-direction:column;align-items:center;margin:2px 0 10px}
+.n60-pkc{width:180px;border-radius:24px;padding:14px;text-align:center;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--text) 4%,transparent));border:1px solid color-mix(in srgb,var(--c) 45%,transparent);display:flex;flex-direction:column;align-items:center;gap:4px}
+.n60-pkc b{font-size:15px;margin-top:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.n60-pkc small{font-size:12px;color:var(--muted)}
+.n60-wcard{position:relative;overflow:hidden;height:150px;border-radius:26px;padding:16px;color:#fff;display:flex;flex-direction:column;box-shadow:0 22px 40px -22px var(--c);margin-bottom:6px}
+.n60-wcard i{position:absolute;right:-30px;bottom:-50px;width:170px;height:170px;border-radius:50%;border:24px solid rgba(255,255,255,.12)}
+.n60-wcard .t{display:flex;justify-content:space-between;align-items:center}.n60-wcard .t b{font-size:16px}
+.n60-wcard small{margin-top:auto;font-size:12px;opacity:.85}.n60-wcard .v{font-size:28px;letter-spacing:-.02em}
+.n60-days{display:flex;gap:6px;overflow-x:auto;padding:2px;scrollbar-width:none}.n60-days::-webkit-scrollbar{display:none}
+.n60-days button{flex:none;width:40px;height:48px;border-radius:13px;border:0;background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text);font:800 15px inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+.n60-days button small{font-size:9px;font-weight:600;opacity:.6}.n60-days button.on{background:linear-gradient(150deg,#A594FF,#6D4DF2);color:#fff}
+.n60-atot{text-align:center;margin:4px 0 10px}.n60-atot b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;color:var(--green)}.n60-atot small{font-size:12.5px;color:var(--muted);font-weight:600}
+.n60-rule{padding:16px;border-radius:22px;background:color-mix(in srgb,var(--text) 5%,transparent);border:1px solid color-mix(in srgb,var(--text) 9%,transparent);margin-bottom:12px}
+.n60-rule p{margin:0;font-size:17px;font-weight:700;line-height:2.1}
+.n60-rule code{padding:3px 9px;border-radius:9px;background:color-mix(in srgb,var(--text) 10%,transparent);font-size:15px}
+.n60-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:11px;background:color-mix(in srgb,var(--c) 22%,transparent);vertical-align:middle;line-height:1.3}
+/* снимка отгоре (кола, любимец) */
+.n60-phz{margin-bottom:12px}
+.n60-phz .add{width:100%;height:180px;border-radius:24px;border:2px dashed color-mix(in srgb,var(--text) 22%,transparent);background:radial-gradient(120% 90% at 30% 0%,#4C3BB8,#141029 72%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-family:inherit;cursor:pointer}
+.n60-phz .add b{font-size:15px}.n60-phz .add small{font-size:12px;color:#c9c1ff}
+.n60-phz .img{display:block;height:190px;border-radius:24px;background-size:cover;background-position:center}
+.n60-phz{position:relative}.n60-phz .act{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.n60-phz .act button,.n60-mhero .act button{width:38px;height:38px;border-radius:13px;border:0;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+/* известия по групи */
+.n60-nfg{border-radius:22px;background:color-mix(in srgb,var(--text) 5%,transparent);border:1px solid color-mix(in srgb,var(--text) 8%,transparent);padding:4px 14px}
+.n60-nfg .n60-nfr{display:grid;grid-template-columns:36px 1fr;gap:4px 12px;align-items:center;margin:0;padding:12px 0}
+.n60-nfg .n60-nfr+.n60-nfr{border-top:1px solid color-mix(in srgb,var(--text) 8%,transparent)}
+.n60-nfr>label,.n60-nfr>select,.n60-nfr>div,.n60-nfr>.n57-chips,.n60-nfr>.field-row{grid-column:2}
+.n60-nfr>.n57-sq{grid-row:1/span 2;align-self:start}
+.n60-nfr.sw-row{grid-template-columns:36px 1fr auto}
+/* долна лента */
+.n60-tip0{font-size:13px;color:var(--muted);margin:0 4px 12px}
+.n60-tbar{display:flex;justify-content:space-around;align-items:center;padding:12px 8px;border-radius:28px;background:color-mix(in srgb,var(--text) 6%,transparent);border:1px solid color-mix(in srgb,var(--text) 10%,transparent)}
+.n60-tbar button,.n60-tba button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:var(--text);font-family:inherit;cursor:pointer;padding:6px;border-radius:14px;min-width:0}
+.n60-tbar button small,.n60-tba button small{font-size:10.5px;font-weight:700;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.n60-tbar button.on{background:color-mix(in srgb,#8B7CFF 25%,transparent);box-shadow:inset 0 0 0 2px #8B7CFF}
+.n60-tbar .home{width:54px;height:54px;border-radius:19px;background:linear-gradient(150deg,#A594FF,#6D4DF2);display:inline-flex;align-items:center;justify-content:center;margin-top:-18px;box-shadow:0 12px 26px -8px #6D4DF2}
+.n60-tba{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 4px}
+.n60-tba button{touch-action:none;background:color-mix(in srgb,var(--text) 5%,transparent);padding:10px 4px}.n60-tba button.drag{z-index:5;position:relative;box-shadow:0 14px 30px rgba(0,0,0,.5)}
+/* „Карти в Накратко“: плочки с – и + */
+.n60-scfg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.n60-scfg .sum-cfg-row{position:relative;display:block;padding:12px;border-radius:20px;background:color-mix(in srgb,var(--text) 6%,transparent);border:1px solid color-mix(in srgb,var(--text) 10%,transparent);touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab}
+.n60-scfg .sum-cfg-row label{display:flex!important;flex-direction:column;align-items:flex-start;gap:8px!important;font-weight:700;font-size:13.5px}
+.n60-scfg .sum-cfg-row input.sw,.n60-scfg .sum-cfg-row .btn-sm{display:none!important}
+.n60-scfg .sum-cfg-row.off{opacity:.42}
+.n60-pm{position:absolute;top:-8px;left:-8px;width:26px;height:26px;border-radius:50%;background:#3A3550;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;z-index:2;cursor:pointer}
+.n60-pm::before{content:'−'}.off>.n60-pm{background:#22C55E}.off>.n60-pm::before{content:'+'}
+.n60-cdl .cd-row{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.n60-lift{scale:1.04;box-shadow:0 22px 44px -12px rgba(0,0,0,.65)!important;z-index:30;position:relative}
+.n60-drag{opacity:.95;outline:2px solid #8B7CFF;outline-offset:2px}
+/* помощ */
+.n60-hg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px;margin:6px 0 14px}
+.n60-hg button{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:var(--text);font:700 11px inherit;font-family:inherit;cursor:pointer;text-align:center}
+#helpList .set-item{border-radius:18px}
+/* снимка: нагласяне */
+.n60-crop{background:#000;align-items:stretch;flex-direction:column}
+.n60-crbar{display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;color:#fff}
+.n60-crbar button{background:none;border:0;color:#bbb;font:600 15px inherit;font-family:inherit;cursor:pointer}.n60-crbar .ok{color:#A594FF;font-weight:800}
+.n60-crst{position:relative;flex:1;overflow:hidden;touch-action:none;display:flex;align-items:center;justify-content:center}
+.n60-crst img{position:absolute;left:50%;top:50%;max-width:none;transform-origin:center;-webkit-user-select:none;user-select:none;pointer-events:none}
+.n60-crfr{position:relative;border:2px solid #fff;border-radius:22px;box-shadow:0 0 0 9999px rgba(0,0,0,.6);pointer-events:none;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr}
+.n60-crfr.round{border-radius:50%}.n60-crfr i{border-right:1px solid rgba(255,255,255,.3);border-bottom:1px solid rgba(255,255,255,.3)}
+.n60-crft{padding:14px 16px calc(18px + env(safe-area-inset-bottom));color:#ddd;text-align:center}.n60-crft small{font-size:13px}
+.n60-crft .n60-qa button{color:#fff;background:rgba(255,255,255,.1)}
+/* член */
+.n60-mhero{position:relative;height:220px;border-radius:26px;overflow:hidden;background-size:cover;background-position:center;margin-bottom:12px;display:flex;align-items:center;justify-content:center}
+.n60-mhero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.65))}
+.n60-mhero .ini{font-size:72px;font-weight:800;color:rgba(255,255,255,.9)}
+.n60-mhero .cap{position:absolute;left:16px;bottom:14px;z-index:2;color:#fff}.n60-mhero .cap b{display:block;font-size:26px}.n60-mhero .cap small{font-size:13px;opacity:.85}
+.n60-mhero .act{position:absolute;right:12px;bottom:14px;z-index:2;display:flex;gap:6px}
+.n60-who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.n60-who button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px;border-radius:20px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--text);font-family:inherit;cursor:pointer}
+.n60-who b{font-size:12.5px}
+.n60-addav .n57-av{background:color-mix(in srgb,var(--text) 10%,transparent)!important;border:2px dashed color-mix(in srgb,var(--text) 30%,transparent)!important}
+/* горе: настройки */
+body.in-app header #settingsBtn.n60-set{display:inline-flex!important;width:38px;height:38px;min-width:38px;border-radius:13px;background:color-mix(in srgb,var(--text) 6%,transparent);border:1px solid color-mix(in srgb,var(--text) 10%,transparent)}
+#settingsBtn.n60-set svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+/* Начало: закован горен блок, компактно */
+body.in-app #n59home.n60-pin{position:sticky;top:var(--n60top,62px);z-index:40;margin:0 -4px 6px;padding:0 4px 10px;background:var(--bg)}
+body.in-app #n59home.n60-pin::after{content:'';position:absolute;left:0;right:0;bottom:-18px;height:18px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
+body.in-app[data-tab]:not([data-tab="home"]) #n59home{display:none!important}
+.n60-pin .n59-hh{padding:14px 16px;border-radius:26px;gap:14px}
+.n60-pin .n59-hh>div{flex:1;min-width:0;order:-1}.n60-pin .n59-hh>div>b{font-size:30px}
+.n60-pin .n59-hh .n57-ring{width:86px!important;height:86px!important}.n60-pin .n59-hh .n57-ring svg{width:86px;height:86px}
+.n60-pin .n59-wc{gap:8px;margin-top:10px;padding-bottom:2px;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 88%,transparent)}.n60-pin .n59-wc::-webkit-scrollbar{display:none}
+.n60-pin .n59-wc button{width:128px;height:58px;border-radius:18px;padding:8px 12px;box-shadow:none!important}
+.n60-pin .n59-wc small{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.n60-pin .n59-wc b{font-size:16px}
+.n60-wk{margin-top:10px;padding:10px 14px 8px;border-radius:22px;background:color-mix(in srgb,var(--text) 5%,transparent);border:1px solid color-mix(in srgb,var(--text) 9%,transparent)}
+.n60-wk .n57-h{margin:0 0 6px}.n60-wk .n57-h b{font-size:14px}
+.n60-wk .n59-wb{height:44px;gap:6px}
+.n60-wl{display:flex;gap:6px;margin-top:4px}.n60-wl span{flex:1;text-align:center;font-size:10px;font-weight:700;color:var(--muted)}.n60-wl span.td{color:var(--text)}
+body.in-app[data-tab="home"] section{scroll-margin-top:var(--n60pinb,380px)}
+body.in-app #sec-hero .runway-grid,body.in-app #attnBox .attn-ok{display:none!important}
+/* Накратко: умни цветове */
+#summaryBox .sum-card.n60-g{--c:#22C55E;--t:#34D399}#summaryBox .sum-card.n60-r{--c:#F43F5E;--t:#FB7185}#summaryBox .sum-card.n60-a{--c:#F59E0B;--t:#FBBF24}#summaryBox .sum-card.n60-n{--c:#64748B;--t:var(--text)}
+#summaryBox .sum-card[class*="n60-"]{position:relative;overflow:hidden;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 22%,transparent),color-mix(in srgb,var(--c) 6%,transparent) 70%)!important;border:1px solid color-mix(in srgb,var(--c) 42%,transparent)!important;border-radius:22px!important}
+#summaryBox .sum-card[class*="n60-"]::before{content:'';position:absolute;right:-18px;top:-18px;width:70px;height:70px;border-radius:50%;background:color-mix(in srgb,var(--c) 16%,transparent);pointer-events:none}
+#summaryBox .sum-card[class*="n60-"] .v{color:var(--t)!important}
+#summaryBox .sum-card[class*="n60-"] .n59-i{background:var(--c)!important;color:#fff!important;border-radius:10px}
+/* подреждането: клатенето е отделно от местенето, за да не се бият */
+@keyframes sumWiggle{from{rotate:-.9deg}to{rotate:.9deg}}
+.drag,.sum-card.drag,.ov-tile.drag,.ov-row.drag{animation:none!important;rotate:0deg!important}
+.sum-grid.editing .sum-card,.ov-tiles .ov-tile,.ov-row{touch-action:pan-y!important;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#ovBody .sum-card[data-id]{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+/* портфолио: в рамките */
+body.in-app #sec-assets.n59-pfon{background:none!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
+body.in-app #sec-assets.n59-pfon #allocBox{padding:16px;border-radius:26px;background:color-mix(in srgb,var(--text) 5%,transparent);border:1px solid color-mix(in srgb,var(--text) 9%,transparent)}
+.n60-leg{display:flex!important;flex-direction:column;gap:7px;min-width:0}
+.n60-leg span{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px}.n60-leg em{flex:1;min-width:0;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.n60-leg small{font-size:12px;color:#C9C1FF;font-weight:700}
+#n59pf .n57-card{min-width:0}#n59pf .n57-card>div{min-width:0}
+.n60-alist .n57-row{cursor:pointer}.n60-alist .n57-t{min-width:0}.n60-alist .n57-t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n60-r{text-align:right;display:flex;flex-direction:column;align-items:flex-end}.n60-r small{font-size:12px;font-weight:800}
+/* категория / таг */
+.n60-cph{text-align:center;padding:4px 0 12px}.n60-cph b{display:block;font-size:36px;font-weight:800;letter-spacing:-.03em;margin-top:8px}.n60-cph small{font-size:12.5px;color:var(--muted)}
+.n60-acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px;margin:14px 0}
+.n60-acts button{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:var(--text);font:700 11px inherit;font-family:inherit;cursor:pointer;text-align:center}
+.n60-acts .n60-sq svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2}.n60-acts .n60-sq .ico{width:24px;height:24px}
+/* следващи плащания — времева линия */
+.n60-tl{position:relative;margin-top:14px;padding-left:20px}
+.n60-tl::before{content:'';position:absolute;left:7px;top:10px;bottom:10px;width:2px;background:linear-gradient(#8B7CFF,#14B8A6)}
+.n60-tlr{position:relative;display:flex!important;align-items:center;gap:12px!important;width:100%;margin-bottom:8px}
+.n60-tlr>i{position:absolute;left:-18px;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px var(--surface)}
+.n60-tlr>span:not(.n60-sq){flex:1;min-width:0;text-align:left}.n60-tlr small{display:block}.n60-tlr>b{white-space:nowrap}.n60-tlr>b.soon{color:#FBBF24}
+/* моите статистики */
+.n60-stg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.n60-stt{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;border-radius:22px;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 22%,transparent),color-mix(in srgb,var(--text) 3%,transparent));border:1px solid color-mix(in srgb,var(--c) 40%,transparent);cursor:pointer;color:var(--text);font-family:inherit;text-align:left;min-width:0}
+.n60-stt small{margin-top:8px;font-size:12px;color:var(--muted);font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.n60-stt b{font-size:19px}
+.n60-stt i{font-style:normal;font-size:11px;font-weight:800}.n60-stt i.dn{color:var(--green)}.n60-stt i.up{color:var(--red)}
+.n60-stt .ed{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:9px;border:0;background:color-mix(in srgb,var(--text) 9%,transparent);color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.n60-stt.add{--c:#6D4DF2;align-items:center;justify-content:center;min-height:124px;border:2px dashed rgba(139,124,255,.45);background:none;color:#C9C1FF}
 </style>
 <meta name="theme-color" content="#0a0e14">
 <script>
@@ -2898,7 +3090,7 @@ window.openPocketModal = (editId = null) => {
     <div class="field-row">
       <div class="field">
         <label>Иконка (Емоджи)</label>
-        <input type="text" id="pIcon" value="${esc(p ? p.icon : '🌴')}" placeholder="🌴">
+        <input type="text" id="pIcon" value="${esc(p ? p.icon : '🎯')}" placeholder="🎯">
       </div>
       <div class="field">
         <label>Целева сума (€)</label>
@@ -6086,6 +6278,9 @@ function renderSummary(s) {
   // ₿ Биткойн Стандарт: желанията (2.35)
   { const W = s.wishlist || [];
     if (W.length) cards.push(['bitcoin', 'sec-wishlist', '🪙 Биткойн Стандарт', fmtEur(W.reduce((t, w) => t + Number(w.priceEur || 0), 0)), W.length === 1 ? '1 желание' : `${W.length} желания`]); }
+  // ⏳ Месеци живот (2.60): от горния блок отива в Накратко
+  { const hm = document.getElementById('heroMonths'), hc = document.getElementById('heroCashMonths'), v = parseFloat(hm?.textContent || '');
+    if (v > 0) cards.push(['__runway', '', '⏳ Месеци живот', hm.textContent.replace(/\s+/g, ' ').trim(), C3('само с кеш', 'nur Bargeld', 'cash only') + ' ' + (hc?.textContent || '').replace(/\s+/g, ' ').trim()]); }
   // ↕️ всеки си подрежда картите и избира кои да се виждат (⚙️)
   let all = ordered(s, 'summary', cards.map(c => ({ id: c[2], wide: false, c })));
   LAST_SUMMARY_ALL = all.map(x => x.id);
@@ -6098,7 +6293,7 @@ function renderSummary(s) {
   el.innerHTML = all.map((x, i) => {
     if (x.wide) { n = 0; return x.html; }
     const sz = szOf(x), [tab, sec, l, v, sub, col] = x.c;
-    const go = `if(SUM_EDIT||Date.now()<SUM_SUPPRESS)return;${tab === '__debts' ? 'openDebtsSheet()' : tab === '__next' ? 'openNextDue()' : sec === 'sec-budgets' ? 'openBudgetsSheet()' : `goTo('${tab}','${sec}')`}`;
+    const go = `if(SUM_EDIT||Date.now()<SUM_SUPPRESS)return;${tab === '__debts' ? 'openDebtsSheet()' : tab === '__next' ? 'openNextDue()' : tab === '__runway' ? 'openRunway()' : sec === 'sec-budgets' ? 'openBudgetsSheet()' : `goTo('${tab}','${sec}')`}`;
     const emo = String(l).split(' ')[0], nm = String(l).split(' ').slice(1).join(' ');
     const btn = `<button type="button" class="sz-btn" aria-label="${esc(LX('Размер'))}" onclick="event.stopPropagation();sumSize(this.closest('.sum-card').dataset.id)">⤢</button>`;
     const common = `data-id="${esc(x.id)}" role="button" tabindex="0" onclick="${go}"`;
@@ -12230,7 +12425,7 @@ function nsq(n, col, s = 40, r) {
 }
 function nring(p, col, s = 52, t = 6, inner = '') {
   const r = s / 2 - t / 2 - 1, L = 2 * Math.PI * r, v = Math.max(0, Math.min(100, p || 0));
-  return `<span class="n57-ring" style="width:${s}px;height:${s}px"><svg width="${s}" height="${s}" aria-hidden="true"><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="${t}"/><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="${col}" stroke-width="${t}" stroke-linecap="round" stroke-dasharray="${(L * v / 100).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 ${s / 2} ${s / 2})"/></svg><span>${inner}</span></span>`;
+  return `<span class="n57-ring" style="width:${s}px;height:${s}px"><svg width="${s}" height="${s}" aria-hidden="true"><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="${t}"/><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="${col}" stroke-width="${t}" stroke-linecap="round"${v < 0.5 ? ' stroke-opacity="0"' : ''} stroke-dasharray="${(L * v / 100).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 ${s / 2} ${s / 2})"/></svg><span>${inner}</span></span>`;
 }
 const N57PAL = ['#8B5CF6', '#14B8A6', '#F97316', '#EC4899', '#0EA5E9', '#22C55E', '#F59E0B', '#EF4444', '#6366F1'];
 const n57col = t => { let h = 0; for (const c of String(t)) h = (h * 31 + c.codePointAt(0)) >>> 0; return N57PAL[h % N57PAL.length]; };
@@ -12420,7 +12615,7 @@ window.openEntPage = (type, id) => {
   const chips = type === 'car'
     ? [e.plate, km ? km.toLocaleString(NUMLOC) + ' km' : '', CAR_FUELS[e.fuel] || ''].filter(Boolean)
     : [e.birth ? (() => { const m = Math.max(0, Math.floor((new Date() - new Date(e.birth)) / 2.63e9)); return m >= 12 ? `${Math.floor(m / 12)} ${C3('г.', 'J.', 'y')} ${m % 12} ${C3('м.', 'M.', 'm')}` : `${m} ${C3('м.', 'M.', 'm')}`; })() : '', e.breed || ''].filter(Boolean);
-  const bg = e.photo ? `background-image:url(${e.photo})` : `background:radial-gradient(120% 90% at 30% 0%,${e.color || '#4C3BB8'},#141029 72%)`;
+  const bg = e.photo ? `background-image:url(${n60Cover(e)})` : `background:radial-gradient(120% 90% at 30% 0%,${e.color || '#4C3BB8'},#141029 72%)`;
   const others = entsOf(s, A);
   openModal(`${A.icon} ${entName(A, e)}`, `
     ${others.length > 1 ? `<div class="n57-chips" style="margin-bottom:10px">${others.map(o => `<button type="button" class="n57-chip ${o.id === id ? 'on' : ''}" onclick="openEntPage('${type}','${o.id}')">${esc(entName(A, o))}</button>`).join('')}<button type="button" class="n57-chip" onclick="openAreaForm('${type}')">+ ${esc(A.one())}</button></div>` : ''}
@@ -13192,7 +13387,7 @@ window.n59SettleCard = o => {
     const y = todayStr().slice(0, 4);
     openModal(`${A.icon} ${A.name()}`, `<div class="n57-stats two" style="margin-bottom:12px">${n57stat(C3('Всички', 'Alle', 'All') + ' · ' + y, fmtEur(L.reduce((t, e) => t + sumAmt(n57EntTx(s, A, e.id).filter(x => x.date.startsWith(y))), 0)), '')}${n57stat(C3('Брой', 'Anzahl', 'Count'), String(L.length), '')}</div>
       ${L.map(e => { const tx = n57EntTx(s, A, e.id), per = sumAmt(tx.filter(x => x.date >= arAddDays(todayStr(), -365))) / 12, rem = remindersOf(s, type, e.id).map(r => remindState(s, r)).filter(x => x.days != null).sort((a, b) => a.days - b.days)[0], km = type === 'car' ? carLastKm(s, e.id) : 0;
-        const bg = e.photo ? `background:url(${e.photo}) center/cover` : `background:radial-gradient(120% 90% at 30% 0%,${e.color || '#4C3BB8'},#141029 70%)`;
+        const bg = e.photo ? `background:url(${n60Cover(e)}) center/cover` : `background:radial-gradient(120% 90% at 30% 0%,${e.color || '#4C3BB8'},#141029 70%)`;
         return `<button type="button" class="n59-ec" onclick="openEntPage('${type}','${e.id}')"><span class="n59-eph" style="${bg}">${e.photo ? '' : `<span class="n57-art" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">${n57svg(type === 'car' ? 'car' : 'paw', 70).replace('<svg', '<svg style="fill:none;stroke:rgba(255,255,255,.8);stroke-width:1.4"')}</span>`}<span class="n59-ecap"><b>${esc(entName(A, e))}</b><small>${esc([e.plate, type === 'car' ? CAR_FUELS[e.fuel] : e.breed].filter(Boolean).join(' · '))}</small></span></span>
           <span class="n59-es"><span><b>${type === 'car' ? (km ? km.toLocaleString(NUMLOC) : '—') : (tx.length)}</b><small>${type === 'car' ? 'km' : C3('записа', 'Einträge', 'entries')}</small></span><span><b style="color:${rem && rem.days <= 30 ? 'var(--amber,#f59e0b)' : 'inherit'}">${rem ? (rem.days < 0 ? '!' : rem.days + ' ' + C3('дни', 'T.', 'd')) : '—'}</b><small>${rem ? esc(rem.r.title) : C3('напомняне', 'Erinnerung', 'reminder')}</small></span><span><b>${fmtEur(per)}</b><small>${C3('на месец', 'pro Monat', 'per month')}</small></span></span></button>`; }).join('')}
       <button type="button" class="n59-addc" onclick="openAreaForm('${type}')">${nsq('plus', '#6D4DF2', 36)}<span>${C3('Добави', 'Hinzufügen', 'Add')} ${esc(A.one())} · ${C3('със снимка', 'mit Foto', 'with photo')}</span></button>`);
@@ -13229,7 +13424,7 @@ window.n59SettleCard = o => {
   const _rp = renderPockets;
   renderPockets = function (s) {
     _rp(s);
-    try { document.querySelectorAll('.pk-tile[data-id]').forEach(t => { const p = s.pockets.find(x => x.id === t.dataset.id); if (!p || !(p.target > 0) || t.querySelector('.n57-ring')) return; const pc = p.balance / p.target * 100; t.style.position = 'relative'; t.insertAdjacentHTML('beforeend', `<span style="position:absolute;top:10px;right:10px">${nring(pc, pc >= 100 ? '#34D399' : '#0EA5E9', 46, 6, Math.round(pc) + '%')}</span>`); }); } catch {}
+    try { document.querySelectorAll('.pk-tile[data-id]').forEach(t => { const p = s.pockets.find(x => x.id === t.dataset.id); if (!p || !(p.target > 0) || t.querySelector('.n57-ring')) return; const pc = p.balance / p.target * 100; t.style.position = 'relative'; t.insertAdjacentHTML('beforeend', `<span style="position:absolute;top:10px;right:10px">${nring(pc, pc >= 100 ? '#34D399' : (p.color || '#0EA5E9'), 46, 6, Math.round(pc) + '%')}</span>`); }); } catch {}
   };
 }
 let N59IMP = [];
@@ -13276,7 +13471,7 @@ window.openCopies = () => {
     _osr(...a);
     try {
       const inp = modalBody.querySelector('input[type=search], input'); if (!inp) return;
-      const box = document.createElement('div'); box.id = 'n59sr'; inp.closest('div')?.after(box);
+      const box = document.createElement('div'); box.id = 'n59sr'; inp.after(box);
       const upd = () => {
         const q = inp.value.trim().toLowerCase(); if (q.length < 2 || /\d/.test(q) && /^\S+\s+\d/.test(q)) { box.innerHTML = q.length < 2 ? `<div class="n57-tip">${nsq('plus', '#6D4DF2', 34)}<div style="flex:1">${C3('Напиши <b>lidl 23</b> и записваш разход 23 € веднага', 'Schreib <b>lidl 23</b> und speicherst sofort 23 €', 'Type <b>lidl 23</b> to save 23 € right away')}</div></div>` : ''; return; }
         const s = loadState(), L = s.transactions.filter(t => !isSettle(t) && t.type === 'expense' && ((t.name || '') + ' ' + (t.tags || []).join(' ') + ' ' + (t.note || '')).toLowerCase().includes(q)); if (!L.length) { box.innerHTML = ''; return; }
@@ -13300,6 +13495,836 @@ try { NEWS.unshift({ id: '2026-12-21', items: {
   en: ['New look everywhere: icons instead of emoji, menu in groups', '“+” with 4 big buttons, one-tap and voice entries', 'Notification centre, family member with photo, settle-up as a nice card', 'Portfolio with allocation, assets as tiles and tax-free crypto'] } }); } catch {}
 try { render(); } catch (e) { console.error(e); }
 
+
+// ======================= 2.60: всичко старо — наново =======================
+// ---------- 0) общи помощници ----------
+const N60COLS = ['#8B5CF6', '#14B8A6', '#F97316', '#EC4899', '#0EA5E9', '#22C55E', '#F59E0B', '#EF4444', '#6366F1', '#64748B'];
+const N60EMO = ['🛒', '🏠', '🚗', '⛽', '☕', '🍽️', '🎁', '🐾', '👶', '✈️', '🎉', '📱', '💻', '📺', '⚡', '🛡️', '💊', '🏋️', '👕', '🎓', '🚇', '🏦', '💼', '💰', '📈', '₿', '🧾', '🎯', '🔁', '📦', '💳', '🤝'];
+const n60svgP = (d, s, c, w = 2.1) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true" style="fill:none;stroke:${c};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round;flex:none"><path d="${d}"/></svg>`;
+const n60s = (n, s = 20, c = 'currentColor', w = 2.1) => n60svgP(N57I[n] || N57I.spark, s, c, w);
+function n60emoPath(emo) {
+  const k = String(emo || '').replace(/\uFE0F/g, '').trim(), d = CICO[emo] || CICO[k] || CICO[k + '\uFE0F'];
+  if (d) return d;
+  const u = EMO2ICO[emo] || EMO2ICO[k]; return u && typeof ICO !== 'undefined' && ICO[u] ? ICO[u][0] : '';
+}
+const n60emo = (emo, s = 20, c = '#fff') => { const d = n60emoPath(emo); return d ? n60svgP(d, s, c, 2) : `<span style="font-size:${Math.round(s * .9)}px;line-height:1">${esc(emo || '•')}</span>`; };
+const n60sq = (emo, col, s = 40) => `<span class="n60-sq" style="width:${s}px;height:${s}px;border-radius:${Math.round(s * .32)}px;background:${col}">${n60emo(emo, Math.round(s * .52))}</span>`;
+const n60leadEmo = t => { const m = String(t || '').match(N59_EMO_G); return m ? m[1] : ''; };
+const n60noEmo = t => String(t || '').replace(N59_EMO_G, '').trim();
+const n60fire = (el, ...ev) => ev.forEach(e => el.dispatchEvent(new Event(e, { bubbles: true })));
+const n60lbl = el => (el.closest('.field')?.querySelector('label')?.textContent || '').trim();
+function n60Ov(id) {
+  let el = document.getElementById(id);
+  if (!el) { el = document.createElement('div'); el.id = id; el.className = 'n60-ov'; document.body.appendChild(el); el.addEventListener('click', e => { if (e.target === el) el.classList.remove('on'); }); }
+  return el;
+}
+
+// ---------- 1) календар вместо „мм/дд/гггг“ ----------
+let N60DP = null;
+function n60DateLabel(v) {
+  if (!v) return C3('Избери дата', 'Datum wählen', 'Pick a date');
+  const t = todayStr();
+  if (v === t) return C3('Днес', 'Heute', 'Today');
+  if (v === arAddDays(t, -1)) return C3('Вчера', 'Gestern', 'Yesterday');
+  if (v === arAddDays(t, 1)) return C3('Утре', 'Morgen', 'Tomorrow');
+  return new Date(v + 'T12:00').toLocaleDateString(LOC(), { day: 'numeric', month: 'short', year: 'numeric' });
+}
+window.n60DateOpen = inp => { N60DP = { inp, ym: (inp.value || todayStr()).slice(0, 7) }; const el = n60Ov('n60dp'); n60DateRender(); el.classList.add('on'); };
+window.n60DateClose = () => { document.getElementById('n60dp')?.classList.remove('on'); N60DP = null; };
+window.n60DateMon = d => { const [y, m] = N60DP.ym.split('-').map(Number), x = new Date(y, m - 1 + d, 1); N60DP.ym = localDate(x).slice(0, 7); n60DateRender(); };
+window.n60DatePick = ds => { const d = N60DP; if (!d) return; d.inp.value = ds; n60fire(d.inp, 'input', 'change'); try { sfx('tap'); } catch {} n60DateClose(); };
+function n60DateRender() {
+  const d = N60DP, el = document.getElementById('n60dp'); if (!d) return;
+  const [y, m] = d.ym.split('-').map(Number), dim = new Date(y, m, 0).getDate(), off = (new Date(y, m - 1, 1).getDay() + 6) % 7, t = todayStr(), v = d.inp.value;
+  const quick = [[t, C3('Днес', 'Heute', 'Today')], [arAddDays(t, -1), C3('Вчера', 'Gestern', 'Yesterday')], [arAddDays(t, -2), C3('Онзи ден', 'Vorgestern', '2 days ago')]];
+  const cells = '<span></span>'.repeat(off) + [...Array(dim)].map((_, i) => { const ds = `${d.ym}-${String(i + 1).padStart(2, '0')}`; return `<button type="button" class="${ds === v ? 'on' : ''}${ds === t ? ' td' : ''}" onclick="n60DatePick('${ds}')">${i + 1}</button>`; }).join('');
+  el.innerHTML = `<div class="n60-sheet" role="dialog" aria-label="${C3('Дата', 'Datum', 'Date')}"><div class="n60-grab"></div>
+    <div class="n60-bar"><button type="button" onclick="n60DateClose()">${C3('Отказ', 'Abbrechen', 'Cancel')}</button><b>${C3('Дата', 'Datum', 'Date')}</b><span></span></div>
+    <div class="n60-seg3">${quick.map(([ds, l]) => `<button type="button" class="${ds === v ? 'on' : ''}" onclick="n60DatePick('${ds}')">${l}</button>`).join('')}${d.inp.dataset.n60opt ? `<button type="button" class="${v ? '' : 'on'}" onclick="n60DatePick('')">${C3('Без', 'Keins', 'None')}</button>` : ''}</div>
+    <div class="n60-mh"><button type="button" onclick="n60DateMon(-1)" aria-label="${C3('Назад', 'Zurück', 'Back')}">${n60s('back', 20)}</button><b>${new Date(y, m - 1, 1).toLocaleDateString(LOC(), { month: 'long', year: 'numeric' })}</b><button type="button" onclick="n60DateMon(1)" aria-label="${C3('Напред', 'Weiter', 'Next')}">${n60s('chev', 20)}</button></div>
+    <div class="n60-dw">${C3('П,В,С,Ч,П,С,Н', 'M,D,M,D,F,S,S', 'M,T,W,T,F,S,S').split(',').map(x => `<span>${x}</span>`).join('')}</div>
+    <div class="n60-dg">${cells}</div></div>`;
+}
+const N60_INDESC = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+function n60Dates(root) {
+  root.querySelectorAll('input[type=date]:not([data-n60])').forEach(inp => {
+    inp.dataset.n60 = '1';
+    if (/желание|optional|wahl|optional|^до$|до кога|ако има/i.test(n60lbl(inp)) || !inp.value) inp.dataset.n60opt = '1';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'n60-date';
+    const upd = () => { const v = N60_INDESC.get.call(inp); b.innerHTML = `${n60s('cal', 18)}<span>${esc(n60DateLabel(v))}</span>${n60s('chevd', 16)}`; b.classList.toggle('empty', !v); };
+    Object.defineProperty(inp, 'value', { configurable: true, get() { return N60_INDESC.get.call(this); }, set(v) { N60_INDESC.set.call(this, v); upd(); } });
+    inp.addEventListener('change', upd); inp.addEventListener('input', upd);
+    b.onclick = () => n60DateOpen(inp);
+    inp.classList.add('n57-sel'); inp.after(b); upd();
+  });
+}
+
+// ---------- 2) икона и цвят вместо „Иконка (емоджи)“ ----------
+function n60IconFields(root) {
+  root.querySelectorAll('input[type=text]:not([data-n60]), input:not([type]):not([data-n60])').forEach(inp => {
+    const lab = n60lbl(inp); if (inp.id === 'csIcon') return;   // „Моя статистика“ има свой избор
+    if (!/^(иконка|икона|symbol|icon)(\s|$|\()/i.test(lab) || /линк|link|картинк|bild|image/i.test(lab)) return;
+    inp.dataset.n60 = '1';
+    const f = inp.closest('.field'), row = f.closest('.field-row');
+    const box = document.createElement('div'); box.className = 'n60-icp';
+    const cur = () => N60_INDESC.get.call(inp).trim();
+    const draw = () => { const c = cur(); box.innerHTML = `<div class="n60-icg">${N60EMO.concat(N60EMO.includes(c) || !c ? [] : [c]).map(e => `<button type="button" class="${e === c ? 'on' : ''}" data-e="${esc(e)}" aria-label="${esc(e)}">${n60emo(e, 20, 'currentColor')}</button>`).join('')}</div>`; };
+    box.addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (!b) return; N60_INDESC.set.call(inp, b.dataset.e); draw(); n60fire(inp, 'input', 'change'); try { sfx('tap'); } catch {} });
+    Object.defineProperty(inp, 'value', { configurable: true, get() { return N60_INDESC.get.call(this); }, set(v) { N60_INDESC.set.call(this, v); draw(); } });
+    draw();
+    const lb = document.createElement('div'); lb.className = 'n60-lbl'; lb.textContent = C3('Икона', 'Symbol', 'Icon');
+    inp.classList.add('n57-sel');
+    if (row) { row.before(lb); lb.after(box); box.after(inp); f.remove(); if (!row.querySelector('.field')) row.remove(); else if (row.children.length === 1) row.classList.add('n60-one'); }
+    else { f.querySelector('label').replaceWith(lb); inp.after(box); }
+  });
+}
+// цвят за сметка/джоб, ако прозорецът няма свой
+function n60ColorRow(after, cur, id) {
+  const html = `<div class="n60-lbl">${C3('Цвят', 'Farbe', 'Colour')}</div><div class="n60-cog" id="${id}">${N60COLS.map(c => `<button type="button" data-c="${c}" class="${c === cur ? 'on' : ''}" style="--c:${c};background:${c}" aria-label="${c}"></button>`).join('')}</div>`;
+  after.insertAdjacentHTML('afterend', html);
+  document.getElementById(id).addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle('on', x === b)); n60fire(document.getElementById(id), 'change'); try { sfx('tap'); } catch {} });
+}
+const n60ColorOf = id => document.querySelector(`#${id} .on`)?.dataset.c || '';
+
+// ---------- 3) избор на сметка като карти, категория като мрежа от икони ----------
+function n60SelOverride(sel, sync) {
+  Object.defineProperty(sel, 'value', { configurable: true, get() { return N57_SELDESC.get.call(this); }, set(v) { N57_SELDESC.set.call(this, v); sync(); } });
+  sel.addEventListener('change', sync);
+  sel.classList.add('n57-sel'); sel.dataset.n57 = '1';
+  if (sel.nextElementSibling?.classList.contains('n57-chips')) sel.nextElementSibling.remove();
+}
+function n60IsWalletSel(sel, s) {
+  const o = [...sel.options].filter(x => x.value); if (!o.length) return false;
+  return o.every(x => s.wallets.some(w => w.id === x.value || 'w_' + w.id === x.value) || /^p_/.test(x.value) && s.pockets.some(p => 'p_' + p.id === x.value));
+}
+function n60Wallets(root) {
+  const s = loadState(); if (!s.wallets.length) return;
+  root.querySelectorAll('select:not([data-n60w])').forEach(sel => {
+    if (sel.multiple || !n60IsWalletSel(sel, s)) return;
+    sel.dataset.n60w = '1';
+    const box = document.createElement('div'); box.className = 'n60-wc';
+    const build = () => {
+      const S = loadState();
+      box.innerHTML = [...sel.options].map(o => {
+        const v = o.value, w = S.wallets.find(x => x.id === v || 'w_' + x.id === v), p = !w && /^p_/.test(v) ? S.pockets.find(x => 'p_' + x.id === v) : null;
+        if (w) { const c = walletColor(w); return `<button type="button" data-v="${esc(v)}" style="--c:${c};background:linear-gradient(135deg,${c},color-mix(in srgb,${c} 45%,#6d4df2))"><small>${esc(w.name)}</small><b>${fmtEur(wEur(w, S))}</b></button>`; }
+        if (p) { const c = p.color || '#0EA5E9', pc = p.target > 0 ? p.balance / p.target * 100 : 0; return `<button type="button" data-v="${esc(v)}" class="pk" style="--c:${c}"><span class="r">${nring(pc, c, 30, 4)}</span><small>${esc(p.name)}</small><b>${fmtEur(p.balance)}</b></button>`; }
+        return `<button type="button" data-v="${esc(v)}" class="none"><small>${esc(n60noEmo(o.text))}</small></button>`;
+      }).join('');
+      sync();
+    };
+    const sync = () => { const v = N57_SELDESC.get.call(sel); box.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v)); };
+    box.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; N57_SELDESC.set.call(sel, b.dataset.v); sync(); n60fire(sel, 'input', 'change'); try { sfx('tap'); } catch {} });
+    n60SelOverride(sel, sync); sel.after(box); build();
+    new MutationObserver(build).observe(sel, { childList: true, subtree: true });
+  });
+}
+function n60Pockets(root) {
+  const S = loadState(); if (!S.pockets.length) return;
+  root.querySelectorAll('select:not([data-n60w])').forEach(sel => {
+    const o = [...sel.options]; if (!o.length || !o.every(x => S.pockets.some(p => p.id === x.value))) return;
+    sel.dataset.n60w = '1';
+    const box = document.createElement('div'); box.className = 'n60-wc';
+    const sync = () => { const v = N57_SELDESC.get.call(sel); box.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v)); };
+    box.innerHTML = o.map(x => { const p = S.pockets.find(q => q.id === x.value), c = p.color || '#0EA5E9', pc = p.target > 0 ? p.balance / p.target * 100 : 0; return `<button type="button" data-v="${esc(p.id)}" class="pk" style="--c:${c}"><span class="r">${nring(pc, c, 30, 4)}</span><small>${esc(p.name)}</small><b>${fmtEur(p.balance)}</b></button>`; }).join('');
+    box.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; N57_SELDESC.set.call(sel, b.dataset.v); sync(); n60fire(sel, 'input', 'change'); try { sfx('tap'); } catch {} });
+    n60SelOverride(sel, sync); sel.after(box); sync();
+  });
+}
+const N60CATSEL = ['ctCat', 'ruCat', 'tcSel', 'bCat', 'csCatSel', 'qaCat'];
+function n60Cats(root) {
+  root.querySelectorAll(N60CATSEL.map(i => `select#${i}`).join(',')).forEach(sel => {
+    if (sel.dataset.n60c) return; sel.dataset.n60c = '1';
+    const box = document.createElement('div'); box.className = 'n60-cg';
+    let all = false;
+    const type = () => (document.getElementById('txType')?.value === 'income' || document.getElementById('ruType')?.value === 'income') && sel.id !== 'ctCat' && sel.id !== 'tcSel' ? 'income' : 'expense';
+    const build = () => {
+      const S = loadState(), O = [...sel.options], v = N57_SELDESC.get.call(sel), T = type();
+      let L = O.filter(o => o.value !== '__new');
+      const many = L.length > 15 && !all; if (many) { const iv = L.findIndex(o => o.value === v); L = L.slice(0, 14); if (iv >= 14) L[13] = O.find(o => o.value === v); }
+      box.innerHTML = L.map(o => {
+        if (!o.value) return `<button type="button" data-v="" class="nil">${n60s('x', 20)}<span>${esc(n60noEmo(o.text) || '—')}</span></button>`;
+        const ci = catInfo(S, T, o.value), emo = n60leadEmo(o.text) || ci.icon;
+        return `<button type="button" data-v="${esc(o.value)}">${n60sq(emo, ci.color || n57col(o.value), 44)}<span>${esc(n60noEmo(o.text).replace(/\s*\(.*\)$/, ''))}</span></button>`;
+      }).join('') + (many ? `<button type="button" data-more="1">${n60sq('📦', '#64748B', 44).replace(/<svg[\s\S]*<\/svg>/, n60s('plus', 22, '#fff'))}<span>${C3('Още', 'Mehr', 'More')}</span></button>` : '')
+        + (O.some(o => o.value === '__new') ? `<button type="button" data-v="__new">${n60sq('📦', 'rgba(255,255,255,.1)', 44).replace(/<svg[\s\S]*<\/svg>/, n60s('plus', 22, '#fff'))}<span>${C3('Нова', 'Neu', 'New')}</span></button>` : '');
+      sync();
+    };
+    const sync = () => { const v = N57_SELDESC.get.call(sel); box.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v)); };
+    box.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.more) { all = true; build(); return; }
+      N57_SELDESC.set.call(sel, b.dataset.v); sync(); n60fire(sel, 'input', 'change'); try { sfx('tap'); } catch {}
+    });
+    n60SelOverride(sel, sync); sel.after(box); build();
+    new MutationObserver(build).observe(sel, { childList: true, subtree: true });
+  });
+}
+
+// ---------- 4) лента „Запази“ горе и голям бутон долу ----------
+function n60SaveBar() {
+  const mh = document.querySelector('#modal .modal-header'); if (!mh) return;
+  let b = document.getElementById('n60Save');
+  const p = modalBody.querySelector('.modal-actions .btn-primary');
+  if (!p) { if (b) b.hidden = true; return; }
+  if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'n60Save'; b.className = 'n60-hsave'; mh.insertBefore(b, document.getElementById('modalClose')); }
+  b.hidden = false; b.textContent = n60noEmo(p.textContent) || C3('Запази', 'Speichern', 'Save');
+  b.onclick = () => modalBody.querySelector('.modal-actions .btn-primary')?.click();
+}
+
+// ---------- 5) общата обвивка: всеки прозорец минава оттук ----------
+{
+  const _om = openModal;
+  openModal = function (t, h) {
+    _om(t, h);
+    try { document.getElementById('n59sr')?.remove(); n60Form(modalBody); } catch (e) { console.error(e); }
+  };
+  window.openModal = openModal;
+  const _os = window.openSheet;
+  window.openSheet = (h, o) => { _os(h, o); try { n60Form(document.getElementById('shBody')); } catch (e) { console.error(e); } };
+}
+function n60Form(root) {
+  if (!root) return;
+  n60Dates(root); n60IconFields(root); n60Wallets(root); n60Cats(root);
+  setTimeout(() => { try { n60Wallets(root); n60Cats(root); n60Pockets(root); } catch (e) { console.error(e); } }, 0);
+  if (root === modalBody) { n60Heroes(); n60SaveBar(); }
+}
+
+// ---------- 6) прозорците един по един ----------
+const n60$ = id => document.getElementById(id);
+const n60num = id => parseFloat(String(n60$(id)?.value || '').replace(',', '.')) || 0;
+function n60Heroes() {
+  const H = [n60HAssetType, n60HTransfer, n60HPocket, n60HPocketTr, n60HWallet, n60HContract, n60HAssetTx, n60HRule, n60HArea, n60HNotify, n60HTabBar, n60HSumCfg, n60HCards, n60HHelp, n60HCustomStat];
+  H.forEach(f => { try { f(); } catch (e) { console.error(f.name, e); } });
+}
+// превод между сметки
+function n60HTransfer() {
+  const f = n60$('tFrom'), t = n60$('tTo'), a = n60$('tAmount'); if (!f || !t || !a || modalBody.querySelector('.n60-trf')) return;
+  const nm = sel => { const S = loadState(), w = S.wallets.find(x => x.id === sel.value); return w ? esc(w.name) : '—'; };
+  if (f.value === t.value) { const o = [...t.options].find(x => x.value !== f.value); if (o) t.value = o.value; }
+  const hero = document.createElement('div'); hero.className = 'n60-trf';
+  const draw = () => { hero.innerHTML = `<div class="n60-amt"><b>${a.value ? fmtEur2(n60num('tAmount')) : '0 €'}</b><small>${nm(f)} → ${nm(t)}</small></div><button type="button" class="n60-swap" aria-label="${C3('Обърни', 'Tauschen', 'Swap')}">${n60s('swap', 20, '#fff', 2.4)}</button>`;
+    hero.querySelector('.n60-swap').onclick = () => { const x = f.value; f.value = t.value; t.value = x; n60fire(f, 'change'); n60fire(t, 'change'); draw(); try { sfx('tap'); } catch {} }; };
+  modalBody.prepend(hero); draw();
+  [f, t].forEach(x => x.addEventListener('change', draw)); a.addEventListener('input', draw);
+  const q = document.createElement('div'); q.className = 'n60-qa';
+  q.innerHTML = ['50', '100', '200'].map(v => `<button type="button" data-v="${v}">${v} €</button>`).join('') + `<button type="button" data-all="1">${C3('Всичко', 'Alles', 'All')}</button>`;
+  q.onclick = e => { const b = e.target.closest('button'); if (!b) return; const S = loadState(), w = S.wallets.find(x => x.id === f.value); a.value = b.dataset.all ? Math.max(0, Math.round(wEur(w, S) * 100) / 100) : b.dataset.v; n60fire(a, 'input'); };
+  a.closest('.field').append(q);
+  // описанието отива най-долу, по желание
+}
+// джоб: живо превю с пръстен и „кога ще е готов“
+function n60HPocket() {
+  const n = n60$('pName'), tg = n60$('pTarget'), mo = n60$('pMonthly'); if (!n || !tg || modalBody.querySelector('.n60-pkp')) return;
+  const S = loadState(), ed = modalTitle.textContent && S.pockets.find(p => p.name === n.value), bal = ed ? ed.balance : 0;
+  const pv = document.createElement('div'); pv.className = 'n60-pkp';
+  const ic = n60$('pIcon'), dl = n60$('pDeadline');
+  const draw = () => {
+    const T = n60num('pTarget'), M = n60num('pMonthly'), col = n60ColorOf('pCol') || ed?.color || '#F59E0B', pc = T ? bal / T * 100 : 0;
+    let plan = '';
+    if (T > bal && M > 0) { const k = Math.ceil((T - bal) / M), d = new Date(); d.setMonth(d.getMonth() + k); plan = C3('по план: готово през', 'nach Plan fertig im', 'on plan: done in') + ' ' + d.toLocaleDateString(LOC(), { month: 'long', year: 'numeric' }); }
+    else if (T > bal && dl?.value) { const mm = Math.max(1, Math.round((new Date(dl.value) - new Date()) / 2.63e9)); plan = C3('трябват', 'nötig', 'needs') + ' ' + fmtEur(Math.ceil((T - bal) / mm)) + ' ' + C3('на месец', 'pro Monat', 'per month'); }
+    pv.innerHTML = `<div class="n60-pkc" style="--c:${col}">${nring(pc, col, 74, 8, n60emo(ic?.value || '🎯', 26, col))}<b>${esc(n.value || C3('Нов джоб', 'Neuer Topf', 'New pocket'))}</b><small>${fmtEur(bal)} / ${T ? fmtEur(T) : '—'}</small></div>${plan ? `<div class="n60-plan">${n60s('check', 14, '#34D399', 2.6)} ${esc(plan)}</div>` : ''}`;
+  };
+  modalBody.prepend(pv); draw();
+  [n, tg, mo, dl, ic].forEach(x => x && x.addEventListener('input', draw)); [dl, ic].forEach(x => x && x.addEventListener('change', draw));
+  if (dl && !modalBody.querySelector('#pDlQ')) {
+    const q = document.createElement('div'); q.className = 'n60-qa'; q.id = 'pDlQ';
+    q.innerHTML = [[6, C3('6 мес', '6 Mon.', '6 mo')], [12, C3('1 година', '1 Jahr', '1 year')], [24, C3('2 години', '2 Jahre', '2 years')]].map(([m, l]) => `<button type="button" data-m="${m}">${l}</button>`).join('');
+    q.onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; const d = new Date(); d.setMonth(d.getMonth() + +b.dataset.m); dl.value = localDate(d); n60fire(dl, 'change'); };
+    (dl.closest('.field-row') || dl.closest('.field')).after(q);
+  }
+  if (!n60$('pCol')) { const anchor = modalBody.querySelector('.n60-icp') || n.closest('.field'); n60ColorRow(anchor, ed?.color || '#F59E0B', 'pCol'); n60$('pCol').addEventListener('change', draw); }
+}
+// превод между джобове: два пръстена и плъзгач
+function n60HPocketTr() {
+  const f = n60$('ptFrom'), a = n60$('ptAmt'); if (!f || !a || modalBody.querySelector('.n60-ptr')) return;
+  const hero = document.createElement('div'); hero.className = 'n60-trf n60-ptr';
+  const draw = () => {
+    const S = loadState(), p = S.pockets.find(x => x.id === f.value); if (!p) return;
+    const to = n60$('ptTo')?.value || '', tp = /^p_/.test(to) ? S.pockets.find(x => 'p_' + x.id === to) : null, tw = !tp ? S.wallets.find(x => 'w_' + x.id === to) : null, A = n60num('ptAmt');
+    const pc = x => x.target > 0 ? x.balance / x.target * 100 : 0;
+    hero.innerHTML = `<div class="n60-pk2">${nring(pc(p), p.color || '#EC4899', 58, 7, `<small>${Math.round(pc(p))}%</small>`)}<b>${esc(p.name)}</b><small>${fmtEur(p.balance - A)}</small></div><span class="n60-arr">${n60s('chev', 22, '#fff', 2.6)}</span>
+      <div class="n60-pk2">${tp ? nring(pc(tp), tp.color || '#0EA5E9', 58, 7, `<small>${Math.round(pc(tp))}%</small>`) : n60sq('💳', tw ? walletColor(tw) : '#64748B', 58)}<b>${esc(tp ? tp.name : tw ? tw.name : '—')}</b><small>${tp ? fmtEur(tp.balance + A) : C3('свободни', 'frei', 'free')}</small></div>`;
+  };
+  modalBody.prepend(hero); draw();
+  f.addEventListener('change', draw); a.addEventListener('input', draw); n60$('ptTo')?.addEventListener('change', draw);
+  const S = loadState(), p0 = () => S.pockets.find(x => x.id === f.value);
+  const r = document.createElement('input'); r.type = 'range'; r.className = 'n60-range'; r.min = 0; r.step = 1;
+  const setMax = () => { r.max = Math.max(0, Math.floor(loadState().pockets.find(x => x.id === f.value)?.balance || 0)); };
+  setMax(); f.addEventListener('change', setMax);
+  r.oninput = () => { a.value = r.value; n60fire(a, 'input'); };
+  a.closest('.field').append(r);
+}
+// сметка: жива карта отгоре, цвят
+function n60HWallet() {
+  const n = n60$('wName'), b = n60$('wBalance'); if (!n || !b || modalBody.querySelector('.n60-wcard')) return;
+  const S = loadState(), w = S.wallets.find(x => x.name === n.value) || null;
+  const card = document.createElement('div'); card.className = 'n60-wcard';
+  const draw = () => {
+    const c = n60ColorOf('wCol') || (w ? walletColor(w) : '#EC4899'), cur = n60$('wCur')?.value || 'EUR';
+    card.style.background = `linear-gradient(135deg,${c},color-mix(in srgb,${c} 40%,#6d4df2))`; card.style.setProperty('--c', c);
+    card.innerHTML = `<i></i><div class="t"><b>${esc(n.value || C3('Нова сметка', 'Neues Konto', 'New account'))}</b>${n60emo(n60$('wIcon')?.value || '💳', 22)}</div><small>${C3('наличност', 'Stand', 'balance')}</small><b class="v">${fmtCur(n60num('wBalance'), cur)}</b>`;
+  };
+  modalBody.prepend(card);
+  const anchor = modalBody.querySelector('.n60-icp') || n.closest('.field');
+  n60ColorRow(anchor, w ? walletColor(w) : '#EC4899', 'wCol');
+  draw(); [n, b].forEach(x => x.addEventListener('input', draw)); ['wIcon', 'wCur', 'wCol'].forEach(i => n60$(i)?.addEventListener('change', draw));
+}
+{
+  const _sw = window.saveWallet;
+  window.saveWallet = editId => {
+    const col = n60ColorOf('wCol'), nm = n60$('wName')?.value; _sw(editId);
+    try { if (!col) return; const s = loadState(), w = editId ? s.wallets.find(x => x.id === editId) : [...s.wallets].reverse().find(x => x.name === nm); if (w && w.color !== col) { w.color = col; saveState(s); render(); } } catch (e) { console.error(e); }
+  };
+  const _sp = window.savePocket;
+  window.savePocket = editId => {
+    const col = n60ColorOf('pCol'), nm = n60$('pName')?.value; _sp(editId);
+    try { if (!col) return; const s = loadState(), p = editId ? s.pockets.find(x => x.id === editId) : [...s.pockets].reverse().find(x => x.name === nm); if (p && p.color !== col) { p.color = col; saveState(s); render(); } } catch (e) { console.error(e); }
+  };
+}
+// договор: голяма сума, ден като лента
+function n60HContract() {
+  const a = n60$('ctAmount'), d = n60$('ctDay'), per = n60$('ctPeriod'); if (!a || !d || modalBody.querySelector('.n60-ctop')) return;
+  const top = document.createElement('div'); top.className = 'n60-amt n60-ctop';
+  const draw = () => { const v = n60num('ctAmount'), p = per?.value || 'monthly', y = p === 'yearly' ? v : p === 'quarterly' ? v * 4 : v * 12;
+    top.innerHTML = `<b>${v ? fmtEur2(v) : '0 €'}</b><small>${p === 'yearly' ? C3('на година', 'pro Jahr', 'per year') : p === 'quarterly' ? C3('на 3 месеца', 'alle 3 Monate', 'every 3 months') : C3('на месец', 'pro Monat', 'per month')}${v ? ' · ' + fmtEur(y) + ' ' + C3('на година', 'pro Jahr', 'per year') : ''}</small>`; };
+  modalBody.prepend(top); draw(); a.addEventListener('input', draw); per?.addEventListener('change', draw);
+  const strip = document.createElement('div'); strip.className = 'n60-days';
+  const sync = () => strip.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.d === String(d.value)));
+  strip.innerHTML = [...Array(31)].map((_, i) => `<button type="button" data-d="${i + 1}"><small>${C3('ден', 'Tag', 'day')}</small>${i + 1}</button>`).join('');
+  strip.onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; d.value = b.dataset.d; n60fire(d, 'input', 'change'); sync(); };
+  d.addEventListener('input', sync); d.classList.add('n57-sel'); d.after(strip); sync();
+  setTimeout(() => { const b = strip.querySelector('.on'); if (b) strip.scrollLeft = b.offsetLeft - strip.clientWidth / 2 + b.offsetWidth / 2; }, 60);
+}
+// сделка: общо и сатоши под количеството
+function n60HAssetTx() {
+  const q = n60$('txAssetQty'), pr = n60$('txAssetPrice'); if (!q || !pr || modalBody.querySelector('.n60-atot')) return;
+  const box = document.createElement('div'); box.className = 'n60-atot';
+  const S = loadState(), A = S.assets.find(x => modalBody.innerHTML.includes(`'${x.id}'`)) || null, btc = /^(btc|bitcoin|xbt)$/i.test(A?.symbol || '') || /bitcoin|биткойн/i.test(A?.name || '');
+  const draw = () => { const Q = n60num('txAssetQty'), P = n60num('txAssetPrice'), F = n60num('txFee'), T = Q * P;
+    box.innerHTML = Q ? `<b>${Q.toLocaleString(NUMLOC, { maximumFractionDigits: 8 })} ${esc(A?.symbol || '')}</b><small>${P ? '= ' + fmtEur2(T + (n60$('txAssetType')?.value === 'sell' ? -F : F)) : ''}${btc ? ' · ' + Math.round(Q * 1e8).toLocaleString(NUMLOC) + ' ' + C3('сат', 'Sat', 'sats') : ''}</small>` : ''; };
+  q.closest('.field-row').before(box); draw(); [q, pr, n60$('txFee')].forEach(x => x && x.addEventListener('input', draw));
+}
+// правило: пише се като изречение
+function n60HRule() {
+  const t = n60$('ruText'), c = n60$('ruCat'); if (!t || !c || modalBody.querySelector('.n60-rule')) return;
+  const box = document.createElement('div'); box.className = 'n60-rule';
+  const draw = () => {
+    const S = loadState(), T = n60$('ruType')?.value || 'expense', ci = c.value ? catInfo(S, T, c.value) : null, w = S.wallets.find(x => x.id === n60$('ruWallet')?.value), q = t.value.trim().toLowerCase();
+    const n = q ? S.transactions.filter(x => x.type === T && ((x.name || '') + ' ' + (x.tags || []).join(' ') + ' ' + (x.note || '')).toLowerCase().includes(q)).length : 0;
+    box.innerHTML = `<p>${C3('Ако името съдържа', 'Wenn der Name enthält', 'If the name contains')} <code>${esc(t.value || '…')}</code><br>${C3('сложи категория', 'setze Kategorie', 'set category')} ${ci ? `<span class="n60-pill" style="--c:${ci.color}">${n60sq(ci.icon, ci.color, 24)}${esc(ci.label)}</span>` : '<code>…</code>'}${w ? `<br>${C3('и сметка', 'und Konto', 'and account')} <span class="n60-pill" style="--c:${walletColor(w)}">${esc(w.name)}</span>` : ''}</p>${n ? `<div class="n60-plan">${n60s('check', 14, '#34D399', 2.6)} ${C3('намира', 'trifft', 'matches')} ${n} ${C3('записа', 'Einträge', 'entries')}</div>` : ''}`;
+  };
+  modalBody.prepend(box); draw();
+  t.addEventListener('input', draw); [c, n60$('ruType'), n60$('ruWallet')].forEach(x => x && x.addEventListener('change', draw));
+}
+// кола/любимец: голяма снимка отгоре
+let N60AF = null;
+function n60HArea() {
+  const m = n60$('afMake'), sp = n60$('afSpecies'); if (!m && !sp || modalBody.querySelector('.n60-phz')) return;
+  const type = m ? 'car' : 'pet', A = AREAS[type], S = loadState(), ttl = modalTitle.textContent || '';
+  const e = entsOf(S, A).find(x => ttl.includes(entName(A, x))) || null;
+  N60AF = { type, id: e?.id || '', thumb: e?.photo || null, cover: e ? n60Cover(e) : null, changed: false };
+  const z = document.createElement('div'); z.className = 'n60-phz'; modalBody.prepend(z);
+  const draw = () => { z.innerHTML = N60AF.cover ? `<span class="img" style="background-image:url(${N60AF.cover})"></span><span class="act"><button type="button" onclick="n60AreaPhoto()" aria-label="${C3('Смени', 'Ändern', 'Change')}">${n60s('camera', 18, '#fff')}</button><button type="button" onclick="N60AF.thumb=N60AF.cover=null;N60AF.changed=true;n60HAreaDraw()" aria-label="${C3('Махни', 'Entfernen', 'Remove')}">${n60s('x', 18, '#fff')}</button></span>`
+    : `<button type="button" class="add" onclick="n60AreaPhoto()">${n60sq('📦', '#6D4DF2', 54).replace(/<svg[\s\S]*<\/svg>/, n60s('camera', 26, '#fff'))}<b>${C3('Добави снимка', 'Foto hinzufügen', 'Add a photo')}</b><small>${C3('снимай или избери · ще стои отгоре', 'aufnehmen oder wählen · steht oben', 'take or choose · shown on top')}</small></button>`; };
+  window.n60HAreaDraw = draw; draw();
+  modalBody.querySelector('#afPhotoPrev')?.closest('.field')?.remove();   // старото малко поле
+}
+window.n60AreaPhoto = () => n60PickPhoto(r => { Object.assign(N60AF, { thumb: r.thumb, cover: r.cover, changed: true }); window.n60HAreaDraw?.(); });
+{
+  const _sae = window.saveAreaEnt;
+  window.saveAreaEnt = (type, id) => {
+    const af = N60AF && N60AF.type === type && N60AF.changed ? { ...N60AF } : null, A = AREAS[type], before = new Set(entsOf(loadState(), A).map(x => x.id));
+    if (af && type === 'pet') AREA_PHOTO = af.thumb;
+    _sae(type, id);
+    try {
+      if (!af) return; const s = loadState(), e = id ? entsOf(s, A).find(x => x.id === id) : entsOf(s, A).find(x => !before.has(x.id)); if (!e) return;
+      n60SetPhoto(e, af); saveState(s); render();
+    } catch (er) { console.error(er); }
+  };
+}
+// известия: групи с икони
+function n60HNotify() {
+  if (!n60$('nfPay') || modalBody.querySelector('.n60-nfh')) return;
+  const G = [[['nfPay', 'receipt', '#0EA5E9'], ['nfLow', 'bolt', '#F43F5E']], [['nfDebt', 'swap', '#22C55E'], ['nfBig', 'users', '#D946EF']], [['nfA_budget', 'target', '#22C55E'], ['nfA_price', 'chart', '#F59E0B']], [['nfEntry', 'bell', '#8B5CF6']]];
+  const T = [C3('Плащания', 'Zahlungen', 'Payments'), C3('Хора', 'Personen', 'People'), C3('Цели', 'Ziele', 'Goals'), C3('Напомни да запиша', 'Erinnere ans Eintragen', 'Remind me to log')];
+  modalBody.insertAdjacentHTML('afterbegin', '<div class="n60-nfh"></div>');
+  G.forEach((g, i) => {
+    const card = document.createElement('div'); card.className = 'n60-nfg';
+    g.forEach(([id, ic, col]) => { const el = n60$(id); if (!el) return; const f = el.closest('.field') || el.closest('.sw-row'); if (!f) return; f.classList.add('n60-nfr'); f.style.setProperty('--c', col); f.insertAdjacentHTML('afterbegin', nsq(ic, col, 36)); card.append(f); });
+    if (card.children.length) { modalBody.querySelector('.modal-actions').before(Object.assign(document.createElement('div'), { className: 'n60-lbl', textContent: T[i] })); modalBody.querySelector('.modal-actions').before(card); }
+  });
+}
+// долна лента: докосни място → докосни икона (или влачи)
+let N60TB = 0;
+function n60HTabBar() {
+  if (!n60$('tabSlot0') || modalBody.querySelector('.n60-tb')) return;
+  const sels = [0, 1, 2, 3].map(i => n60$('tabSlot' + i));
+  sels.forEach(s => { s.closest('.field-row')?.classList.add('n60-hide'); });
+  modalBody.querySelector('div[style*="text-align:center"]')?.classList.add('n60-hide');
+  const box = document.createElement('div'); box.className = 'n60-tb';
+  const ico = k => { const v = TAB_CATALOG[k] || {}; const e = n60leadEmo(v.icon) || v.icon; return `${n60emo(e, 22, 'currentColor')}<small>${esc(n60noEmo(v.label))}</small>`; };
+  const draw = () => {
+    const cur = sels.map(s => s.value);
+    box.innerHTML = `<div class="n60-tip0">${C3('Докосни място в лентата, после икона отдолу. Или влачи иконата.', 'Tippe einen Platz, dann ein Symbol unten. Oder zieh das Symbol.', 'Tap a slot, then an icon below. Or drag the icon.')}</div>
+      <div class="n60-tbar">${cur.slice(0, 2).map((k, i) => `<button type="button" data-slot="${i}" class="${N60TB === i ? 'on' : ''}">${ico(k)}</button>`).join('')}<span class="home">${n60s('home', 26, '#fff')}</span>${cur.slice(2).map((k, i) => `<button type="button" data-slot="${i + 2}" class="${N60TB === i + 2 ? 'on' : ''}">${ico(k)}</button>`).join('')}</div>
+      <div class="n60-lbl">${C3('Налични', 'Verfügbar', 'Available')}</div>
+      <div class="n60-tba">${Object.keys(TAB_CATALOG).filter(k => !cur.includes(k)).map(k => `<button type="button" data-k="${k}">${ico(k)}</button>`).join('')}</div>`;
+  };
+  const put = (slot, k) => { const s = sels[slot]; if (!s || !k) return; const other = sels.find(x => x.value === k); if (other) other.value = s.value; s.value = k; n60fire(s, 'change'); try { sfx('move'); } catch {} draw(); };
+  box.addEventListener('click', e => { const sl = e.target.closest('[data-slot]'), k = e.target.closest('[data-k]'); if (sl) { N60TB = +sl.dataset.slot; draw(); } else if (k) put(N60TB, k.dataset.k); });
+  // влачене на икона върху място
+  let dr = null;
+  box.addEventListener('pointerdown', e => { const k = e.target.closest('[data-k]'); if (!k) return; dr = { k: k.dataset.k, el: k, x: e.clientX, y: e.clientY, on: false }; k.setPointerCapture?.(e.pointerId); });
+  box.addEventListener('pointermove', e => { if (!dr) return; const dx = e.clientX - dr.x, dy = e.clientY - dr.y; if (!dr.on && Math.hypot(dx, dy) < 6) return; dr.on = true; dr.el.style.transform = `translate(${dx}px,${dy}px) scale(1.1)`; dr.el.classList.add('drag'); e.preventDefault(); });
+  box.addEventListener('pointerup', e => { if (!dr) return; const d = dr; dr = null; d.el.style.transform = ''; d.el.classList.remove('drag'); if (!d.on) return; const t = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.dataset?.slot != null); if (t) put(+t.dataset.slot, d.k); });
+  modalBody.prepend(box); draw();
+}
+// „Карти в Накратко“: плочки като на iPhone, „–“ скрива, „+“ връща, влачене
+function n60HSumCfg() {
+  const box = n60$('sumCfg'); if (!box || box.dataset.n60) return; box.dataset.n60 = '1'; box.classList.add('n60-scfg');
+  modalBody.querySelector('div[style*="line-height:1.5"]')?.replaceChildren(document.createTextNode(C3('Задръж и влачи. „–“ скрива, „+“ връща.', 'Halten und ziehen. „–“ blendet aus, „+“ zeigt wieder.', 'Hold and drag. “–” hides, “+” shows again.')));
+  box.querySelectorAll('.sum-cfg-row').forEach(r => {
+    const id = r.dataset.id, e = n60leadEmo(id), cb = r.querySelector('input'), lab = r.querySelector('label');
+    lab.textContent = ''; lab.dataset.n59 = '1'; lab.append(cb);
+    lab.insertAdjacentHTML('beforeend', n60sq(e || '📊', n57col(id), 32) + `<span class="nm" data-n59="1">${esc(n60noEmo(id))}</span>`);
+    r.insertAdjacentHTML('afterbegin', `<b class="n60-pm" aria-hidden="true"></b>`);
+    r.addEventListener('click', ev => { if (ev.target.closest('.n60-pm')) { cb.checked = !cb.checked; n60fire(cb, 'change'); } });
+  });
+  n60ListDrag(box, '.sum-cfg-row');
+}
+// „Карти“ (раздели): влачене, икони
+function n60HCards() {
+  const rows = modalBody.querySelectorAll('.cd-row'); if (!rows.length || modalBody.dataset.n60cd) return; modalBody.dataset.n60cd = '1';
+  rows.forEach(r => { const ic = r.querySelector('.cd-ic'); if (ic && !ic.querySelector('svg')) { const e = ic.textContent.trim(); ic.innerHTML = n60sq(e, n57col(r.textContent), 34); } });
+  const par = rows[0].parentNode; par.classList.add('n60-cdl');
+  rows.forEach(r => { r.dataset.cid = r.querySelector('[onchange^="toggleCard"]')?.getAttribute('onchange')?.match(/'([^']+)'/)?.[1] || ''; });
+  n60ListDrag(par, '.cd-row', () => {
+    const s = loadState(), order = layoutOrderOf(s), want = [...par.querySelectorAll('.cd-row')].map(r => r.dataset.cid).filter(Boolean), q = [...want];
+    s.layoutOrder = order.map(id => want.includes(id) ? q.shift() : id); s.layoutV = 2; saveState(s); try { renderLayout(); } catch {}
+  });
+}
+// помощ: теми като икони, търсене, най-питани
+function n60HHelp() {
+  const L = n60$('helpList'); if (!L || modalBody.querySelector('.n60-hg')) return;
+  const q = n60$('helpQ'); if (q) q.placeholder = C3('Как да…', 'Wie kann ich…', 'How do I…');
+  const T = Object.entries(HELP).slice(0, 8);
+  const g = document.createElement('div'); g.className = 'n60-hg';
+  g.innerHTML = T.map(([k, h], i) => `<button type="button" onclick="openHelp('${k}')">${n60sq(h.icon, N57PAL[i % N57PAL.length], 48)}<span>${esc(L3(h.title))}</span></button>`).join('');
+  L.before(g);
+}
+// актив: видът като плочки с икони
+function n60HAssetType() {
+  const t = n60$('aType'), box = t?.nextElementSibling; if (!t || !box?.classList.contains('n57-chips') || box.classList.contains('n60-at')) return;
+  const IC = { crypto: ['₿', '#F59E0B'], stock: ['📈', '#8B5CF6'], etf: ['📊', '#14B8A6'], commodity: ['🎯', '#EAB308'], gold: ['🎯', '#EAB308'], realestate: ['🏠', '#3B82F6'], other: ['📦', '#64748B'] };
+  box.classList.add('n60-at');
+  box.querySelectorAll('.n57-chip').forEach((b, i) => { const k = b.dataset.v, [e, c] = IC[k] || [['📦', '📈', '📊', '🎯', '🏠'][i % 5], N57PAL[i % N57PAL.length]]; b.insertAdjacentHTML('afterbegin', n60sq(e, c, 40)); });
+}
+// моя статистика: икона и цвят
+function n60HCustomStat() {
+  const n = n60$('csName'); if (!n || modalBody.querySelector('.n60-csp')) return;
+  modalBody.querySelector('.n59-csp')?.classList.add('n60-csp');
+}
+
+// ---------- 7) снимки: смаляване в телефона, корица в отделно хранилище ----------
+// корицата (до 1024 px, ~120 КБ) стои в IndexedDB на телефона; в данните остава само малката иконка (256 px, ~15 КБ)
+const PHC = new Map();
+let N60IDB = null, N60IDB_OK = false;
+function n60Db() {
+  if (N60IDB) return N60IDB;
+  N60IDB = new Promise((res, rej) => {
+    try { const r = indexedDB.open('finance-photos', 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => { N60IDB_OK = true; res(r.result); }; r.onerror = () => rej(r.error); } catch (e) { rej(e); }
+  });
+  N60IDB.catch(() => {});
+  return N60IDB;
+}
+function n60PhPut(id, v) { PHC.set(id, v); n60Db().then(db => db.transaction('p', 'readwrite').objectStore('p').put(v, id)).catch(() => {}); }
+function n60PhDel(id) { PHC.delete(id); n60Db().then(db => db.transaction('p', 'readwrite').objectStore('p').delete(id)).catch(() => {}); }
+const n60Cover = e => (e && e.photoId && PHC.get(e.photoId)) || (e && e.photo) || '';
+function n60SetPhoto(e, r) {
+  if (e.photoId && e.photoId !== r.id) n60PhDel(e.photoId);
+  if (!r.thumb) { delete e.photo; delete e.photoId; return; }
+  e.photo = r.thumb;
+  if (r.cover && N60IDB_OK) { const id = r.id || 'ph' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); n60PhPut(id, r.cover); e.photoId = id; }
+  else delete e.photoId;
+}
+function n60Shrink(img, W, H, view) {   // view: {x,y,s,rot,fw,fh} — какво е в рамката
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  g.fillStyle = '#111'; g.fillRect(0, 0, W, H); g.imageSmoothingQuality = 'high';
+  const k = W / view.fw; g.translate(W / 2, H / 2); g.translate(view.x * k, view.y * k); g.rotate(view.rot * Math.PI / 180); g.scale(view.s * k, view.s * k);
+  g.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+  return c.toDataURL('image/jpeg', W > 300 ? 0.72 : 0.78);
+}
+let N60CR = null;
+window.n60PickPhoto = (cb, opts = {}) => {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';   // iPhone: Снимай · Снимки · Файлове
+  inp.onchange = () => {
+    const f = inp.files?.[0]; if (!f) return;
+    const url = URL.createObjectURL(f), img = new Image();
+    img.onload = () => n60CropOpen(img, url, cb, opts);
+    img.onerror = () => { URL.revokeObjectURL(url); toast(C3('Снимката не се отвори', 'Das Foto ließ sich nicht öffnen', 'Could not open the photo'), 'error'); };
+    img.src = url;
+  };
+  inp.click();
+};
+function n60CropOpen(img, url, cb, opts) {
+  const el = n60Ov('n60cr'); el.classList.add('n60-crop');
+  const fw = Math.min(innerWidth - 40, 360), fh = opts.square ? fw : Math.round(fw / 1.6);
+  N60CR = { img, url, cb, fw, fh, x: 0, y: 0, s: 1, rot: 0, P: new Map(), sq: !!opts.square };
+  el.innerHTML = `<div class="n60-crbar"><button type="button" onclick="n60CropClose()">${C3('Отказ', 'Abbrechen', 'Cancel')}</button><b>${C3('Нагласи снимката', 'Foto anpassen', 'Adjust the photo')}</b><button type="button" class="ok" onclick="n60CropDone()">${C3('Готово', 'Fertig', 'Done')}</button></div>
+    <div class="n60-crst" id="n60crst"><img id="n60crimg" src="${url}" alt="" draggable="false"><div class="n60-crfr" id="n60crfr"><i></i><i></i><i></i><i></i></div></div>
+    <div class="n60-crft"><small>${C3('Два пръста = увеличи · един = мести', 'Zwei Finger = zoomen · einer = verschieben', 'Two fingers = zoom · one = move')}</small>
+    <div class="n60-qa"><button type="button" onclick="n60CropRot()">${n60s('repeat', 16)} ${C3('Завърти', 'Drehen', 'Rotate')}</button><button type="button" id="n60crSh" onclick="n60CropShape()">${C3('Квадрат', 'Quadrat', 'Square')}</button></div>
+    <div class="n60-plan">${C3('Пази се само смалено копие — няколко десетки КБ.', 'Gespeichert wird nur eine kleine Kopie — ein paar Dutzend KB.', 'Only a small copy is kept — a few dozen KB.')}</div></div>`;
+  el.classList.add('on');
+  const st = document.getElementById('n60crst');
+  st.onpointerdown = e => { st.setPointerCapture(e.pointerId); N60CR.P.set(e.pointerId, { x: e.clientX, y: e.clientY }); };
+  st.onpointermove = e => {
+    const c = N60CR, p = c?.P.get(e.pointerId); if (!p) return;
+    if (c.P.size === 1) { c.x += e.clientX - p.x; c.y += e.clientY - p.y; }
+    else { const o = [...c.P.entries()].find(([k]) => k !== e.pointerId)[1], d0 = Math.hypot(p.x - o.x, p.y - o.y), d1 = Math.hypot(e.clientX - o.x, e.clientY - o.y); if (d0 > 10) c.s *= d1 / d0; }
+    p.x = e.clientX; p.y = e.clientY; n60CropDraw(); e.preventDefault();
+  };
+  st.onpointerup = st.onpointercancel = e => N60CR?.P.delete(e.pointerId);
+  st.onwheel = e => { N60CR.s *= e.deltaY < 0 ? 1.06 : 1 / 1.06; n60CropDraw(); e.preventDefault(); };
+  n60CropFit(); n60CropDraw();
+}
+function n60CropDims() { const c = N60CR, r = c.rot % 180 !== 0, w = c.img.naturalWidth, h = c.img.naturalHeight; return r ? [h, w] : [w, h]; }
+function n60CropFit() { const c = N60CR, [w, h] = n60CropDims(); c.s = Math.max(c.fw / w, c.fh / h); c.x = c.y = 0; }
+function n60CropDraw() {
+  const c = N60CR; if (!c) return; const [w, h] = n60CropDims(), mn = Math.max(c.fw / w, c.fh / h);
+  c.s = Math.min(Math.max(c.s, mn), mn * 6);
+  const mx = Math.max(0, (w * c.s - c.fw) / 2), my = Math.max(0, (h * c.s - c.fh) / 2); c.x = Math.min(mx, Math.max(-mx, c.x)); c.y = Math.min(my, Math.max(-my, c.y));
+  const im = document.getElementById('n60crimg'), fr = document.getElementById('n60crfr');
+  im.style.width = c.img.naturalWidth + 'px'; im.style.height = c.img.naturalHeight + 'px';
+  im.style.transform = `translate(-50%,-50%) translate(${c.x}px,${c.y}px) rotate(${c.rot}deg) scale(${c.s})`;
+  fr.style.width = c.fw + 'px'; fr.style.height = c.fh + 'px'; fr.classList.toggle('round', c.sq);
+}
+window.n60CropRot = () => { N60CR.rot = (N60CR.rot + 90) % 360; n60CropFit(); n60CropDraw(); };
+window.n60CropShape = () => { const c = N60CR; c.sq = !c.sq; c.fh = c.sq ? c.fw : Math.round(c.fw / 1.6); document.getElementById('n60crSh').textContent = c.sq ? C3('Корица', 'Titelbild', 'Cover') : C3('Квадрат', 'Quadrat', 'Square'); n60CropFit(); n60CropDraw(); };
+window.n60CropClose = () => { const c = N60CR; N60CR = null; if (c) URL.revokeObjectURL(c.url); document.getElementById('n60cr')?.classList.remove('on'); };
+window.n60CropDone = () => {
+  const c = N60CR; if (!c) return;
+  try {
+    const v = { x: c.x, y: c.y, s: c.s, rot: c.rot, fw: c.fw, fh: c.fh };
+    const cover = n60Shrink(c.img, 1024, Math.round(1024 * c.fh / c.fw), v);
+    const side = Math.min(c.fw, c.fh), thumb = n60Shrink(c.img, 256, 256, { ...v, fw: side, fh: side });
+    const cb = c.cb; n60CropClose(); cb({ thumb, cover }); try { sfx('save'); } catch {}
+  } catch (e) { console.error(e); toast(C3('Снимката не се запази', 'Foto nicht gespeichert', 'Photo not saved'), 'error'); }
+};
+// при пускане: заредим кориците; старите големи снимки от данните отиват в хранилището
+async function n60PhotoBoot() {
+  try {
+    const db = await n60Db();
+    await new Promise(res => { const rq = db.transaction('p').objectStore('p').openCursor(); rq.onsuccess = () => { const cu = rq.result; if (cu) { PHC.set(cu.key, cu.value); cu.continue(); } else res(); }; rq.onerror = () => res(); });
+  } catch { return; }
+  try {
+    const s = loadState(), L = [...(s.family?.members || []), ...Object.values(AREAS).flatMap(A => entsOf(s, A))].filter(e => e.photo && !e.photoId && e.photo.length > 60000);
+    for (const e of L) {
+      const img = new Image(); await new Promise(r => { img.onload = r; img.onerror = r; img.src = e.photo; }); if (!img.naturalWidth) continue;
+      const side = Math.min(img.naturalWidth, img.naturalHeight), s2 = 256 / side, th = n60Shrink(img, 256, 256, { x: 0, y: 0, s: 1, rot: 0, fw: side, fh: side });
+      n60SetPhoto(e, { thumb: th, cover: e.photo });
+    }
+    if (L.length) saveState(s);
+  } catch (e) { console.error(e); }
+  try { render(); } catch {}
+}
+setTimeout(n60PhotoBoot, 400);
+// кола/любимец: камерата на страницата отваря новия избор
+window.n57EntPhoto = (type, id) => n60PickPhoto(r => { const s = loadState(), e = entsOf(s, AREAS[type]).find(x => x.id === id); if (!e) return; n60SetPhoto(e, r); saveState(s); render(); openEntPage(type, id); });
+
+// ---------- 8) член на семейството: голяма снимка, роля, цвят ----------
+let N60MP = null;
+function n60MHero(m, i) {
+  const col = m.color || FAM_COLORS[i % FAM_COLORS.length], cov = N60MP?.cover, role = { kid: C3('Дете', 'Kind', 'Child'), parent: C3('Родител', 'Elternteil', 'Parent'), other: C3('Друг', 'Andere', 'Other') }[m.role] || C3('Партньор', 'Partner', 'Partner');
+  return `<div class="n60-mhero" style="--c:${col};${cov ? `background-image:url(${cov})` : `background:radial-gradient(120% 100% at 20% 0%,${col},#141029 75%)`}">
+    ${cov ? '' : `<span class="ini">${esc(initials(m.name || '?'))}</span>`}
+    <div class="cap"><b>${esc(m.name || '')}</b><small>${role}</small></div>
+    <span class="act"><button type="button" onclick="n60MemberPhoto()" aria-label="${C3('Снимка', 'Foto', 'Photo')}">${n60s('camera', 18, '#fff')}</button>${cov ? `<button type="button" onclick="N60MP={thumb:null,cover:null,changed:true};n60MemberRedraw()" aria-label="${C3('Махни снимката', 'Foto entfernen', 'Remove photo')}">${n60s('x', 18, '#fff')}</button>` : ''}</span></div>`;
+}
+window.n60MemberPhoto = () => n60PickPhoto(r => { N60MP = { ...r, changed: true }; n60MemberRedraw(); });
+window.n60MemberRedraw = () => { const h = document.getElementById('mHero'); if (!h) return; const s = loadState(), M = s.family?.members || [], i = M.findIndex(x => x.id === h.dataset.id); if (i < 0) { h.innerHTML = n60MHero({ name: document.getElementById('mName')?.value || '', role: document.getElementById('mRole')?.value, color: n60ColorOf('mCol2') }, 0); return; } h.innerHTML = n60MHero({ ...M[i], name: document.getElementById('mName')?.value || M[i].name, role: document.getElementById('mRole')?.value || M[i].role }, i); };
+const N60ROLES = () => [['partner', C3('Партньор', 'Partner', 'Partner')], ['kid', C3('Дете', 'Kind', 'Child')], ['parent', C3('Родител', 'Elternteil', 'Parent')], ['other', C3('Друг', 'Andere', 'Other')]];
+window.n59Member = mid => {
+  const s = loadState(), M = s.family?.members || [], i = M.findIndex(x => x.id === mid), m = M[i]; if (!m) return;
+  N60MP = { thumb: m.photo || null, cover: n60Cover(m) || null, changed: false };
+  const ym = n57ym(), mine = s.transactions.filter(t => t._by === mid && !isSettle(t)).sort((a, b) => b.date.localeCompare(a.date)), spent = sumAmt(mine.filter(t => t.type === 'expense' && t.date.startsWith(ym)));
+  const w = s.wallets.find(x => x.id === m.allowW), col = m.color || FAM_COLORS[i % FAM_COLORS.length];
+  openModal('👤 ' + (m.name || ''), `<div id="mHero" data-id="${esc(mid)}">${n60MHero(m, i)}</div>
+    <div class="n57-stats two">${n57stat(C3('Похарчено', 'Ausgegeben', 'Spent') + ' · ' + new Date().toLocaleDateString(LOC(), { month: 'long' }), (spent ? '−' : '') + fmtEur(spent), '', spent ? 'var(--red)' : '')}${w ? n57stat(C3('Има в', 'Hat auf', 'Has in') + ' ' + esc(w.name), fmtEur(wEur(w, s)), m.allowAmt ? '+' + fmtEur(m.allowAmt) + ' ' + C3('седмично', 'pro Woche', 'weekly') : '', '#34D399') : n57stat(C3('Записи', 'Einträge', 'Entries'), String(mine.length), C3('общо', 'gesamt', 'total'))}</div>
+    ${mine.length ? n57h(C3('Последни', 'Zuletzt', 'Recent')) + `<div class="n57-card">${mine.slice(0, 3).map(t => { const ci = catInfo(s, t.type, t.category); return n57row(`<span class="st-ico" style="background:${ci.color};width:34px;height:34px">${cicoInner(ci.icon)}</span>`, esc(t.name || (t.tags || [])[0] || ci.label), fmtDate(t.date), `<b style="color:${t.type === 'income' ? 'var(--green)' : 'var(--text)'}">${t.type === 'income' ? '+' : '−'}${fmtEur2(t.amount)}</b>`, `openTxModal('${t.id}')`); }).join('')}</div>` : ''}
+    <div class="field" style="margin-top:14px"><label>${C3('Име', 'Name', 'Name')}</label><input type="text" id="mName" value="${esc(m.name || '')}" oninput="n60MemberRedraw()"></div>
+    <div class="field"><label>${C3('Кой е', 'Wer', 'Who')}</label><select id="mRole" onchange="n60MemberRedraw()">${N60ROLES().map(([k, l]) => `<option value="${k}" ${(m.role || 'partner') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <div class="n60-lbl">${C3('Цвят', 'Farbe', 'Colour')}</div><div class="n59-cog n60-cog" id="mCol">${N60COLS.map(k => `<button type="button" data-k="${k}" data-c="${k}" class="${col === k ? 'on' : ''}" style="background:${k}" aria-label="${k}" onclick="document.querySelectorAll('#mCol button').forEach(x=>x.classList.toggle('on',x===this))"></button>`).join('')}</div>
+    ${m.role === 'kid' ? `<div class="set-list" style="margin-top:12px"><button class="set-item" onclick="n57Kid('${mid}')"><span class="ic">🎁</span><span>${C3('Джобни', 'Taschengeld', 'Allowance')}<small>${w ? esc(w.name) : C3('избери сметката на детето', 'Konto des Kindes wählen', 'pick the child’s account')}</small></span></button></div>` : ''}
+    <div class="modal-actions"><button class="btn-primary" onclick="n59MemberSave('${mid}')">${C3('Запази', 'Speichern', 'Save')}</button></div>`);
+};
+window.n59MemberSave = mid => {
+  const s = loadState(), m = (s.family?.members || []).find(x => x.id === mid); if (!m) return;
+  m.name = document.getElementById('mName').value.trim() || m.name; m.role = document.getElementById('mRole').value; m.color = document.querySelector('#mCol .on')?.dataset.k || m.color;
+  if (N60MP?.changed) n60SetPhoto(m, N60MP);
+  saveState(s); try { famRefresh(s); } catch {} render(); openFamily();
+};
+// „+“: кого добавяш — човек, любимец или кола, всеки със снимка
+window.n60AddWho = () => {
+  const P = [['kid', '👶', '#0EA5E9', C3('Дете', 'Kind', 'Child')], ['partner', '👤', '#8B5CF6', C3('Партньор', 'Partner', 'Partner')], ['pet', '🐾', '#D946EF', C3('Любимец', 'Haustier', 'Pet')], ['car', '🚗', '#3B82F6', C3('Кола', 'Auto', 'Car')], ['parent', '👤', '#F59E0B', C3('Родител', 'Elternteil', 'Parent')], ['other', '👤', '#64748B', C3('Друг човек', 'Andere Person', 'Someone else')]];
+  openSheet(`<div class="csh-h" style="margin-top:0">${C3('Добави', 'Hinzufügen', 'Add')}</div><div class="n60-who">${P.map(([k, e, c, l]) => `<button type="button" style="--c:${c}" onclick="closeSheet();${k === 'pet' || k === 'car' ? `openAreaForm('${k}')` : `n60NewMember('${k}')`}">${n60sq(e, c, 48)}<b>${l}</b></button>`).join('')}</div><div style="font-size:12.5px;color:var(--muted);text-align:center;margin-top:10px">${C3('Всяко има място за снимка отгоре', 'Jedes bekommt oben ein Foto', 'Each one gets a photo on top')}</div>`);
+};
+window.n60NewMember = role => {
+  const s = loadState(); if (!s.family) { toast(C3('Първо направи семейството', 'Erst die Familie anlegen', 'Create the family first'), 'error'); return openFamily(); }
+  N60MP = { thumb: null, cover: null, changed: false };
+  const col = FAM_COLORS[(s.family.members || []).length % FAM_COLORS.length];
+  openModal('➕ ' + (N60ROLES().find(x => x[0] === role) || [0, ''])[1], `<div id="mHero" data-id="">${n60MHero({ name: '', role, color: col }, 0)}</div>
+    <div class="field" style="margin-top:14px"><label>${C3('Име', 'Name', 'Name')}</label><input type="text" id="mName" oninput="n60MemberRedraw()" placeholder="${C3('напр. Ема', 'z. B. Emma', 'e.g. Emma')}"></div>
+    <div class="field"><label>${C3('Кой е', 'Wer', 'Who')}</label><select id="mRole" onchange="n60MemberRedraw()">${N60ROLES().map(([k, l]) => `<option value="${k}" ${role === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <div class="n60-lbl">${C3('Цвят', 'Farbe', 'Colour')}</div><div class="n60-cog" id="mCol2">${N60COLS.map(k => `<button type="button" data-c="${k}" class="${k === col ? 'on' : ''}" style="background:${k}" aria-label="${k}" onclick="document.querySelectorAll('#mCol2 button').forEach(x=>x.classList.toggle('on',x===this));n60MemberRedraw()"></button>`).join('')}</div>
+    <div class="modal-actions"><button class="btn-primary" onclick="n60NewMemberSave()">${C3('Запази', 'Speichern', 'Save')}</button></div>`);
+  setTimeout(() => document.getElementById('mName')?.focus(), 80);
+};
+window.n60NewMemberSave = () => {
+  const n = document.getElementById('mName').value.trim(); if (!n) return toast(C3('Напиши име', 'Name eingeben', 'Enter a name'), 'error');
+  const s = loadState(), m = { id: 'm' + Date.now().toString(36), name: n, role: document.getElementById('mRole').value, color: n60ColorOf('mCol2') || FAM_COLORS[s.family.members.length % FAM_COLORS.length] };
+  if (N60MP?.changed) n60SetPhoto(m, N60MP);
+  s.family.members.push(m); saveState(s); try { famRefresh(s); } catch {} render(); sfx('save'); openFamily();
+};
+{
+  const _of3 = window.openFamily;
+  window.openFamily = () => {
+    _of3();
+    try { const box = modalBody.querySelector('.n57-avs'); if (box && !box.querySelector('.n60-addav')) box.insertAdjacentHTML('beforeend', `<button type="button" class="n59-avb n59-keep n60-addav" onclick="n60AddWho()" aria-label="${C3('Добави', 'Hinzufügen', 'Add')}"><span class="n57-av" style="width:58px;height:58px;margin:0">${n60s('plus', 24, '#fff', 2.4)}</span></button>`);
+      modalBody.querySelectorAll('.n57-av').forEach(a => { const st = a.getAttribute('style') || ''; const m = st.match(/url\((data:[^)]+)\)/); if (m) a.style.backgroundSize = 'cover'; }); } catch (e) { console.error(e); }
+  };
+}
+
+// ---------- 9) картата за дълга: цяла снимка, която кара човека да пита „какво е това приложение?“ ----------
+function debtCardPng(s, o) {
+  const d = debtData(s, o); if (!d) return null;
+  const e = ledger(s)[o], M = s.family?.members || [], other = M.find(x => x.id === o) || { name: memberName(o, s) }, me = M.find(x => x.id === ME()) || { name: '' };
+  const items = [...e.items].sort((x, y) => y.t.date.localeCompare(x.t.date)).slice(0, 6);
+  const W = 1080, rowH = 118, H = 1180 + items.length * rowH, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), F = '-apple-system,"SF Pro Display","Segoe UI",Roboto,sans-serif';
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  const glow = (x, y, r, col) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
+  const ico = (path, x, y, s2, bg) => { g.fillStyle = bg; rr(x, y, s2, s2, s2 * .3); g.fill(); if (!path) return; g.save(); g.translate(x + s2 * .2, y + s2 * .2); g.scale(s2 * .6 / 24, s2 * .6 / 24); g.strokeStyle = '#fff'; g.lineWidth = 2.1; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(new Path2D(path)); g.restore(); };
+  const avatar = (m, x, y, r, col) => { g.save(); g.beginPath(); g.arc(x, y, r + 7, 0, 7); g.fillStyle = 'rgba(255,255,255,.95)'; g.fill(); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = m.color || col; g.fill();
+    const im = m.photo && N60AVI.get(m.photo); if (im && im.complete && im.naturalWidth) { g.clip(); g.drawImage(im, x - r, y - r, 2 * r, 2 * r); } else { g.fillStyle = '#fff'; g.font = `800 ${Math.round(r * .8)}px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(initials(m.name || '?'), x, y + 2); } g.restore(); };
+  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#1b1150'); bg.addColorStop(.55, '#0b0820'); bg.addColorStop(1, '#04202e'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  glow(180, 120, 620, 'rgba(124,92,255,.55)'); glow(W - 80, 620, 520, 'rgba(14,165,164,.35)'); glow(200, H - 140, 460, 'rgba(217,70,239,.30)');
+  g.strokeStyle = 'rgba(255,255,255,.035)'; g.lineWidth = 1; for (let x = 0; x < W; x += 54) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+  const recv = e.net > 0, from = recv ? other : me, to = recv ? me : other;
+  avatar(from, W / 2 - 92, 210, 66, '#EC4899'); avatar(to, W / 2 + 92, 210, 66, '#8B5CF6');
+  g.textBaseline = 'alphabetic'; g.fillStyle = 'rgba(255,255,255,.75)'; g.font = `600 36px ${F}`; g.textAlign = 'center';
+  g.fillText(`${from.name || C3('Аз', 'Ich', 'Me')}  →  ${to.name || C3('Аз', 'Ich', 'Me')}`, W / 2, 352);
+  const ag = g.createLinearGradient(0, 380, 0, 520); ag.addColorStop(0, '#ffffff'); ag.addColorStop(1, '#c9c1ff');
+  g.fillStyle = ag; let fs = 168; g.font = `800 ${fs}px ${F}`; while (g.measureText(d.total).width > W - 140 && fs > 80) { fs -= 8; g.font = `800 ${fs}px ${F}`; } g.fillText(d.total, W / 2, 520);
+  g.fillStyle = '#a7f3d0'; g.font = `700 34px ${F}`; g.fillText(C3('за уреждане', 'offen', 'to settle'), W / 2, 582);
+  const top = 660, cardH = items.length * rowH + 60;
+  g.fillStyle = 'rgba(255,255,255,.07)'; rr(60, top, W - 120, cardH, 44); g.fill(); g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 2; g.stroke();
+  items.forEach((x, i) => {
+    const y = top + 30 + i * rowH, ci = x.t.type === 'transfer' ? { icon: '🔁', color: '#8B5CF6' } : catInfo(s, x.t.type, x.t.category);
+    ico(n60emoPath(ci.icon), 96, y + 14, 76, ci.color || '#64748b');
+    g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = `700 38px ${F}`;
+    const title = txTitle(x.t); let tt = title; while (tt.length > 2 && g.measureText(tt).width > 500) tt = tt.slice(0, -1); g.fillText(tt === title ? tt : tt.trimEnd() + '…', 196, y + 52);
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `500 28px ${F}`; g.fillText(fmtDate(x.t.date) + (x.amt < x.full - 0.004 ? ' · ' + C3('от', 'von', 'of') + ' ' + fmtEur2(x.full) : ''), 196, y + 92);
+    g.textAlign = 'right'; g.fillStyle = x.sign > 0 ? '#fff' : '#86efac'; g.font = `800 40px ${F}`; g.fillText((x.sign > 0 ? '' : '−') + fmtEur2(x.amt), W - 100, y + 66);
+    if (i < items.length - 1) { g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(196, y + rowH - 2, W - 296, 2); }
+  });
+  if (e.items.length > items.length) { g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.5)'; g.font = `600 26px ${F}`; g.fillText(`+ ${e.items.length - items.length} ${C3('още', 'weitere', 'more')}`, W / 2, top + cardH - 14); }
+  const py = top + cardH + 50, pg = g.createLinearGradient(80, py, W - 80, py); pg.addColorStop(0, '#a594ff'); pg.addColorStop(1, '#6d4df2');
+  g.fillStyle = pg; rr(80, py, W - 160, 120, 60); g.fill();
+  g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = `700 36px ${F}`; g.fillText(d.totalLabel, 130, py + 74);
+  g.textAlign = 'right'; g.font = `800 52px ${F}`; g.fillText(d.total, W - 130, py + 78);
+  const ly = H - 150; ico(N57I.wallet, W / 2 - 210, ly, 70, '#6d4df2');
+  g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = `800 40px ${F}`; g.fillText(C3('Моите финанси', 'Meine Finanzen', 'My finances'), W / 2 - 120, ly + 34);
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `500 26px ${F}`; g.fillText(C3('сметките ни — подредени', 'unsere Ausgaben — geordnet', 'our shared costs — sorted'), W / 2 - 120, ly + 70);
+  return c.toDataURL('image/png');
+}
+const N60AVI = new Map();   // малките снимки на хората, заредени отрано за картата
+function n60PreloadAvatars() { try { (loadState().family?.members || []).forEach(m => { if (m.photo && !N60AVI.has(m.photo)) { const im = new Image(); im.src = m.photo; N60AVI.set(m.photo, im); } }); } catch {} }
+function debtMessage(s, o) {
+  const d = debtData(s, o); if (!d) return '';
+  const e = ledger(s)[o];
+  return [`${C3('Здрасти', 'Hallo', 'Hi')}, ${d.name}!`, C3('Ето какво остава между нас:', 'Das ist noch offen zwischen uns:', 'Here is what is still open between us:'), '',
+    ...[...e.items].sort((x, y) => y.t.date.localeCompare(x.t.date)).map(x => `• ${txTitle(x.t)} — ${fmtEur2(x.amt)}${x.sign > 0 ? '' : ' ' + C3('(връщане)', '(zurück)', '(back)')} · ${fmtDate(x.t.date)}`),
+    '', `${d.totalLabel}: ${d.total}`, '', C3('Благодаря!', 'Danke!', 'Thanks!'), `— ${C3('от „Моите финанси“', 'aus „Meine Finanzen“', 'from “My finances”')}`].join('\n');
+}
+window.n59SettleCard = o => shareDebt(o);
+
+// ---------- 10) подреждане: един и същ жест навсякъде ----------
+// с пръст: задръж 0,25 сек → плочката се повдига с вибрация; страницата спира да се превърта; плъзнеш ли веднага — просто се превърта
+{
+  const _sd = ovStartDrag, _mv = ovMove;
+  ovStartDrag = function (e, card) {
+    _sd(e, card);
+    if (e.pointerType === 'touch' && OVD) {
+      OVD.touch = true;
+      OVD.armT = setTimeout(() => { if (!OVD) return; OVD.armed = true; OVD.card.classList.add('n60-lift'); try { sfx('tap'); navigator.vibrate?.(12); } catch {} }, 250);
+    }
+  };
+  const cancel = () => { const d = OVD; if (!d) return; clearTimeout(d.armT); OVD = null; document.removeEventListener('pointermove', ovMove); document.removeEventListener('pointerup', ovUp); document.removeEventListener('pointercancel', ovUp); d.card.classList.remove('n60-lift'); };
+  ovMove = function (e) {
+    const d = OVD; if (!d) return;
+    if (d.touch && !d.armed) { if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 9) cancel(); return; }
+    return _mv.apply(this, arguments);
+  };
+  const _up = ovUp;
+  ovUp = function () { const d = OVD; if (d) { clearTimeout(d.armT); d.card.classList.remove('n60-lift'); } return _up.apply(this, arguments); };
+  document.addEventListener('touchmove', e => { if (OVD && OVD.armed || N60LD && N60LD.armed) e.preventDefault(); }, { passive: false });
+}
+// малко влачене за списъци в прозорци (карти, „Накратко“)
+let N60LD = null;
+function n60ListDrag(box, sel, onDone) {
+  box.addEventListener('pointerdown', e => {
+    const it = e.target.closest(sel); if (!it || e.target.closest('input,button:not(.n60-grip),select,label .sw,.n60-pm')) return;
+    const r = it.getBoundingClientRect();
+    N60LD = { it, box, sel, onDone, sx: e.clientX, sy: e.clientY, dy: 0, armed: e.pointerType !== 'touch', on: false, top: r.top };
+    if (!N60LD.armed) N60LD.t = setTimeout(() => { if (N60LD) { N60LD.armed = true; it.classList.add('n60-lift'); try { sfx('tap'); } catch {} } }, 250);
+  });
+  const move = e => {
+    const d = N60LD; if (!d || d.box !== box) return;
+    if (!d.armed) { if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 9) { clearTimeout(d.t); N60LD = null; } return; }
+    if (!d.on && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 5) return;
+    d.on = true; d.it.classList.add('n60-drag');
+    const other = [...box.querySelectorAll(sel)].find(x => { if (x === d.it) return false; const r = x.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top + r.height * .25 && e.clientY <= r.bottom - r.height * .25; });
+    if (other) { const all = [...box.querySelectorAll(sel)]; all.indexOf(other) > all.indexOf(d.it) ? other.after(d.it) : other.before(d.it); try { sfx('tap'); } catch {} }
+    e.preventDefault();
+  };
+  const up = () => { const d = N60LD; if (!d || d.box !== box) return; clearTimeout(d.t); N60LD = null; d.it.classList.remove('n60-drag', 'n60-lift'); if (d.on) { try { sfx('move'); } catch {} d.onDone?.(); } };
+  box.addEventListener('pointermove', move); box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+}
+
+// ---------- 11) горе: настройки обратно, без „+“ (той е долу) ----------
+function n60Header() {
+  document.getElementById('plusBtn')?.remove();
+  const a = document.querySelector('header .actions'), sb = document.getElementById('settingsBtn'); if (!a || !sb) return;
+  if (!sb.classList.contains('n60-set')) { sb.classList.add('n60-set', 'n59-hb', 'n59-keep'); sb.innerHTML = (typeof icoHtml === 'function' && icoHtml('gear', true)) || n57svg('gear', 19); sb.setAttribute('aria-label', C3('Настройки', 'Einstellungen', 'Settings')); }
+  const bell = document.getElementById('bellBtn'); if (bell && sb.previousElementSibling !== bell) bell.after(sb);
+}
+
+// ---------- 12) Начало: горният блок е закован, компактни сметки и седмица ----------
+function n60Home() {
+  const h = document.getElementById('n59home'); if (!h) return;
+  h.dataset.tab = 'home'; h.classList.add('n60-pin');
+  const hd = document.querySelector('header'); if (hd) h.style.setProperty('--n60top', (hd.offsetHeight + 10) + 'px');
+  document.documentElement.style.setProperty('--n60pinb', ((hd?.offsetHeight || 50) + 26 + h.offsetHeight) + 'px');
+  const wb = h.querySelector('.n59-wb'), hh = h.querySelector('.n57-h');
+  if (wb && hh && !h.querySelector('.n60-wk')) {
+    const box = document.createElement('div'); box.className = 'n60-wk'; hh.before(box); box.append(hh, wb);
+    const mo = n57Mon(todayStr()), tod = todayStr();
+    box.insertAdjacentHTML('beforeend', `<div class="n60-wl">${C3('П,В,С,Ч,П,С,Н', 'M,D,M,D,F,S,S', 'M,T,W,T,F,S,S').split(',').map((d, i) => `<span class="${arAddDays(mo, i) === tod ? 'td' : ''}">${d}</span>`).join('')}</div>`);
+  }
+}
+
+// ---------- 13) Накратко: умни цветове — зелено добре, червено лошо, жълто внимание, сиво няма данни ----------
+function n60Level(id, v, sub) {
+  const n = n60noEmo(id), t = String(v || ''), s2 = String(sub || '');
+  if (/Месеци живот|Monate|runway/i.test(n)) { const x = parseFloat(t.replace(',', '.')); return x >= 6 ? 'g' : x >= 3 ? 'a' : 'r'; }
+  if (/Бюджети|Budgets/i.test(n)) return /над|über|over/i.test(t) ? 'r' : /близо|nahe|close/i.test(t) ? 'a' : 'g';
+  if (/Следващо|Nächste|Next/i.test(n)) { const m = s2.match(/(\d+)\s*(дни|ден|Tag|day)/i); return /днес|утре|heute|morgen|today|tomorrow/i.test(s2) || m && +m[1] <= 3 ? 'a' : 'r'; }
+  if (/Договори този месец|this month|diesen Monat/i.test(n)) return /⚠/.test(s2) ? 'r' : /^0[,.]?0*\s*€|^0 €/.test(t) ? 'g' : 'a';
+  if (/Договори|Verträge|Contracts/i.test(n)) return /Открий|Finde|Find/i.test(t) ? 'n' : 'r';
+  if (/Без данък|steuerfrei|tax-free/i.test(n)) return /^0[,.]?0*\s*€|^0 €/.test(t) ? 'a' : 'g';
+  if (/Биткойн Стандарт/i.test(n)) return 'n';
+  if (/^\+/.test(t)) return 'g';
+  if (/^[−-]/.test(t)) return 'r';
+  if (/^0[,.]?0*\s*€$|^0 €$|няма|keine|none/i.test(t + ' ' + s2) && !/Джобове/i.test(n)) return 'n';
+  if (/Джобове|Töpfe|Pockets/i.test(n)) return 'g';
+  return 'n';
+}
+{
+  const _rs = renderSummary;
+  renderSummary = function (s) {
+    const x = _rs.apply(this, arguments);
+    try {
+      document.querySelectorAll('#summaryBox .sum-card[data-id]').forEach(c => {
+        const L = n60Level(c.dataset.id, c.querySelector('.v')?.textContent, c.querySelector('.s')?.textContent);
+        c.classList.remove('n60-g', 'n60-r', 'n60-a', 'n60-n'); c.classList.add('n60-' + L);
+        c.querySelector('.v')?.style.removeProperty('color');
+      });
+    } catch (e) { console.error(e); }
+    return x;
+  };
+}
+
+// ---------- 14) Портфолио: всичко в рамките, легенда с 4 + „още“, активите като списък ----------
+function n60Portfolio() {
+  const el = document.getElementById('n59pf'); if (!el) return;
+  const s = loadState(); let det; try { det = calcPortfolio(s).details; } catch { return; }
+  const items = s.assets.map(a => { const d = det[a.id] || {}, v = (d.qty || 0) * (a.currentPrice || 0), cost = d.totalCost || 0; return { a, v, q: d.qty || 0, pnl: cost > 0 ? (v - cost) / cost * 100 : null }; }).filter(x => x.q > 1e-12).sort((x, y) => y.v - x.v);
+  const PAL = ['#F59E0B', '#8B5CF6', '#14B8A6', '#EC4899', '#0EA5E9', '#22C55E', '#EF4444', '#64748B'], tot = items.reduce((t, x) => t + x.v, 0) || 1;
+  const leg = el.querySelector('.n57-card > div:last-child');
+  if (leg && !leg.dataset.n60) { leg.dataset.n60 = '1'; leg.classList.add('n60-leg'); leg.innerHTML = items.slice(0, 4).map((x, i) => `<span><i class="n57-dot" style="background:${PAL[i]};border-radius:3px"></i><em>${esc(x.a.name || x.a.symbol)}</em><b>${Math.round(x.v / tot * 100)}%</b></span>`).join('') + (items.length > 4 ? `<small>+ ${C3('още', 'weitere', 'more')} ${items.length - 4}</small>` : ''); }
+  const g = el.querySelector('.mt-grid');
+  if (g) g.outerHTML = `<div class="n57-card n60-alist">${items.map((x, i) => { const up = x.pnl == null || x.pnl >= 0;
+    return `<div class="n57-row" role="button" tabindex="0" onclick="openAssetDetails('${x.a.id}')"><span class="n59-ab" style="width:40px;height:40px;background:${PAL[i % 8]}">${esc((x.a.symbol || x.a.name || '?')[0])}</span><span class="n57-t"><b>${esc(x.a.name || x.a.symbol)}</b><small>${x.q.toLocaleString(NUMLOC, { maximumFractionDigits: 6 })} ${esc(x.a.symbol || '')}</small></span><span class="n60-r"><b>${fmtEur(x.v)}</b>${x.pnl != null ? `<small style="color:${up ? 'var(--green)' : 'var(--red)'}">${x.pnl >= 0 ? '+' : ''}${x.pnl.toFixed(1)}%</small>` : ''}</span></div>`; }).join('')}</div>`;
+}
+
+// ---------- 15) страници: категория, таг, следващи плащания, моите статистики ----------
+function n60CatHero(title, emo, col, list) {
+  const tod = todayStr(), months = [...Array(12)].map((_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 11 + i); return localDate(d).slice(0, 7); });
+  const per = months.map(m => sumAmt(list.filter(t => t.date.startsWith(m)))), mx = Math.max(1, ...per), yr = sumAmt(list.filter(t => t.date.startsWith(tod.slice(0, 4))));
+  const avg = yr / Math.max(1, +tod.slice(5, 7));
+  return `<div class="n60-cph">${n60sq(emo, col, 64)}<b>${fmtEur(yr)}</b><small>${tod.slice(0, 4)} · Ø ${fmtEur(avg)} ${C3('на месец', 'pro Monat', 'per month')} · ${list.length} ${C3('записа', 'Einträge', 'entries')}</small></div>
+    <div class="n57-card" style="padding:14px"><div class="n57-bars">${per.map(v => `<i style="height:${Math.max(3, Math.round(v / mx * 100))}%;background:${v === mx && v > 0 ? col : `color-mix(in srgb,${col} 55%,transparent)`}"></i>`).join('')}</div><div class="n57-blab">${months.map(m => `<span>${n57mon(m, true)}</span>`).join('')}</div></div>`;
+}
+function n60ActGrid() {
+  const L = modalBody.querySelector('.set-list'); if (!L || L.dataset.n60) return; L.dataset.n60 = '1';
+  const items = [...L.querySelectorAll('.set-item:not(.danger)')];
+  const g = document.createElement('div'); g.className = 'n60-acts';
+  items.forEach((b, i) => { const sp = b.querySelector('span:nth-child(2)'), t = sp?.childNodes[0]?.textContent || b.textContent; const ic = b.querySelector('.n59-i')?.innerHTML || b.querySelector('.ic')?.innerHTML || ''; const nb = document.createElement('button'); nb.type = 'button'; nb.setAttribute('onclick', b.getAttribute('onclick')); nb.innerHTML = `<span class="n60-sq" style="width:46px;height:46px;border-radius:15px;background:${N57PAL[i % N57PAL.length]}">${ic}</span><span>${esc(t.trim())}</span>`; g.append(nb); b.remove(); });
+  L.before(g); if (!L.children.length) L.remove();
+}
+{
+  const _ocp = window.openCatPage;
+  window.openCatPage = (type, key) => {
+    _ocp(type, key);
+    try { const s = loadState(), ci = catInfo(s, type, key), L = s.transactions.filter(t => t.type === type && t.category === key && !isSettle(t));
+      modalBody.querySelector('div[style*="margin-bottom:10px"]')?.remove();
+      modalBody.insertAdjacentHTML('afterbegin', n60CatHero(ci.label, ci.icon, ci.color || '#22C55E', L)); n60ActGrid(); n59Deemoji(modalBody); } catch (e) { console.error(e); }
+  };
+  const _otp = window.openTagPage;
+  window.openTagPage = g => {
+    _otp(g);
+    try { const s = loadState(), L = s.transactions.filter(t => (t.tags || []).includes(g) && t.type === 'expense'), meta = (s.tagMeta || {})[g] || {};
+      modalBody.querySelector('div[style*="margin-bottom:10px"]')?.remove();
+      modalBody.insertAdjacentHTML('afterbegin', n60CatHero(g, meta.icon || '🏷', meta.color || '#8B5CF6', L)); n60ActGrid(); n59Deemoji(modalBody); } catch (e) { console.error(e); }
+  };
+}
+window.openNextDue = () => {
+  const s = loadState(), list = (s.contracts || []).filter(c => c.active !== false).sort((a, b) => nextDue(a) - nextDue(b));
+  if (!list.length) return goTo('money', 'sec-contracts');
+  if (list.length === 1) return openContractModal(list[0].id);
+  const ym = n57ym(), eom = localDate(new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0)), nm = (() => { const d = new Date(); d.setMonth(d.getMonth() + 1, 1); return localDate(d).slice(0, 7); })();
+  const amt = c => Number(c.amount || 0) * myPctOf(c), inM = list.filter(c => localDate(nextDue(c)) <= eom), inN = list.filter(c => localDate(nextDue(c)).startsWith(nm));
+  openSheet(`<div class="csh-h" style="margin-top:0">${C3('Следващи плащания', 'Nächste Zahlungen', 'Upcoming payments')}</div>
+    <div class="n57-stats two">${n57stat(C3('До края на месеца', 'Bis Monatsende', 'Until month end'), '−' + fmtEur(inM.reduce((t, c) => t + amt(c), 0)), inM.length + ' ' + C3('плащания', 'Zahlungen', 'payments'), 'var(--red)')}${n57stat(new Date(nm + '-01T12:00').toLocaleDateString(LOC(), { month: 'long' }), '−' + fmtEur(inN.reduce((t, c) => t + amt(c), 0)), inN.length + ' ' + C3('плащания', 'Zahlungen', 'payments'))}</div>
+    <div class="n60-tl">${list.map(c => { const d = nextDue(c), ci = catInfo(s, 'expense', c.category), w = s.wallets.find(x => x.id === c.walletId), dd = n57days(localDate(d));
+      return `<button type="button" class="set-item n60-tlr" style="--c:${ci.color}" onclick="closeSheet();openContractModal('${esc(c.id)}')"><i></i>${n60sq(ci.icon || '📑', ci.color, 40)}<span><b>${esc(c.name)}</b><small>${fmtDate(localDate(d))} · ${dueText(d)}${w ? ' · ' + esc(w.name) : ''}</small></span><b class="${dd <= 3 ? 'soon' : ''}">${fmtEur2(c.amount)}</b></button>`; }).join('')}</div>`);
+};
+window.openStatsManager = () => {
+  const s = loadState(), L = s.customStats || [], tod = todayStr(), m0 = tod.slice(0, 7) + '-01', pm = (() => { const d = new Date(); d.setMonth(d.getMonth() - 1, 1); return localDate(d).slice(0, 7); })();
+  openSheet(`<div class="csh-h" style="margin-top:0">${C3('Моите статистики', 'Meine Statistiken', 'My statistics')}</div>
+    <div class="n60-stg">${L.map((c, i) => { const v = csSum(s, c, m0, tod), p = csSum(s, c, pm + '-01', pm + '-31'), ch = p ? Math.round((v - p) / p * 100) : null, col = c.color || N57PAL[i % N57PAL.length];
+      return `<div class="n60-stt" style="--c:${col}" role="button" tabindex="0" onclick="closeSheet();anOpen('cs:${esc(c.id)}')">${c.ico && N57I[c.ico] ? nsq(c.ico, col, 34) : n60sq(c.icon || '📊', col, 34)}<small>${esc(c.name)}</small><b>−${fmtEur(v)}</b>${ch != null ? `<i class="${ch <= 0 ? 'dn' : 'up'}">${ch <= 0 ? '▼' : '▲'} ${Math.abs(ch)}%</i>` : '<i></i>'}<button type="button" class="ed" onclick="event.stopPropagation();closeSheet();openCustomStat('${esc(c.id)}')" aria-label="${C3('Промени', 'Ändern', 'Edit')}">${n60s('edit', 14)}</button></div>`; }).join('')}
+      <button type="button" class="n60-stt add" onclick="closeSheet();openCustomStat()">${n60s('plus', 22, '#C9C1FF', 2.4)}<b>${C3('Нова', 'Neu', 'New')}</b></button></div>
+    <div style="font-size:12px;color:var(--muted);text-align:center;margin:10px 0 4px">${C3('Всяка се показва като плочка в Анализ', 'Jede erscheint als Kachel in der Analyse', 'Each shows as a tile in Analysis')}</div>
+    <div class="n60-who" style="grid-template-columns:1fr 1fr;margin-top:8px"><button type="button" style="--c:#0EA5E9" onclick="closeSheet();openArea('car')">${n60sq('🚗', '#0EA5E9', 40)}<b>${C3('Коли', 'Autos', 'Cars')}</b></button><button type="button" style="--c:#D946EF" onclick="closeSheet();openArea('pet')">${n60sq('🐾', '#D946EF', 40)}<b>${C3('Любимци', 'Haustiere', 'Pets')}</b></button></div>`);
+};
+
+// ---------- 16) всичко при всяко рисуване ----------
+{
+  const _r2 = render;
+  render = function () {
+    const x = _r2.apply(this, arguments);
+    try { n60Header(); n60Home(); n60Portfolio(); n60PreloadAvatars(); } catch (e) { console.error(e); }
+    return x;
+  };
+}
+try { NEWS.unshift({ id: '2026-12-21b', items: {
+  bg: ['Началото: горе е заковано — нето, сметки и седмица; Накратко с цветове: зелено добре, червено лошо', 'Подреждането работи навсякъде: задръж, плочката се вдига, страницата не мърда', 'Нов календар, избор на икона и цвят, сметки като карти и категории като икони във всеки прозорец', 'Снимки за деца, любимци и коли — смаляват се в телефона; член със своя страница', 'Картата за дълга е цяла красива снимка; портфолиото е подредено; часовникът е ярък и с отделен екран за сума'],
+  de: ['Start: oben fest — Netto, Konten und Woche; Übersicht mit Farben: grün gut, rot schlecht', 'Ordnen klappt überall: halten, Kachel hebt sich, die Seite bleibt stehen', 'Neuer Kalender, Symbol- und Farbwahl, Konten als Karten und Kategorien als Symbole in jedem Fenster', 'Fotos für Kinder, Haustiere und Autos — im Handy verkleinert; Mitglied mit eigener Seite', 'Schuldenkarte als schönes Bild; Portfolio aufgeräumt; Uhr hell, Betrag auf eigenem Bildschirm'],
+  en: ['Home: the top stays put — net, accounts and week; At a glance in colours: green good, red bad', 'Reordering works everywhere: hold, the tile lifts, the page stays still', 'New calendar, icon and colour picker, accounts as cards and categories as icons in every window', 'Photos for kids, pets and cars — shrunk on the phone; each member has a page', 'The debt card is a beautiful picture; portfolio tidied up; the watch is bright with its own amount screen'] } }); } catch {}
 </script>
 </body>
 </html>

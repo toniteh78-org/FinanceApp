@@ -62,7 +62,7 @@ assert 'blur' in R['glass'][0] and R['glass'][1] not in ('none','normal') and R[
 assert R['nosel']=='none',R
 assert '📑 Договори' in R['cards'] and '💸 Разходи' in R['cards'] and not any('Фиксирани' in c or 'Похарчено' in c for c in R['cards']),R
 assert R['mig'][0]==['📑 Договори','💸 Разходи'] and R['mig'][1]==['💸 Разходи'] and R['mig'][2].get('📑 Договори')=='big',R
-assert len(R['next'])==2 and 'Телефон' in R['next'][0] and 'Кеш' in R['next'][0] and 'Интернет' in R['next'][1] and 'Банка' in R['next'][1],R
+assert len(R['next'])==2 and any('Телефон' in r and 'Кеш' in r for r in R['next']) and any('Интернет' in r and 'Банка' in r for r in R['next']),R   # редът зависи от днешната дата
 assert R['back0']=='none' and R['back1']!='none' and 'Настройки' in R['after back'] and R['back2']=='none',R
 assert R['search']==['Тема','Икони и търсене'] or ('Тема' in R['search'] and len(R['search'])<=3),R
 assert R['closed']==[False,'none'],R

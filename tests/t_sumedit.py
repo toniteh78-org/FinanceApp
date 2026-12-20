@@ -22,7 +22,7 @@ with sync_playwright() as pw:
     p.reload(); p.wait_for_timeout(1300); p.evaluate("closeModal()")
     ids=lambda: p.evaluate("[...document.querySelectorAll('#summaryBox .sum-card')].map(c=>c.dataset.id)")
     R['start']=ids(); R['n']=len(R['start'])
-    p.evaluate("document.getElementById('summaryBox').scrollIntoView({block:'center'})"); p.wait_for_timeout(200)
+    p.evaluate("(()=>{const b=document.getElementById('summaryBox'), pin=document.getElementById('n59home'); window.scrollTo(0, b.getBoundingClientRect().top + scrollY - (pin ? pin.getBoundingClientRect().bottom + 30 : 200))})()"); p.wait_for_timeout(200)   # горният блок на Начало е закован
     # дълго натискане → режим подреждане
     box=p.evaluate("(()=>{const r=document.querySelector('#summaryBox .sum-card').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()")
     p.mouse.move(*box); p.mouse.down(); p.wait_for_timeout(700); p.mouse.up(); p.wait_for_timeout(200)
@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     cyc=[]
     for _ in range(4):
         p.evaluate("document.querySelector('#summaryBox .sum-card .sz-btn').click()"); p.wait_for_timeout(120)
-        cyc.append(p.evaluate("document.querySelector('#summaryBox .sum-card').className.replace('sum-card','').trim()"))
+        cyc.append(p.evaluate("document.querySelector('#summaryBox .sum-card').className.replace('sum-card','').replace(/\\bn60-\\w+/g,'').trim()"))
     R['cycle']=cyc
     # две карти като икона, за влачене
     p.evaluate("(()=>{const s=loadState(); const a=[...document.querySelectorAll('#summaryBox .sum-card')].map(c=>c.dataset.id); s.summarySize={[a[0]]:'icon',[a[1]]:'icon'}; saveState(s); renderSummary(s)})()"); p.wait_for_timeout(150)

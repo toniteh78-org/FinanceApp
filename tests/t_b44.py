@@ -38,7 +38,7 @@ with sync_playwright() as pw:
     R['tag rows']=p.evaluate("[...document.querySelectorAll('#modalBody .cm-tap .n b')].map(b=>b.textContent.trim())")
     R['tag btns']=p.evaluate("document.querySelectorAll('#modalBody .cm-row .btn-sm').length")
     p.evaluate("document.querySelector('#modalBody .cm-tap').click()"); p.wait_for_timeout(250)
-    R['tag page']=p.evaluate("[document.getElementById('modalTitle').textContent,[...document.querySelectorAll('#modalBody .set-item')].map(b=>b.children[1].firstChild.textContent.trim()),getComputedStyle(document.getElementById('modalBack')).display]")
+    R['tag page']=p.evaluate("[document.getElementById('modalTitle').textContent,[...document.querySelectorAll('#modalBody .set-item, #modalBody .n60-acts button')].map(b=>b.children[1].textContent.trim()),getComputedStyle(document.getElementById('modalBack')).display]")
     p.evaluate("closeModal()")
     # 4) Дневник: сумите са подравнени и текстът ползва широчината
     p.evaluate("goView('journal')"); p.wait_for_timeout(400)

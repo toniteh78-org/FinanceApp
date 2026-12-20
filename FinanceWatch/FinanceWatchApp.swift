@@ -87,16 +87,18 @@ struct Ring: View {
 struct WatchHome: View {
     @EnvironmentObject private var store: WatchStore
     @State private var page = 0
+    @State private var adding = false
 
     var body: some View {
         if let d = store.data {
+            // 2.60: страниците се сменят с плъзгане/корона; записът е отделен екран, където короната движи само сумата
             TabView(selection: $page) {
-                TodayPage(d: d, add: { withAnimation { page = 1 } }).tag(0)
-                QuickAddPage(d: d).tag(1)
-                OneTapPage(d: d).tag(2)
-                BudgetPage(d: d).tag(3)
+                TodayPage(d: d, add: { adding = true }).tag(0)
+                OneTapPage(d: d).tag(1)
+                BudgetPage(d: d).tag(2)
             }
             .tabViewStyle(.verticalPage)
+            .fullScreenCover(isPresented: $adding) { AddFlow(d: d, close: { adding = false }) }
         } else {
             VStack(spacing: 8) {
                 Image(systemName: "iphone").font(.largeTitle)
@@ -105,6 +107,29 @@ struct WatchHome: View {
                     .multilineTextAlignment(.center)
             }
         }
+    }
+}
+
+/// ярките цветове на часовника
+enum WC {
+    static let green = Color(red: 0.19, green: 0.82, blue: 0.35)
+    static let orange = Color(red: 1, green: 0.62, blue: 0.04)
+    static let pink = Color(red: 1, green: 0.22, blue: 0.37)
+    static let purple = Color(red: 0.75, green: 0.35, blue: 0.95)
+    static let gray = Color(white: 0.17)
+    static func icon(_ key: String) -> String {
+        let k = key.lowercased()
+        if k.contains("food") || k.contains("groc") || k.contains("храна") { return "cart.fill" }
+        if k.contains("fuel") || k.contains("gas") { return "fuelpump.fill" }
+        if k.contains("car") || k.contains("transport") { return "car.fill" }
+        if k.contains("cafe") || k.contains("coffee") || k.contains("eat") || k.contains("restaur") || k.contains("leisure") { return "cup.and.saucer.fill" }
+        if k.contains("pet") { return "pawprint.fill" }
+        if k.contains("rent") || k.contains("home") || k.contains("house") { return "house.fill" }
+        if k.contains("gift") { return "gift.fill" }
+        if k.contains("health") || k.contains("pharm") || k.contains("med") { return "cross.case.fill" }
+        if k.contains("sub") || k.contains("phone") || k.contains("bill") { return "bolt.fill" }
+        if k.contains("kid") || k.contains("child") { return "figure.and.child.holdinghands" }
+        return "tag.fill"
     }
 }
 
@@ -145,20 +170,21 @@ struct TodayPage: View {
     let d: WidgetData
     var add: () -> Void = {}
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 6) {
             ZStack {
-                Ring(ratio: 1 - d.todayRatio, color: d.todayRatio < 0.8 ? .green : d.todayRatio < 1 ? .yellow : .red, width: 14)
+                Ring(ratio: 1 - d.todayRatio, color: d.todayRatio < 0.8 ? WC.green : d.todayRatio < 1 ? WC.orange : WC.pink, width: 15)
                 VStack(spacing: 0) {
-                    Text(L10n.t("днес")).font(.system(size: 13, weight: .semibold)).foregroundStyle(.green)
-                    Text(Fmt.eur(d.todayLeft ?? 0)).font(.system(size: 30, weight: .heavy)).minimumScaleFactor(0.5).lineLimit(1).privacySensitive()
+                    Text(L10n.t("днес")).font(.system(size: 13, weight: .heavy)).foregroundStyle(WC.green)
+                    Text(Fmt.eur(d.todayLeft ?? 0)).font(.system(size: 34, weight: .heavy)).minimumScaleFactor(0.5).lineLimit(1).privacySensitive()
                 }
             }
-            .frame(width: 128, height: 128)
+            .frame(width: 132, height: 132)
             Button(action: add) {
-                Label(L10n.t("Разход"), systemImage: "plus").font(.system(size: 18, weight: .heavy)).frame(maxWidth: .infinity)
+                Label(L10n.t("Разход"), systemImage: "plus").font(.system(size: 19, weight: .heavy)).frame(maxWidth: .infinity)
             }
-            .tint(Color(red: 0.96, green: 0.25, blue: 0.37))
+            .tint(WC.pink)
             .buttonStyle(.borderedProminent)
+            .clipShape(Capsule())
         }
     }
 }
@@ -192,9 +218,10 @@ struct BudgetPage: View {
     }
 }
 
-/// 3. Бърз разход: сума (корона) → категория → сметка → готово, с 5 секунди за отмяна. Или с глас, или с един клик.
-struct QuickAddPage: View {
+/// 3. Записът (2.60): отделен екран — сума (само короната) → категория → сметка → готово, 5 секунди за отмяна. Или с глас.
+struct AddFlow: View {
     let d: WidgetData
+    var close: () -> Void
     @EnvironmentObject private var store: WatchStore
     @State private var amount: Double = 10
     @State private var step = 0            // 0 сума, 1 категория, 2 сметка, 3 готово
@@ -203,13 +230,17 @@ struct QuickAddPage: View {
     @State private var voice = ""
     @State private var left = 5
     @State private var timer: Timer?
+    @State private var more = false
+    @FocusState private var crown: Bool
 
-    private var cats: [QuickCat] { (d.quick ?? []).isEmpty ? [QuickCat(key: "other", name: L10n.t("Други"), color: "#64748B")] : Array((d.quick ?? []).prefix(6)) }
+    private var cats: [QuickCat] { (d.quick ?? []).isEmpty ? [QuickCat(key: "other", name: L10n.t("Други"), color: "#64748B")] : Array((d.quick ?? []).prefix(8)) }
     private var wallets: [WalletItem] { d.wallets ?? [] }
-    private let rose = Color(red: 0.98, green: 0.44, blue: 0.52)
+    private var euros: String { String(Int(amount)) }
+    private var cents: String { String(format: ",%02d", Int((amount * 100).rounded()) % 100) }
 
     var body: some View {
-        Group {
+        ZStack {
+            Color.black.ignoresSafeArea()
             switch step {
             case 1: catStep
             case 2: walletStep
@@ -221,48 +252,76 @@ struct QuickAddPage: View {
     }
 
     private var amountStep: some View {
-        ScrollView {
-            VStack(spacing: 6) {
-                Text(String(format: "%.2f", amount).replacingOccurrences(of: ".", with: ","))
-                    .font(.system(size: 44, weight: .heavy)).foregroundStyle(.white).minimumScaleFactor(0.6).lineLimit(1)
-                    .focusable(true)
-                    .digitalCrownRotation($amount, from: 0.5, through: 1000, by: 0.1, sensitivity: .medium, isContinuous: false, isHapticFeedbackEnabled: true)
-                Button { step = 1 } label: { Text(L10n.t("Напред")).font(.system(size: 18, weight: .heavy)).frame(maxWidth: .infinity) }
-                    .tint(rose).buttonStyle(.borderedProminent)
-                TextField(L10n.t("🎙 Кажи: 23,40 Лидл с картата"), text: $voice)
-                    .onSubmit { store.addText(voice); voice = ""; WKInterfaceDeviceHaptic.success(); step = 3; startUndo(sendNow: true) }
-                    .font(.footnote)
+        VStack(spacing: 4) {
+            HStack {
+                Text(L10n.t("Сума")).font(.system(size: 15, weight: .heavy)).foregroundStyle(WC.pink)
+                Spacer()
+                Button { close() } label: { Image(systemName: "xmark").font(.system(size: 13, weight: .bold)) }
+                    .buttonStyle(.plain).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                Text(euros).font(.system(size: 58, weight: .heavy)).foregroundStyle(.white)
+                Text(cents).font(.system(size: 30, weight: .heavy)).foregroundStyle(WC.orange)
+            }
+            .minimumScaleFactor(0.5).lineLimit(1)
+            .focusable(true)
+            .focused($crown)
+            .digitalCrownRotation($amount, from: 0, through: 2000, by: 0.1, sensitivity: .medium, isContinuous: false, isHapticFeedbackEnabled: true)
+            Label(L10n.t("корона"), systemImage: "digitalcrown.arrow.clockwise").font(.system(size: 12, weight: .bold)).foregroundStyle(WC.orange)
+            Spacer(minLength: 0)
+            HStack(spacing: 8) {
+                TextField(L10n.t("Кажи"), text: $voice)
+                    .onSubmit { guard !voice.isEmpty else { return }; store.addText(voice); voice = ""; WKInterfaceDeviceHaptic.success(); step = 3; startUndo(sendNow: true) }
+                    .frame(width: 50)
+                    .overlay(Image(systemName: "mic.fill").allowsHitTesting(false))
+                Button { if amount > 0.004 { step = 1 } } label: { Text(L10n.t("Напред")).font(.system(size: 17, weight: .heavy)).frame(maxWidth: .infinity) }
+                    .tint(WC.pink).buttonStyle(.borderedProminent).clipShape(Capsule())
             }
         }
+        .padding(.horizontal, 4)
+        .onAppear { crown = true }
     }
 
     private var catStep: some View {
-        ScrollView {
+        let shown = more ? cats : Array(cats.prefix(cats.count > 4 ? 3 : 4))
+        return ScrollView {
             VStack(spacing: 6) {
-                Text("−" + String(format: "%.2f €", amount).replacingOccurrences(of: ".", with: ",")).font(.headline).foregroundStyle(.secondary)
+                Text(L10n.t("Категория")).font(.system(size: 15, weight: .heavy)).foregroundStyle(WC.green).frame(maxWidth: .infinity, alignment: .leading)
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-                    ForEach(Array(cats.prefix(4)), id: \.self) { c in
-                        Button { cat = c; step = wallets.count > 1 ? 2 : 3; if step == 3 { wallet = wallets.first; startUndo(sendNow: false) } } label: {
-                            Text(c.name).font(.system(size: 15, weight: .heavy)).lineLimit(2).minimumScaleFactor(0.6).multilineTextAlignment(.center)
-                                .frame(maxWidth: .infinity, minHeight: 62)
-                        }
-                        .buttonStyle(.plain)
-                        .background(RoundedRectangle(cornerRadius: 18).fill(Color(hex: c.color) ?? .purple))
+                    ForEach(shown, id: \.self) { c in
+                        Button { pick(c) } label: { tile(WC.icon(c.key), c.name, Color(hex: c.color) ?? WC.purple) }.buttonStyle(.plain)
+                    }
+                    if cats.count > 4 && !more {
+                        Button { more = true } label: { tile("ellipsis", L10n.t("Още"), WC.purple) }.buttonStyle(.plain)
                     }
                 }
                 Button(L10n.t("Назад")) { step = 0 }.font(.footnote)
             }
         }
     }
+    private func tile(_ sym: String, _ name: String, _ col: Color) -> some View {
+        VStack(spacing: 4) {
+            Image(systemName: sym).font(.system(size: 24, weight: .bold))
+            Text(name).font(.system(size: 14, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.6)
+        }
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, minHeight: 74)
+        .background(RoundedRectangle(cornerRadius: 22).fill(col))
+    }
+    private func pick(_ c: QuickCat) {
+        cat = c
+        if wallets.count > 1 { step = 2 } else { wallet = wallets.first; step = 3; startUndo(sendNow: false) }
+    }
 
     private var walletStep: some View {
         ScrollView {
             VStack(spacing: 6) {
-                Text(L10n.t("От коя сметка")).font(.headline).foregroundStyle(Color(red: 0.65, green: 0.58, blue: 1))
+                Text(L10n.t("От коя сметка")).font(.system(size: 15, weight: .heavy)).foregroundStyle(WC.purple).frame(maxWidth: .infinity, alignment: .leading)
                 ForEach(wallets, id: \.self) { w in
                     Button { wallet = w; step = 3; startUndo(sendNow: false) } label: {
                         HStack {
-                            RoundedRectangle(cornerRadius: 8).fill(Color(hex: w.color) ?? .purple).frame(width: 30, height: 30)
+                            RoundedRectangle(cornerRadius: 9).fill(Color(hex: w.color) ?? WC.purple).frame(width: 32, height: 32)
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(w.name).font(.system(size: 17, weight: .bold)).lineLimit(1)
                                 Text(Fmt.eur(w.bal)).font(.caption2).foregroundStyle(.secondary).privacySensitive()
@@ -277,22 +336,31 @@ struct QuickAddPage: View {
     }
 
     private var doneStep: some View {
-        VStack(spacing: 6) {
-            ZStack {
-                Circle().stroke(Color.green.opacity(0.3), lineWidth: 6)
-                Image(systemName: "checkmark").font(.system(size: 30, weight: .bold)).foregroundStyle(.green)
-            }.frame(width: 64, height: 64)
-            Text("−" + String(format: "%.2f €", amount).replacingOccurrences(of: ".", with: ",")).font(.title3.weight(.heavy))
-            Text([cat?.name, wallet?.name].compactMap { $0 }.joined(separator: " · ")).font(.footnote).foregroundStyle(.green).lineLimit(1)
-            if left > 0 && timer != nil {
-                Button(L10n.t("Отмени") + " · \(left)") { timer?.invalidate(); timer = nil; step = 0 }.font(.footnote)
-            } else {
-                Button(L10n.t("Нов разход")) { step = 0; cat = nil; wallet = nil }.font(.footnote)
+        ZStack {
+            RadialGradient(colors: [WC.green.opacity(0.35), .black], center: .top, startRadius: 4, endRadius: 170).ignoresSafeArea()
+            VStack(spacing: 6) {
+                ZStack {
+                    Circle().stroke(WC.green, lineWidth: 7)
+                    Image(systemName: "checkmark").font(.system(size: 34, weight: .heavy)).foregroundStyle(WC.green)
+                }.frame(width: 72, height: 72)
+                if cat != nil {
+                    Text("−" + String(format: "%.2f €", amount).replacingOccurrences(of: ".", with: ",")).font(.system(size: 26, weight: .heavy))
+                    Text([cat?.name, wallet?.name].compactMap { $0 }.joined(separator: " · ")).font(.system(size: 14, weight: .bold)).foregroundStyle(WC.green).lineLimit(1)
+                } else {
+                    Text(L10n.t("Пратено към iPhone")).font(.system(size: 15, weight: .bold)).foregroundStyle(WC.green)
+                }
+                if left > 0 && timer != nil {
+                    Button(L10n.t("Отмени") + " · \(left)") { timer?.invalidate(); timer = nil; step = 0 }
+                        .font(.system(size: 16, weight: .heavy)).tint(WC.gray).buttonStyle(.borderedProminent).clipShape(Capsule())
+                } else {
+                    Button(L10n.t("Готово")) { close() }
+                        .font(.system(size: 16, weight: .heavy)).tint(WC.gray).buttonStyle(.borderedProminent).clipShape(Capsule())
+                }
             }
         }
     }
 
-    /// Записва се след 5 секунди (дотогава „Отмени“). Гласовите и „един клик“ вече са пратени.
+    /// Записва се след 5 секунди (дотогава „Отмени“). Гласовите вече са пратени.
     private func startUndo(sendNow: Bool) {
         timer?.invalidate(); left = 5
         if sendNow { timer = nil; return }
@@ -302,6 +370,7 @@ struct QuickAddPage: View {
                 t.invalidate(); timer = nil
                 store.addExpense(amount, cat: cat?.key ?? "other", wallet: wallet?.id)
                 WKInterfaceDeviceHaptic.success()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { close() }
             }
         }
     }
