@@ -1,5 +1,5 @@
 # 2.48: Доклад — бутон в лентата, записи със скрийншот (смален), номера по билд, файл през „export“, изчистване
-import json, os
+import json, os, base64
 from playwright.sync_api import sync_playwright
 B='http://localhost:%s/'%os.environ.get('TEST_PORT','18096')
 STUB="window.Chart=function(){return{destroy(){},update(){}}};Chart.register=function(){};"
@@ -23,7 +23,8 @@ with sync_playwright() as pw:
     R['title']=p.evaluate("document.getElementById('modalTitle').textContent")
     p.evaluate("openReportNew()"); p.wait_for_timeout(200)
     p.fill('#rpText','Бутонът излиза от рамката'); p.evaluate("rpKind('idea')")
-    p.set_input_files('#rpFile','/tmp/shot.png'); p.wait_for_timeout(800)
+    png=base64.b64decode(p.evaluate("(()=>{const c=document.createElement('canvas');c.width=1170;c.height=2532;const x=c.getContext('2d');for(let i=0;i<500;i++){x.fillStyle='hsl('+(i*7%360)+',70%,50%)';x.fillRect((i*37)%1170,(i*91)%2532,220,220)}return c.toDataURL('image/png').split(',')[1]})()"))
+    p.set_input_files('#rpFile',files=[{'name':'shot.png','mimeType':'image/png','buffer':png}]); p.wait_for_timeout(800)
     R['thumbs']=p.evaluate("document.querySelectorAll('#rpThumbs img').length")
     p.evaluate("rpSaveEntry()"); p.wait_for_timeout(200)
     p.evaluate("openReportNew()"); p.wait_for_timeout(150)
