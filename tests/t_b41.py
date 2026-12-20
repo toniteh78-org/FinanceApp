@@ -37,7 +37,7 @@ with sync_playwright() as pw:
     R['extra']=p.evaluate("getComputedStyle(document.getElementById('ovExtra')).display")
     # влачене: първата надолу
     r0=p.evaluate("(()=>{const c=document.querySelectorAll('#ovBody .ov-row, #ovBody .ov-tile');const a=c[0].getBoundingClientRect(),b=c[2].getBoundingClientRect();return [a.x+a.width/2,a.y+a.height/2,b.x+b.width/2,b.y+b.height*0.8]})()")
-    p.mouse.move(r0[0],r0[1]); p.mouse.down(); p.mouse.move(r0[0],r0[1]+20,steps=4); p.mouse.move(r0[2],r0[3],steps=12); p.wait_for_timeout(100); p.mouse.up(); p.wait_for_timeout(250)
+    p.mouse.move(r0[0],r0[1]); p.mouse.down(); p.wait_for_timeout(120); p.mouse.move(r0[0],r0[1]+20,steps=6); p.mouse.move(r0[2],r0[3],steps=30); p.wait_for_timeout(450); p.mouse.move(r0[2],r0[3]+1); p.wait_for_timeout(150); p.mouse.up(); p.wait_for_timeout(300)
     R['open']=p.evaluate("(window.__ov||[]).filter(x=>x!==null)")
     R['bg']=p.evaluate("getComputedStyle(document.getElementById('ovEdit')).position+'|'+getComputedStyle(document.getElementById('ovEdit')).zIndex")
     p.click('#ovDone'); p.wait_for_timeout(200)
