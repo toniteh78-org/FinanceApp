@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.57.1">
-<meta name="finance-build" content="202612201952">
+<meta name="finance-version" content="2.58.2">
+<meta name="finance-build" content="202612202024">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -4749,10 +4749,17 @@ document.getElementById('importFile').onchange = e => {
   const reader = new FileReader();
   reader.onload = ev => {
     try {
-      const data = JSON.parse(ev.target.result);
-      if (!data.assets || !data.transactions || !data.wallets) throw new Error();
+      // 2.58: приема и копията на приложението ({saved, state}), файл с BOM и бекъпи без някои списъци
+      let data = JSON.parse(String(ev.target.result || '').replace(/^\uFEFF/, '').trim());
+      if (data && data.state && typeof data.state === 'object' && !data.transactions) data = data.state;
+      if (!data || typeof data !== 'object' || !Array.isArray(data.transactions) || !Array.isArray(data.wallets)) throw new Error('shape');
+      if (!Array.isArray(data.assets)) data.assets = [];
+      if (!confirm(C3(`Да заменя ли данните тук с файла? (${data.wallets.length} сметки, ${data.transactions.length} записа)`, `Daten hier durch die Datei ersetzen? (${data.wallets.length} Konten, ${data.transactions.length} Einträge)`, `Replace the data here with the file? (${data.wallets.length} accounts, ${data.transactions.length} entries)`))) { e.target.value = ''; return; }
       applyImport(data); toast('Импортирано', 'success');
-    } catch { toast('Невалиден файл', 'error'); }
+    } catch (err) {
+      const raw = String(ev.target.result || '').slice(0, 40);
+      toast(/^\s*[{[]/.test(raw) ? C3('Файлът не е бекъп от Финанси', 'Die Datei ist kein Finanzen-Backup', 'Not a Finance backup') : C3('Файлът е шифрован или не е .json от „Бекъп (експорт)“', 'Datei verschlüsselt oder kein .json aus „Backup (Export)“', 'File is encrypted or not a .json from “Backup (export)”'), 'error');
+    }
     e.target.value = '';
   };
   reader.readAsText(f);
