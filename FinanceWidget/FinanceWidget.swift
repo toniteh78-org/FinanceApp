@@ -234,7 +234,15 @@ struct FinanceWidgetView: View {
                 Spacer()
                 ZStack { ring(1 - d.todayRatio, .green, 50, 7); Text(Fmt.short(d.todayLeft ?? 0).replacingOccurrences(of: " €", with: "€")).font(.system(size: 10, weight: .heavy)).privacySensitive() }
             }
-            heatGrid(d)
+            if let wk = d.week, wk.count == 7 {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(L10n.t("Тази седмица")).font(.system(size: 11, weight: .heavy)).foregroundStyle(fg.opacity(0.7))
+                    Text("−" + Fmt.eur(wk.reduce(0, +))).font(.system(size: 15, weight: .heavy)).privacySensitive()
+                }
+                weekBars(wk)
+            } else {
+                heatGrid(d)
+            }
             if let w = d.shortWallet, let a = d.shortAmount {
                 Text("⚠️ " + w + ": " + L10n.t("липсват") + " " + Fmt.eur(a)).font(.caption.bold()).foregroundStyle(Color(red: 1, green: 0.65, blue: 0.7)).lineLimit(1).privacySensitive()
             }
@@ -243,6 +251,28 @@ struct FinanceWidgetView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .foregroundStyle(fg)
+    }
+
+    private func weekBars(_ wk: [Double]) -> some View {
+        let mx = max(1, wk.max() ?? 1)
+        let names = L10n.current == "de" ? ["M", "D", "M", "D", "F", "S", "S"] : L10n.current == "en" ? ["M", "T", "W", "T", "F", "S", "S"] : ["П", "В", "С", "Ч", "П", "С", "Н"]
+        return HStack(alignment: .bottom, spacing: 6) {
+            ForEach(0..<7, id: \.self) { i in
+                VStack(spacing: 3) {
+                    GeometryReader { g in
+                        VStack { Spacer(minLength: 0)
+                            RoundedRectangle(cornerRadius: 6)
+                                .fill(wk[i] == mx && wk[i] > 0
+                                      ? LinearGradient(colors: [Color(red: 0.98, green: 0.44, blue: 0.52), Color(red: 0.75, green: 0.07, blue: 0.24)], startPoint: .top, endPoint: .bottom)
+                                      : LinearGradient(colors: [Color(red: 0.65, green: 0.58, blue: 1), Color(red: 0.36, green: 0.25, blue: 0.85)], startPoint: .top, endPoint: .bottom))
+                                .frame(height: max(3, g.size.height * wk[i] / mx))
+                        }
+                    }
+                    Text(names[i]).font(.system(size: 9, weight: .bold)).foregroundStyle(fg.opacity(0.7))
+                }
+            }
+        }
+        .frame(height: 96)
     }
 
     private func heatGrid(_ d: WidgetData) -> some View {
@@ -286,9 +316,52 @@ struct FinanceWidget: Widget {
     }
 }
 
+#if os(iOS)
+/// 2.57: малка оранжева джаджа „Сатоши“ — колко сатоши имаш и цената на 1 ₿
+struct SatsWidget: Widget {
+    let kind = "FinanceSats"
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: FinanceProvider()) { entry in
+            SatsView(entry: entry)
+        }
+        .configurationDisplayName("₿ " + L10n.t("Сатоши", WidgetData.load()?.lang))
+        .description(L10n.t("Днес можеш, бърз запис, бюджети, следващо плащане и сатоши.", WidgetData.load()?.lang))
+        .supportedFamilies([.systemSmall])
+    }
+}
+
+struct SatsView: View {
+    let entry: FinanceEntry
+    var body: some View {
+        let d = entry.data
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                Text("₿").font(.system(size: 14, weight: .heavy)).foregroundStyle(.white)
+                    .frame(width: 26, height: 26).background(RoundedRectangle(cornerRadius: 9).fill(Color.black.opacity(0.22)))
+                Text(L10n.t("Сатоши")).font(.system(size: 13, weight: .heavy))
+            }
+            Spacer(minLength: 0)
+            Text(WidgetData.satsText(d?.sats)).font(.system(size: 28, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5).privacySensitive()
+            if let p = d?.btcEur, p > 0 {
+                Text("1 ₿ = " + Fmt.eur(p)).font(.system(size: 11, weight: .semibold)).opacity(0.9).lineLimit(1).minimumScaleFactor(0.6)
+            }
+        }
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .containerBackground(for: .widget) {
+            LinearGradient(colors: [Color(red: 0.96, green: 0.62, blue: 0.04), Color(red: 0.71, green: 0.33, blue: 0.04), Color(red: 0.27, green: 0.10, blue: 0.01)], startPoint: .topLeading, endPoint: .bottomTrailing)
+        }
+        .widgetURL(URL(string: "finansi://tab?v=bitcoin"))
+    }
+}
+#endif
+
 @main
 struct FinanceWidgetBundle: WidgetBundle {
     var body: some Widget {
         FinanceWidget()
+        #if os(iOS)
+        SatsWidget()
+        #endif
     }
 }

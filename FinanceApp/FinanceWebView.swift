@@ -99,6 +99,10 @@ struct FinanceWebView: UIViewRepresentable {
                 if let text = body["text"] as? String { shareText(text) }
             case "shareImage":
                 if let b64 = body["png"] as? String, let data = Data(base64Encoded: b64) { shareImage(data, name: (body["name"] as? String) ?? "finance.png") }
+            case "exportB64":   // 2.57: Excel и други двоични файлове
+                if let b64 = body["b64"] as? String, let data = Data(base64Encoded: b64), data.count < 30_000_000 { shareImage(data, name: (body["name"] as? String) ?? "finance.xlsx") }
+            case "pdf":         // 2.57: отчет като PDF (прави се в телефона)
+                if let html = body["html"] as? String, html.count < 8_000_000 { shareImage(Self.pdf(from: html), name: (body["name"] as? String) ?? "finance.pdf") }
             case "persist":
                 if let s = body["data"] as? String { LocalStore.save(s) }
             case "icloud":
@@ -183,6 +187,25 @@ struct FinanceWebView: UIViewRepresentable {
                 pop.sourceRect = CGRect(x: v.bounds.midX, y: 80, width: 1, height: 1)
             }
             Self.present(sheet)
+        }
+
+        /// HTML → PDF (A4) с печатния двигател на iOS
+        static func pdf(from html: String) -> Data {
+            let fmt = UIMarkupTextPrintFormatter(markupText: html)
+            let r = UIPrintPageRenderer()
+            r.addPrintFormatter(fmt, startingAtPageAt: 0)
+            let page = CGRect(x: 0, y: 0, width: 595.2, height: 841.8)
+            r.setValue(page, forKey: "paperRect")
+            r.setValue(page.insetBy(dx: 28, dy: 34), forKey: "printableRect")
+            let data = NSMutableData()
+            UIGraphicsBeginPDFContextToData(data, page, nil)
+            r.prepare(forDrawingPages: NSRange(location: 0, length: r.numberOfPages))
+            for i in 0..<r.numberOfPages {
+                UIGraphicsBeginPDFPage()
+                r.drawPage(at: i, in: UIGraphicsGetPDFContextBounds())
+            }
+            UIGraphicsEndPDFContext()
+            return data as Data
         }
 
         private func share(name: String, text: String) {

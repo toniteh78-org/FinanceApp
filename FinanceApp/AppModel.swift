@@ -100,7 +100,8 @@ final class AppModel: ObservableObject {
         let q = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
         let clean: (String?) -> String = { ($0 ?? "").replacingOccurrences(of: "\\", with: "").replacingOccurrences(of: "'", with: "") }
         let type = clean(q.first { $0.name == "type" }?.value), cat = clean(q.first { $0.name == "cat" }?.value)
-        let go = url.host == "add" ? "add:\(type == "income" ? "income" : "expense"):\(cat)" : "tab:home"
+        let v = clean(q.first { $0.name == "v" }?.value)
+        let go = url.host == "add" ? "add:\(type == "income" ? "income" : "expense"):\(cat)" : "tab:" + (["home", "money", "journal", "stats", "invest", "bitcoin"].contains(v) ? v : "home")
         openFromNotification(go)
     }
 

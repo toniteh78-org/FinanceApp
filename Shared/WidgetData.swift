@@ -16,6 +16,9 @@ struct Holding: Codable, Equatable {
 
 struct BudgetItem: Codable, Equatable, Hashable { var name: String; var color: String; var pct: Double }
 struct QuickCat: Codable, Equatable, Hashable { var key: String; var name: String; var color: String }
+/// 2.57: сметките (за избор от часовника) и честите разходи (един клик)
+struct WalletItem: Codable, Equatable, Hashable { var id: String; var name: String; var color: String; var bal: Double }
+struct FreqItem: Codable, Equatable, Hashable { var name: String; var cat: String; var color: String; var amount: Double; var wallet: String }
 
 struct WidgetData: Codable, Equatable {
     var holdings: [Holding]? = nil
@@ -55,6 +58,9 @@ struct WidgetData: Codable, Equatable {
     var heatStart: Int? = nil
     var quick: [QuickCat]? = nil
     var family: String? = nil
+    var wallets: [WalletItem]? = nil
+    var frequent: [FreqItem]? = nil
+    var week: [Double]? = nil         // 2.57: разходите по дни тази седмица (пон–нед)
 
     private static let key = "widgetData"
 

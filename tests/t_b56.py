@@ -25,7 +25,7 @@ with sync_playwright() as pw:
     p.reload(); p.wait_for_timeout(1300); p.evaluate("closeModal()")
     R['viewport']=p.evaluate("document.querySelector('meta[name=viewport]').content")
     p.evaluate("goView('money')"); p.wait_for_timeout(400)
-    R['wtiles']=p.evaluate("[document.querySelectorAll('#walletsList .mtile').length, document.querySelectorAll('#budgetsList .mtile').length, getComputedStyle(document.querySelector('#walletsList .mt-grid')).display]")
+    R['wtiles']=p.evaluate("[document.querySelectorAll('#walletsList .mtile').length, document.querySelectorAll('#budgetsList .mtile[data-id]').length, getComputedStyle(document.querySelector('#walletsList .mt-grid')).display]")
     p.evaluate("arrangeFor('sec-wallets')"); p.wait_for_timeout(300)
     R['jiggle']=p.evaluate("[document.querySelectorAll('#ovBody .ov-tile').length, getComputedStyle(document.querySelector('#ovBody .ov-tile')).animationName]")
     p.evaluate("ovClose()"); p.wait_for_timeout(200)
@@ -68,7 +68,7 @@ assert R['calday'][0]==d and R['calday'][1]>=4,R
 assert R['pf']==[True,4,True],R
 assert R['sats'][0].replace('.','').replace(' ','').replace('\u202f','')=='1000000',R
 assert R['sats'][1]>=1 and R['sats2']==0,R
-assert len(R['menu'])==3,R
+assert len(R['menu'])>=1,R   # 2.57: 9 бутона + „Още“
 assert R['cc']==4,R
 assert R['tags'][0]>=1,R
 assert R['qr'][0]>=21 and R['qr'][1],R

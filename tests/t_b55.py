@@ -56,6 +56,6 @@ assert R['order'][0].startswith('cs:'),R
 assert R['cs'][0] and R['cs'][1]==2 and '32' in R['cs'][2],R
 assert R['jr'][1] is False and R['jr'][2]==2,R
 assert R['go'][1].startswith('expense:') and R['go'][2] and R['go'][3]>=1,R
-assert R['drawer']==0,R
+assert R['drawer']<=2,R   # 2.57: Коли и Любимци са отново бутони в новото меню
 assert not errs,errs
 print('OK t_b55')

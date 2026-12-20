@@ -29,7 +29,7 @@ with sync_playwright() as pw:
     p.evaluate("goView('money')"); p.wait_for_timeout(300)
     R['ct']=p.evaluate("[document.querySelectorAll('.ct-grid .ct-row').length, getComputedStyle(document.querySelector('.ct-grid')).display, Math.round(document.querySelector('.ct-grid .ct-row').getBoundingClientRect().width)]")
     p.evaluate("openBudgetsSheet()"); p.wait_for_timeout(300)
-    R['bud']=p.evaluate("[document.getElementById('sheetRoot').classList.contains('show'), document.querySelectorAll('#shBody .budget-bar').length]")
+    R['bud']=p.evaluate("[document.getElementById('sheetRoot').classList.contains('show'), document.querySelectorAll('#shBody .n57-btile').length]")
     p.evaluate("closeSheet(); openNextDue()"); p.wait_for_timeout(300)
     R['next']=p.evaluate("[document.getElementById('sheetRoot').classList.contains('show'), document.querySelectorAll('#shBody .set-item').length]")
     p.evaluate("closeSheet(); openDebtsSheet()"); p.wait_for_timeout(300)

@@ -23,6 +23,10 @@ enum L10n {
     }
 
     private static let table: [String: (String, String)] = [
+        "Напред": ("Weiter", "Next"), "Назад": ("Zurück", "Back"), "Отмени": ("Rückgängig", "Undo"), "Нов разход": ("Neue Ausgabe", "New expense"),
+        "Един клик": ("Ein Tipp", "One tap"), "От коя сметка": ("Von welchem Konto", "From which account"),
+        "🎙 Кажи: 23,40 Лидл с картата": ("🎙 Sag: 23,40 Lidl mit Karte", "🎙 Say: 23.40 Lidl by card"),
+        "Тази седмица": ("Diese Woche", "This week"), "Сатоши": ("Satoshi", "Satoshi"),
         "Начало": ("Start", "Home"),
         "днес": ("heute", "today"), "утре": ("morgen", "tomorrow"), "Днес можеш": ("Heute frei", "Today left"),
         "до утре": ("bis morgen", "until tomorrow"), "СЛЕДВАЩО": ("NÄCHSTE", "NEXT"), "липсват": ("fehlen", "missing"),

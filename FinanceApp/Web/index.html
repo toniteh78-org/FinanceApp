@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.56.1">
-<meta name="finance-build" content="202612201840">
+<meta name="finance-version" content="2.57.1">
+<meta name="finance-build" content="202612201952">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -850,6 +850,119 @@ header h1{min-width:0}
 #transactionsList .tx-right .action-btns{grid-column:2;grid-row:2;justify-content:flex-end;gap:8px;margin:0}
 #transactionsList .tx-row .icon-btn{min-width:30px;min-height:30px;width:30px;height:30px;padding:0;border-radius:50%;font-size:14px;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
 #transactionsList .tx-row .icon-btn:last-child{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+
+/* ===== 2.57: нов облик — общ модел за всички прозорци ===== */
+:root{--g57:linear-gradient(150deg,#a594ff,#6d4df2)}
+.modal-content{border-radius:30px!important;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 9%,var(--surface)),var(--surface) 45%)!important;border:1px solid color-mix(in srgb,#fff 12%,transparent)!important;box-shadow:0 -10px 50px rgba(0,0,0,.45)}
+body.in-app .modal-content{border-radius:30px 30px 26px 26px!important}
+.modal-content::before{content:'';display:block;width:40px;height:5px;border-radius:9px;background:color-mix(in srgb,var(--text) 25%,transparent);margin:9px auto -4px}
+.modal-header{border-bottom:0!important;background:transparent!important;padding:12px 18px 8px!important;backdrop-filter:blur(18px)}
+.modal-header h3{font-size:17px!important;font-weight:800!important;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.n57-tic{width:32px;height:32px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;flex:none;color:#fff;font-size:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 6px 14px -6px var(--tc,#6d4df2)}
+.n57-tic svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.n57-em{font-size:0;width:0;overflow:hidden;display:inline-block}
+.modal-close{background:color-mix(in srgb,var(--text) 8%,transparent)!important;border:0!important;width:34px!important;height:34px!important;font-size:19px!important}
+.modal-body{padding:8px 18px 22px!important}
+.field label,.n57-lbl{font-size:11.5px!important;font-weight:800!important;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)!important;margin:2px 4px 8px!important}
+.field input,.field select,.field textarea{border-radius:14px!important;padding:13px 14px!important;font-size:15px!important;background:color-mix(in srgb,var(--text) 6%,transparent)!important;border:1px solid color-mix(in srgb,var(--text) 9%,transparent)!important}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
+.field.n57-big{text-align:center;margin:4px 0 18px}
+.field.n57-big label{text-align:center}
+.field.n57-big input{font-size:44px!important;font-weight:800!important;letter-spacing:-.03em;text-align:center;background:transparent!important;border:0!important;box-shadow:none!important;padding:4px!important}
+.btn-primary{border-radius:18px!important;padding:15px 18px!important;font-size:16px!important;font-weight:800!important;background:var(--g57)!important;border:0!important;box-shadow:0 14px 30px -12px #6d4df2!important}
+.btn-secondary{border-radius:16px!important;font-weight:700!important;background:color-mix(in srgb,var(--text) 7%,transparent)!important;border:1px solid color-mix(in srgb,var(--text) 10%,transparent)!important}
+.btn-danger{border-radius:16px!important;font-weight:700!important}
+.modal-actions{gap:10px}
+.modal-body>.modal-actions:last-child{background:linear-gradient(to top,var(--surface) 72%,transparent)!important}
+.n57-sel{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;pointer-events:none!important;padding:0!important;border:0!important}
+.n57-chips{display:flex;flex-wrap:wrap;gap:8px}
+.n57-chip{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:14px;border:1px solid color-mix(in srgb,var(--text) 10%,transparent);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:700 13.5px inherit;font-family:inherit;cursor:pointer;transition:transform .12s}
+.n57-chip:active{transform:scale(.95)}
+.n57-chip.on{background:var(--g57);border-color:transparent;color:#fff;box-shadow:0 8px 18px -8px #6d4df2}
+.n57-chip:disabled{opacity:.45}
+/* плочки и пръстени */
+.n57-hero{border-radius:28px;padding:18px;display:flex;gap:16px;align-items:center;background:radial-gradient(120% 100% at 0% 0%,color-mix(in srgb,var(--accent) 55%,#000),color-mix(in srgb,var(--accent) 12%,var(--surface)) 72%);border:1px solid rgba(255,255,255,.12);margin:4px 0 12px;color:#fff}
+.n57-hero small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.05em;color:#ddd6fe}
+.n57-hero b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
+.n57-pill{display:inline-block;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(52,211,153,.2);color:#a7f3d0;margin-top:6px}
+.n57-ring{position:relative;display:inline-flex;flex:none}
+.n57-ring>span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:12px;line-height:1.1}
+.n57-btile{position:relative;overflow:hidden;border-radius:24px!important}
+.n57-btile .n57-ring{position:absolute;top:10px;right:10px}
+.n57-add{border:2px dashed color-mix(in srgb,var(--accent) 50%,transparent)!important;background:transparent!important;align-items:center!important;justify-content:center!important;color:color-mix(in srgb,var(--accent) 70%,#fff);font-weight:800;min-height:132px}
+.n57-sq{display:inline-flex;align-items:center;justify-content:center;flex:none;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 18px -9px var(--sc,#000)}
+.n57-sq svg{fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.n57-tip{display:flex;gap:12px;align-items:center;padding:14px;border-radius:20px;background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);font-size:13px;margin:12px 0}
+.n57-card{border-radius:22px;padding:4px 14px;background:color-mix(in srgb,var(--text) 5%,transparent);border:1px solid color-mix(in srgb,var(--text) 9%,transparent);margin:8px 0}
+.n57-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid color-mix(in srgb,var(--text) 8%,transparent)}
+.n57-row:first-child{border-top:0}
+.n57-row .n57-t{flex:1;min-width:0}.n57-row .n57-t b{display:block;font-size:14.5px}.n57-row .n57-t small{display:block;font-size:12px;color:var(--muted)}
+.n57-h{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 8px}.n57-h b{font-size:16.5px;font-weight:800}.n57-h a{font-size:13px;font-weight:700;color:var(--accent);cursor:pointer}
+.n57-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.n57-stats.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.n57-stat{border-radius:18px;padding:11px;background:color-mix(in srgb,var(--text) 5%,transparent);border:1px solid color-mix(in srgb,var(--text) 9%,transparent);min-width:0}
+.n57-stat small{display:block;font-size:11px;color:var(--muted);font-weight:700}.n57-stat b{display:block;font-size:18px;font-weight:800;letter-spacing:-.02em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.n57-stat i{font-style:normal;font-size:11px;color:var(--muted)}
+.n57-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.n57-acts button{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:18px;border:0;color:#fff;font:800 15px inherit;font-family:inherit;cursor:pointer}
+.n57-acts4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.n57-acts4 button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:var(--text);font:700 12px inherit;font-family:inherit;cursor:pointer}
+/* снимка отгоре (кола, любимец) */
+.n57-photo{position:relative;height:250px;border-radius:30px;overflow:hidden;margin:2px 0 12px;background-size:cover;background-position:center;box-shadow:0 24px 50px -24px rgba(109,77,242,.8)}
+.n57-photo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 38%,rgba(6,6,16,.88))}
+.n57-photo .n57-cam{position:absolute;top:12px;right:12px;z-index:2;width:42px;height:42px;border-radius:14px;border:0;background:rgba(0,0,0,.38);backdrop-filter:blur(10px);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.n57-photo .n57-cap{position:absolute;left:16px;right:16px;bottom:14px;z-index:2;color:#fff}
+.n57-photo .n57-cap b{display:block;font-size:27px;font-weight:800;letter-spacing:-.03em}
+.n57-photo .n57-cap small{display:block;font-size:13px;color:#e4e1f5;margin:2px 0 8px}
+.n57-photo .n57-art{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-bottom:40px}
+.n57-photo .n57-art svg{width:120px;height:120px;fill:none;stroke:rgba(255,255,255,.85);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.n57-chipw{display:inline-block;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.18);font-size:12px;font-weight:700;margin:0 4px 4px 0}
+.n57-bars{display:flex;gap:6px;height:110px;align-items:flex-end}
+.n57-bars i{flex:1;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#a594ff,#5b3fd9);min-height:3px}
+.n57-bars i.hot{background:linear-gradient(180deg,#fb7185,#be123c)}
+.n57-blab{display:flex;gap:6px;font-size:10.5px;color:var(--muted);margin-top:6px}.n57-blab span{flex:1;text-align:center}
+/* дневник: седмица / година / ден */
+.n57-seg{display:flex;gap:4px;padding:4px;border-radius:16px;background:color-mix(in srgb,var(--text) 6%,transparent);border:1px solid color-mix(in srgb,var(--text) 9%,transparent);margin:0 0 12px}
+.n57-seg button{flex:1;padding:9px 0;border-radius:12px;border:0;background:none;color:var(--muted);font:800 13px inherit;font-family:inherit;cursor:pointer}
+.n57-seg button.on{background:var(--g57);color:#fff}
+.n57-wk{display:flex;gap:6px;align-items:stretch}
+.n57-wk>button{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;color:var(--text);font-family:inherit;cursor:pointer;padding:0;min-width:0}
+.n57-wk .v{font-size:11px;font-weight:800}
+.n57-wk .bar{width:100%;height:130px;display:flex;align-items:flex-end}
+.n57-wk .bar i{display:block;width:100%;border-radius:11px;background:linear-gradient(180deg,#a594ff,#5b3fd9);min-height:4px}
+.n57-wk .hot .bar i{background:linear-gradient(180deg,#fb7185,#be123c);box-shadow:0 10px 24px -8px #fb7185}.n57-wk .hot .v{color:var(--red)}
+.n57-wk .ics{display:flex;flex-direction:column;gap:3px;height:66px}
+.n57-wk .ics .st-ico{width:22px;height:22px;font-size:11px;border-radius:7px}
+.n57-wk .d{width:100%;max-width:38px;border-radius:12px;padding:4px 0;display:flex;flex-direction:column;align-items:center;background:color-mix(in srgb,var(--text) 5%,transparent);font-weight:800}
+.n57-wk .d small{font-size:10px;color:var(--muted);font-weight:600}
+.n57-wk .today .d{background:var(--g57);color:#fff}.n57-wk .today .d small{color:#fff}
+.n57-yr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.n57-yr button{border-radius:18px;padding:11px;border:1px solid color-mix(in srgb,var(--text) 9%,transparent);color:var(--text);text-align:left;font-family:inherit;cursor:pointer}
+.n57-yr button small{display:flex;justify-content:space-between;font-size:12px;font-weight:700}.n57-yr button b{display:block;font-size:16px;font-weight:800;margin-top:12px;letter-spacing:-.02em}
+.n57-yr button.hot{box-shadow:0 0 0 2px #fb7185}.n57-yr button.hot small i{color:#fb7185;font-style:normal}
+.n57-calhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 12px}
+.n57-calhead>div{text-align:center;flex:1}.n57-calhead small{display:block;font-size:12px;color:var(--muted);font-weight:600}.n57-calhead b{display:block;font-size:28px;font-weight:800;letter-spacing:-.03em}
+.n57-calhead button{width:36px;height:36px;border-radius:12px;border:1px solid color-mix(in srgb,var(--text) 10%,transparent);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font-size:18px;cursor:pointer}
+/* подреждане като на iPhone */
+#ovBody .sum-card[data-id]{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+#ovBody .sum-card.drag{transition:none!important;transform-origin:center;box-shadow:0 30px 60px -10px rgba(0,0,0,.8),0 0 0 2px var(--accent)!important;z-index:50;scale:1.06}
+/* ново меню */
+.dr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:4px 4px 6px}
+.dr-item.dr-tile{flex-direction:column;gap:7px;padding:12px 0!important;border-radius:20px;background:color-mix(in srgb,var(--text) 4%,transparent);font-size:12px;font-weight:700;text-align:center}
+.dr-item.dr-tile .ic{width:auto!important}
+.dr-item .n57-sq{border-radius:11px}
+#drawer .dr-panel{border-radius:0 30px 30px 0;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 14%,var(--surface)),var(--surface) 55%)!important}
+/* семейство */
+.n57-fam{border-radius:30px;padding:18px;text-align:center;background:radial-gradient(120% 100% at 50% 0%,#7e22ce,#1a1033 72%);border:1px solid rgba(255,255,255,.12);color:#fff;margin-bottom:12px}
+.n57-avs{display:flex;justify-content:center}.n57-av{width:56px;height:56px;border-radius:50%;margin:0 -6px;border:3px solid #2a1650;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:#fff}
+.n57-split{display:flex;height:10px;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.12);margin:10px 0 6px}
+.n57-leg{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;font-size:12px;color:#e9d5ff}
+.n57-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+/* отчет */
+.n57-paper{border-radius:22px;padding:14px;background:#fff;color:#111;margin:4px 0 14px;box-shadow:0 20px 40px -20px #000}
+.n57-fmt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.n57-fmt button{display:flex;gap:10px;align-items:center;padding:12px;border-radius:18px;border:1px solid color-mix(in srgb,var(--text) 10%,transparent);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);text-align:left;font-family:inherit;cursor:pointer}
+.n57-fmt button b{display:block;font-size:14px}.n57-fmt button small{display:block;font-size:11px;color:var(--muted)}
+.n57-net i{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+html[data-mode="light"] .n57-photo .n57-cap,html[data-mode="light"] .n57-hero{color:#fff}
 </style>
 <meta name="theme-color" content="#0a0e14">
 <script>
@@ -3515,6 +3628,14 @@ function syncWidget(s, base) {
     const cnt = {}; exp.forEach(x => { cnt[x.category] = (cnt[x.category] || 0) + 1; });
     data.quick = Object.keys(cnt).sort((a2, b2) => cnt[b2] - cnt[a2]).slice(0, 4).map(k => { const ci = catInfo(s, 'expense', k); return { key: k, name: ci.label, color: ci.color }; });
     data.family = inFamily() ? AUTH.householdName || null : null;
+    // 2.57: сметки за часовника, чести разходи (един клик), седмицата по дни
+    data.wallets = walletsInOrder(s).slice(0, 8).map(w => ({ id: w.id, name: w.name, color: walletColor(w), bal: r(wEur(w, s)) }));
+    const lastW = [...s.transactions].reverse().find(x => x.walletId && x.type === 'expense')?.walletId;
+    if (lastW) data.wallets.sort((a2, b2) => (b2.id === lastW) - (a2.id === lastW));
+    const fq = {}; exp.slice(-300).forEach(x => { const nm = x.name || (x.tags || [])[0] || ''; if (!nm) return; const k = nm.toLowerCase() + '|' + x.category; (fq[k] = fq[k] || { n: 0, nm, cat: x.category, am: [], w: {} }).n++; fq[k].am.push(x.amount); fq[k].w[x.walletId] = (fq[k].w[x.walletId] || 0) + 1; });
+    data.frequent = Object.values(fq).filter(f => f.n >= 2).sort((a2, b2) => b2.n - a2.n).slice(0, 4).map(f => { const am = [...f.am].sort((a2, b2) => a2 - b2), ci = catInfo(s, 'expense', f.cat); return { name: f.nm, cat: f.cat, color: ci.color, amount: r(am[Math.floor(am.length / 2)]), wallet: Object.entries(f.w).sort((a2, b2) => b2[1] - a2[1])[0][0] }; });
+    const mo = (() => { const x = new Date(); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return localDate(x); })();
+    data.week = [...Array(7)].map((_, i) => { const x = new Date(mo + 'T12:00'); x.setDate(x.getDate() + i); const dd = localDate(x); return r(sumAmt(exp.filter(t2 => t2.date === dd))); });
   } catch (e) { console.error(e); }
   const key = JSON.stringify(data);
   if (key === lastWidgetKey) return;
@@ -11971,6 +12092,626 @@ if (!window.FINANCE_ICLOUD && loadState().wallets.length && Date.now() - Number(
   document.getElementById('toast')?.setAttribute('aria-live', 'polite');
   scan();
 })();
+
+// ====================== 2.57: нов облик навсякъде ======================
+const N57I = {
+  wallet: 'M4 7h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4zM4 7l11-3v3M15 13h3', pie: 'M12 3v9h9M20.5 15A9 9 0 1 1 9 3.5', chart: 'M4 19h16M5 15l4-5 4 3 6-7M15 6h4v4',
+  journal: 'M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM9 8h6M9 12h6M9 16h4', car: 'M4 16v-4l2.2-5h11.6l2.2 5v4zM4 16v2.5h3V16M17 16v2.5h3V16M8 13h.01M16 13h.01',
+  paw: 'M12 12.5c-3 0-5 3-5 5.5 0 1.3 1.3 2 2.4 2 1.2 0 1.6-.8 2.6-.8s1.4.8 2.6.8c1.1 0 2.4-.7 2.4-2 0-2.5-2-5.5-5-5.5M5.5 9a1.6 1.6 0 1 0 0 .1M18.5 9a1.6 1.6 0 1 0 0 .1M9 5.5a1.6 1.6 0 1 0 0 .1M15 5.5a1.6 1.6 0 1 0 0 .1',
+  btc: 'M9 5v14M9 6h4.5a3 3 0 0 1 0 6H9M9 12h5a3 3 0 0 1 0 6H9M11 3.5v2.5M11 18v2.5', users: 'M9 4a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 4.5a3.2 3.2 0 0 1 0 6.2M18 14c2 .8 3 2.8 3 6',
+  target: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M12 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2', tag: 'M3.5 12V4.5H11l9.5 9.5-7.5 7.5zM7.5 8.5h.01',
+  receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', import: 'M12 4v11M7 10l5 5 5-5M5 20h14', report: 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3', gear: 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1',
+  shield: 'M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6zM9 12l2 2 4-4', help: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01',
+  sync: 'M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', swap: 'M7 4 3 8l4 4M3 8h13M17 12l4 4-4 4M21 16H8',
+  edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4', camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7', bell: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20.5h4',
+  spark: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z', check: 'M5 12l5 5 9-10', lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3', gift: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v20',
+  bank: 'M3 9l9-5 9 5M5 9v9M10 9v9M14 9v9M19 9v9M3 20h18', file: 'M6 3h8l4 4v14H6zM14 3v4h4', db: 'M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6',
+  gauge: 'M4 16a8 8 0 1 1 16 0M12 16l4-5M12 16h.01', eye: 'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6M12 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5', home: 'M4 11l8-7 8 7M6 10v10h12V10M10 20v-5h4v5',
+  mail: 'M4 6h16v12H4zM4 7l8 6 8-6', back: 'M15 6l-6 6 6 6', chev: 'M9 6l6 6-6 6', wrench: 'M14.5 6.5a4 4 0 0 0 5 5L21 13l-8 8-3-3 8-8M3 21l6-6'
+};
+const n57svg = (n, s = 20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><path d="${N57I[n] || N57I.spark}"/></svg>`;
+// икона в цветно квадратче: n = име от N57I или емоджи (то минава през иконите на категориите)
+function nsq(n, col, s = 40, r) {
+  const inner = N57I[n] ? n57svg(n, Math.round(s * .5)) : cicoInner(n);
+  return `<span class="n57-sq" style="width:${s}px;height:${s}px;border-radius:${r || Math.round(s * .32)}px;background:${col};--sc:${col};font-size:${Math.round(s * .5)}px">${inner}</span>`;
+}
+function nring(p, col, s = 52, t = 6, inner = '') {
+  const r = s / 2 - t / 2 - 1, L = 2 * Math.PI * r, v = Math.max(0, Math.min(100, p || 0));
+  return `<span class="n57-ring" style="width:${s}px;height:${s}px"><svg width="${s}" height="${s}" aria-hidden="true"><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="${t}"/><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="${col}" stroke-width="${t}" stroke-linecap="round" stroke-dasharray="${(L * v / 100).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 ${s / 2} ${s / 2})"/></svg><span>${inner}</span></span>`;
+}
+const N57PAL = ['#8B5CF6', '#14B8A6', '#F97316', '#EC4899', '#0EA5E9', '#22C55E', '#F59E0B', '#EF4444', '#6366F1'];
+const n57col = t => { let h = 0; for (const c of String(t)) h = (h * 31 + c.codePointAt(0)) >>> 0; return N57PAL[h % N57PAL.length]; };
+const n57h = (t, more = '', js = '') => `<div class="n57-h"><b>${t}</b>${more ? `<a role="button" tabindex="0" onclick="${js}">${more}</a>` : ''}</div>`;
+const n57stat = (l, v, sub = '', col = '') => `<div class="n57-stat"><small>${l}</small><b${col ? ` style="color:${col}"` : ''}>${v}</b><i>${sub}</i></div>`;
+const n57row = (ico, title, sub, right = '', js = '') => `<div class="n57-row"${js ? ` role="button" tabindex="0" style="cursor:pointer" onclick="${js}"` : ''}>${ico}<span class="n57-t"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${right}</div>`;
+const n57days = d => Math.round((new Date(d + 'T12:00') - new Date(todayStr() + 'T12:00')) / 864e5);
+const n57ym = (d = todayStr()) => d.slice(0, 7);
+const n57mon = (ym, narrow) => { const i = +ym.slice(5, 7) - 1, L = C3('Яну,Фев,Мар,Апр,Май,Юни,Юли,Авг,Сеп,Окт,Ное,Дек', 'Jan,Feb,Mär,Apr,Mai,Jun,Jul,Aug,Sep,Okt,Nov,Dez', 'Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec').split(','); return narrow ? L[i][0] : L[i]; };
+
+// ---------- 1) всеки прозорец по общия модел: икона в заглавието, чипове вместо падащи менюта, голямата сума ----------
+const N57_EMO = /^\s*((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:\uFE0F|\u200D|\p{Extended_Pictographic}|\p{Emoji_Modifier})*)\s*/u;
+function n57Title(title) {
+  const h = document.getElementById('modalTitle'); if (!h) return;
+  const t = String(title || ''), m = t.match(N57_EMO);
+  if (!m) { h.textContent = t; return; }
+  const emo = m[1], rest = t.slice(m[0].length), k = emo.replace(/\uFE0F/g, ''), d = CICO[emo] || CICO[k] || CICO[k + '\uFE0F'], col = n57col(rest || emo);
+  h.innerHTML = d ? `<span class="n57-tic" style="background:${col};--tc:${col}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></span><span class="n57-em">${esc(emo)} </span>${esc(rest)}`
+    : `<span class="n57-tic" style="background:${col};--tc:${col}">${esc(emo)}</span> ${esc(rest)}`;
+}
+const N57_SELDESC = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+function n57Chips(root) {
+  root.querySelectorAll('select').forEach(sel => {
+    if (sel.multiple || sel.dataset.n57 || sel.dataset.keep != null || sel.closest('.n57-keep')) return;
+    const opts = [...sel.options]; if (opts.length < 2 || opts.length > 8) return;
+    if (opts.reduce((a, o) => a + o.text.length, 0) > 150) return;
+    sel.dataset.n57 = '1';
+    const box = document.createElement('div'); box.className = 'n57-chips';
+    const sync = () => box.querySelectorAll('.n57-chip').forEach(b => b.classList.toggle('on', b.dataset.v === N57_SELDESC.get.call(sel)));
+    box.innerHTML = opts.map(o => `<button type="button" class="n57-chip" data-v="${esc(o.value)}"${o.disabled || sel.disabled ? ' disabled' : ''}>${esc(o.text)}</button>`).join('');
+    box.addEventListener('click', e => {
+      const b = e.target.closest('.n57-chip'); if (!b || b.disabled) return;
+      N57_SELDESC.set.call(sel, b.dataset.v); sync();
+      sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true }));
+      try { sfx('tap'); } catch {}
+    });
+    Object.defineProperty(sel, 'value', { configurable: true, get() { return N57_SELDESC.get.call(this); }, set(v) { N57_SELDESC.set.call(this, v); sync(); } });
+    sel.addEventListener('change', sync);
+    sel.classList.add('n57-sel'); sel.after(box); sync();
+  });
+}
+function n57Big(root) {
+  const inp = root.querySelector('.field input[type=number][id*="mount" i], .field input[type=number][id$="Amt"], .field input[type=number][id="pTarget"]');
+  const f = inp?.closest('.field'); if (!f || f.closest('.field-row')) return;
+  if (root.querySelector('.field') === f || f.previousElementSibling?.classList.contains('n57-keepbig')) f.classList.add('n57-big');
+}
+{
+  const _om = openModal;
+  openModal = function (title, html) {
+    _om(title, html);
+    try { n57Title(title); n57Chips(modalBody); n57Big(modalBody); } catch (e) { console.error(e); }
+  };
+  window.openModal = openModal;
+}
+
+// ---------- 2) бюджети: голям кръг за месеца, плочки с пръстени, „Нов бюджет“, умно предложение ----------
+const n57bSpent = (s, k, b) => sumAmt(s.transactions.filter(t => t.type === 'expense' && t.category === k && t.date >= getPeriodStart(b.period) && !isSettle(t)));
+const n57perMonth = b => b.period === 'weekly' ? b.amount * 4.33 : b.period === 'yearly' ? b.amount / 12 : b.amount;
+function n57BudgetsHtml(s) {
+  const rows = Object.entries(s.budgets || {});
+  const dim = new Date(+todayStr().slice(0, 4), +todayStr().slice(5, 7), 0).getDate(), left = dim - +todayStr().slice(8, 10) + 1;
+  let lim = 0, sp = 0;
+  rows.forEach(([k, b]) => { if (b.period === 'monthly') { lim += b.amount; sp += n57bSpent(s, k, b); } });
+  const pct = lim > 0 ? sp / lim * 100 : 0, free = lim - sp;
+  const hero = lim > 0 ? `<div class="n57-hero">${nring(pct, '#A594FF', 96, 11, `<span style="font-size:20px;color:#fff">${Math.round(pct)}%</span>`)}<div style="min-width:0">
+      <small>${esc(new Date().toLocaleDateString(LOC(), { month: 'long' }).toUpperCase())} · ${C3('ОСТАВАТ', 'NOCH', 'LEFT')} ${left} ${C3('ДНИ', 'TAGE', 'DAYS')}</small>
+      <b style="${free < 0 ? 'color:#fda4af' : ''}">${fmtEur(Math.abs(free))}</b><div style="font-size:13px;color:#e4e1f5">${free >= 0 ? C3('свободни от', 'frei von', 'free of') : C3('над общия лимит', 'über dem Limit', 'over the limit')} ${fmtEur(lim)}</div>
+      ${free > 0 ? `<span class="n57-pill">≈ ${fmtEur(free / left)} ${C3('на ден', 'pro Tag', 'per day')}</span>` : ''}</div></div>` : '';
+  return hero;
+}
+function n57BudgetTip(s) {
+  for (const [k, b] of Object.entries(s.budgets || {})) {
+    if (b.period !== 'monthly') continue;
+    const over = [1, 2, 3].filter(i => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); const ym = localDate(d).slice(0, 7);
+      return sumAmt(s.transactions.filter(t => t.type === 'expense' && t.category === k && t.date.startsWith(ym) && !isSettle(t))) > b.amount; }).length;
+    if (over >= 2) {
+      const ci = catInfo(s, 'expense', k), nv = Math.ceil(b.amount * 1.2 / 10) * 10;
+      return `<div class="n57-tip">${nsq('spark', '#8B5CF6', 38)}<div style="flex:1">${C3(`„${esc(ci.label)}“ мина лимита ${over} от последните 3 месеца. Да го вдигна ли на <b>${fmtEur(nv)}</b>?`, `„${esc(ci.label)}“ lag ${over} der letzten 3 Monate über dem Limit. Auf <b>${fmtEur(nv)}</b> erhöhen?`, `“${esc(ci.label)}” went over in ${over} of the last 3 months. Raise to <b>${fmtEur(nv)}</b>?`)}</div>
+        <button class="btn-sm" onclick="n57RaiseBudget('${esc(k)}',${nv})">${C3('Вдигни', 'Erhöhen', 'Raise')}</button></div>`;
+    }
+  }
+  return '';
+}
+window.n57RaiseBudget = (k, v) => { const s = loadState(); if (!s.budgets[k]) return; s.budgets[k].amount = v; saveState(s); render(); toast('✓ ' + fmtEur(v), 'success'); };
+{
+  const _rb = renderBudgets;
+  renderBudgets = function (s) {
+    _rb(s);
+    const el = document.getElementById('budgetsList'); if (!el) return;
+    const g = el.querySelector('.mt-grid');
+    if (g) {
+      g.querySelectorAll('.mtile.budget-item[data-id]').forEach(t => {
+        const k = t.dataset.id, b = s.budgets[k]; if (!b) return;
+        const sp = n57bSpent(s, k, b), p = b.amount > 0 ? sp / b.amount * 100 : 0, ci = catInfo(s, 'expense', k);
+        t.classList.add('n57-btile');
+        t.insertAdjacentHTML('beforeend', nring(p, p >= 100 ? '#FB7185' : p >= 80 ? '#F59E0B' : ci.color, 50, 6, `${Math.round(p)}%`));
+        t.querySelector('.ct-b')?.remove();
+      });
+      g.insertAdjacentHTML('beforeend', `<div class="mtile n57-add" role="button" tabindex="0" onclick="openBudgetModal()">${nsq('plus', '#6D4DF2', 40)}<span>${C3('Нов бюджет', 'Neues Budget', 'New budget')}</span></div>`);
+    } else el.insertAdjacentHTML('beforeend', `<div class="mt-grid"><div class="mtile n57-add" role="button" tabindex="0" onclick="openBudgetModal()">${nsq('plus', '#6D4DF2', 40)}<span>${C3('Нов бюджет', 'Neues Budget', 'New budget')}</span></div></div>`);
+    el.insertAdjacentHTML('afterbegin', n57BudgetsHtml(s));
+    el.insertAdjacentHTML('beforeend', n57BudgetTip(s));
+  };
+}
+window.openBudgetsSheet = () => {
+  const s = loadState(), rows = Object.entries(s.budgets || {});
+  openSheet(`<div class="csh-h" style="margin-top:0">🎯 ${C3('Бюджети', 'Budgets', 'Budgets')}</div>${n57BudgetsHtml(s)}
+    <div class="mt-grid">${rows.map(([k, b]) => { const sp = n57bSpent(s, k, b), p = b.amount > 0 ? sp / b.amount * 100 : 0, ci = catInfo(s, 'expense', k);
+      return `<div class="mtile n57-btile" style="--cc:${ci.color}" role="button" tabindex="0" onclick="closeSheet();openBudgetModal('${esc(k)}')"><span class="st-ico" style="background:${ci.color}">${cicoInner(ci.icon)}</span><span class="ct-n">${esc(ci.label)}</span><b class="ct-a">${fmtEur(sp)} <small style="font-size:12px;color:var(--muted)">/ ${fmtEur(b.amount)}</small></b><span class="ct-s" style="${p >= 100 ? 'color:var(--red)' : ''}">${p >= 100 ? C3('над с', 'über um', 'over by') + ' ' + fmtEur(sp - b.amount) : C3('остават', 'übrig', 'left') + ' ' + fmtEur(b.amount - sp)}</span>${nring(p, p >= 100 ? '#FB7185' : p >= 80 ? '#F59E0B' : ci.color, 46, 6, Math.round(p) + '%')}</div>`; }).join('')}
+      <div class="mtile n57-add" role="button" tabindex="0" onclick="closeSheet();openBudgetModal()">${nsq('plus', '#6D4DF2', 40)}<span>${C3('Нов бюджет', 'Neues Budget', 'New budget')}</span></div></div>
+    ${n57BudgetTip(s)}<button class="btn-sm" style="width:100%;margin-top:12px" onclick="closeSheet();goTo('money','sec-budgets')">${C3('Към Бюджети', 'Zu Budgets', 'Go to Budgets')}</button>`);
+};
+{
+  const _obm = window.openBudgetModal;
+  window.openBudgetModal = (editCatId = null) => {
+    _obm(editCatId);
+    const s = loadState(), sel = document.getElementById('bCat'), amt = document.getElementById('bAmount'); if (!sel || !amt) return;
+    // сумата отгоре, голяма, с плъзгач и „средно досега“
+    const f = amt.closest('.field'); f.classList.add('n57-big'); f.parentNode.insertBefore(f, f.parentNode.firstChild);
+    const avg = k => { let t = 0; for (let i = 1; i <= 3; i++) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); const ym = localDate(d).slice(0, 7); t += sumAmt(s.transactions.filter(x => x.type === 'expense' && x.category === k && x.date.startsWith(ym) && !isSettle(x))); } return t / 3; };
+    f.insertAdjacentHTML('beforeend', `<input type="range" id="bRange" min="0" max="1000" step="5" style="width:100%;margin-top:10px;accent-color:#8b5cf6"><div id="bAvg" style="font-size:12px;color:var(--muted);margin-top:4px"></div>`);
+    const rg = document.getElementById('bRange'), upd = () => {
+      const a = avg(sel.value), v = parseFloat(amt.value) || 0; rg.max = String(Math.max(200, Math.ceil(Math.max(a * 2, v * 1.5) / 50) * 50)); rg.value = String(v);
+      document.getElementById('bAvg').textContent = a > 0 ? C3('средно последните 3 месеца', 'Ø letzte 3 Monate', 'avg. last 3 months') + ': ' + fmtEur(a) : '';
+      if (!amt.value && a > 0) amt.placeholder = String(Math.round(a));
+    };
+    rg.oninput = () => { amt.value = rg.value; };
+    amt.addEventListener('input', () => { rg.value = amt.value || 0; });
+    // категорията като плочки с икони
+    if (!sel.disabled) {
+      const keys = [...sel.options].map(o => o.value).filter(k => !s.budgets[k] || k === editCatId);
+      const grid = document.createElement('div'); grid.className = 'csh-grid'; grid.style.marginTop = '4px';
+      grid.innerHTML = keys.map(k => { const ci = catInfo(s, 'expense', k); return `<button type="button" class="csh-cell" data-k="${esc(k)}"><span class="st-ico" style="background:${ci.color}">${cicoInner(ci.icon)}</span><span style="font-size:10.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(ci.label)}</span></button>`; }).join('');
+      const pick = k => { sel.value = k; grid.querySelectorAll('.csh-cell').forEach(b => b.classList.toggle('on', b.dataset.k === k)); upd(); };
+      grid.onclick = e => { const b = e.target.closest('.csh-cell'); if (b) { pick(b.dataset.k); try { sfx('tap'); } catch {} } };
+      sel.classList.add('n57-sel'); sel.after(grid); pick(keys.includes(sel.value) ? sel.value : keys[0] || sel.value);
+    } else upd();
+  };
+}
+
+// ---------- 3) сметка: страница като карта ----------
+window.openWalletPage = id => {
+  const s = loadState(), w = s.wallets.find(x => x.id === id); if (!w) return;
+  const col = walletColor(w), ym = n57ym(), inW = s.transactions.filter(t => t.walletId === id && !isSettle(t));
+  const inc = sumAmt(inW.filter(t => t.type === 'income' && t.date.startsWith(ym))), out = inW.filter(t => t.type === 'expense' && t.date.startsWith(ym));
+  const inPk = s.pockets.filter(p => p.walletId === id).reduce((a, p) => a + p.balance, 0);
+  const next = (s.contracts || []).filter(c => c.active !== false && c.walletId === id && c.amount > 0).map(c => ({ c, d: nextDue(c) })).sort((a, b) => a.d - b.d).slice(0, 3);
+  const last = [...inW].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+  const txr = t => { const ci = catInfo(s, t.type, t.category); return n57row(`<span class="st-ico" style="background:${ci.color};width:36px;height:36px">${cicoInner(ci.icon)}</span>`, esc(t.name || (t.tags || [])[0] || ci.label), `${fmtDate(t.date)} · ${esc(ci.label)}`, `<b style="color:${t.type === 'income' ? 'var(--green)' : 'var(--text)'}">${t.type === 'income' ? '+' : '−'}${fmtEur2(t.amount)}</b>`); };
+  openModal(`${w.icon || '💳'} ${w.name}`, `
+    <div style="height:190px;border-radius:28px;padding:20px;box-sizing:border-box;position:relative;overflow:hidden;color:#fff;background:linear-gradient(135deg,${col},color-mix(in srgb,${col} 40%,#6d4df2) 60%,#d946ef);box-shadow:0 26px 50px -22px ${col}">
+      <span style="position:absolute;right:-40px;bottom:-60px;width:220px;height:220px;border-radius:50%;border:30px solid rgba(255,255,255,.12)"></span>
+      <div style="display:flex;justify-content:space-between;font-weight:800;font-size:16px"><span>${esc(w.name)}</span>${n57svg('bank', 22).replace('<svg', '<svg style="fill:none;stroke:#fff;stroke-width:2"')}</div>
+      <div style="font-size:13px;opacity:.85;margin-top:26px">${C3('наличност', 'Kontostand', 'balance')}</div>
+      <div style="font-size:34px;font-weight:800;letter-spacing:-.03em">${fmtEur2(wEur(w, s))}</div>
+      <div style="font-size:13px;opacity:.9">${inPk > 0 ? C3('свободни', 'frei', 'free') + ' ' + fmtEur2(wEur(w, s) - inPk) + ' · ' + C3('в джобове', 'in Töpfen', 'in pockets') + ' ' + fmtEur2(inPk) : ''}</div></div>
+    <div class="n57-acts4">
+      <button type="button" onclick="closeModal();openQuickAdd('income');QA.wal='${id}';qaRender()">${nsq('plus', '#22C55E', 50, 17)}${C3('Приход', 'Einnahme', 'Income')}</button>
+      <button type="button" onclick="closeModal();openQuickAdd('expense');QA.wal='${id}';qaRender()">${nsq('minus', '#F43F5E', 50, 17)}${C3('Разход', 'Ausgabe', 'Expense')}</button>
+      <button type="button" onclick="openTransferModal();setTimeout(()=>{const f=document.getElementById('tFrom');if(f){f.value='${id}';f.dispatchEvent(new Event('change'))}},30)">${nsq('swap', '#8B5CF6', 50, 17)}${C3('Превод', 'Umbuchung', 'Transfer')}</button>
+      <button type="button" onclick="openWalletModal('${id}')">${nsq('edit', '#64748B', 50, 17)}${C3('Промени', 'Ändern', 'Edit')}</button></div>
+    <div class="n57-stats two">${n57stat(C3('Влезли', 'Eingang', 'In') + ' · ' + new Date().toLocaleDateString(LOC(), { month: 'short' }), '+' + fmtEur(inc), '', 'var(--green)')}${n57stat(C3('Излезли', 'Ausgang', 'Out') + ' · ' + new Date().toLocaleDateString(LOC(), { month: 'short' }), '−' + fmtEur(sumAmt(out)), out.length + ' ' + C3('плащания', 'Zahlungen', 'payments'), 'var(--red)')}</div>
+    ${next.length ? n57h(C3('Следва', 'Als Nächstes', 'Next')) + `<div class="n57-card">${next.map(({ c, d }) => { const ci = catInfo(s, 'expense', c.category), dd = n57days(localDate(d)); return n57row(`<span class="st-ico" style="background:${ci.color};width:36px;height:36px">${cicoInner(ci.icon)}</span>`, esc(c.name), dd <= 0 ? C3('днес', 'heute', 'today') : C3(`след ${dd} дни`, `in ${dd} Tagen`, `in ${dd} days`), `<b>−${fmtEur2(c.amount)}</b>`, `closeModal();openContractModal('${esc(c.id)}')`); }).join('')}</div>` : ''}
+    ${last.length ? n57h(C3('Последни', 'Zuletzt', 'Recent'), C3('Всички', 'Alle', 'All'), `goJournal({wallet:'${id}'})`) + `<div class="n57-card">${last.map(txr).join('')}</div>` : ''}`);
+};
+{
+  const _rw = renderWallets;
+  renderWallets = function (s, totalCash) {
+    _rw(s, totalCash);
+    document.querySelectorAll('#walletsList .mtile.wallet-card[data-id]').forEach(t => t.setAttribute('onclick', `openWalletPage('${t.dataset.id}')`));
+  };
+}
+
+// ---------- 4) коли и любимци: голяма снимка отгоре, предстоящо, разходи по месеци ----------
+function n57EntTx(s, A, id) { return s.transactions.filter(t => t[A.tx]?.id === id && t.type === 'expense' && !isSettle(t)); }
+window.openEntPage = (type, id) => {
+  const A = AREAS[type], s = loadState(), e = entsOf(s, A).find(x => x.id === id); if (!e) return openArea(type);
+  const list = n57EntTx(s, A, id), y = todayStr().slice(0, 4), ym = n57ym();
+  const months = [...Array(12)].map((_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 11 + i); return localDate(d).slice(0, 7); });
+  const per = months.map(m => sumAmt(list.filter(t => t.date.startsWith(m)))), mx = Math.max(1, ...per);
+  const thisY = sumAmt(list.filter(t => t.date.startsWith(y))), thisM = sumAmt(list.filter(t => t.date.startsWith(ym)));
+  const used = per.filter(v => v > 0).length, avgM = used ? per.reduce((a, b) => a + b, 0) / used : 0;
+  const km = type === 'car' ? carLastKm(s, id) : 0, perDay = type === 'car' ? carKmPerDay(s, id) : 0;
+  const perKm = type === 'car' && perDay > 0 && avgM > 0 ? avgM / (perDay * 30.4) : 0;
+  const rem = remindersOf(s, type, id).map(r => remindState(s, r)).sort((a, b) => (a.days ?? 9999) - (b.days ?? 9999));
+  const icoOf = r => r.r.group === 'fuel' ? 'gauge' : /масл|сервиз|oil|service/i.test(r.r.title) ? 'wrench' : /застрах|insur|versich/i.test(r.r.title) ? 'shield' : /ваксин|vacc|impf/i.test(r.r.title) ? 'spark' : 'bell';
+  const chips = type === 'car'
+    ? [e.plate, km ? km.toLocaleString(NUMLOC) + ' km' : '', CAR_FUELS[e.fuel] || ''].filter(Boolean)
+    : [e.birth ? (() => { const m = Math.max(0, Math.floor((new Date() - new Date(e.birth)) / 2.63e9)); return m >= 12 ? `${Math.floor(m / 12)} ${C3('г.', 'J.', 'y')} ${m % 12} ${C3('м.', 'M.', 'm')}` : `${m} ${C3('м.', 'M.', 'm')}`; })() : '', e.breed || ''].filter(Boolean);
+  const bg = e.photo ? `background-image:url(${e.photo})` : `background:radial-gradient(120% 90% at 30% 0%,${e.color || '#4C3BB8'},#141029 72%)`;
+  const others = entsOf(s, A);
+  openModal(`${A.icon} ${entName(A, e)}`, `
+    ${others.length > 1 ? `<div class="n57-chips" style="margin-bottom:10px">${others.map(o => `<button type="button" class="n57-chip ${o.id === id ? 'on' : ''}" onclick="openEntPage('${type}','${o.id}')">${esc(entName(A, o))}</button>`).join('')}<button type="button" class="n57-chip" onclick="openAreaForm('${type}')">+ ${esc(A.one())}</button></div>` : ''}
+    <div class="n57-photo" style="${bg}">${e.photo ? '' : `<div class="n57-art">${n57svg(type === 'car' ? 'car' : 'paw', 120)}</div>`}
+      <button type="button" class="n57-cam" onclick="n57EntPhoto('${type}','${id}')" aria-label="${C3('Снимка', 'Foto', 'Photo')}">${n57svg('camera', 20).replace('<svg', '<svg style="fill:none;stroke:#fff;stroke-width:2"')}</button>
+      <div class="n57-cap"><b>${esc(entName(A, e))}</b><small>${e.photo ? '' : C3('Докосни камерата за твоя снимка', 'Tippe die Kamera für dein Foto', 'Tap the camera for your photo')}</small>${chips.map(c => `<span class="n57-chipw">${esc(c)}</span>`).join('')}</div></div>
+    <div class="n57-stats">${type === 'car' && perKm > 0 ? n57stat(C3('Цена/км', 'Kosten/km', 'Cost/km'), fmtEur2(perKm), C3('всичко вкл.', 'alles inkl.', 'all in')) : n57stat(C3('На месец', 'Pro Monat', 'Per month'), fmtEur(avgM), C3('средно', 'Ø', 'avg'))}
+      ${n57stat(new Date().toLocaleDateString(LOC(), { month: 'long' }), (thisM ? '−' : '') + fmtEur(thisM), '', thisM ? 'var(--red)' : '')}${n57stat(y, fmtEur(thisY), C3('общо', 'gesamt', 'total'))}</div>
+    ${n57h(C3('Предстои', 'Anstehend', 'Coming up'), '+ ' + C3('напомняне', 'Erinnerung', 'reminder'), `openRemindForm('${type}','${id}')`)}
+    <div class="n57-card">${rem.length ? rem.slice(0, 6).map(x => { const c = x.level === 'late' ? '#FB7185' : x.level === 'soon' ? '#F59E0B' : '#34D399', d = x.days;
+      const p = d == null ? 0 : x.r.months ? Math.max(4, Math.min(100, 100 - d / (x.r.months * 30.4) * 100)) : d <= 0 ? 100 : Math.max(8, 100 - d);
+      return n57row(nsq(icoOf(x), N57PAL[(x.r.title.length) % N57PAL.length], 38), esc(x.r.title), esc(remindText(x)), nring(p, c, 46, 5, d == null ? '?' : d < 0 ? '!' : d), `openRemindForm('${type}','${id}','${x.r.id}')`); }).join('')
+      : `<div style="padding:12px 0;font-size:13px;color:var(--muted)">${C3('Още няма. Добави ТО, застраховка, ваксина…', 'Noch nichts. Füge TÜV, Versicherung, Impfung … hinzu', 'Nothing yet. Add inspection, insurance, vaccine…')}</div>`}</div>
+    ${n57h(C3('Разходи по месеци', 'Kosten pro Monat', 'Cost per month'), C3('в Дневник', 'im Journal', 'in journal'), `goJournal({cat:'${A.cat}'})`)}
+    <div class="n57-card" style="padding:14px"><div class="n57-bars">${per.map(v => `<i style="height:${Math.round(v / mx * 100)}%" class="${v === mx && v > 0 ? 'hot' : ''}"></i>`).join('')}</div><div class="n57-blab">${months.map(m => `<span>${n57mon(m, true)}</span>`).join('')}</div></div>
+    <div class="n57-acts">
+      <button type="button" style="background:linear-gradient(150deg,#f59e0b,#d97706)" onclick="n57EntAdd('${type}','${id}')">${n57svg('plus', 18).replace('<svg', '<svg style="fill:none;stroke:#fff;stroke-width:2.4"')}${C3('Разход', 'Ausgabe', 'Expense')}</button>
+      ${type === 'car' ? `<button type="button" style="background:linear-gradient(150deg,#0ea5e9,#2563eb)" onclick="n57Odo('${id}')">${n57svg('gauge', 18).replace('<svg', '<svg style="fill:none;stroke:#fff;stroke-width:2.2"')}${C3('Километраж', 'Kilometer', 'Odometer')}</button>`
+        : `<button type="button" style="background:linear-gradient(150deg,#ec4899,#be185d)" onclick="openRemindForm('${type}','${id}')">${n57svg('bell', 18).replace('<svg', '<svg style="fill:none;stroke:#fff;stroke-width:2.2"')}${C3('Грижа', 'Pflege', 'Care')}</button>`}</div>
+    <div class="modal-actions" style="margin-top:10px"><button class="btn-secondary" style="flex:1" onclick="openAreaForm('${type}','${id}')">✏️ ${C3('Данни и настройки', 'Daten und Einstellungen', 'Details and settings')}</button></div>`);
+};
+window.n57EntAdd = (type, id) => {
+  const A = AREAS[type]; closeModal(); openTxModal();
+  const c = document.getElementById('txCategory'); if (c) { c.value = A.cat; c.dispatchEvent(new Event('change', { bubbles: true })); }
+  setTimeout(() => { const sel = document.getElementById('arSel'); if (sel) { sel.value = id; sel.dispatchEvent(new Event('change', { bubbles: true })); } }, 30);
+};
+window.n57EntPhoto = (type, id) => {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = () => {
+    const f = inp.files?.[0]; if (!f) return;
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => {
+      const W = 900, H = 560, c = document.createElement('canvas'); c.width = W; c.height = H;
+      const k = Math.max(W / img.width, H / img.height), w = img.width * k, h = img.height * k;
+      c.getContext('2d').drawImage(img, (W - w) / 2, (H - h) / 2, w, h); URL.revokeObjectURL(url);
+      const s = loadState(), A = AREAS[type], e = entsOf(s, A).find(x => x.id === id); if (!e) return;
+      e.photo = c.toDataURL('image/jpeg', 0.74); saveState(s); render(); openEntPage(type, id);
+    };
+    img.src = url;
+  };
+  inp.click();
+};
+// километраж: снимка на таблото → числото се чете в телефона (Vision); иначе на ръка
+window.n57Odo = carId => {
+  const s = loadState(), cur = carLastKm(s, carId);
+  const ask = (v, note) => {
+    openModal('🚗 ' + C3('Километраж', 'Kilometerstand', 'Odometer'), `<div class="field n57-big"><label>${C3('Километри', 'Kilometer', 'Kilometres')}</label><input type="number" id="odoKm" inputmode="numeric" value="${v || ''}" placeholder="${cur || ''}"></div>
+      ${note ? `<div class="n57-tip">${nsq('check', '#22C55E', 34)}<div style="flex:1">${note}</div></div>` : ''}
+      <div style="font-size:12px;color:var(--muted);margin:6px 4px">${C3('Снимката се чете в телефона и не се пази.', 'Das Foto wird auf dem Handy gelesen und nicht gespeichert.', 'The photo is read on the phone and not kept.')}</div>
+      <div class="modal-actions"><button class="btn-secondary" onclick="n57OdoShot('${carId}')">📷 ${C3('Снимай', 'Foto', 'Photo')}</button><button class="btn-primary" style="flex:1" onclick="n57OdoSave('${carId}')">${C3('Запази', 'Speichern', 'Save')}</button></div>`);
+  };
+  N57_ODO_ASK = ask; ask('', '');
+};
+let N57_ODO_ASK = null;
+window.n57OdoShot = carId => {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.setAttribute('capture', 'environment');
+  inp.onchange = async () => {
+    const f = inp.files?.[0]; if (!f) return;
+    if (!window.webkit?.messageHandlers?.receipts) return toast(C3('Разчитането работи в приложението. Въведи числото.', 'Lesen geht nur in der App. Zahl eingeben.', 'Reading works in the app. Type the number.'), 'error');
+    const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(f); });
+    try {
+      const lines = (await window.webkit.messageHandlers.receipts.postMessage({ action: 'scan', data, kind: 'jpg' }))?.lines || [];
+      const cur = carLastKm(loadState(), carId) || 0;
+      const nums = lines.join(' ').replace(/(\d)[ .,'](?=\d{3}\b)/g, '$1').match(/\d{3,7}/g) || [];
+      const best = nums.map(Number).filter(n => n >= cur * 0.9 && n < 2e6).sort((a, b) => Math.abs(a - cur) - Math.abs(b - cur))[0] || nums.map(Number).sort((a, b) => b - a)[0];
+      N57_ODO_ASK?.(best || '', best ? `<b>${Number(best).toLocaleString(NUMLOC)} km</b>${cur && best > cur ? ` · +${(best - cur).toLocaleString(NUMLOC)} km` : ''}` : C3('Не намерих число — въведи го.', 'Keine Zahl gefunden — bitte eingeben.', 'No number found — please type it.'));
+    } catch (e) { toast(C3('Не можах да прочета снимката', 'Foto nicht lesbar', 'Could not read the photo'), 'error'); }
+  };
+  inp.click();
+};
+window.n57OdoSave = carId => {
+  const km = Math.round(Number(document.getElementById('odoKm')?.value || 0)); if (!(km > 0)) return toast(C3('Въведи километрите', 'Kilometer eingeben', 'Enter the kilometres'), 'error');
+  const s = loadState(), c = carsOf(s).find(x => x.id === carId); if (!c) return;
+  c.odo = [...(c.odo || []), { date: todayStr(), km }].slice(-60); saveState(s); render(); toast('✓ ' + km.toLocaleString(NUMLOC) + ' km', 'success'); openEntPage('car', carId);
+};
+{   // показанията от снимки се броят в км на колата
+  const _clk = carLastKm;
+  carLastKm = function (s, carId, exceptTx) { const a = _clk(s, carId, exceptTx) || 0, c = carsOf(s).find(x => x.id === carId); return Math.max(a, ...((c?.odo || []).map(o => o.km))); };
+}
+{   // списъкът с коли/любимци води към новата страница
+  const _oa = openArea;
+  openArea = function (type) {
+    const s = loadState(), A = AREAS[type], L = entsOf(s, A);
+    if (L.length === 1 && !N57_AREA_LIST) return openEntPage(type, L[0].id);
+    N57_AREA_LIST = false; _oa(type);
+    document.querySelectorAll('#modalBody .acc-card').forEach((c, i) => { const e = L[i]; if (!e) return; c.style.cursor = 'pointer'; c.onclick = ev => { if (ev.target.closest('button')) return; openEntPage(type, e.id); }; });
+  };
+  window.openArea = openArea;
+  window.openCars = () => openArea('car');
+}
+let N57_AREA_LIST = false;
+{
+  const _sae = window.saveAreaEnt;   // колата също пази снимката си
+  window.saveAreaEnt = (type, id) => { const keep = id ? entsOf(loadState(), AREAS[type]).find(x => x.id === id)?.photo : null; _sae(type, id);
+    if (type === 'car' && keep) { const s = loadState(), e = carsOf(s).find(x => x.id === id); if (e && !e.photo) { e.photo = keep; saveState(s); } } };
+}
+
+// ---------- 5) Дневник: календар и за Ден / Седмица / Година / Всичко ----------
+function n57TxMode() {
+  if (TXRANGE) { if (TXRANGE.from === TXRANGE.to) return 'day'; const d = (new Date(TXRANGE.to) - new Date(TXRANGE.from)) / 864e5; if (d === 6 && new Date(TXRANGE.from + 'T12:00').getDay() === 1) return 'week'; return TXRANGE.from.slice(0, 7) === TXRANGE.to.slice(0, 7) ? 'month' : 'range'; }
+  if (currentTxMonth) return 'month';
+  return { weekly: 'week', monthly: 'month', yearly: 'year', all: 'all' }[currentTxFilter] || 'month';
+}
+const n57Mon = d => { const x = new Date(d + 'T12:00'), k = (x.getDay() + 6) % 7; x.setDate(x.getDate() - k); return localDate(x); };
+function n57Seg(mode) {
+  const b = (k, l) => `<button type="button" class="${mode === k ? 'on' : ''}" onclick="n57TxGo('${k}')">${l}</button>`;
+  return `<div class="n57-seg">${b('day', C3('Ден', 'Tag', 'Day'))}${b('week', C3('Седмица', 'Woche', 'Week'))}${b('month', C3('Месец', 'Monat', 'Month'))}${b('year', C3('Година', 'Jahr', 'Year'))}</div>`;
+}
+window.n57TxGo = (k, at) => {
+  const click = p => document.querySelector(`#txFilters .filter-btn[data-period="${p}"]`)?.click();
+  if (k === 'day') { goJournal({ from: at || todayStr() }); return; }
+  if (k === 'week') { if (!at) { TXRANGE = null; txRangeUi?.(); click('weekly'); return; } const f = n57Mon(at); goJournal({ from: f, to: arAddDays(f, 6) }); return; }
+  if (k === 'month') { TXRANGE = null; try { txRangeUi(); } catch {} if (at) { const mp = document.getElementById('txMonthPicker'); mp.value = at; mp.dispatchEvent(new Event('change')); } else click('monthly'); return; }
+  if (k === 'year') { TXRANGE = null; try { txRangeUi(); } catch {} if (at && at !== todayStr().slice(0, 4)) { goJournal({ from: at + '-01-01', to: at + '-12-31' }); return; } click('yearly'); }
+};
+function n57CalWeek(s, list, from) {
+  const days = [...Array(7)].map((_, i) => arAddDays(from, i)), by = {}, ics = {};
+  list.forEach(t => { if (t.type !== 'expense' || isSettle(t) || t.date < days[0] || t.date > days[6]) return; by[t.date] = (by[t.date] || 0) + t.amount; (ics[t.date] = ics[t.date] || {})[t.category] = (ics[t.date][t.category] || 0) + t.amount; });
+  const tot = days.reduce((a, d) => a + (by[d] || 0), 0), mx = Math.max(1, ...days.map(d => by[d] || 0)), today = todayStr();
+  const prevTot = sumAmt(s.transactions.filter(t => t.type === 'expense' && !isSettle(t) && t.date >= arAddDays(from, -7) && t.date < from));
+  const diff = prevTot > 0 ? Math.round((tot / prevTot - 1) * 100) : null;
+  const wd = [C3('П', 'M', 'M'), C3('В', 'D', 'T'), C3('С', 'M', 'W'), C3('Ч', 'D', 'T'), C3('П', 'F', 'F'), C3('С', 'S', 'S'), C3('Н', 'S', 'S')];
+  return `<div class="tx-cal n57-cal">${n57Seg('week')}<div class="n57-calhead"><button type="button" onclick="n57TxGo('week','${arAddDays(from, -7)}')" aria-label="‹">‹</button><div><small>${fmtDate(days[0])} – ${fmtDate(days[6])}</small><b>−${fmtEur2(tot)}</b>${diff != null ? `<small style="color:${diff > 0 ? 'var(--red)' : 'var(--green)'};font-weight:800">${diff > 0 ? '+' : ''}${diff}% ${C3('спрямо миналата', 'zur Vorwoche', 'vs last week')}</small>` : ''}</div><button type="button" onclick="n57TxGo('week','${arAddDays(from, 7)}')" aria-label="›">›</button></div>
+    <div class="n57-wk">${days.map((d, i) => { const v = by[d] || 0, top = Object.entries(ics[d] || {}).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      return `<button type="button" class="${v === mx && v > 0 ? 'hot' : ''} ${d === today ? 'today' : ''}" onclick="txCalDay('${d}')" aria-label="${fmtDate(d)} ${fmtEur2(v)}"><span class="v">${v ? Math.round(v) : ''}</span><span class="bar"><i style="height:${v ? Math.max(4, Math.round(v / mx * 100)) : 0}%"></i></span><span class="ics">${top.map(([k]) => { const ci = catInfo(s, 'expense', k); return `<span class="st-ico" style="background:${ci.color}">${cicoInner(ci.icon)}</span>`; }).join('')}</span><span class="d"><small>${wd[i]}</small>${+d.slice(8)}</span></button>`; }).join('')}</div></div>`;
+}
+function n57CalYear(s, list, y) {
+  const by = Array(12).fill(0), inc = Array(12).fill(0);
+  list.forEach(t => { if (!t.date.startsWith(y) || isSettle(t)) return; const m = +t.date.slice(5, 7) - 1; if (t.type === 'expense') by[m] += t.amount; else if (t.type === 'income') inc[m] += t.amount; });
+  const tot = by.reduce((a, b) => a + b, 0), ti = inc.reduce((a, b) => a + b, 0), mx = Math.max(1, ...by), hot = by.indexOf(Math.max(...by));
+  const heat = v => `rgba(139,124,255,${(0.1 + v / mx * 0.75).toFixed(2)})`;
+  return `<div class="tx-cal n57-cal">${n57Seg('year')}<div class="n57-calhead"><button type="button" onclick="n57TxGo('year','${+y - 1}')" aria-label="‹">‹</button><div><small>${y} · ${C3('разходи', 'Ausgaben', 'expenses')}</small><b>−${fmtEur(tot)}</b>${ti ? `<small><span style="color:var(--green);font-weight:800">+${fmtEur(ti)}</span>${ti > tot ? ` · ${C3('спестени', 'gespart', 'saved')} ${Math.round((1 - tot / ti) * 100)}%` : ''}</small>` : ''}</div><button type="button" onclick="n57TxGo('year','${+y + 1}')" aria-label="›">›</button></div>
+    <div class="n57-yr">${by.map((v, i) => { const ym = `${y}-${String(i + 1).padStart(2, '0')}`; return `<button type="button" class="${i === hot && v > 0 ? 'hot' : ''}" style="background:${v ? heat(v) : 'transparent'}" onclick="n57TxGo('month','${ym}')"><small><span>${n57mon(ym)}</span>${i === hot && v > 0 ? `<i>${C3('пик', 'Spitze', 'peak')}</i>` : ''}</small><b>${v ? fmtEur(v) : '—'}</b></button>`; }).join('')}</div></div>`;
+}
+function n57CalDay(s, list, d) {
+  const L = list.filter(t => t.date === d && !isSettle(t)), out = sumAmt(L.filter(t => t.type === 'expense')), inc = sumAmt(L.filter(t => t.type === 'income'));
+  const cats = {}; L.filter(t => t.type === 'expense').forEach(t => { cats[t.category] = (cats[t.category] || 0) + t.amount; });
+  const parts = Object.entries(cats).sort((a, b) => b[1] - a[1]);
+  return `<div class="tx-cal n57-cal">${n57Seg('day')}<div class="n57-calhead"><button type="button" onclick="txCalDay('${arAddDays(d, -1)}')" aria-label="‹">‹</button><div><small>${new Date(d + 'T12:00').toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long' })}</small><b>−${fmtEur2(out)}</b>${inc ? `<small style="color:var(--green);font-weight:800">+${fmtEur2(inc)}</small>` : ''}</div><button type="button" onclick="txCalDay('${arAddDays(d, 1)}')" aria-label="›">›</button></div>
+    ${parts.length ? `<div class="n57-split" style="height:12px;background:color-mix(in srgb,var(--text) 8%,transparent)">${parts.map(([k, v]) => `<i style="flex:${v};background:${catInfo(s, 'expense', k).color}"></i>`).join('')}</div><div style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin-top:6px">${parts.map(([k, v]) => { const ci = catInfo(s, 'expense', k); return `<span><i class="n57-dot" style="background:${ci.color}"></i>${esc(ci.label)} <b>${fmtEur2(v)}</b></span>`; }).join('')}</div>` : ''}</div>`;
+}
+{
+  const _tc = txCalHtml;
+  txCalHtml = function (s, list) {
+    const m = n57TxMode();
+    try {
+      if (m === 'week') return n57CalWeek(s, list, TXRANGE ? TXRANGE.from : n57Mon(todayStr()));
+      if (m === 'year') return n57CalYear(s, list, TXRANGE ? TXRANGE.from.slice(0, 4) : todayStr().slice(0, 4));
+      if (m === 'day') return n57CalDay(s, list, TXRANGE.from);
+      if (m === 'all') { const ys = [...new Set(list.map(t => t.date.slice(0, 4)))].sort(); return ys.length ? n57CalYear(s, list, ys[ys.length - 1]) : ''; }
+    } catch (e) { console.error(e); }
+    const h = _tc(s, list);
+    return h ? h.replace('<div class="tx-cal">', '<div class="tx-cal">' + n57Seg('month')) : h;
+  };
+}
+
+// ---------- 6) подреждането: плочките се отместват плавно, без да прескачат ----------
+{
+  const _hit = ovHit;
+  let lastT = null, lastAt = 0;
+  ovHit = function () {
+    const d = OVD; if (!d) return;
+    const t = document.elementsFromPoint(d.x, d.y).find(el => el !== d.card && el.matches?.(OV.cardSel) && el.parentNode === d.par);
+    if (!t) { lastT = null; return; }
+    const r = t.getBoundingClientRect(), ix = r.width * .18, iy = r.height * .18;
+    if (d.x < r.left + ix || d.x > r.right - ix || d.y < r.top + iy || d.y > r.bottom - iy) return;   // само ако пръстът е навътре в плочката
+    if (t === lastT && Date.now() - lastAt < 380) return;   // без трепкане напред-назад
+    const cards = [...d.par.querySelectorAll(OV.cardSel)], before = new Map(cards.map(c => [c, c.getBoundingClientRect()]));
+    const prev = d.ids.join('|');
+    _hit();
+    if (d.ids.join('|') === prev) return;
+    lastT = t; lastAt = Date.now();
+    [...d.par.children].forEach(c => { if (!c.matches(OV.cardSel)) c.style.order = 9999; });
+    cards.forEach(c => { if (c === d.card) return; const a = before.get(c), b = c.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top; if (!dx && !dy) return;
+      c.style.transition = 'none'; c.style.transform = `translate(${dx}px,${dy}px)`; requestAnimationFrame(() => { c.style.transition = ''; c.style.transform = ''; }); });
+    try { sfx('tap'); } catch {}
+  };
+  const _sd = ovStartDrag;
+  ovStartDrag = function (e, card) { _sd(e, card); try { [...card.parentNode.children].forEach(c => { if (!c.matches(OV.cardSel)) c.style.order = 9999; }); } catch {} };
+}
+
+// ---------- 7) ново странично меню: 9 големи бутона + „Още“ ----------
+{
+  const _drb = drBody;
+  drBody = function (q) {
+    if (q || DR_PAGE) return _drb(q);
+    const E = drEntries(), find = re => [...E.top, ...E.money, ...E.sec, ...E.secAll].find(e => re.test(e.l));
+    const T = (ico, col, l, js) => `<button class="dr-item dr-tile" onclick="${js}">${nsq(ico, col, 46, 16)}<span>${l}</span></button>`;
+    const R = (ico, col, l, js, badge = '') => `<button class="dr-item" onclick="${js}">${nsq(ico, col, 32, 11)}<span style="flex:1">${l}</span>${badge}<span class="dr-chev">›</span></button>`;
+    const used = new Set(['Семейство', 'Family', 'Familie']);
+    const rest = [...E.top, ...E.money].filter(e => !used.has(e.l) && !/Подредба|Anordnung|Layout/.test(e.l));
+    const icoFor = l => /стат|Statist|statist/i.test(l) ? ['pie', '#EC4899'] : /внос|Import|импорт/i.test(l) ? ['import', '#8B5CF6'] : /кат|Kateg|categ|таг/i.test(l) ? ['tag', '#64748B'] : /договор|Vertr|contract/i.test(l) ? ['receipt', '#0EA5E9'] : /експорт|Export|архив|backup|копие/i.test(l) ? ['db', '#14B8A6'] : /дълг|Schuld|debt/i.test(l) ? ['swap', '#22C55E'] : /данъ|Steuer|tax/i.test(l) ? ['file', '#F59E0B'] : ['spark', '#6366F1'];
+    const sync = FSYNC ? [R('sync', '#0EA5E9', C3('Синхронизация', 'Synchronisierung', 'Sync'), 'closeDrawer();openFsync()')] : [];
+    return `<div class="dr-grid">
+      ${T('wallet', '#14B8A6', C3('Пари', 'Geld', 'Money'), "closeDrawer();goView('money')")}${T('pie', '#EC4899', C3('Анализ', 'Analyse', 'Analysis'), "closeDrawer();goView('stats')")}${T('chart', '#8B5CF6', C3('Портфолио', 'Portfolio', 'Portfolio'), "closeDrawer();goView('invest')")}
+      ${T('journal', '#3B82F6', C3('Дневник', 'Journal', 'Journal'), "closeDrawer();goView('journal')")}${T('car', '#0EA5E9', C3('Коли', 'Autos', 'Cars'), "closeDrawer();openArea('car')")}${T('paw', '#F97316', C3('Любимци', 'Haustiere', 'Pets'), "closeDrawer();openArea('pet')")}
+      ${T('target', '#22C55E', C3('Бюджети', 'Budgets', 'Budgets'), 'closeDrawer();openBudgetsSheet()')}${T('btc', '#F59E0B', C3('Биткойн', 'Bitcoin', 'Bitcoin'), "closeDrawer();goView('bitcoin')")}${T('users', '#D946EF', C3('Семейство', 'Familie', 'Family'), 'closeDrawer();openFamily()')}</div>
+      <div class="dr-hd">${C3('Още', 'Mehr', 'More')}</div>
+      ${rest.map(e => { const [i, c] = icoFor(e.l); return R(i, c, e.l, e.js); }).join('')}${sync.join('')}
+      ${R('report', '#0EA5E9', C3('Отчет', 'Bericht', 'Report') + ' · PDF, Excel', 'closeDrawer();openExport()')}
+      ${R('shield', '#22C55E', C3('Как пазим данните ти', 'Wie wir deine Daten schützen', 'How we protect your data'), 'closeDrawer();openPrivacy()')}
+      ${R('gear', '#475569', C3('Настройки', 'Einstellungen', 'Settings'), 'closeDrawer();openSettings()')}
+      ${E.bottom.map(e => R(/Помощ|Hilfe|Help/.test(e.l) ? 'help' : 'mail', /Помощ|Hilfe|Help/.test(e.l) ? '#64748B' : '#F43F5E', e.l, e.js)).join('')}`;
+  };
+}
+
+// ---------- 8) семейство: общ бюджет, кой какво похарчи, джобни ----------
+{
+  const _of = window.openFamily;
+  window.openFamily = () => {
+    _of();
+    try {
+      const s = loadState(), f = s.family, M = (f?.members || []); if (M.length < 1) return;
+      const ym = n57ym(), exp = s.transactions.filter(t => t.type === 'expense' && t.date.startsWith(ym) && !isSettle(t));
+      const by = {}; exp.forEach(t => { const k = t._by || '_'; by[k] = (by[k] || 0) + t.amount; });
+      const tot = sumAmt(exp), lim = Object.entries(s.budgets || {}).reduce((a, [k, b]) => a + (b.period === 'monthly' ? b.amount : 0), 0);
+      const feed = [...s.transactions].filter(t => t._by && !isSettle(t)).sort((a, b) => (b.date + (b.id || '')).localeCompare(a.date + (a.id || ''))).slice(0, 5);
+      const col = id => { const i = M.findIndex(m => m.id === id); return i >= 0 ? (M[i].color || FAM_COLORS[i % FAM_COLORS.length]) : '#64748b'; }, nm = id => M.find(m => m.id === id)?.name || memberName(id, s);
+      const hero = `<div class="n57-fam"><div class="n57-avs">${M.map(m => `<span class="n57-av" style="background:${col(m.id)}">${esc(initials(m.name || '?'))}</span>`).join('')}</div>
+        <div style="font-size:12px;color:#e9d5ff;font-weight:800;margin-top:12px;letter-spacing:.05em">${lim ? C3('ОБЩ БЮДЖЕТ', 'GEMEINSAMES BUDGET', 'SHARED BUDGET') : C3('ОБЩО ПОХАРЧЕНО', 'GESAMT AUSGEGEBEN', 'TOTAL SPENT')} · ${esc(new Date().toLocaleDateString(LOC(), { month: 'long' }).toUpperCase())}</div>
+        <div style="font-size:30px;font-weight:800;letter-spacing:-.03em">${fmtEur(tot)}${lim ? ` / ${fmtEur(lim)}` : ''}</div>
+        <div class="n57-split">${M.map(m => `<i style="width:${(by[m.id] || 0) / Math.max(tot, lim || 0, 1) * 100}%;background:${col(m.id)}"></i>`).join('')}</div>
+        <div class="n57-leg">${M.map(m => `<span><i class="n57-dot" style="background:${col(m.id)}"></i>${esc(m.name || '')} ${fmtEur(by[m.id] || 0)}</span>`).join('')}</div></div>
+        <div class="n57-acts4" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 6px">
+          <button type="button" onclick="closeModal();openDebts()">${nsq('swap', '#22C55E', 46, 16)}${C3('Уреди', 'Ausgleichen', 'Settle')}</button>
+          <button type="button" onclick="n57Kids()">${nsq('gift', '#0EA5E9', 46, 16)}${C3('Джобни', 'Taschengeld', 'Allowance')}</button>
+          <button type="button" onclick="closeModal();goTo('money','sec-pockets')">${nsq('target', '#F59E0B', 46, 16)}${C3('Обща цел', 'Gemeinsames Ziel', 'Shared goal')}</button></div>
+        ${feed.length ? n57h(C3('Какво става', 'Was passiert', 'What’s happening')) + `<div class="n57-card">${feed.map(t => { const ci = catInfo(s, t.type, t.category); return n57row(`<span class="n57-av" style="width:36px;height:36px;font-size:14px;margin:0;border:0;background:${col(t._by)}">${esc(initials(nm(t._by)))}</span>`, esc((t.name || (t.tags || [])[0] || ci.label) + ' · ' + ci.label), fmtDate(t.date), `<b style="color:${t.type === 'income' ? 'var(--green)' : 'var(--text)'}">${t.type === 'income' ? '+' : '−'}${fmtEur2(t.amount)}</b>`); }).join('')}</div>` : ''}`;
+      modalBody.insertAdjacentHTML('afterbegin', hero);
+    } catch (e) { console.error(e); }
+  };
+}
+window.n57Kids = () => {
+  const s = loadState(), M = s.family?.members || [];
+  openModal('🎁 ' + C3('Джобни', 'Taschengeld', 'Allowance'), `<div style="font-size:13px;color:var(--muted);margin:0 4px 10px">${C3('Избери сметката на детето. Тук виждаш колко има, какво е похарчило и целта му.', 'Wähle das Konto des Kindes: Stand, Ausgaben und Ziel auf einen Blick.', 'Pick the child’s account: balance, spending and goal at a glance.')}</div>
+    <div class="n57-card">${M.map(m => { const w = s.wallets.find(x => x.id === m.allowW); return n57row(`<span class="n57-av" style="width:40px;height:40px;font-size:15px;margin:0;border:0;background:${m.color || FAM_COLORS[M.indexOf(m) % FAM_COLORS.length]}">${esc(initials(m.name || '?'))}</span>`, esc(m.name || ''), w ? `${esc(w.name)} · ${fmtEur2(wEur(w, s))}` : C3('без сметка', 'ohne Konto', 'no account'), '<span class="dr-chev">›</span>', `n57Kid('${m.id}')`); }).join('')}</div>`);
+};
+window.n57Kid = mid => {
+  const s = loadState(), m = (s.family?.members || []).find(x => x.id === mid); if (!m) return;
+  const w = s.wallets.find(x => x.id === m.allowW);
+  if (!w) {
+    return openModal('🎁 ' + (m.name || ''), `<div class="field"><label>${C3('Сметката на', 'Konto von', 'Account of')} ${esc(m.name || '')}</label><select id="kidW">${s.wallets.map(x => `<option value="${x.id}">${esc(x.icon || '')} ${esc(x.name)}</option>`).join('')}</select></div>
+      <div class="field"><label>${C3('Джобни всяка седмица (€)', 'Taschengeld pro Woche (€)', 'Weekly allowance (€)')}</label><input type="number" id="kidAmt" min="0" step="1" value="${m.allowAmt || ''}" placeholder="10"></div>
+      <div class="modal-actions"><button class="btn-primary" onclick="n57KidSave('${mid}')">${C3('Запази', 'Speichern', 'Save')}</button></div>`);
+  }
+  const L = s.transactions.filter(t => t.walletId === w.id && !isSettle(t)).sort((a, b) => b.date.localeCompare(a.date));
+  const ym = n57ym(), spent = sumAmt(L.filter(t => t.type === 'expense' && t.date.startsWith(ym))), goal = s.pockets.find(p => p.walletId === w.id && p.target > 0);
+  openModal('🎁 ' + (m.name || ''), `<div style="text-align:center;padding:4px 0 12px"><span class="n57-av" style="width:84px;height:84px;font-size:32px;margin:0;border:0;background:${m.color || FAM_COLORS[(s.family.members.indexOf(m)) % FAM_COLORS.length]}">${esc(initials(m.name || '?'))}</span>
+      <div style="font-size:13px;color:var(--muted);margin-top:8px">${C3('има в', 'hat auf', 'has in')} ${esc(w.name)}</div><div style="font-size:42px;font-weight:800;letter-spacing:-.03em">${fmtEur2(wEur(w, s))}</div>${m.allowAmt ? `<div style="font-size:13px;color:var(--green);font-weight:800">+${fmtEur(m.allowAmt)} ${C3('всяка седмица', 'pro Woche', 'every week')}</div>` : ''}</div>
+    <div class="n57-stats two">${n57stat(C3('Похарчени', 'Ausgegeben', 'Spent'), '−' + fmtEur(spent), new Date().toLocaleDateString(LOC(), { month: 'long' }), 'var(--red)')}${n57stat(C3('Цел', 'Ziel', 'Goal'), goal ? fmtEur(goal.balance) : '—', goal ? esc(goal.name) + ' · ' + fmtEur(goal.target) : C3('няма', 'keins', 'none'), 'var(--green)')}</div>
+    ${goal ? n57h(C3('Целта', 'Das Ziel', 'The goal')) + `<div class="n57-card" style="padding:14px"><div style="display:flex;gap:14px;align-items:center">${nring(goal.balance / goal.target * 100, '#0EA5E9', 70, 8, Math.round(goal.balance / goal.target * 100) + '%')}<div><b style="font-size:16px">${esc(goal.name)}</b><div style="font-size:13px;color:var(--muted)">${fmtEur(goal.balance)} / ${fmtEur(goal.target)}</div>${m.allowAmt ? `<div style="font-size:12px;color:#7dd3fc;font-weight:800;margin-top:4px">${C3('още', 'noch', 'about')} ${Math.max(0, Math.ceil((goal.target - goal.balance) / m.allowAmt))} ${C3('седмици джобни', 'Wochen Taschengeld', 'weeks of allowance')}</div>` : ''}</div></div></div>` : ''}
+    ${L.length ? n57h(C3('Последни', 'Zuletzt', 'Recent')) + `<div class="n57-card">${L.slice(0, 5).map(t => { const ci = catInfo(s, t.type, t.category); return n57row(`<span class="st-ico" style="background:${ci.color};width:34px;height:34px">${cicoInner(ci.icon)}</span>`, esc(t.name || ci.label), fmtDate(t.date), `<b>${t.type === 'income' ? '+' : '−'}${fmtEur2(t.amount)}</b>`); }).join('')}</div>` : ''}
+    <div class="n57-acts"><button type="button" style="background:linear-gradient(150deg,#22c55e,#15803d)" onclick="openTransferModal();setTimeout(()=>{const t=document.getElementById('tTo');if(t){t.value='${w.id}';t.dispatchEvent(new Event('change'))}const a=document.getElementById('tAmount');if(a&&!a.value)a.value='${m.allowAmt || ''}'},30)">${n57svg('plus', 18).replace('<svg', '<svg style="fill:none;stroke:#fff;stroke-width:2.4"')}${C3('Дай пари', 'Geld geben', 'Give money')}</button>
+      <button type="button" style="background:linear-gradient(150deg,#64748b,#334155)" onclick="n57KidEdit('${mid}')">${n57svg('edit', 18).replace('<svg', '<svg style="fill:none;stroke:#fff;stroke-width:2.2"')}${C3('Промени', 'Ändern', 'Edit')}</button></div>`);
+};
+window.n57KidEdit = mid => { const s = loadState(), m = (s.family?.members || []).find(x => x.id === mid); if (!m) return; const keep = m.allowW; m.allowW = ''; saveState(s); n57Kid(mid); const k = document.getElementById('kidW'); if (k && keep) k.value = keep; const s2 = loadState(); const m2 = s2.family.members.find(x => x.id === mid); m2.allowW = keep; saveState(s2); };
+window.n57KidSave = mid => { const s = loadState(), m = (s.family?.members || []).find(x => x.id === mid); if (!m) return; m.allowW = document.getElementById('kidW').value; m.allowAmt = Math.max(0, Number(document.getElementById('kidAmt').value) || 0); saveState(s); n57Kid(mid); };
+
+// ---------- 9) отчет: PDF, Excel, CSV, картинка ----------
+let N57EX = 'month';
+function n57ExRange() {
+  const t = todayStr();
+  if (N57EX === 'year') return [t.slice(0, 4) + '-01-01', t];
+  if (N57EX === 'all') return ['1970-01-01', t];
+  return [t.slice(0, 7) + '-01', t];
+}
+function n57ExData() {
+  const s = loadState(), [a, b] = n57ExRange(), L = s.transactions.filter(t => t.date >= a && t.date <= b && !isSettle(t)).sort((x, y) => x.date.localeCompare(y.date));
+  const out = sumAmt(L.filter(t => t.type === 'expense')), inc = sumAmt(L.filter(t => t.type === 'income'));
+  const cats = {}; L.filter(t => t.type === 'expense').forEach(t => { cats[t.category] = (cats[t.category] || 0) + t.amount; });
+  return { s, a, b, L, out, inc, cats: Object.entries(cats).sort((x, y) => y[1] - x[1]) };
+}
+const n57ExName = ext => `finance-${N57EX === 'month' ? todayStr().slice(0, 7) : N57EX === 'year' ? todayStr().slice(0, 4) : 'all'}.${ext}`;
+window.openExport = () => {
+  const D = n57ExData(), mx = Math.max(1, ...D.cats.map(c => c[1]));
+  const b = (k, l) => `<button type="button" class="n57-chip ${N57EX === k ? 'on' : ''}" onclick="N57EX='${k}';openExport()">${l}</button>`;
+  openModal('📄 ' + C3('Отчет', 'Bericht', 'Report'), `<div class="n57-paper"><div style="display:flex;justify-content:space-between;font-size:11px;color:#666"><b style="color:#111">${C3('Отчет', 'Bericht', 'Report')} · ${fmtDate(D.a === '1970-01-01' ? (D.L[0]?.date || D.b) : D.a)} – ${fmtDate(D.b)}</b><span>${C3('Моите финанси', 'Meine Finanzen', 'My finances')}</span></div>
+      <div style="display:flex;gap:16px;margin-top:10px"><div><div style="font-size:11px;color:#666">${C3('разходи', 'Ausgaben', 'expenses')}</div><b style="font-size:22px">−${fmtEur(D.out)}</b></div><div><div style="font-size:11px;color:#666">${C3('приходи', 'Einnahmen', 'income')}</div><b style="font-size:22px;color:#16a34a">+${fmtEur(D.inc)}</b></div></div>
+      <div style="margin-top:10px">${D.cats.slice(0, 5).map(([k, v]) => { const ci = catInfo(D.s, 'expense', k); return `<div style="display:flex;align-items:center;gap:8px;font-size:12px;margin:4px 0"><span style="width:90px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(ci.label)}</span><span style="flex:1;height:7px;border-radius:6px;background:#eee"><i style="display:block;height:100%;width:${v / mx * 100}%;border-radius:6px;background:${ci.color}"></i></span><b>${fmtEur(v)}</b></div>`; }).join('')}</div></div>
+    <div class="n57-lbl">${C3('Период', 'Zeitraum', 'Period')}</div><div class="n57-chips">${b('month', C3('Месец', 'Monat', 'Month'))}${b('year', C3('Година', 'Jahr', 'Year'))}${b('all', C3('Всичко', 'Alles', 'All'))}</div>
+    <div class="n57-lbl" style="margin-top:16px!important">${C3('Формат', 'Format', 'Format')}</div><div class="n57-fmt">
+      <button type="button" onclick="n57ExPdf()">${nsq('file', '#EF4444', 36)}<span><b>PDF</b><small>${C3('за банка, счетоводител', 'für Bank, Steuerberater', 'for bank, accountant')}</small></span></button>
+      <button type="button" onclick="n57ExXlsx()">${nsq('db', '#22C55E', 36)}<span><b>Excel</b><small>${C3('всички движения', 'alle Buchungen', 'all entries')}</small></span></button>
+      <button type="button" onclick="n57ExCsv()">${nsq('report', '#64748B', 36)}<span><b>CSV</b><small>${C3('за други програми', 'für andere Programme', 'for other apps')}</small></span></button>
+      <button type="button" onclick="n57ExPng()">${nsq('camera', '#8B5CF6', 36)}<span><b>${C3('Картинка', 'Bild', 'Image')}</b><small>${C3('за споделяне', 'zum Teilen', 'to share')}</small></span></button></div>
+    <div style="font-size:12px;color:var(--muted);margin:12px 4px 0">${D.L.length} ${C3('записа · файлът се прави в телефона', 'Einträge · die Datei entsteht auf dem Handy', 'entries · the file is made on the phone')}</div>`);
+};
+function n57ExRows() { const D = n57ExData(); return [[C3('Дата', 'Datum', 'Date'), C3('Вид', 'Art', 'Type'), C3('Категория', 'Kategorie', 'Category'), C3('Име', 'Name', 'Name'), C3('Сметка', 'Konto', 'Account'), C3('Сума €', 'Betrag €', 'Amount €')],
+  ...D.L.map(t => [t.date, t.type === 'income' ? C3('Приход', 'Einnahme', 'Income') : t.type === 'expense' ? C3('Разход', 'Ausgabe', 'Expense') : t.type, catInfo(D.s, t.type, t.category).label, t.name || t.note || '', D.s.wallets.find(w => w.id === t.walletId)?.name || '', (t.type === 'expense' ? -1 : 1) * Math.round(t.amount * 100) / 100])]; }
+function n57Send(name, text, mime) {
+  if (IN_APP) return window.webkit.messageHandlers.finance.postMessage({ type: 'export', name, json: text });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+window.n57ExCsv = () => { const q = v => { const x = String(v ?? ''); return /[";\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }; n57Send(n57ExName('csv'), '\uFEFF' + n57ExRows().map(r => r.map(q).join(';')).join('\n'), 'text/csv'); };
+window.n57ExXlsx = () => {
+  if (typeof XLSX === 'undefined') return n57ExCsv();
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(n57ExRows()), 'Finance');
+  const b64 = XLSX.write(wb, { type: 'base64', bookType: 'xlsx' });
+  if (IN_APP) return window.webkit.messageHandlers.finance.postMessage({ type: 'exportB64', name: n57ExName('xlsx'), b64 });
+  const a = document.createElement('a'); a.href = 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' + b64; a.download = n57ExName('xlsx'); a.click();
+};
+function n57ExHtml() {
+  const D = n57ExData(), mx = Math.max(1, ...D.cats.map(c => c[1]));
+  return `<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:-apple-system,Helvetica,sans-serif;color:#111;padding:28px}h1{font-size:22px;margin:0}small{color:#666}table{width:100%;border-collapse:collapse;font-size:11px;margin-top:16px}td,th{border-bottom:1px solid #ddd;padding:5px;text-align:left}td.r,th.r{text-align:right}.k{display:flex;gap:30px;margin:16px 0}.k b{font-size:20px;display:block}.bar{height:8px;border-radius:5px;background:#eee}.bar i{display:block;height:100%;border-radius:5px}</style></head><body>
+    <h1>${C3('Финансов отчет', 'Finanzbericht', 'Financial report')}</h1><small>${fmtDate(D.a === '1970-01-01' ? (D.L[0]?.date || D.b) : D.a)} – ${fmtDate(D.b)}</small>
+    <div class="k"><div><small>${C3('Разходи', 'Ausgaben', 'Expenses')}</small><b>−${fmtEur2(D.out)}</b></div><div><small>${C3('Приходи', 'Einnahmen', 'Income')}</small><b>+${fmtEur2(D.inc)}</b></div><div><small>${C3('Разлика', 'Differenz', 'Difference')}</small><b>${fmtEur2(D.inc - D.out)}</b></div></div>
+    <table>${D.cats.map(([k, v]) => { const ci = catInfo(D.s, 'expense', k); return `<tr><td style="width:30%">${esc(ci.label)}</td><td><div class="bar"><i style="width:${v / mx * 100}%;background:${ci.color}"></i></div></td><td class="r">${fmtEur2(v)}</td></tr>`; }).join('')}</table>
+    <table><tr>${n57ExRows()[0].map((h, i) => `<th${i === 5 ? ' class="r"' : ''}>${esc(h)}</th>`).join('')}</tr>${n57ExRows().slice(1).map(r => `<tr>${r.map((c, i) => `<td${i === 5 ? ' class="r"' : ''}>${esc(i === 5 ? fmtEur2(c) : i === 0 ? fmtDate(c) : c)}</td>`).join('')}</tr>`).join('')}</table></body></html>`;
+}
+window.n57ExPdf = () => {
+  const html = n57ExHtml();
+  if (IN_APP) return window.webkit.messageHandlers.finance.postMessage({ type: 'pdf', name: n57ExName('pdf'), html });
+  const w = window.open('', '_blank'); if (!w) return n57Send(n57ExName('html'), html, 'text/html'); w.document.write(html); w.document.close(); setTimeout(() => w.print(), 300);
+};
+window.n57ExPng = () => {
+  const D = n57ExData(), W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#2b1e7a'); bg.addColorStop(1, '#0a0d18'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#c9c1ff'; g.font = '700 40px -apple-system,Helvetica,sans-serif'; g.fillText(`${fmtDate(D.a === '1970-01-01' ? (D.L[0]?.date || D.b) : D.a)} – ${fmtDate(D.b)}`, 80, 140);
+  g.fillStyle = '#fff'; g.font = '800 120px -apple-system,Helvetica,sans-serif'; g.fillText('−' + fmtEur(D.out), 80, 290);
+  g.fillStyle = '#34d399'; g.font = '700 50px -apple-system,Helvetica,sans-serif'; g.fillText('+' + fmtEur(D.inc), 80, 370);
+  const mx = Math.max(1, ...D.cats.map(x => x[1]));
+  D.cats.slice(0, 7).forEach(([k, v], i) => { const ci = catInfo(D.s, 'expense', k), y = 480 + i * 115;
+    g.fillStyle = '#fff'; g.font = '700 40px -apple-system,Helvetica,sans-serif'; g.fillText(ci.label.slice(0, 22), 80, y);
+    g.textAlign = 'right'; g.fillText(fmtEur(v), W - 80, y); g.textAlign = 'left';
+    g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(80, y + 22, W - 160, 22); g.fillStyle = ci.color; g.fillRect(80, y + 22, (W - 160) * v / mx, 22); });
+  g.fillStyle = '#9aa0b4'; g.font = '600 32px -apple-system,Helvetica,sans-serif'; g.fillText(C3('Моите финанси', 'Meine Finanzen', 'My finances'), 80, H - 70);
+  const url = c.toDataURL('image/png');
+  if (IN_APP) return window.webkit.messageHandlers.finance.postMessage({ type: 'shareImage', png: url.split(',')[1], name: n57ExName('png') });
+  const a = document.createElement('a'); a.href = url; a.download = n57ExName('png'); a.click();
+};
+
+// ---------- 10) „Как пазим данните ти“: какво излиза от телефона, наистина ----------
+const N57NET = [];
+const N57HOSTS = { 'query1.finance.yahoo.com': C3('цени на акции', 'Aktienkurse', 'stock prices'), 'query2.finance.yahoo.com': C3('цени на акции', 'Aktienkurse', 'stock prices'), 'api.coingecko.com': C3('цени на крипто', 'Krypto-Kurse', 'crypto prices'), 'api.frankfurter.app': C3('валутни курсове', 'Wechselkurse', 'exchange rates'), 'cdn.jsdelivr.net': C3('графики и Excel (вградени)', 'Diagramme und Excel', 'charts and Excel') };
+function n57NetLog(u) { try { const h = new URL(u, location.href).host; if (!h || h === location.host) return; N57NET.unshift({ h, t: Date.now() }); N57NET.length = Math.min(N57NET.length, 60); } catch {} }
+{
+  if (window.fetch) { const _f = window.fetch; window.fetch = function (u, o) { n57NetLog(typeof u === 'string' ? u : u?.url); return _f.apply(this, arguments); }; }
+  try { const nb = window.webkit?.messageHandlers?.net; if (nb && nb.postMessage) { const _p = nb.postMessage.bind(nb); nb.postMessage = m => { n57NetLog(m?.url); return _p(m); }; } } catch {}
+}
+window.openPrivacy = () => {
+  const s = loadState(), local = !!window.FINANCE_LOCAL, ic = !!window.FINANCE_ICLOUD;
+  const hosts = {}; N57NET.forEach(x => { if (!hosts[x.h]) hosts[x.h] = x; });
+  const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? C3('сега', 'jetzt', 'now') : m < 60 ? C3(`преди ${m} мин`, `vor ${m} Min.`, `${m} min ago`) : C3(`преди ${Math.round(m / 60)} ч`, `vor ${Math.round(m / 60)} Std.`, `${Math.round(m / 60)} h ago`); };
+  const sw = on => `<span style="font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:${on ? 'rgba(52,211,153,.18)' : 'color-mix(in srgb,var(--text) 8%,transparent)'};color:${on ? 'var(--green)' : 'var(--muted)'}">${on ? C3('вкл.', 'an', 'on') : C3('изкл.', 'aus', 'off')}</span>`;
+  openModal('🛡️ ' + C3('Как пазим данните ти', 'Wie wir deine Daten schützen', 'How we protect your data'), `<div style="text-align:center;padding:4px 0 14px;color:var(--green)">${nring(100, '#34D399', 110, 11, n57svg('shield', 50).replace('<svg', '<svg style="fill:none;stroke:#34d399;stroke-width:2"'))}<div style="font-size:21px;font-weight:800;color:var(--text);margin-top:8px">${C3('Данните са на телефона ти', 'Deine Daten sind auf deinem Handy', 'Your data is on your phone')}</div><div style="font-size:13px;color:var(--muted)">${C3('няма наш сървър · няма реклами · няма проследяване', 'kein eigener Server · keine Werbung · kein Tracking', 'no server of ours · no ads · no tracking')}</div></div>
+    <div class="n57-card">
+      ${n57row(nsq('home', '#22C55E', 32), C3('Пазят се в приложението', 'Gespeichert in der App', 'Stored in the app'), local ? C3('и във файл в телефона (с предишно копие)', 'und in einer Datei auf dem Handy (mit Vorversion)', 'and in a file on the phone (with previous copy)') : C3('в паметта на приложението', 'im Speicher der App', 'in the app storage'))}
+      ${n57row(nsq('sync', '#0EA5E9', 32), C3('Копие в iCloud', 'Kopie in iCloud', 'Copy in iCloud'), C3('твоят iCloud, ако го включиш', 'dein iCloud, wenn du es einschaltest', 'your iCloud, if you turn it on'), sw(ic))}
+      ${n57row(nsq('users', '#D946EF', 32), C3('Семейство и синхрон', 'Familie und Sync', 'Family and sync'), C3('шифрован файл в папка, която ти избираш', 'verschlüsselte Datei in einem Ordner deiner Wahl', 'encrypted file in a folder you choose'), sw(!!FSYNC))}
+      ${n57row(nsq('eye', '#8B5CF6', 32), C3('Скрий сумите при отваряне', 'Beträge beim Öffnen verbergen', 'Hide amounts on open'), '', `<span role="button" onclick="togglePrivacy(true);setTimeout(openPrivacy,60)">${sw(privEnabled(s))}</span>`)}</div>
+    ${n57h(C3('Какво излиза от телефона', 'Was das Handy verlässt', 'What leaves the phone'), N57NET.length ? C3('тази сесия', 'diese Sitzung', 'this session') + ' ' + N57NET.length : '')}
+    <div class="n57-card">${Object.values(hosts).length ? Object.values(hosts).map(x => n57row(`<i style="width:10px;height:10px;border-radius:50%;background:#34D399;flex:none"></i>`, `<span style="font-size:13px">${esc(x.h)}</span>`, esc(N57HOSTS[x.h] || C3('заявка за цена', 'Kursabfrage', 'price request')), `<span style="font-size:12px;color:var(--muted)">${ago(x.t)}</span>`)).join('')
+      : `<div style="padding:12px 0;font-size:13px;color:var(--muted)">${C3('Още нищо в тази сесия.', 'In dieser Sitzung noch nichts.', 'Nothing yet in this session.')}</div>`}</div>
+    <div style="font-size:12px;color:var(--muted);margin:8px 4px">${C3('Излизат само заявки за цени и курсове. Никога суми, имена или сметки.', 'Nur Kurs- und Preisabfragen verlassen das Handy. Nie Beträge, Namen oder Konten.', 'Only price and rate requests leave the phone. Never amounts, names or accounts.')}</div>
+    <div class="n57-acts"><button type="button" style="background:linear-gradient(150deg,#f59e0b,#d97706)" onclick="closeModal();openSettings()">${n57svg('sync', 18).replace('<svg', '<svg style="fill:none;stroke:#fff;stroke-width:2.2"')}${C3('Копия', 'Sicherungen', 'Backups')}</button>
+      <button type="button" style="background:linear-gradient(150deg,#8b5cf6,#6d28d9)" onclick="closeModal();openReport()">${n57svg('mail', 18).replace('<svg', '<svg style="fill:none;stroke:#fff;stroke-width:2.2"')}${C3('Пиши ни', 'Schreib uns', 'Write to us')}</button></div>`);
+};
+
+// ---------- 11) бърз запис: сметките като плочки с наличност ----------
+{
+  const _qr = qaRender;
+  qaRender = function (focus) {
+    _qr(focus);
+    try {
+      const s = loadState(), box = document.getElementById('qaBox'); if (!box) return;
+      const ch = [...box.querySelectorAll('.chips')].find(c => c.querySelector('[onclick*="QA.wal"]')); if (!ch) return;
+      ch.outerHTML = `<div class="n57-lbl" style="margin-top:12px!important">${C3('От коя сметка', 'Von welchem Konto', 'From which account')}</div><div style="display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px">${walletsInOrder(s).map(w => { const on = QA.wal === w.id, col = walletColor(w);
+        return `<button type="button" onclick="QA.wal='${w.id}';qaRender()" style="flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px 8px 8px;border-radius:16px;border:${on ? '2px solid ' + col : '1px solid color-mix(in srgb,var(--text) 10%,transparent)'};background:${on ? 'color-mix(in srgb,' + col + ' 22%,transparent)' : 'color-mix(in srgb,var(--text) 5%,transparent)'};color:var(--text);font-family:inherit;cursor:pointer;text-align:left">${nsq(w.icon || 'wallet', col, 30, 10)}<span><b style="display:block;font-size:13px">${esc(w.name)}</b><small style="font-size:11px;color:var(--muted)">${fmtEur(wEur(w, s))}</small></span></button>`; }).join('')}</div>`;
+    } catch (e) { console.error(e); }
+  };
+}
+
+try { render(); } catch (e) { console.error(e); }
+// ---------- 12) часовник: сметка, глас и чести разходи ----------
+{
+  const _wa = window.appWatchAdd;
+  window.appWatchAdd = o => {
+    try {
+      if (o && o.text && !(o.amount > 0)) {   // „23,40 лидл с картата“
+        const s = loadState(), t = String(o.text).toLowerCase(), m = t.match(/(\d+(?:[.,]\d{1,2})?)/);
+        if (!m) return toast('⌚ ' + C3('Не разбрах сумата', 'Betrag nicht verstanden', 'Amount not understood'), 'error');
+        o.amount = parseFloat(m[1].replace(',', '.'));
+        const w = s.wallets.find(x => t.includes(x.name.toLowerCase().slice(0, 4))) || (/карт|card|karte/.test(t) ? s.wallets.find(x => /карт|card|karte|bank|банк/i.test(x.name)) : /кеш|cash|bar/.test(t) ? s.wallets.find(x => /кеш|cash|bar|брой/i.test(x.name)) : null);
+        if (w) o.wallet = w.id;
+        const name = t.replace(m[0], '').replace(/(^|\s)(с|със|в|от|with|mit|по)(?=\s|$)/g, ' ').replace(/картата|карта|брой|кеш|cash|card|karte|euro|евро|€|лв/g, '').replace(/\s+/g, ' ').trim();
+        o.name = name ? name[0].toUpperCase() + name.slice(1) : '';
+        const w0 = name.split(' ')[0] || '', hit = w0 && [...s.transactions].reverse().find(x => x.type === 'expense' && (((x.name || '') + ' ' + (x.tags || []).join(' ')).toLowerCase().includes(w0) || catInfo(s, 'expense', x.category).label.toLowerCase().includes(w0)));
+        o.cat = o.cat || hit?.category || 'other';
+      }
+      if (o && o.wallet) {
+        const s = loadState();
+        if (s.wallets.find(w => w.id === o.wallet)) {
+          QA = { type: o.type === 'income' ? 'income' : 'expense', cat: o.cat || 'other', wal: o.wallet, amt: String(o.amount), name: o.name || '' };
+          const m = document.getElementById('modal'); m.classList.add('qa-silent');
+          try { openTxModal(); qaFill(); saveTx(''); } finally { setTimeout(() => m.classList.remove('qa-silent'), 50); }
+          if (m.classList.contains('show')) { m.classList.remove('qa-silent'); closeModal(); }
+          return toast('⌚ ' + C3('От часовника', 'Von der Uhr', 'From the watch') + ' · ' + fmtEur2(o.amount), 'success');
+        }
+      }
+    } catch (e) { console.error(e); }
+    return _wa(o);
+  };
+}
+
 </script>
 </body>
 </html>
