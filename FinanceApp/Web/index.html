@@ -12466,25 +12466,31 @@ function n57CalDay(s, list, d) {
 
 // ---------- 6) подреждането: плочките се отместват плавно, без да прескачат ----------
 {
-  const _hit = ovHit;
   let lastT = null, lastAt = 0;
-  ovHit = function () {
-    const d = OVD; if (!d) return;
-    const t = document.elementsFromPoint(d.x, d.y).find(el => el !== d.card && el.matches?.(OV.cardSel) && el.parentNode === d.par);
+  // рамката на плочката по подредбата (без временното отместване от анимацията)
+  const lay = c => { const op = c.offsetParent || document.body, o = op.getBoundingClientRect(); const l = o.left + c.offsetLeft - op.scrollLeft, t = o.top + c.offsetTop - op.scrollTop; return { left: l, top: t, right: l + c.offsetWidth, bottom: t + c.offsetHeight, width: c.offsetWidth, height: c.offsetHeight }; };
+  const place = (d, final) => {
+    const cards = [...d.par.querySelectorAll(OV.cardSel)];
+    const t = cards.find(c => { if (c === d.card) return false; const r = lay(c); return d.x >= r.left && d.x <= r.right && d.y >= r.top && d.y <= r.bottom; });
     if (!t) { lastT = null; return; }
-    const r = t.getBoundingClientRect(), ix = r.width * .18, iy = r.height * .18;
-    if (d.x < r.left + ix || d.x > r.right - ix || d.y < r.top + iy || d.y > r.bottom - iy) return;   // само ако пръстът е навътре в плочката
-    if (t === lastT && Date.now() - lastAt < 380) return;   // без трепкане напред-назад
-    const cards = [...d.par.querySelectorAll(OV.cardSel)], before = new Map(cards.map(c => [c, c.getBoundingClientRect()]));
-    const prev = d.ids.join('|');
-    _hit();
-    if (d.ids.join('|') === prev) return;
-    lastT = t; lastAt = Date.now();
+    const r = lay(t), ix = r.width * .1, iy = r.height * .1;
+    if (!final && (d.x < r.left + ix || d.x > r.right - ix || d.y < r.top + iy || d.y > r.bottom - iy)) return;
+    if (!final && t === lastT && Date.now() - lastAt < 300) return;
+    const tid = t.dataset.id, me = d.card.dataset.id, wide = r.width > d.par.clientWidth * 0.7;
+    const after = d.ids.indexOf(me) < d.ids.indexOf(tid);   // като на iPhone: плочката заема мястото на онази, върху която е пусната
+    const ids = d.ids.filter(i => i !== me); ids.splice(ids.indexOf(tid) + (after ? 1 : 0), 0, me);
+    if (ids.join('|') === d.ids.join('|')) return;
+    const before = wide ? null : new Map(cards.map(c => [c, c.getBoundingClientRect()]));
+    d.ids = ids; cards.forEach(c => { c.style.order = ids.indexOf(c.dataset.id); });
     [...d.par.children].forEach(c => { if (!c.matches(OV.cardSel)) c.style.order = 9999; });
-    cards.forEach(c => { if (c === d.card) return; const a = before.get(c), b = c.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top; if (!dx && !dy) return;
+    lastT = t; lastAt = Date.now();
+    if (before) cards.forEach(c => { if (c === d.card) return; const a = before.get(c), b = c.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top; if (!dx && !dy) return;
       c.style.transition = 'none'; c.style.transform = `translate(${dx}px,${dy}px)`; requestAnimationFrame(() => { c.style.transition = ''; c.style.transform = ''; }); });
     try { sfx('tap'); } catch {}
   };
+  ovHit = function () { const d = OVD; if (d) place(d, false); };
+  const _up = ovUp;   // при пускане: последното място се взима без задръжка
+  ovUp = function () { try { if (OVD && OVD.on) place(OVD, true); } catch {} return _up.apply(this, arguments); };
   const _sd = ovStartDrag;
   ovStartDrag = function (e, card) { _sd(e, card); try { [...card.parentNode.children].forEach(c => { if (!c.matches(OV.cardSel)) c.style.order = 9999; }); } catch {} };
 }
