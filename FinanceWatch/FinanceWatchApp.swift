@@ -86,19 +86,20 @@ struct Ring: View {
 
 struct WatchHome: View {
     @EnvironmentObject private var store: WatchStore
+    @State private var page = 0
 
     var body: some View {
         if let d = store.data {
-            TabView {
-                TodayPage(d: d)
-                BudgetPage(d: d)
-                QuickAddPage(d: d)
-                MorePage(d: d)
+            TabView(selection: $page) {
+                TodayPage(d: d, add: { withAnimation { page = 1 } }).tag(0)
+                QuickAddPage(d: d).tag(1)
+                OneTapPage(d: d).tag(2)
+                BudgetPage(d: d).tag(3)
             }
             .tabViewStyle(.verticalPage)
         } else {
             VStack(spacing: 8) {
-                Text("💸").font(.largeTitle)
+                Image(systemName: "iphone").font(.largeTitle)
                 Text(L10n.t("Отвори Финанси на iPhone, за да дойдат данните."))
                     .font(.footnote)
                     .multilineTextAlignment(.center)
@@ -107,24 +108,57 @@ struct WatchHome: View {
     }
 }
 
-/// 1. Днес: колко можеш да похарчиш, следващо плащане, липса
+/// 2.59: един клик — честите разходи, големи редове
+struct OneTapPage: View {
+    let d: WidgetData
+    @EnvironmentObject private var store: WatchStore
+    @State private var saved: String?
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 8) {
+                Text(L10n.t("Един клик")).font(.headline).foregroundStyle(.green)
+                if (d.frequent ?? []).isEmpty {
+                    Text(L10n.t("Тук ще се появят честите ти разходи.")).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                }
+                ForEach(d.frequent ?? [], id: \.self) { f in
+                    Button {
+                        store.addExpense(f.amount, cat: f.cat, wallet: f.wallet, name: f.name)
+                        WKInterfaceDeviceHaptic.success(); saved = f.name
+                    } label: {
+                        HStack {
+                            RoundedRectangle(cornerRadius: 8).fill(Color(hex: f.color) ?? .purple).frame(width: 26, height: 26)
+                            Text(f.name).font(.system(size: 17, weight: .bold)).lineLimit(1)
+                            Spacer()
+                            Text(Fmt.eur(f.amount)).font(.system(size: 15, weight: .semibold)).privacySensitive()
+                        }
+                        .padding(.vertical, 6)
+                    }
+                }
+                if let saved { Text("✓ " + saved).font(.footnote.bold()).foregroundStyle(.green) }
+            }
+        }
+    }
+}
+
+/// 1. Днес: голям кръг и един бутон
 struct TodayPage: View {
     let d: WidgetData
+    var add: () -> Void = {}
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 8) {
             ZStack {
-                Ring(ratio: 1 - d.todayRatio, color: d.todayRatio < 0.8 ? .green : d.todayRatio < 1 ? .yellow : .red, width: 11)
+                Ring(ratio: 1 - d.todayRatio, color: d.todayRatio < 0.8 ? .green : d.todayRatio < 1 ? .yellow : .red, width: 14)
                 VStack(spacing: 0) {
-                    Text(Fmt.eur(d.todayLeft ?? 0)).font(.title3.weight(.heavy)).minimumScaleFactor(0.5).lineLimit(1).privacySensitive()
-                    Text(L10n.t("днес")).font(.caption2).foregroundStyle(.secondary)
+                    Text(L10n.t("днес")).font(.system(size: 13, weight: .semibold)).foregroundStyle(.green)
+                    Text(Fmt.eur(d.todayLeft ?? 0)).font(.system(size: 30, weight: .heavy)).minimumScaleFactor(0.5).lineLimit(1).privacySensitive()
                 }
             }
-            .frame(width: 104, height: 104)
-            if let w = d.shortWallet, let a = d.shortAmount {
-                Text("⚠️ " + w + ": −" + Fmt.eur(a)).font(.footnote.bold()).foregroundStyle(.red).lineLimit(1).minimumScaleFactor(0.6).privacySensitive()
-            } else if let line = d.nextLine {
-                Text("📅 " + line).font(.footnote).lineLimit(2).minimumScaleFactor(0.6).multilineTextAlignment(.center).privacySensitive()
+            .frame(width: 128, height: 128)
+            Button(action: add) {
+                Label(L10n.t("Разход"), systemImage: "plus").font(.system(size: 18, weight: .heavy)).frame(maxWidth: .infinity)
             }
+            .tint(Color(red: 0.96, green: 0.25, blue: 0.37))
+            .buttonStyle(.borderedProminent)
         }
     }
 }
@@ -189,38 +223,15 @@ struct QuickAddPage: View {
     private var amountStep: some View {
         ScrollView {
             VStack(spacing: 6) {
-                Text(String(format: "%.2f €", amount).replacingOccurrences(of: ".", with: ","))
-                    .font(.system(size: 32, weight: .heavy)).foregroundStyle(rose)
+                Text(String(format: "%.2f", amount).replacingOccurrences(of: ".", with: ","))
+                    .font(.system(size: 44, weight: .heavy)).foregroundStyle(.white).minimumScaleFactor(0.6).lineLimit(1)
                     .focusable(true)
                     .digitalCrownRotation($amount, from: 0.5, through: 1000, by: 0.1, sensitivity: .medium, isContinuous: false, isHapticFeedbackEnabled: true)
-                HStack(spacing: 4) {
-                    ForEach([5.0, 10, 20, 50], id: \.self) { v in
-                        Button("\(Int(v))") { amount = v }.font(.system(size: 13, weight: .bold)).buttonStyle(.bordered)
-                    }
-                }
-                Button { step = 1 } label: { Text(L10n.t("Напред")).font(.headline).frame(maxWidth: .infinity) }
+                Button { step = 1 } label: { Text(L10n.t("Напред")).font(.system(size: 18, weight: .heavy)).frame(maxWidth: .infinity) }
                     .tint(rose).buttonStyle(.borderedProminent)
                 TextField(L10n.t("🎙 Кажи: 23,40 Лидл с картата"), text: $voice)
                     .onSubmit { store.addText(voice); voice = ""; WKInterfaceDeviceHaptic.success(); step = 3; startUndo(sendNow: true) }
                     .font(.footnote)
-                if let fr = d.frequent, !fr.isEmpty {
-                    Text(L10n.t("Един клик")).font(.caption2.bold()).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
-                    ForEach(fr, id: \.self) { f in
-                        Button {
-                            store.addExpense(f.amount, cat: f.cat, wallet: f.wallet, name: f.name)
-                            WKInterfaceDeviceHaptic.success()
-                            amount = f.amount; cat = QuickCat(key: f.cat, name: f.name, color: f.color); wallet = wallets.first { $0.id == f.wallet }
-                            step = 3; startUndo(sendNow: true)
-                        } label: {
-                            HStack {
-                                Circle().fill(Color(hex: f.color) ?? .purple).frame(width: 10, height: 10)
-                                Text(f.name).font(.footnote.bold()).lineLimit(1)
-                                Spacer()
-                                Text(Fmt.eur(f.amount)).font(.footnote).privacySensitive()
-                            }
-                        }
-                    }
-                }
             }
         }
     }
@@ -229,12 +240,14 @@ struct QuickAddPage: View {
         ScrollView {
             VStack(spacing: 6) {
                 Text("−" + String(format: "%.2f €", amount).replacingOccurrences(of: ".", with: ",")).font(.headline).foregroundStyle(.secondary)
-                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
-                    ForEach(cats, id: \.self) { c in
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                    ForEach(Array(cats.prefix(4)), id: \.self) { c in
                         Button { cat = c; step = wallets.count > 1 ? 2 : 3; if step == 3 { wallet = wallets.first; startUndo(sendNow: false) } } label: {
-                            Text(c.name).font(.system(size: 13, weight: .bold)).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity)
+                            Text(c.name).font(.system(size: 15, weight: .heavy)).lineLimit(2).minimumScaleFactor(0.6).multilineTextAlignment(.center)
+                                .frame(maxWidth: .infinity, minHeight: 62)
                         }
-                        .tint(Color(hex: c.color) ?? .purple)
+                        .buttonStyle(.plain)
+                        .background(RoundedRectangle(cornerRadius: 18).fill(Color(hex: c.color) ?? .purple))
                     }
                 }
                 Button(L10n.t("Назад")) { step = 0 }.font(.footnote)
@@ -249,9 +262,9 @@ struct QuickAddPage: View {
                 ForEach(wallets, id: \.self) { w in
                     Button { wallet = w; step = 3; startUndo(sendNow: false) } label: {
                         HStack {
-                            RoundedRectangle(cornerRadius: 6).fill(Color(hex: w.color) ?? .purple).frame(width: 22, height: 22)
+                            RoundedRectangle(cornerRadius: 8).fill(Color(hex: w.color) ?? .purple).frame(width: 30, height: 30)
                             VStack(alignment: .leading, spacing: 0) {
-                                Text(w.name).font(.footnote.bold()).lineLimit(1)
+                                Text(w.name).font(.system(size: 17, weight: .bold)).lineLimit(1)
                                 Text(Fmt.eur(w.bal)).font(.caption2).foregroundStyle(.secondary).privacySensitive()
                             }
                             Spacer()

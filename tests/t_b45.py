@@ -33,7 +33,7 @@ with sync_playwright() as pw:
       return [getComputedStyle(b).display!=='none', document.querySelectorAll('#allocBox .pf-bar i').length, b.querySelector('.pf-tot')?.textContent.trim().slice(0,6), Math.round(bt.width), getComputedStyle(b.querySelector('.pf-tot')).textAlign]})()""")
     # Дневник: карти
     p.evaluate("goView('journal')"); p.wait_for_timeout(400)
-    R['card']=p.evaluate("""(()=>{const r=document.querySelector('#transactionsList .tx-row');const c=getComputedStyle(r);const bs=[...r.querySelectorAll('.icon-btn')].map(b=>Math.round(b.getBoundingClientRect().width));return [c.display,c.borderRadius,bs,r.querySelector('.icon-btn:last-child').textContent.trim()]})()""")
+    R['card']=p.evaluate("""(()=>{const r=document.querySelector('#transactionsList .tx-row');const c=getComputedStyle(r);const bs=[...r.querySelectorAll('.icon-btn')].map(b=>Math.round(b.getBoundingClientRect().width));return [c.display,c.borderRadius,bs,(()=>{const b=r.querySelector('.icon-btn:last-child');return b.textContent.trim()||b.querySelector('.n59-i')?.dataset.emo||''})()]})()""")
     # Покажи записите води към Дневник
     p.evaluate("goView('home')"); p.wait_for_timeout(300)
     p.evaluate("searchTag('Lidl')"); p.wait_for_timeout(500)

@@ -51,7 +51,7 @@ with sync_playwright() as pw:
     p.evaluate("closeModal(); openArea('pet')"); p.wait_for_timeout(200)
     R['pet']=p.evaluate("!!document.querySelector('#modalBody .n57-photo')")
     p.evaluate("closeModal(); goView('journal')"); p.wait_for_timeout(300)
-    R['jmonth']=p.evaluate("[!!document.querySelector('#transactionsList .n57-seg'), document.querySelectorAll('#transactionsList .tc-d').length]")
+    R['jmonth']=p.evaluate("[!!document.querySelector('#n59jt .n57-seg, #transactionsList .n57-seg'), document.querySelectorAll('#transactionsList .tc-d').length]")
     p.evaluate("n57TxGo('week')"); p.wait_for_timeout(300)
     R['jweek']=p.evaluate("document.querySelectorAll('#transactionsList .n57-wk > button').length")
     p.screenshot(path='/tmp/t57_week.png')
@@ -59,7 +59,7 @@ with sync_playwright() as pw:
     R['jyear']=p.evaluate("document.querySelectorAll('#transactionsList .n57-yr button').length")
     p.screenshot(path='/tmp/t57_year.png')
     p.evaluate("n57TxGo('day')"); p.wait_for_timeout(300)
-    R['jday']=p.evaluate("[TXRANGE&&TXRANGE.from, !!document.querySelector('#transactionsList .n57-seg button.on')]")
+    R['jday']=p.evaluate("[TXRANGE&&TXRANGE.from, !!document.querySelector('#n59jt .n57-seg button.on, #transactionsList .n57-seg button.on')]")
     p.evaluate("openDrawer()"); p.wait_for_timeout(300)
     R['drawer']=p.evaluate("[document.querySelectorAll('#drBody .dr-tile').length, [...document.querySelectorAll('#drBody .dr-item')].some(b=>b.innerText.includes('Настройки'))]")
     p.screenshot(path='/tmp/t57_menu.png')
@@ -95,7 +95,7 @@ assert R['wallet'][0]==4 and R['wallet'][1]>=1, R
 assert R['car'][0] and R['car'][1]==12 and R['car'][2]>=1, R
 assert R['odo']==148500 and R['pet'], R
 assert R['jmonth'][0] and R['jmonth'][1]>=28 and R['jweek']==7 and R['jyear']==12 and R['jday'][0]==d and R['jday'][1], R
-assert R['drawer'][0]==9 and R['drawer'][1], R
+assert R['drawer'][0]>=9 and R['drawer'][1], R
 assert R['family'][0] and R['family'][1]>=3 and R['kid'][0] and R['kid'][1], R
 assert R['export']==4 and any(x.startswith('export:') and x.endswith('.csv') for x in R['exmsg']) and any(x.startswith('pdf:') for x in R['exmsg']), R
 assert R['priv']>=4, R

@@ -21,7 +21,7 @@ with sync_playwright() as pw:
     p.reload(); p.wait_for_timeout(1300); p.evaluate("closeModal()")
     R['title']=p.evaluate("document.querySelector('header h1').innerText.replace('☰','').trim()")
     R['logo']=p.evaluate("document.querySelector('header h1 .ico')?.dataset.ico")
-    R['search btn']=p.evaluate("(()=>{const b=document.querySelector('#searchBtn'); return !!(b && b.querySelector('.ico') && b.offsetWidth>60)})()")
+    R['search btn']=p.evaluate("(()=>{const b=document.querySelector('#bellBtn'); return !!(b && b.offsetWidth>30)})()")   # 2.59: горе са известията и „+“, търсенето е в менюто
     R['gear']=p.evaluate("document.querySelector('#settingsBtn .ico')?.dataset.ico")
     R['h2 icon']=p.evaluate("!!document.querySelector('#sec-transactions .section-head h2 .ico, .section-head h2 .ico')")
     # търсене

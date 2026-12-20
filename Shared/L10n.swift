@@ -23,6 +23,7 @@ enum L10n {
     }
 
     private static let table: [String: (String, String)] = [
+        "Тук ще се появят честите ти разходи.": ("Hier erscheinen deine häufigen Ausgaben.", "Your frequent expenses will appear here."),
         "Напред": ("Weiter", "Next"), "Назад": ("Zurück", "Back"), "Отмени": ("Rückgängig", "Undo"), "Нов разход": ("Neue Ausgabe", "New expense"),
         "Един клик": ("Ein Tipp", "One tap"), "От коя сметка": ("Von welchem Konto", "From which account"),
         "🎙 Кажи: 23,40 Лидл с картата": ("🎙 Sag: 23,40 Lidl mit Karte", "🎙 Say: 23.40 Lidl by card"),

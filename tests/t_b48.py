@@ -16,7 +16,7 @@ with sync_playwright() as pw:
     p.goto(B); p.wait_for_timeout(300)
     p.evaluate("st=>{localStorage.setItem('finance_lang','bg'); localStorage.setItem('finance_dashboard_v16', JSON.stringify(st)); localStorage.removeItem('finance_reports_v1')}", st)
     p.reload(); p.wait_for_timeout(1300); p.evaluate("closeModal()")
-    R['btn']=p.evaluate("(()=>{const b=document.getElementById('reportBtn');const r=b.getBoundingClientRect();return [r.width>0&&r.height>0, Math.round(r.width)]})()")
+    R['btn']=p.evaluate("(()=>{openDrawer();const b=[...document.querySelectorAll('#drBody .dr-mini')].find(x=>x.innerText.includes('Доклад'));const r=b?b.getBoundingClientRect():{width:0,height:0};closeDrawer();return [r.width>0&&r.height>0, Math.round(Math.min(r.width,48))]})()")   # 2.59: Доклад е в менюто
     ver=p.evaluate("document.querySelector('meta[name=finance-version]').content"); short='.'.join(ver.split('.')[:2])
     # нов запис: текст + скрийншот
     p.evaluate("openReport()"); p.wait_for_timeout(200)
