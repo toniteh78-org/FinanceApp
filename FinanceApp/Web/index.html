@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.53.1">
-<meta name="finance-build" content="202612201509">
+<meta name="finance-version" content="2.54.1">
+<meta name="finance-build" content="202612201540">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -453,15 +453,18 @@ html[data-glass="on"] .ct-row{background:rgba(var(--surface2-rgb),.5);border-col
 .tx-search input,.tx-search select{width:100%;min-width:0;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:10px;font-size:16px;font-family:inherit;outline:none}
 .tx-search input{grid-column:1/-1}
 .tx-search input:focus,.tx-search select:focus{border-color:var(--accent)}
-.an-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.an-tile{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:12px;color:var(--text);font-family:inherit;cursor:pointer;min-width:0}
-.an-h{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:600}.an-i{font-size:18px}
-.an-b{font-size:20px;min-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.an-s{font-size:12px;color:var(--muted);min-height:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.an-go{align-self:flex-start;margin-top:4px;font-size:12px;font-weight:700;color:var(--accent);background:rgba(139,92,246,.14);padding:4px 10px;border-radius:999px}
+#anTiles{display:none}body.in-app #anTiles{display:block}
+#anTiles .sum-grid{margin-bottom:20px}
+body.in-app[data-tab="stats"] section.an-src:not(.an-in){display:none!important}
 #anFull{position:fixed;inset:0;z-index:900;background:var(--bg);display:none;flex-direction:column}#anFull.on{display:flex}
 .an-bar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;border-bottom:1px solid var(--border)}
 .an-back{background:var(--accent);border:0;color:#fff;font-size:15px;font-weight:700;padding:9px 15px 9px 12px;border-radius:999px;cursor:pointer;font-family:inherit}.an-title{font-size:17px;font-weight:700}
 .an-body{flex:1;overflow-y:auto;padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 24px)}
+section.an-in{margin:0;border:0;background:none;padding:0;display:block!important}
+section.an-in .mini-line,section.an-in .layout-controls,section.an-in .section-head h2{display:none!important}
+section.an-in .section-head{justify-content:flex-end}
+.tf-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:9px 11px;margin:6px 0;color:var(--text);font-family:inherit;cursor:pointer}.tf-row.on{border-color:var(--accent);background:rgba(139,92,246,.14)}
+.tf-n{flex:1;min-width:0;display:flex;flex-direction:column;font-weight:600;font-size:14px}.tf-n>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tf-n small{font-weight:400;font-size:11px;color:var(--muted)}.tf-p{color:var(--muted);font-size:13px;font-weight:600}.tf-a{font-size:14px;font-weight:700;white-space:nowrap;text-align:right}
 .tx-fbtn{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:10px;font-size:15px;font-family:inherit;cursor:pointer;text-align:left}.tx-fbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tx-fbtn.on{border-color:var(--accent);background:rgba(139,92,246,.14)}.tx-fbtn::after{content:'▾';color:var(--muted);flex:none}
 
 /* Мениджър на категории */
@@ -1279,6 +1282,7 @@ let currentStatFilter = 'monthly';
 let currentStatMonth = '';
 let currentTxFilter = 'monthly';
 let currentTxMonth = '';
+let TX_BASE = null;
 let TXRANGE = null;   // 2.50: период от дата до дата {from,to}
 let currentChartMode = 'networth';
 
@@ -1665,7 +1669,7 @@ function render() {
   renderStatistics(sv);
   renderStats(s);
   if (typeof renderInvStats === 'function') renderInvStats(s);
-  try { renderAreaCards(s); syncAreaNotifications(s); renderMiniCards(s); } catch (e) { console.error(e); }
+  try { renderAreaCards(s); syncAreaNotifications(s); renderMiniCards(s); anTilesRender(); } catch (e) { console.error(e); }
   const hiddenTags = new Set(s.hiddenTags || []);
   document.getElementById('tagList').innerHTML = allTags(s).filter(t => !hiddenTags.has(t)).map(t => `<option value="${esc(t)}">`).join('');
   renderBudgets(sv);
@@ -2150,6 +2154,7 @@ function renderTransactions(s) {
   // Филтри: търсене, категория, сметка
   const catSel = document.getElementById('txCatF'), walSel = document.getElementById('txWalletF');
   const baseTxs0 = (TXRANGE ? [...s.transactions, ...tradeRows(s)].filter(t => t.date >= TXRANGE.from && t.date <= TXRANGE.to) : filterData([...s.transactions, ...tradeRows(s)], 'date', currentTxFilter, currentTxMonth));
+  TX_BASE = { s, txs: baseTxs0 };
   const usedCats = [...new Set(baseTxs0.filter(t => t.type === 'expense' || t.type === 'income').map(t => `${t.type}:${t.category}`).concat(/^(expense|income):/.test(TXF.cat) ? [TXF.cat] : []))]
     .map(k => { const [type, ...rest] = k.split(':'); const key = rest.join(':'); return { k, type, key, info: catInfo(s, type, key) }; })
     .sort((a, b) => a.info.label.localeCompare(b.info.label, 'bg'));
@@ -4709,31 +4714,54 @@ function stLabel([s0, e0], st = ST) {
 }
 const sumAmt = list => list.reduce((a, t) => a + t.amount, 0);
 
-// 2.53: Анализ на плочки; „Детайли“ отваря цял екран само с тази част
-let AN_PARTS = {}, AN_OPEN = null;
+// 2.54: Анализ = малки плочки (като в Накратко); „Детайли“ отваря цялата карта на цял екран, затварянето връща в Анализ
+const AN_SECS = ['sec-stats', 'sec-invstats', 'sec-cars', 'sec-pets'];
+let AN_SEC = null, AN_HOME = null, AN_PREV = null;
+const anAreaOf = id => Object.values(AREAS).find(a => a.sec === id);
 function anEnsure() {
   let el = document.getElementById('anFull');
   if (!el) {
     el = document.createElement('div'); el.id = 'anFull';
     el.innerHTML = '<div class="an-bar"><button type="button" class="an-back" onclick="anClose()">‹ ' + C3('Анализ', 'Analyse', 'Analysis') + '</button><div class="an-title" id="anTitle"></div></div><div class="an-body" id="anBody"></div>';
     document.body.appendChild(el);
-    el.querySelector('#anBody').addEventListener('click', statsClick);
   }
   return el;
 }
-function anUpdate() {
-  if (!AN_OPEN) return;
-  const part = AN_PARTS[AN_OPEN]; if (!part || !part.h) return anClose();
-  const el = anEnsure(), b = el.querySelector('#anBody'), y = b.scrollTop;
-  el.querySelector('#anTitle').textContent = part.t; b.innerHTML = part.h; b.scrollTop = y;
+function anTilesRender() {
+  const stats = document.getElementById('sec-stats'); if (!stats) return;
+  let w = document.getElementById('anTiles');
+  if (!w) { if (AN_SEC === 'sec-stats' || !stats.parentNode || stats.parentNode.id === 'anBody') return; w = document.createElement('section'); w.id = 'anTiles'; w.dataset.tab = 'stats'; stats.parentNode.insertBefore(w, stats); }
+  const out = [];
+  AN_SECS.forEach(id => {
+    const sec = document.getElementById(id); if (!sec || sec.dataset.empty === '1' || sec.classList.contains('sec-hidden')) return;
+    const A = anAreaOf(id), line = (sec.querySelector('.mini-line span')?.textContent || '').split(' · ').filter(Boolean);
+    const l = id === 'sec-stats' ? '📊 ' + C3('Статистика', 'Statistik', 'Statistics') : id === 'sec-invstats' ? '📈 ' + C3('Инвестиции', 'Investitionen', 'Investments') : A.icon + ' ' + (sec.querySelector('.car-line-t b')?.textContent.trim() || A.all());
+    out.push(`<div class="sum-card" role="button" tabindex="0" onclick="anOpen('${id}')"><div class="l">${esc(l)}</div><div class="v">${esc(line[0] || '—')}</div><div class="s">${esc(line.slice(1).join(' · ') || C3('Детайли ›', 'Details ›', 'Details ›'))}</div></div>`);
+  });
+  w.innerHTML = `<div class="sum-grid">${out.join('')}</div>`;
 }
-window.anOpen = k => {
-  AN_OPEN = k; const el = anEnsure(); anUpdate();
-  el.classList.add('on'); document.body.classList.add('ov-lock'); el.querySelector('#anBody').scrollTop = 0; ovNative(true);
+window.anOpen = id => {
+  const sec = document.getElementById(id); if (!sec) return;
+  if (AN_SEC) anClose();
+  const el = anEnsure(), A = anAreaOf(id);
+  AN_SEC = id; AN_HOME = { p: sec.parentNode, n: sec.nextSibling }; AN_PREV = null;
+  if (A) { const S = asOf(A.type); AN_PREV = S.open; S.open = true; }
+  sec.classList.add('an-in'); sec.classList.remove('mini', 'collapsed');
+  el.querySelector('#anTitle').textContent = (sec.querySelector('.section-head h2')?.firstChild?.nextSibling?.textContent || sec.querySelector('.section-head h2')?.textContent || sec.querySelector('.car-line-t b')?.textContent || '').trim();
+  const b = el.querySelector('#anBody'); b.innerHTML = ''; b.appendChild(sec);
+  el.classList.add('on'); document.body.classList.add('ov-lock'); b.scrollTop = 0; ovNative(true);
+  try { const s = loadState(); renderAreaCards(s); renderMiniCards(s); renderStats(viewOf(s)); } catch (e) { console.error(e); }
 };
 window.anClose = () => {
-  AN_OPEN = null; document.getElementById('anFull')?.classList.remove('on');
+  if (!AN_SEC) return;
+  const id = AN_SEC, sec = document.getElementById(id), H = AN_HOME, A = anAreaOf(id); AN_SEC = null;
+  sec.classList.remove('an-in');
+  if (H && H.p && H.p.isConnected) H.p.insertBefore(sec, H.n && H.n.parentNode === H.p ? H.n : null);
+  if (A && AN_PREV != null) asOf(A.type).open = AN_PREV;
+  document.getElementById('anFull')?.classList.remove('on');
   if (!OV) { document.body.classList.remove('ov-lock'); ovNative(false); }
+  try { const s = loadState(); renderAreaCards(s); renderMiniCards(s); anTilesRender(); } catch (e) { console.error(e); }
+  window.scrollTo(0, 0);
 };
 function renderStats(s0) {
   const el = document.getElementById('statsBox');
@@ -4841,14 +4869,6 @@ function renderStats(s0) {
   </details>`; }).join('') : `<div class="st-empty">Няма ${isExp ? 'разходи' : 'приходи'} за този период.</div>`}
 </div>`;
   const topRow = rows[0];
-  const anTile = (k, ico, title, big, sub) => `<button type="button" class="an-tile" onclick="anOpen('${k}')"><span class="an-h"><span class="an-i">${ico}</span><span>${title}</span></span><b class="an-b">${big}</b><small class="an-s">${sub}</small><span class="an-go">${C3('Детайли', 'Details', 'Details')} ›</span></button>`;
-  const anTiles = `<div class="an-grid">
-    ${anTile('dist', '📊', C3('Общо', 'Gesamt', 'Total'), `<span style="color:${isExp ? 'var(--red)' : 'var(--green)'}">${isExp ? '−' : '+'}${fmtEur2(total)}</span>`, prevTotal ? delta(total, prevTotal) + ' ' + C3('спрямо преди', 'zum Vorher', 'vs before') : 'Ø ' + fmtEur2(total / days) + ' ' + C3('на ден', 'pro Tag', 'per day'))}
-    ${anTile('cats', '🗂', C3('Категории', 'Kategorien', 'Categories'), String(rows.length), topRow ? `${topRow.info.icon} ${esc(topRow.info.label)} · ${total ? Math.round(topRow.total / total * 100) : 0}%` : C3('няма данни', 'keine Daten', 'no data'))}
-    ${X.bars ? anTile('time', '📈', C3('Във времето', 'Im Zeitverlauf', 'Over time'), '', C3('стълбове по период', 'Balken je Zeitraum', 'bars per period')) : ''}
-    ${X.extra ? anTile('acc', '💳', C3('По сметки', 'Nach Konten', 'By account'), '', C3('къде са платени', 'wo bezahlt', 'where paid')) : ''}
-  </div>`;
-  AN_PARTS = { dist: { t: '📊 ' + C3('Общо', 'Gesamt', 'Total'), h: anDist }, cats: { t: '🗂 ' + C3('Категории', 'Kategorien', 'Categories'), h: anCats }, time: { t: '📈 ' + C3('Във времето', 'Im Zeitverlauf', 'Over time'), h: X.bars }, acc: { t: '💳 ' + C3('По сметки', 'Nach Konten', 'By account'), h: X.extra } };
   el.innerHTML = `
     <div class="seg">${[['expense', 'РАЗХОДИ'], ['income', 'ПРИХОДИ']].map(([k, l]) =>
       `<button class="${ST.type === k ? 'on' : ''}" data-st-type="${k}">${l}</button>`).join('')}</div>
@@ -4866,9 +4886,10 @@ function renderStats(s0) {
       <button data-st-shift="1" aria-label="Следващ" ${nextDisabled ? 'disabled' : ''}>›</button>
     </div>
     ${X.cards}
-    ${anTiles}
-`;
-  anUpdate();
+    ${anDist}
+    ${X.bars}
+    ${anCats}
+    ${X.extra}`;
 }
 
 const statsClick = e => {
@@ -6882,15 +6903,27 @@ window.openBudgetsSheet = () => {
 };
 // 2.53: филтър на Дневник като панел с икони (само категории/сметки с движения за избрания период)
 window.openTxFilter = kind => {
-  const sel = document.getElementById(kind === 'cat' ? 'txCatF' : 'txWalletF'); if (!sel) return;
-  const cell = o => { const txt = o.textContent.replace(/^[\s\u3000]+/, ''), m = /^(\S+)\s+(.*)$/.exec(txt), ico = o.value ? (m ? m[1] : '•') : (kind === 'cat' ? '🗂' : '💳'), nm = o.value ? (m ? m[2] : txt) : txt;
-    return `<button type="button" class="csh-cell ${o.value === sel.value ? 'on' : ''}" onclick="txFilterPick('${kind}', decodeURIComponent('${encodeURIComponent(o.value)}'))"><span class="st-ico" style="background:var(--surface2)">${esc(ico)}</span><span class="csh-n">${esc(nm)}</span></button>`; };
-  const groups = [...sel.children].filter(c => c.tagName === 'OPTGROUP').map(c => [c.label, [...c.children]]);
-  const plain = [...sel.children].filter(c => c.tagName === 'OPTION');
-  openSheet(`<div class="csh-h" style="margin-top:0">${kind === 'cat' ? '🗂 ' + C3('Категория', 'Kategorie', 'Category') : '💳 ' + C3('Сметка', 'Konto', 'Account')} <span style="text-transform:none;letter-spacing:0">· ${esc(txRangeLabel())}</span></div>
-    <div class="csh-grid">${plain.map(cell).join('')}</div>
-    ${groups.map(([l, os]) => `<div class="csh-h">${esc(l)}</div><div class="csh-grid">${os.map(cell).join('')}</div>`).join('')}
-    ${plain.length <= 1 && !groups.length ? `<div class="dr-empty">${C3('Няма движения за този период', 'Keine Buchungen in diesem Zeitraum', 'No entries in this period')}</div>` : ''}`);
+  const sel = document.getElementById(kind === 'cat' ? 'txCatF' : 'txWalletF'); if (!sel || !TX_BASE) return;
+  const { s, txs } = TX_BASE, cur = sel.value, real = txs.filter(t => (t.type === 'expense' || t.type === 'income') && !isSettle(t));
+  const row = (v, ico, color, name, cnt, pct, amt) => `<button type="button" class="tf-row ${v === cur ? 'on' : ''}" onclick="txFilterPick('${kind}', decodeURIComponent('${encodeURIComponent(v)}'))"><span class="st-ico" style="background:${color}">${esc(ico)}</span><span class="tf-n"><span>${esc(name)}</span>${cnt ? `<small>${cnt} ${cnt === 1 ? C3('запис', 'Eintrag', 'entry') : C3('записа', 'Einträge', 'entries')}</small>` : ''}</span>${pct != null ? `<span class="tf-p">${pct}%</span>` : ''}<span class="tf-a">${amt}</span></button>`;
+  let body = '';
+  const all = row('', kind === 'cat' ? '🗂' : '💳', 'var(--surface)', kind === 'cat' ? C3('Всички категории', 'Alle Kategorien', 'All categories') : C3('Всички сметки', 'Alle Konten', 'All accounts'), real.length, null, '');
+  if (kind === 'cat') {
+    ['expense', 'income'].forEach(type => {
+      const m = {}; real.filter(t => t.type === type).forEach(t => { (m[t.category] ||= []).push(t); });
+      const rows = Object.entries(m).map(([k, l]) => ({ k, l, sum: sumAmt(l), info: catInfo(s, type, k) })).sort((a, b) => b.sum - a.sum), tot = rows.reduce((a, r) => a + r.sum, 0);
+      if (!rows.length) return;
+      body += `<div class="csh-h">${type === 'expense' ? C3('Разходи', 'Ausgaben', 'Expenses') : C3('Приходи', 'Einnahmen', 'Income')} · <b style="color:${type === 'expense' ? 'var(--red)' : 'var(--green)'}">${type === 'expense' ? '−' : '+'}${fmtEur2(tot)}</b></div>
+        <div class="st-bar">${rows.map(r => `<i title="${esc(r.info.label)}" style="flex:${r.sum} 0 0;background:${r.info.color}"></i>`).join('')}</div>
+        ${rows.map(r => row(`${type}:${r.k}`, r.info.icon, r.info.color, r.info.label, r.l.length, tot ? Math.round(r.sum / tot * 100) : 0, fmtEur2(r.sum))).join('')}`;
+    });
+    const chips = [...sel.querySelectorAll('option')].filter(o => /^(kind:|trade)/.test(o.value));
+    if (chips.length) body += `<div class="csh-h">${C3('Видове и сделки', 'Arten und Trades', 'Kinds and trades')}</div><div class="chips">${chips.map(o => `<button type="button" class="chip ${o.value === cur ? 'on' : ''}" onclick="txFilterPick('cat', decodeURIComponent('${encodeURIComponent(o.value)}'))">${esc(o.textContent.replace(/^[\s\u3000]+/, ''))}</button>`).join('')}</div>`;
+  } else {
+    const rows = walletsInOrder(s).map(w => { const l = txs.filter(t => [t.walletId, t.fromWalletId, t.toWalletId].includes(w.id)), e = sumAmt(l.filter(t => t.type === 'expense' && t.walletId === w.id)), i = sumAmt(l.filter(t => t.type === 'income' && t.walletId === w.id)); return { w, n: l.length, e, i }; }).filter(r => r.n || r.w.id === cur);
+    body += rows.map(r => row(r.w.id, r.w.icon, 'var(--surface)', r.w.name, r.n, null, `${r.i ? `<span style="color:var(--green)">+${fmtEur2(r.i)}</span> ` : ''}${r.e ? `<span style="color:var(--red)">−${fmtEur2(r.e)}</span>` : ''}`)).join('');
+  }
+  openSheet(`<div class="csh-h" style="margin-top:0">${kind === 'cat' ? '🗂 ' + C3('Категория', 'Kategorie', 'Category') : '💳 ' + C3('Сметка', 'Konto', 'Account')} <span style="text-transform:none;letter-spacing:0">· ${esc(txRangeLabel())}</span></div>${all}${body || `<div class="dr-empty">${C3('Няма движения за този период', 'Keine Buchungen in diesem Zeitraum', 'No entries in this period')}</div>`}`);
 };
 function txRangeLabel() {
   if (TXRANGE) return TXRANGE.from === TXRANGE.to ? fmtDate(TXRANGE.from) : fmtDate(TXRANGE.from) + ' – ' + fmtDate(TXRANGE.to);
@@ -8737,7 +8770,7 @@ function renderMiniCards(s) {
     const ml = sec.querySelector('.mini-line'), me = sec.querySelector('.mini-edit');
     ml.innerHTML = `<span>${esc(line)}</span>${detPill(M.open)}`;
     ml.style.display = '';
-    sec.classList.toggle('mini', !M.open);
+    sec.classList.toggle('mini', !M.open && !sec.classList.contains('an-in'));
     const chip = (on, l, js) => `<button type="button" class="chip ${on ? 'on' : ''}" onclick="${js};miniSave();renderMiniCards(loadState())">${l}</button>`;
     me.innerHTML = M.edit ? `<div class="car-box" style="margin:4px 0 10px">
       <div style="font-size:12px;color:var(--muted);margin-bottom:6px">${C3('Размер на картата')}</div>
@@ -9498,6 +9531,7 @@ const TAB_OF = {
   'sec-transactions': 'journal'
 };
 Object.entries(TAB_OF).forEach(([id, tab]) => { const el = document.getElementById(id); if (el) el.dataset.tab = tab; });
+AN_SECS.forEach(id => document.getElementById(id)?.classList.add('an-src'));
 if (IN_APP) { document.body.classList.add('in-app'); document.body.dataset.tab = 'home'; }
 window.appQuickAdd = kind => {
   closeModal();

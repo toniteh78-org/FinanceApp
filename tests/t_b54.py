@@ -1,4 +1,4 @@
-# 2.53: плочки Портфолио/Договори, бързи прозорци отдолу, детайл на запис, сгънат ред тагове (2.50: избор на категория/тагове в прозорец отдолу, подкатегории като бутони, период в Дневник, дата на напомняне, цени/точка, доклад редакция
+# 2.54: плочки Портфолио/Договори, бързи прозорци отдолу, детайл на запис, сгънат ред тагове (2.50: избор на категория/тагове в прозорец отдолу, подкатегории като бутони, период в Дневник, дата на напомняне, цени/точка, доклад редакция
 import json, os, datetime
 from playwright.sync_api import sync_playwright
 B='http://localhost:%s/'%os.environ.get('TEST_PORT','18096')
@@ -22,40 +22,38 @@ with sync_playwright() as pw:
     p.goto(B); p.wait_for_timeout(300)
     p.evaluate("st=>{localStorage.setItem('finance_lang','bg'); localStorage.setItem('finance_dashboard_v16', JSON.stringify(st))}", st)
     p.reload(); p.wait_for_timeout(1300); p.evaluate("closeModal()")
-    # Анализ
+    # Анализ: плочки като в Накратко, цял екран
     p.evaluate("goView('stats')"); p.wait_for_timeout(500)
-    R['tiles']=p.evaluate("[...document.querySelectorAll('#statsBox .an-tile')].length")
-    R['nolist']=p.evaluate("document.querySelectorAll('#statsBox .st-list').length")
-    p.evaluate("document.querySelector('#statsBox .an-tile:nth-child(2)').click()"); p.wait_for_timeout(300)
-    R['open']=p.evaluate("[document.getElementById('anFull').classList.contains('on'), document.querySelectorAll('#anBody .st-cat').length, document.getElementById('anTitle').textContent]")
-    p.evaluate("document.querySelector('#anBody .an-x, #anBody [data-st-period=\"week\"]')?.click()"); p.wait_for_timeout(300)
-    R['stay']=p.evaluate("[document.getElementById('anFull').classList.contains('on'), document.querySelectorAll('#anBody .st-cat').length]")
-    p.evaluate("anClose()")
-    R['closed']=p.evaluate("[document.getElementById('anFull').classList.contains('on'), document.body.classList.contains('ov-lock')]")
-    p.evaluate("document.querySelector('#statsBox .an-tile:nth-child(1)').click()"); p.wait_for_timeout(200)
-    R['dist']=p.evaluate("document.querySelectorAll('#anBody .st-total').length")
-    p.evaluate("anClose()")
+    R['tiles']=p.evaluate("[document.querySelectorAll('#anTiles .sum-card').length, [...document.querySelectorAll('section.an-src')].filter(e=>getComputedStyle(e).display!=='none').length]")
+    R['tile0']=p.evaluate("document.querySelector('#anTiles .sum-card .l').textContent")
+    p.evaluate("document.querySelector('#anTiles .sum-card').click()"); p.wait_for_timeout(400)
+    R['open']=p.evaluate("[document.getElementById('anFull').classList.contains('on'), !!document.querySelector('#anBody #statsBox .seg'), getComputedStyle(document.getElementById('sec-stats')).display]")
+    p.evaluate("document.querySelector('#anBody [data-st-period=\"week\"]').click()"); p.wait_for_timeout(300)
+    R['stay']=p.evaluate("[document.getElementById('anFull').classList.contains('on'), !!document.querySelector('#anBody #statsBox .st-total')]")
+    p.screenshot(path='/tmp/t54_an.png')
+    p.evaluate("anClose()"); p.wait_for_timeout(300)
+    R['closed']=p.evaluate("[document.getElementById('anFull').classList.contains('on'), document.body.classList.contains('ov-lock'), document.getElementById('sec-stats').parentNode.id==='anBody', document.querySelectorAll('#anTiles .sum-card').length]")
     # Дневник
     p.evaluate("goView('journal')"); p.wait_for_timeout(500)
     R['btns']=p.evaluate("[document.getElementById('txCatBtn2').textContent.trim(), document.getElementById('txWalBtn').textContent.trim()]")
     p.evaluate("openTxFilter('cat')"); p.wait_for_timeout(300)
-    R['cats']=p.evaluate("[...document.querySelectorAll('#shBody .csh-cell .csh-n')].map(e=>e.textContent)")
+    R['cats']=p.evaluate("[...document.querySelectorAll('#shBody .tf-row .tf-n>span')].map(e=>e.textContent)")
+    R['pct']=p.evaluate("[...document.querySelectorAll('#shBody .tf-p')].map(e=>e.textContent)")
+    p.screenshot(path='/tmp/t54_j.png')
     p.evaluate("openTxFilter('cat')") if False else None
-    p.evaluate("[...document.querySelectorAll('#shBody .csh-cell')].find(b=>b.textContent.includes('Транспорт')||b.textContent.includes('транспорт')||b.textContent.includes('Гориво')).click()"); p.wait_for_timeout(300)
+    p.evaluate("[...document.querySelectorAll('#shBody .tf-row')].find(b=>b.textContent.includes('Транспорт')).click()"); p.wait_for_timeout(300)
     R['pick']=p.evaluate("[document.getElementById('txCatBtn2').textContent.trim(), document.querySelectorAll('#transactionsList .tx-row').length, document.getElementById('sheetRoot').classList.contains('show')]")
     p.evaluate("txFilterPick('cat','')"); p.wait_for_timeout(200)
     p.evaluate("openTxFilter('wal')"); p.wait_for_timeout(300)
-    R['wals']=p.evaluate("[...document.querySelectorAll('#shBody .csh-cell .csh-n')].map(e=>e.textContent)")
+    R['wals']=p.evaluate("[...document.querySelectorAll('#shBody .tf-row .tf-n>span')].map(e=>e.textContent)")
     br.close()
 print(json.dumps(R,ensure_ascii=False))
-assert R['tiles']==3 or R['tiles']==4,R
-assert R['nolist']==0,R
-assert R['open'][0] and R['open'][1]>=2,R
-assert R['stay'][0],R
-assert R['closed']==[False,False],R
-assert R['dist']==1,R
-assert len(R['cats'])==3,R   # Всички + 2 с движения (без „health“ от преди 400 дни)
+assert R['tiles'][0]>=1 and R['tiles'][1]==0,R
+assert R['open'][0] and R['open'][1] and R['open'][2]!='none',R
+assert R['stay'][0] and R['stay'][1],R
+assert R['closed']==[False,False,False,R['tiles'][0]],R
+assert len(R['cats'])==3 and all('%' in x for x in R['pct']),R
 assert R['pick'][1]==1 and not R['pick'][2],R
 assert len(R['wals'])==2 and not any('Стара' in x for x in R['wals']),R
 assert not errs,errs
-print('OK t_b53')
+print('OK t_b54')
