@@ -1,0 +1,24 @@
+# Само за проверка в симулатор (workflow „6. Watch shots“) — не участва в билда за TestFlight.
+include:
+  - path: ../project.yml
+    relativePaths: false
+targets:
+  WatchUITests:
+    type: bundle.ui-testing
+    platform: watchOS
+    sources:
+      - path: ci/WatchUITests
+    dependencies:
+      - target: FinanceWatch
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: FinanceWatch
+schemes:
+  WatchShots:
+    build:
+      targets:
+        FinanceWatch: all
+        WatchUITests: [test]
+    test:
+      targets: [WatchUITests]

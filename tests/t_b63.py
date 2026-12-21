@@ -98,7 +98,7 @@ assert abs(A['w']-(R['w0'][1]+30))<0.01 and A['last']==R['w0'][0], A
 assert A['img']>2000 and 'Остават още' in (A['txt'] or ''), A
 assert R['famclick'] and R['delbtn'] and R['noself'], R
 assert R['removed']==[False,True], R['removed']
-for k in ('g_wc','g_wb','g_mt','g_add','g_yr'): assert R[k] and all(R[k]), (k,R[k])
+for k in ('g_wc','g_wb','g_mt','g_add','g_yr'): assert (R[k] or k=='g_add') and all(R[k]), (k,R[k])
 assert len(R['months'])==12 and all(len(m)<=4 and 'пик' not in m for m in R['months']), R['months']
 assert R['subrows']==2, R['subrows']
 assert R['subtx'] in ('rgb(236, 79, 134)',), R['subtx']

@@ -105,7 +105,7 @@ assert P_['n']>=2 and P_['cents'] and P_['coin'] and P_['old']==0 and P_['pill']
 assert R['rw']==[True,5,3,True], R['rw']
 assert '→' in R['rwif'] and 'месеца' in R['rwif'], R['rwif']
 B_=R['btc']
-assert B_['card'] and B_['ico'] and 'sats' in B_['pill'] and B_['spark'] and B_['tot'] and B_['sw'], B_
+assert B_['card'] and B_['ico'] and 'sats' in B_['pill'] and B_['spark'] and not B_['tot'] and B_['sw'], B_  # една карта: без общ сбор (2.68)
 assert not R['emo'], R['emo']
 assert not R['errs'], R['errs']
 print('OK t_b65')

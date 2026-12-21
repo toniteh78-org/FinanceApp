@@ -20,6 +20,9 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
 
     override init() {
         super.init()
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "padshot") { data = WidgetData(); return }
+        #endif
         if WCSession.isSupported() {
             WCSession.default.delegate = self
             WCSession.default.activate()
@@ -124,6 +127,9 @@ struct WatchHome: View {
                 }
             }
         }
+        #if DEBUG
+        .onAppear { if UserDefaults.standard.bool(forKey: "padshot") { adding = AddStart(kind: .pad) } }
+        #endif
         .onOpenURL { url in
             if url.host == "add" { page = 0; adding = AddStart(kind: .pad) }
             if url.host == "portfolio" { page = 1 }
@@ -247,6 +253,9 @@ struct AddFlow: View {
         }
         .animation(.easeInOut(duration: 0.18), value: step)
         .onAppear {
+            #if DEBUG
+            if let t = UserDefaults.standard.string(forKey: "padtext") { text = t }   // само за снимките в симулатор
+            #endif
             if start.kind == .preset, let f = start.preset {
                 amountFixed = f.amount
                 cat = cats.first { $0.key == f.cat } ?? QuickCat(key: f.cat, name: f.name, color: f.color)
@@ -280,43 +289,55 @@ struct AddFlow: View {
         WKInterfaceDevice.current().play(.click)
     }
 
-    // 2.64: всичко е в части от екрана → еднакво на 41/42/45/46 mm и Ultra; „Напред“ винаги се вижда цял.
-    // Хиксчето е само системното (горе вляво) — нашето е махнато.
-    // 2.66: сумата горе е бутонът „Напред“ (розова „22 € ›“; сива „0 €“, докато няма сума);
-    // цифрите взимат освободеното място. Всичко е в части от екрана → еднакво на 41/42/45/46 mm и Ultra.
+    // 2.68: сумата е най-горе, между системния хикс и часа, и тя е бутонът „Напред“
+    // (розова, щом има сума; сива и неактивна при 0). Цифрите взимат целия останал екран.
+    // Всичко е в части от екрана → еднакво на малък и голям часовник.
     private var padStep: some View {
-        GeometryReader { g in
-            let w = g.size.width, h = g.size.height
-            let gap = max(3, h * 0.016)
-            let barH = h * 0.18
-            let rowH = max(20, (h - barH - gap * 4) / 4)
-            let fs = min(rowH * 0.62, w * 0.15)
-            let on = amount > 0.004
-            VStack(spacing: gap) {
-                Button { if on { step = 1 } } label: {
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text(shown).font(.system(size: barH * 0.56, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5)
-                            .foregroundStyle(on ? Color.white : Color(white: 0.8))
-                        Text("€").font(.system(size: barH * 0.36, weight: .bold)).foregroundStyle(on ? Color.white.opacity(0.9) : Color(white: 0.6))
-                        if on { Image(systemName: "chevron.right").font(.system(size: barH * 0.36, weight: .heavy)).foregroundStyle(.white).padding(.leading, 2) }
+        GeometryReader { outer in
+            let inset = outer.safeAreaInsets.top
+            GeometryReader { g in
+                let w = g.size.width, h = g.size.height
+                let top = max(inset, h * 0.17)
+                let gap = max(3, h * 0.016)
+                let barH = min(top * 0.82, h * 0.17)
+                let bottom = h * 0.035
+                let rowH = (h - top - bottom - gap * 3) / 4
+                let fs = min(rowH * 0.62, w * 0.15)
+                let on = amount > 0.004
+                VStack(spacing: 0) {
+                    Button { if on { step = 1 } } label: {
+                        HStack(alignment: .firstTextBaseline, spacing: 3) {
+                            Text(shown).font(.system(size: barH * 0.62, weight: .heavy))
+                                .foregroundStyle(on ? Color.white : Color(white: 0.75))
+                            Text("€").font(.system(size: barH * 0.46, weight: .bold))
+                                .foregroundStyle(on ? Color.white : Color(white: 0.6))
+                        }
+                        .lineLimit(1).minimumScaleFactor(0.45)
+                        .padding(.horizontal, 4)
+                        .frame(width: w * 0.42, height: barH)
+                        .modifier(PadBar(on: on, r: barH * 0.4))
+                        .contentShape(Rectangle())
                     }
-                    .frame(maxWidth: .infinity, minHeight: barH, maxHeight: barH)
-                    .modifier(PadBar(on: on, r: barH * 0.42))
+                    .buttonStyle(.plain)
+                    .disabled(!on)
+                    .accessibilityIdentifier("padNext")
+                    .frame(width: w, height: top)
+                    VStack(spacing: gap) {
+                        ForEach([["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], [",", "0", "del"]], id: \.self) { row in
+                            HStack(spacing: gap) {
+                                ForEach(row, id: \.self) { k in
+                                    key(k, rowH * 0.3, fs).accessibilityIdentifier("k" + k)
+                                }
+                            }
+                            .frame(height: rowH)
+                        }
+                    }
+                    .padding(.horizontal, w * 0.045)
+                    Spacer(minLength: 0)
                 }
-                .buttonStyle(.plain)
-                .disabled(!on)
-                .padding(.horizontal, w * 0.04)
-                Grid(horizontalSpacing: gap, verticalSpacing: gap) {
-                    GridRow { key("1", rowH * 0.3, fs); key("2", rowH * 0.3, fs); key("3", rowH * 0.3, fs) }
-                    GridRow { key("4", rowH * 0.3, fs); key("5", rowH * 0.3, fs); key("6", rowH * 0.3, fs) }
-                    GridRow { key("7", rowH * 0.3, fs); key("8", rowH * 0.3, fs); key("9", rowH * 0.3, fs) }
-                    GridRow { key(",", rowH * 0.3, fs); key("0", rowH * 0.3, fs); key("del", rowH * 0.3, fs) }
-                }
-                .frame(height: rowH * 4 + gap * 3)
             }
-            .frame(width: w, height: h, alignment: .top)
+            .ignoresSafeArea()
         }
-        .padding(.horizontal, 2)
         .background(PadGlow().ignoresSafeArea())
     }
 
