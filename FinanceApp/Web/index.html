@@ -16864,5 +16864,70 @@ function n68() {
 }
 setTimeout(n68, 400); addEventListener('resize', n68);
 </script>
+<style id="um68css">
+/* 2.68: Umbrel на голям екран — меню отляво, до три колони */
+#umNav{display:none}
+body.um-wide{padding-left:220px!important;overflow-x:hidden}
+body.um-wide #umNav{display:flex;position:fixed;left:0;top:0;bottom:0;width:220px;box-sizing:border-box;padding:18px 10px;flex-direction:column;gap:6px;background:var(--surface);border-right:1px solid var(--border);z-index:200}
+#umNav button{display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--text);font:600 15px/1 inherit;font-family:inherit;padding:13px 14px;border-radius:14px;cursor:pointer;text-align:left}
+#umNav button:hover{background:var(--surface2)}
+#umNav button.on{background:color-mix(in srgb,var(--accent) 34%,transparent)}
+body.um-wide #drawerBtn{display:none}
+body.um-wide .app{display:grid;grid-template-columns:repeat(var(--um-c,3),minmax(0,1fr));grid-auto-rows:2px;grid-auto-flow:row dense;column-gap:14px;row-gap:0;align-items:start;max-width:var(--um-w,1600px);padding-left:16px;padding-right:16px;box-sizing:border-box;width:100%;margin:0 auto}
+body.um-wide .app>*{margin-top:0!important;margin-bottom:0!important;min-width:0;align-self:start}
+body.um-wide .app>header,body.um-wide .app>#backupNote,body.um-wide .app>#taxNote{grid-column:1/-1}
+body.um-wide #n59home,body.um-wide #n59home.n60-pin{position:static!important}
+body.um-wide .app>section.um-off{display:none!important}
+@media (max-width:1100px){
+  body.um-wide{padding-left:68px!important}
+  body.um-wide #umNav{width:68px;padding:14px 8px}
+  #umNav button{justify-content:center;padding:13px 0}
+  #umNav button b{display:none}
+}
+</style>
+<script>
+if (window.FINANCE_UMBREL) {
+  const UM = [['home', 'home', () => C3('Начало', 'Start', 'Home')], ['money', 'wallet', () => C3('Пари', 'Geld', 'Money')], ['stats', 'pie', () => C3('Анализ', 'Analyse', 'Analysis')], ['invest', 'chart', () => C3('Портфолио', 'Portfolio', 'Portfolio')], ['journal', 'journal', () => C3('Дневник', 'Journal', 'Journal')]];
+  const HOME = ['n59home', 'sec-hero', 'sec-summary', 'sec-wallets', 'sec-transactions'];
+  const tabOf = id => id === 'sec-wishlist' ? 'invest' : TAB_OF[id];
+  let um = 'home', raf = 0;
+  const app = document.querySelector('.app'), nav = document.createElement('nav'); nav.id = 'umNav'; document.body.appendChild(nav);
+  const fit = () => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const wide = document.body.classList.contains('um-wide');
+      for (const el of app.children) {
+        const h = el.offsetHeight, v = wide && h ? 'span ' + Math.ceil((h + 14) / 2) : '';
+        if (el.style.gridRowEnd !== v) el.style.gridRowEnd = v;
+      }
+    });
+  };
+  const paint = () => {
+    const wide = innerWidth >= 700;
+    document.body.classList.toggle('um-wide', wide);
+    const one = um === 'journal';
+    app.style.setProperty('--um-c', one ? 1 : innerWidth > 1100 ? 3 : 2);
+    app.style.setProperty('--um-w', one ? '900px' : '1600px');
+    for (const el of app.querySelectorAll(':scope>section')) el.classList.toggle('um-off', wide && !(um === 'home' ? HOME.includes(el.id) : tabOf(el.id) === um));
+    const html = UM.map(([k, ic, n]) => `<button type="button" data-um="${k}" class="${k === um ? 'on' : ''}" title="${n()}">${icoHtml(ic, true)}<b>${n()}</b></button>`).join('');
+    if (nav.dataset.h !== html) { nav.dataset.h = html; nav.innerHTML = html; }
+    fit();
+  };
+  const go = t => { um = t; paint(); window.scrollTo(0, 0); };
+  nav.onclick = e => { const b = e.target.closest('[data-um]'); if (b) go(b.dataset.um); };
+  const _g = goView;
+  goView = function (t) {
+    if (!document.body.classList.contains('um-wide') || VIEW_ACTIONS[t]) return _g.apply(this, arguments);
+    closeDrawer();
+    go({ wallets: 'money', pockets: 'money', contracts: 'money', budgets: 'money', bitcoin: 'invest' }[t] || (UM.some(x => x[0] === t) ? t : 'home'));
+    document.getElementById(VIEW_SECTIONS[t] || '')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  };
+  const ro = new ResizeObserver(fit); [...app.children].forEach(el => ro.observe(el));
+  new MutationObserver(m => { m.forEach(x => x.addedNodes.forEach(n => n.nodeType === 1 && ro.observe(n))); fit(); }).observe(app, { childList: true });
+  const _r = render; render = function () { const x = _r.apply(this, arguments); paint(); return x; };
+  addEventListener('resize', paint);
+  paint(); setTimeout(paint, 600);
+}
+</script>
 </body>
 </html>
