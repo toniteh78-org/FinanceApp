@@ -13,13 +13,9 @@ with sync_playwright() as pw:
     p.route('**/*',lambda r:(hit.append(r.request.url) if 'evil.example' in r.request.url else None, H(r))[1])
     p.on('request',lambda r: reqs.append(r.url)); fails={}
     p.on('requestfailed',lambda r: fails.__setitem__(r.url, r.failure))
-    p.goto(B); p.wait_for_timeout(300)
-    p.evaluate("st=>{localStorage.setItem('finance_lang','bg'); localStorage.setItem('finance_dashboard_v16', JSON.stringify(st))}", st)
-    for _i in range(3):   # на CI понякога „load“ не идва навреме — чакаме само DOM и пробваме пак
-        try: p.reload(wait_until='domcontentloaded', timeout=45000); break
-        except Exception:
-            if _i == 2: raise
-    p.wait_for_timeout(1500); p.evaluate("closeModal()")
+    # данните се слагат преди страницата да тръгне — без презареждане (на macOS CI то понякога увисва)
+    p.add_init_script("try{if(window.top===window&&/^http/.test(location.href)){localStorage.setItem('finance_lang','bg');localStorage.setItem('finance_dashboard_v16',"+json.dumps(json.dumps(st))+")}}catch(e){}")
+    p.goto(B, wait_until='domcontentloaded', timeout=60000); p.wait_for_timeout(2000); p.evaluate("closeModal()")
     base=len(viol)
     # нормална работа: обхождаме разделите и основните прозорци
     for t in ['home','money','analysis','portfolio','journal']:
