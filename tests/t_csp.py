@@ -15,7 +15,11 @@ with sync_playwright() as pw:
     p.on('requestfailed',lambda r: fails.__setitem__(r.url, r.failure))
     p.goto(B); p.wait_for_timeout(300)
     p.evaluate("st=>{localStorage.setItem('finance_lang','bg'); localStorage.setItem('finance_dashboard_v16', JSON.stringify(st))}", st)
-    p.reload(); p.wait_for_timeout(1200); p.evaluate("closeModal()")
+    for _i in range(3):   # на CI понякога „load“ не идва навреме — чакаме само DOM и пробваме пак
+        try: p.reload(wait_until='domcontentloaded', timeout=45000); break
+        except Exception:
+            if _i == 2: raise
+    p.wait_for_timeout(1500); p.evaluate("closeModal()")
     base=len(viol)
     # нормална работа: обхождаме разделите и основните прозорци
     for t in ['home','money','analysis','portfolio','journal']:
