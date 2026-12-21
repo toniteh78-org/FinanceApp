@@ -10,7 +10,7 @@ final class UmbrelBridge: NSObject, WKScriptMessageHandlerWithReply {
                                               kSecAttrService as String: "FinanceApp",
                                               kSecAttrAccount as String: "financeapp.umbrel"]
 
-    private static func load() -> String {
+    private static func storedCode() -> String {
         var q = base
         q[kSecReturnData as String] = true
         var out: CFTypeRef?
@@ -18,7 +18,7 @@ final class UmbrelBridge: NSObject, WKScriptMessageHandlerWithReply {
         return String(data: d, encoding: .utf8) ?? ""
     }
 
-    private static func save(_ code: String) -> Bool {
+    private static func storeCode(_ code: String) -> Bool {
         SecItemDelete(base as CFDictionary)
         var add = base
         add[kSecValueData as String] = Data(code.utf8)
@@ -32,15 +32,15 @@ final class UmbrelBridge: NSObject, WKScriptMessageHandlerWithReply {
               let action = body["action"] as? String else { replyHandler(nil, "bad"); return }
         switch action {
         case "load":
-            replyHandler(["code": Self.load()], nil)
+            replyHandler(["code": Self.storedCode()], nil)
         case "save":
-            if Self.save((body["code"] as? String) ?? "") { replyHandler(["ok": true], nil) } else { replyHandler(nil, "keychain") }
+            if Self.storeCode((body["code"] as? String) ?? "") { replyHandler(["ok": true], nil) } else { replyHandler(nil, "keychain") }
         case "forget":
             SecItemDelete(Self.base as CFDictionary)
             replyHandler(["ok": true], nil)
         case "request":
             // FINUMB1|адрес|ключ|жетон
-            let p = Self.load().components(separatedBy: "|")
+            let p = Self.storedCode().components(separatedBy: "|")
             let method = (body["method"] as? String) ?? ""
             let query = (body["query"] as? String) ?? ""
             guard p.count == 4, p[0] == "FINUMB1", method == "GET" || method == "PUT",
