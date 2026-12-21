@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.60.1">
-<meta name="finance-build" content="202612202346">
+<meta name="finance-version" content="2.61.1">
+<meta name="finance-build" content="202612210109">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -1261,6 +1261,31 @@ body.in-app #sec-assets.n59-pfon #allocBox{padding:16px;border-radius:26px;backg
 .n60-stt i{font-style:normal;font-size:11px;font-weight:800}.n60-stt i.dn{color:var(--green)}.n60-stt i.up{color:var(--red)}
 .n60-stt .ed{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:9px;border:0;background:color-mix(in srgb,var(--text) 9%,transparent);color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .n60-stt.add{--c:#6D4DF2;align-items:center;justify-content:center;min-height:124px;border:2px dashed rgba(139,124,255,.45);background:none;color:#C9C1FF}
+.n61-av{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;color:#fff;font-weight:800;box-shadow:0 0 0 2px rgba(255,255,255,.18)}
+.n61-dsum{margin-bottom:12px}
+.n61-dc{margin-bottom:12px;padding:14px;border-radius:24px;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 18%,transparent),color-mix(in srgb,var(--text) 3%,transparent) 70%);border:1px solid color-mix(in srgb,var(--c) 38%,transparent)}
+.n61-dh{display:flex;align-items:center;gap:12px}.n61-dt{flex:1;min-width:0}.n61-dt b{display:block;font-size:16px}.n61-dt small{font-size:12px;color:var(--muted)}
+.n61-dv{text-align:right}.n61-dv b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em;color:color-mix(in srgb,var(--c) 70%,#fff)}.n61-dv small{font-size:11.5px;color:var(--muted)}
+.n61-acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.n61-ab{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px;border-radius:16px;border:0;background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text);font:700 11.5px inherit;font-family:inherit;cursor:pointer}
+.n61-ab svg{width:34px;height:34px;padding:8px;border-radius:12px;background:var(--c);box-sizing:border-box}
+.n61-dl{margin-top:10px;border-radius:18px;background:color-mix(in srgb,var(--text) 4%,transparent);padding:2px 12px}
+.n61-more{width:100%;margin:4px 0 8px;padding:9px;border-radius:12px;border:0;background:color-mix(in srgb,var(--text) 7%,transparent);color:#C9C1FF;font:700 13px inherit;font-family:inherit;cursor:pointer}
+.n61-add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:18px;border:1.5px dashed color-mix(in srgb,var(--text) 22%,transparent);background:none;color:var(--text);font:700 14px inherit;font-family:inherit;cursor:pointer;margin-bottom:6px}
+.n61-x{width:32px;height:32px;border-radius:10px;border:0;background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.history-list{max-height:none!important;margin-top:12px!important;border-top:0!important;padding:2px 14px!important;border-radius:18px;background:color-mix(in srgb,var(--text) 4%,transparent);border:1px solid color-mix(in srgb,var(--text) 8%,transparent)}
+.history-row{font-size:13.5px!important;padding:11px 0!important;border-bottom:1px solid color-mix(in srgb,var(--text) 7%,transparent)!important;align-items:center;gap:10px}
+.history-row small{font-size:11.5px}
+.n61-sel{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--text) 12%,transparent);background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text);font:700 15px inherit;font-family:inherit;cursor:pointer;text-align:left}
+.n61-sel span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.n61-sel svg{color:var(--muted)}
+.n61-sl{max-height:56vh;overflow:auto;display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.n61-sl button{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:16px;border:0;background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text);font:600 15px inherit;font-family:inherit;text-align:left;cursor:pointer}
+.n61-sl button.on{background:linear-gradient(150deg,#A594FF,#6D4DF2);color:#fff}.n61-sl small{display:block;font-size:11px;color:var(--muted);margin:8px 6px 0;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.n61-sq{width:100%;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--text) 12%,transparent);background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text);font:600 15px inherit;font-family:inherit;box-sizing:border-box}
+/* 2.61 */
+.n61-i{width:1.1em;height:1.1em;margin:0 .3em 0 0;vertical-align:-.18em}.n61-i svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.n61-dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;margin-right:.35em;vertical-align:.05em}
+#sheetRoot .sh-panel{will-change:height,transform}
 </style>
 <meta name="theme-color" content="#0a0e14">
 <script>
@@ -3934,11 +3959,19 @@ function syncWidget(s, base) {
     data.frequent = Object.values(fq).filter(f => f.n >= 2).sort((a2, b2) => b2.n - a2.n).slice(0, 4).map(f => { const am = [...f.am].sort((a2, b2) => a2 - b2), ci = catInfo(s, 'expense', f.cat); return { name: f.nm, cat: f.cat, color: ci.color, amount: r(am[Math.floor(am.length / 2)]), wallet: Object.entries(f.w).sort((a2, b2) => b2[1] - a2[1])[0][0] }; });
     const mo = (() => { const x = new Date(); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return localDate(x); })();
     data.week = [...Array(7)].map((_, i) => { const x = new Date(mo + 'T12:00'); x.setDate(x.getDate() + i); const dd = localDate(x); return r(sumAmt(exp.filter(t2 => t2.date === dd))); });
+    // 2.61: портфолио за часовника — стойност, промяна днес, графика, активите
+    const PAL = ['#FF9F0A', '#BF5AF2', '#14B8A6', '#FF375F', '#0A84FF', '#30D158'];
+    const pfA = s.assets.map(a2 => { const dd = det[a2.id] || {}, v = (dd.qty || 0) * (a2.currentPrice || 0), cost = dd.totalCost || 0; return { a: a2, v, q: dd.qty || 0, cost, pnl: cost > 0 ? (v - cost) / cost * 100 : null }; }).filter(x => x.q > 1e-12).sort((x, y2) => y2.v - x.v);
+    data.pfAssets = pfA.slice(0, 6).map((x, i) => ({ name: x.a.name || x.a.symbol || '', sym: x.a.symbol || '', value: r(x.v), price: r(x.a.currentPrice || 0), qty: x.q, pnl: x.pnl == null ? null : Math.round(x.pnl * 10) / 10, color: PAL[i % 6], freeDate: coinOf[x.a.id]?.next?.free || null }));
+    const Hh = (s.history || []).filter(h => h.invest != null), yv = Hh.filter(h => h.date < tod).slice(-1)[0]?.invest, tc = pfA.reduce((t2, x) => t2 + x.cost, 0);
+    data.investDay = yv != null ? r(base.invest - yv) : null;
+    data.investPnl = tc > 0 ? r(base.invest - tc) : null; data.investPnlP = tc > 0 ? Math.round((base.invest - tc) / tc * 1000) / 10 : null;
+    data.pfSpark = Hh.slice(-30).map(h => r(h.invest)).concat([r(base.invest)]);
   } catch (e) { console.error(e); }
   const key = JSON.stringify(data);
   if (key === lastWidgetKey) return;
   lastWidgetKey = key;
-  window.webkit.messageHandlers.finance.postMessage({ type: 'widget', data });
+  window.webkit.messageHandlers.finance.postMessage({ type: 'widget', data: JSON.parse(JSON.stringify(data, (k, v) => typeof v === 'string' && !/^(accent|lang|cg|kind|color|key|id|wallet|cat|nextFreeDate|freeDate)$/.test(k) ? n61S(v) : v)) });
 }
 
 // В iOS приложението: известие в 9:00 в деня, в който партида се освобождава.
@@ -3955,7 +3988,7 @@ function syncTaxNotifications(s) {
   const key = JSON.stringify(items);
   if (key === lastNotifyKey) return;
   lastNotifyKey = key;
-  window.webkit.messageHandlers.finance.postMessage({ type: 'notify', items: items.map(it => ({ ...it, title: tr.msg(it.title), body: tr.msg(it.body) })) });
+  window.webkit.messageHandlers.finance.postMessage({ type: 'notify', items: items.map(it => ({ ...it, title: n61S(tr.msg(it.title)), body: n61S(tr.msg(it.body)) })) });
 }
 
 function checkTaxFreed() {
@@ -10404,7 +10437,7 @@ function postNotify(group, items) {
   const key = JSON.stringify(items);
   if (notifyKeys[group] === key) return;
   notifyKeys[group] = key;
-  fin.postMessage({ type: 'notify', group, items });
+  fin.postMessage({ type: 'notify', group, items: items.map(it => ({ ...it, title: n61S(it.title), body: n61S(it.body) })) });
 }
 const addDays = (d, n) => { const x = new Date(d + 'T12:00'); x.setDate(x.getDate() + n); return localDate(x); };
 function syncPlanNotifications(s) {
@@ -13498,6 +13531,7 @@ try { render(); } catch (e) { console.error(e); }
 
 // ======================= 2.60: всичко старо — наново =======================
 // ---------- 0) общи помощници ----------
+if (!N57I.chevd) N57I.chevd = 'M6 9l6 6 6-6';
 const N60COLS = ['#8B5CF6', '#14B8A6', '#F97316', '#EC4899', '#0EA5E9', '#22C55E', '#F59E0B', '#EF4444', '#6366F1', '#64748B'];
 const N60EMO = ['🛒', '🏠', '🚗', '⛽', '☕', '🍽️', '🎁', '🐾', '👶', '✈️', '🎉', '📱', '💻', '📺', '⚡', '🛡️', '💊', '🏋️', '👕', '🎓', '🚇', '🏦', '💼', '💰', '📈', '₿', '🧾', '🎯', '🔁', '📦', '💳', '🤝'];
 const n60svgP = (d, s, c, w = 2.1) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true" style="fill:none;stroke:${c};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round;flex:none"><path d="${d}"/></svg>`;
@@ -13565,7 +13599,7 @@ function n60IconFields(root) {
     const lab = n60lbl(inp); if (inp.id === 'csIcon') return;   // „Моя статистика“ има свой избор
     if (!/^(иконка|икона|symbol|icon)(\s|$|\()/i.test(lab) || /линк|link|картинк|bild|image/i.test(lab)) return;
     inp.dataset.n60 = '1';
-    const f = inp.closest('.field'), row = f.closest('.field-row');
+    const f = inp.closest('.field'), row = f.closest('.field-row'); f.querySelectorAll('.emo-grid').forEach(x => x.remove());
     const box = document.createElement('div'); box.className = 'n60-icp';
     const cur = () => N60_INDESC.get.call(inp).trim();
     const draw = () => { const c = cur(); box.innerHTML = `<div class="n60-icg">${N60EMO.concat(N60EMO.includes(c) || !c ? [] : [c]).map(e => `<button type="button" class="${e === c ? 'on' : ''}" data-e="${esc(e)}" aria-label="${esc(e)}">${n60emo(e, 20, 'currentColor')}</button>`).join('')}</div>`; };
@@ -14325,6 +14359,259 @@ try { NEWS.unshift({ id: '2026-12-21b', items: {
   bg: ['Началото: горе е заковано — нето, сметки и седмица; Накратко с цветове: зелено добре, червено лошо', 'Подреждането работи навсякъде: задръж, плочката се вдига, страницата не мърда', 'Нов календар, избор на икона и цвят, сметки като карти и категории като икони във всеки прозорец', 'Снимки за деца, любимци и коли — смаляват се в телефона; член със своя страница', 'Картата за дълга е цяла красива снимка; портфолиото е подредено; часовникът е ярък и с отделен екран за сума'],
   de: ['Start: oben fest — Netto, Konten und Woche; Übersicht mit Farben: grün gut, rot schlecht', 'Ordnen klappt überall: halten, Kachel hebt sich, die Seite bleibt stehen', 'Neuer Kalender, Symbol- und Farbwahl, Konten als Karten und Kategorien als Symbole in jedem Fenster', 'Fotos für Kinder, Haustiere und Autos — im Handy verkleinert; Mitglied mit eigener Seite', 'Schuldenkarte als schönes Bild; Portfolio aufgeräumt; Uhr hell, Betrag auf eigenem Bildschirm'],
   en: ['Home: the top stays put — net, accounts and week; At a glance in colours: green good, red bad', 'Reordering works everywhere: hold, the tile lifts, the page stays still', 'New calendar, icon and colour picker, accounts as cards and categories as icons in every window', 'Photos for kids, pets and cars — shrunk on the phone; each member has a page', 'The debt card is a beautiful picture; portfolio tidied up; the watch is bright with its own amount screen'] } }); } catch {}
+
+// ======================= 2.61 =======================
+function n61S(v) { try { return n61Strip(v); } catch { return v; } }   // може да се извика преди модула да е готов
+// ---------- 1) изскачащият лист следва пръста: нагоре — цял екран, надолу — половин, още надолу — затваря ----------
+{
+  const r = sheetEl(), p = r.querySelector('.sh-panel'), b = r.querySelector('#shBody');
+  const old = r.querySelector('#shGrip'), g = old.cloneNode(true); old.replaceWith(g);
+  r.querySelector('.sh-back')?.setAttribute('aria-label', C3('Затвори', 'Schließen', 'Close'));   // без старите жестове (реагираха само при пускане)
+  let S = null, moved = false;
+  g.onclick = () => { if (moved) { moved = false; return; } if (p.classList.contains('full')) sheetSize(false); else sheetSize(true); };
+  const halfH = () => Math.round(innerHeight * 0.52), maxH = () => r.clientHeight - 48;
+  const setH = h => { const hh = halfH(); if (h >= hh) { p.style.height = Math.min(h, maxH()) + 'px'; p.style.transform = 'none'; } else { p.style.height = hh + 'px'; p.style.transform = `translateY(${hh - h}px)`; } };
+  const reset = () => { p.style.transition = ''; p.style.height = ''; p.style.transform = ''; };
+  p.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) { S = null; return; }
+    const t = e.target, y = e.touches[0].clientY;
+    S = { y0: y, last: y, t: Date.now(), v: 0, h0: p.getBoundingClientRect().height, grip: !!t.closest('#shGrip'), inBody: !!t.closest('#shBody'), top: b.scrollTop <= 0, mode: null };
+  }, { passive: true });
+  p.addEventListener('touchmove', e => {
+    if (!S || e.touches.length !== 1) return;
+    const y = e.touches[0].clientY, dy = y - S.y0;
+    if (!S.mode) {
+      if (Math.abs(dy) < 6) return;
+      const full = p.classList.contains('full');
+      S.mode = S.grip || !S.inBody ? 'drag' : dy < 0 && !full ? 'drag' : dy > 0 && b.scrollTop <= 0 ? 'drag' : 'scroll';
+      if (S.mode === 'drag') { p.style.transition = 'none'; moved = true; }
+    }
+    if (S.mode !== 'drag') return;
+    e.preventDefault();
+    const now = Date.now(); S.v = (y - S.last) / Math.max(1, now - S.t); S.last = y; S.t = now;
+    setH(S.h0 - dy);
+  }, { passive: false });
+  const end = () => {
+    const s = S; S = null; if (!s || s.mode !== 'drag') return;
+    const h = s.h0 - (s.last - s.y0), hh = halfH(), mx = maxH();
+    reset();
+    if (h < hh * 0.72 || s.v > 0.9 && h < hh + 20) { closeSheet(); return; }
+    if (h > (hh + mx) / 2 || s.v < -0.6) sheetSize(true); else sheetSize(false);
+    try { sfx('tap'); } catch {}
+    setTimeout(() => { moved = false; }, 350);
+  };
+  p.addEventListener('touchend', end); p.addEventListener('touchcancel', end);
+}
+// стрелката на дръжката винаги показва накъде може
+{
+  const _ss = sheetSize;
+  sheetSize = function (full) { _ss(full); const p = document.querySelector('#sheetRoot .sh-panel'); if (p) p.dataset.arrow = full ? 'down' : 'up'; };
+}
+
+// ---------- 2) нито едно емоджи никъде: наши икони, а където няма икона — махаме го ----------
+const N61MAP = {
+  '✏': 'edit', '📝': 'edit', '🖊': 'edit', '📷': 'camera', '📸': 'camera', '🖼': 'camera', '📄': 'file', '📃': 'file', '📋': 'file', '📁': 'db', '📂': 'db', '🗂': 'db', '💾': 'db', '🗄': 'db',
+  '✅': 'check', '✔': 'check', '☑': 'check', '❌': 'x', '✖': 'x', '❎': 'x', '⛔': 'x', '🚫': 'x', '💡': 'spark', '✨': 'spark', '🎉': 'spark', '🥳': 'spark', '🔒': 'lock', '🔓': 'lock', '🔐': 'lock', '🔑': 'lock', '🗝': 'lock',
+  '📅': 'cal', '📆': 'cal', '🗓': 'cal', '⏳': 'hour', '⌛': 'hour', '⏰': 'hour', '⏱': 'hour', '🕐': 'hour', '🔔': 'bell', '🔕': 'bell', '📣': 'bell', '📢': 'bell', '📤': 'share', '📥': 'import', '📨': 'mail', '✉': 'mail', '📧': 'mail', '📩': 'mail',
+  '🎙': 'mic', '🎤': 'mic', '🌍': 'globe', '🌐': 'globe', '🌎': 'globe', '🌏': 'globe', '👁': 'eye', '🙈': 'eye', '👀': 'eye', '🔍': 'search', '🔎': 'search', '⚙': 'gear', '🛠': 'wrench', '🔧': 'wrench', '🔩': 'wrench',
+  '🏠': 'home', '🏡': 'house', '👤': 'users', '👥': 'users', '👨': 'users', '👩': 'users', '🧑': 'users', '👪': 'users', '🧒': 'child', '👶': 'child', '👧': 'child', '👦': 'child', '🎁': 'gift', '🎀': 'gift',
+  '💵': 'wallet', '💶': 'wallet', '💷': 'wallet', '💴': 'wallet', '💳': 'wallet', '👛': 'wallet', '💰': 'pig', '🐷': 'pig', '🐖': 'pig', '🏦': 'bank', '🏛': 'bank', '💼': 'wallet', '💸': 'wallet', '🪙': 'btc',
+  '📈': 'chart', '📉': 'chart', '💹': 'chart', '📊': 'pie', '🧾': 'receipt', '📑': 'receipt', '📜': 'file', '📒': 'journal', '📓': 'journal', '📔': 'journal', '📕': 'journal', '📗': 'journal', '📘': 'journal', '📙': 'journal', '📚': 'journal',
+  '📌': 'tag', '📍': 'tag', '🏷': 'tag', '🔖': 'tag', '🔁': 'repeat', '🔂': 'repeat', '🔄': 'sync', '🔃': 'sync', '☁': 'sync', '🔀': 'swap', '↔': 'swap', '⇄': 'swap', '🤝': 'swap', '🎯': 'target', '🛡': 'shield', '🚗': 'car', '🚙': 'car', '🏎': 'car',
+  '🐾': 'paw', '🐶': 'paw', '🐕': 'paw', '🐱': 'paw', '🐈': 'paw', '⛽': 'gas', '☕': 'coffee', '🍽': 'coffee', '✈': 'plane', '🧳': 'plane', '⚡': 'bolt', '🔋': 'bolt', '📱': 'phone', '📲': 'phone', '☎': 'phone', '⭐': 'star', '🌟': 'star', '💫': 'star', '🏆': 'star', '🥇': 'star',
+  '🎨': 'palette', '🔊': 'volume', '🔉': 'volume', '🔈': 'volume', '🔇': 'volume', '🔠': 'type', '🔤': 'type', '🔡': 'type', '🛒': 'cart', '🛍': 'cart', '🧩': 'spark', '🪄': 'spark', '🧪': 'spark', '♿': 'users', '❓': 'help', '❔': 'help', 'ℹ': 'help', '⚠': 'bell', '❗': 'bell', '‼': 'bell', '🆘': 'bell',
+  '⬆': 'up', '⬇': 'down', '⤴': 'up', '⤵': 'down', '➕': 'plus', '➖': 'minus', '🔝': 'up', '▶': 'chev', '⏩': 'chev', '◀': 'back', '🗑': 'x', '🧹': 'x', '🔗': 'share', '📶': 'sync', '🖥': 'phone', '💻': 'phone', '⌚': 'hour', '🎮': 'star', '📺': 'phone',
+  '🏥': 'shield', '💊': 'shield', '🩺': 'shield', '🏋': 'gauge', '🚇': 'car', '🚌': 'car', '🚆': 'car', '🅿': 'car', '🛞': 'car', '🎓': 'star', '👕': 'tag', '🍎': 'cart', '🍕': 'coffee', '🍔': 'coffee', '🍻': 'coffee', '🍺': 'coffee', '🍷': 'coffee', '🥂': 'coffee', '🌾': 'cart', '🚬': 'x',
+  '₿': 'btc', '🇧🇬': '', '🇩🇪': '', '🇬🇧': '', '🇺🇸': '', '🇪🇺': ''
+};
+const N61DOT = { '🟢': '#22C55E', '🔴': '#F43F5E', '🟡': '#EAB308', '🟠': '#F97316', '🟣': '#8B5CF6', '🔵': '#3B82F6', '⚪': '#E5E7EB', '⚫': '#111827', '🟤': '#92400E' };
+const N61_RE = /(?:[0-9#*]\uFE0F?\u20E3)|(?:\p{Regional_Indicator}{1,2})|(?:\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*)/gu;
+const N61_TEST = /[0-9#*]\uFE0F?\u20E3|\p{Regional_Indicator}|\p{Extended_Pictographic}/u;
+const N61_SKIP = 'script,style,textarea,input,select,svg,canvas,.n57-em,[contenteditable],[data-emoji-ok]';
+const N61_NOTEMO = new Set(['©', '®', '™', '↔', '↕', '‼', '⁉', 'ℹ', '▪', '▫', '◻', '◼', '☺']);   // текстови знаци, не картинки — оставят се само ако нямат икона
+function n61Path(emo) {
+  const k = emo.replace(/[\uFE0F\u200D]/g, '').replace(/\p{Emoji_Modifier}/gu, '');
+  const d = CICO[emo] || CICO[k] || CICO[k + '\uFE0F']; if (d) return d;
+  const first = [...k][0] || '', m = N61MAP[emo] ?? N61MAP[k] ?? N61MAP[first];
+  if (m === '') return '';
+  if (m && N57I[m]) return N57I[m];
+  const u = EMO2ICO[emo] || EMO2ICO[k] || EMO2ICO[first]; if (u && typeof ICO !== 'undefined' && ICO[u]) return ICO[u][0];
+  const n = N59MAP[emo] || N59MAP[k]; if (n && N57I[n]) return N57I[n];
+  return '';
+}
+const n61Strip = t => String(t || '').replace(N61_RE, m => N61_NOTEMO.has(m) ? m : '').replace(/\s{2,}/g, ' ').trim();
+function n61Text(tn) {
+  const t = tn.nodeValue; if (!N61_TEST.test(t)) return;
+  const par = tn.parentNode; if (!par) return;
+  if (par.tagName === 'OPTION' || par.tagName === 'TITLE') { tn.nodeValue = n61Strip(t); return; }
+  if (par.closest?.(N61_SKIP)) return;
+  const frag = document.createDocumentFragment(); let last = 0, any = false;
+  t.replace(N61_RE, (m, off) => {
+    if (N61_NOTEMO.has(m)) return m;
+    any = true;
+    const before = t.slice(last, off); if (before) frag.append(before);
+    last = off + m.length;
+    const dot = N61DOT[m], d = !dot && n61Path(m);
+    if (dot) { const s = document.createElement('i'); s.className = 'n61-dot'; s.style.background = dot; frag.append(s); }
+    else if (d) { const s = document.createElement('span'); s.className = 'n59-i n61-i'; s.dataset.emo = m; s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; frag.append(s); }
+    else if (t[last] === ' ' && (!before || /\s$/.test(before))) last++;   // махаме и интервала след него
+    return m;
+  });
+  if (!any) return;
+  const rest = t.slice(last); if (rest) frag.append(rest);
+  par.replaceChild(frag, tn);
+  // бутон само с икона: име за VoiceOver (преди беше самото емоджи)
+  const btn = par.closest?.('button,[role=button],a'); if (btn && !btn.getAttribute('aria-label') && !btn.textContent.trim()) btn.setAttribute('aria-label', n61Name(t.trim()));
+}
+function n61Name(emo) {
+  const k = String(emo).replace(/[\uFE0F\u200D]/g, ''), m = N61MAP[emo] ?? N61MAP[k] ?? N61MAP[[...k][0]] ?? '';
+  const L = { edit: ['Промени', 'Ändern', 'Edit'], x: ['Махни', 'Entfernen', 'Remove'], plus: ['Добави', 'Hinzufügen', 'Add'], minus: ['Извади', 'Abziehen', 'Subtract'], check: ['Готово', 'Fertig', 'Done'], search: ['Търси', 'Suchen', 'Search'], gear: ['Настройки', 'Einstellungen', 'Settings'],
+    bell: ['Известия', 'Mitteilungen', 'Notifications'], camera: ['Снимка', 'Foto', 'Photo'], share: ['Сподели', 'Teilen', 'Share'], file: ['Файл', 'Datei', 'File'], eye: ['Покажи', 'Zeigen', 'Show'], sync: ['Обнови', 'Aktualisieren', 'Refresh'], up: ['Нагоре', 'Nach oben', 'Up'], down: ['Надолу', 'Nach unten', 'Down'],
+    help: ['Помощ', 'Hilfe', 'Help'], cal: ['Дата', 'Datum', 'Date'], swap: ['Обърни', 'Tauschen', 'Swap'], lock: ['Заключи', 'Sperren', 'Lock'], mic: ['Глас', 'Sprache', 'Voice'], repeat: ['Повтори', 'Wiederholen', 'Repeat'], back: ['Назад', 'Zurück', 'Back'], chev: ['Напред', 'Weiter', 'Next'] }[m];
+  return L ? C3(L[0], L[1], L[2]) : C3('Бутон', 'Knopf', 'Button');
+}
+function n61Attr(el) {
+  ['placeholder', 'title'].forEach(a => { const v = el.getAttribute?.(a); if (v && N61_TEST.test(v)) el.setAttribute(a, n61Strip(v)); });
+}
+function n61Clean(root) {
+  if (!root) return;
+  if (root.nodeType === 3) { n61Text(root); return; }
+  if (root.nodeType === 1 && (root.tagName === 'OPTION' || root.tagName === 'OPTGROUP')) { const sel = root.closest('select'); if (sel) n61Clean(sel); return; }
+  if (root.nodeType === 3 || root.parentElement?.tagName === 'OPTION') { const sel = root.parentElement?.closest('select'); if (sel) return n61Clean(sel); }
+  if (root.nodeType !== 1 || root.closest?.(N61_SKIP) && root.tagName !== 'SELECT' && root.tagName !== 'INPUT' && root.tagName !== 'TEXTAREA') return;
+  if (root.matches?.('input,textarea')) { n61Attr(root); return; }
+  if (root.matches?.('select')) { [...root.options].forEach(o => { if (N61_TEST.test(o.text)) o.text = n61Strip(o.text); }); root.querySelectorAll('optgroup').forEach(g => { if (N61_TEST.test(g.label)) g.label = n61Strip(g.label); }); return; }
+  if (!N61_TEST.test(root.textContent || '') && !root.querySelector?.('[placeholder],[title],select')) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), L = []; let n;
+  while ((n = w.nextNode())) if (N61_TEST.test(n.nodeValue)) L.push(n);
+  L.forEach(n61Text);
+  root.querySelectorAll?.('[placeholder],[title]').forEach(n61Attr);
+  root.querySelectorAll?.('select').forEach(s => [...s.options].forEach(o => { if (N61_TEST.test(o.text)) o.text = n61Strip(o.text); }));
+}
+// всичко, което се появи на екрана, минава оттук — и прозорците, и съобщенията долу, и списъците
+{
+  let Q = new Set(), raf = 0;
+  const flush = () => { raf = 0; const L = [...Q]; Q.clear(); L.forEach(x => { if (x.isConnected) n61Clean(x); }); };
+  const mo = new MutationObserver(ms => {
+    ms.forEach(m => {
+      if (m.type === 'characterData') Q.add(m.target);
+      else if (m.type === 'attributes') { if (m.target.nodeType === 1) n61Attr(m.target); }
+      else m.addedNodes.forEach(x => Q.add(x));
+    });
+    if (Q.size && !raf) raf = requestAnimationFrame(flush);
+  });
+  mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'title'] });
+  n61Clean(document.body);
+  window.n61Flush = () => { mo.takeRecords().forEach(m => m.type === 'childList' ? m.addedNodes.forEach(x => Q.add(x)) : Q.add(m.target)); flush(); };
+}
+try { NEWS.unshift({ id: '2026-12-21c', items: {
+  bg: ['Изскачащите листове следват пръста: нагоре — цял екран, надолу — затваряш', 'Нито едно емоджи — навсякъде само наши икони'],
+  de: ['Ausklappbare Blätter folgen dem Finger: nach oben ganz, nach unten zu', 'Kein einziges Emoji mehr — überall unsere Symbole'],
+  en: ['Pop-up sheets follow your finger: up for full screen, down to close', 'Not a single emoji left — our icons everywhere'] } }); } catch {}
+
+// ---------- 3) Делене и дългове — по новия модел ----------
+let N61DB = {};
+function n61Av(id, s, sz = 44) {
+  const m = (s.family?.members || []).find(x => x.id === id), col = memberColor(id), ph = m?.photo;
+  return `<span class="n61-av" style="width:${sz}px;height:${sz}px;background:${col}${ph ? ` url(${ph}) center/cover` : ''};font-size:${Math.round(sz * .38)}px">${ph ? '' : esc(initials(memberName(id, s)))}</span>`;
+}
+const n61Btn = (ic, col, t, js) => `<button type="button" class="n61-ab" style="--c:${col}" onclick="${js}">${n60s(ic, 18, '#fff', 2.2)}<span>${t}</span></button>`;
+window.openDebts = () => {
+  const s = loadState(), L = ledger(s), seen = new Set(s.settleSeen || []), mirrored = new Set(s.transactions.filter(t => t.settleOf).map(t => t.settleOf));
+  const pending = s.transactions.filter(t => t.settle && AUTH && payerOf(t) !== ME() && (t.settle.from === ME() || t.settle.to === ME()) && t.amount > 0 && !mirrored.has(t.id) && !seen.has(t.id));
+  const people = partiesOf(s), myNudges = (s.nudges || []).filter(n => n.from === ME());
+  let got = 0, owe = 0; Object.values(L).forEach(e => { if (e.net > 0) got += e.net; else owe -= e.net; });
+  const card = m => {
+    const e = L[m.id] || { net: 0, items: [] }, net = e.net, col = net > 0 ? '#22C55E' : net < 0 ? '#F43F5E' : '#64748B', nm = esc(memberName(m.id, s)), nudged = myNudges.find(n => n.to === m.id);
+    const items = [...e.items].sort((a, b) => b.t.date.localeCompare(a.t.date)), all = N61DB[m.id];
+    const acts = [
+      e.items.length ? n61Btn('swap', '#6D4DF2', C3('Уреди', 'Ausgleichen', 'Settle'), `openSettle('${m.id}')`) : '',
+      net > 0 ? n61Btn('share', '#EC4899', C3('Картата', 'Karte', 'Card'), `shareDebt('${m.id}')`) : '',
+      net > 0 ? n61Btn('file', '#0EA5E9', C3('Текст', 'Text', 'Text'), `shareDebtText('${m.id}')`) : '',
+      net > 0 && !m.ext && AUTH ? n61Btn('bell', '#F59E0B', C3('Напомни', 'Erinnern', 'Remind'), `sendNudge('${m.id}')`) : '',
+      m.ext ? n61Btn('edit', '#64748B', C3('Име', 'Name', 'Name'), `renameContact('${m.id}')`) : '',
+      m.ext ? n61Btn('x', '#475569', C3('Махни', 'Entfernen', 'Remove'), `removeContact('${m.id}')`) : ''].filter(Boolean).join('');
+    return `<div class="n61-dc" style="--c:${col}">
+      <div class="n61-dh">${n61Av(m.id, s, 48)}<div class="n61-dt"><b>${nm}</b><small>${m.ext ? C3('извън семейството', 'außerhalb der Familie', 'outside the family') + ' · ' : ''}${e.items.length ? e.items.length + ' ' + C3('неуредени', 'offen', 'open') : C3('всичко е уредено', 'alles ausgeglichen', 'all settled')}${nudged ? ' · ' + C3('напомнено', 'erinnert', 'reminded') + ' ' + fmtDate(localDate(new Date(nudged.at))) : ''}</small></div>
+        <div class="n61-dv"><b>${net ? (net > 0 ? '+' : '−') + fmtEur2(Math.abs(net)) : '0 €'}</b><small>${net > 0 ? C3('ти дължи', 'schuldet dir', 'owes you') : net < 0 ? C3('дължиш', 'du schuldest', 'you owe') : C3('квит', 'quitt', 'even')}</small></div></div>
+      ${acts ? `<div class="n61-acts">${acts}</div>` : ''}
+      ${settleGuesses(s, m.id, e).map(g => `<div class="n57-tip">${nsq('spark', '#F59E0B', 32)}<div style="flex:1;font-size:12.5px">${g.t.type === 'income' ? C3('Приход', 'Einnahme', 'Income') : C3('Разход', 'Ausgabe', 'Expense')} ${fmtEur2(g.t.amount)} ${C3('на', 'am', 'on')} ${fmtDate(g.t.date)}${g.t.name || g.t.tags?.length ? ` („${esc(txTitle(g.t))}“)` : ''} — ${g.partial ? C3('част от дълга?', 'Teil der Schuld?', 'part of the debt?') : C3('това ли е уреждането?', 'ist das die Begleichung?', 'is this the settle-up?')}</div><button type="button" class="btn-sm" onclick="acceptGuess('${m.id}','${g.t.id}')">${C3('Да', 'Ja', 'Yes')}</button></div>`).join('')}
+      ${items.length ? `<div class="n61-dl">${(all ? items : items.slice(0, 4)).map(x => { const ci = x.t.type === 'transfer' ? { icon: '🔁', color: '#8B5CF6' } : catInfo(s, x.t.type, x.t.category);
+        return `<div class="n57-row" role="button" tabindex="0" onclick="openTxModal('${x.t.id}')">${n60sq(ci.icon, ci.color || '#64748B', 36)}<span class="n57-t"><b>${esc(n61Strip(txTitle(x.t)))}</b><small>${fmtDate(x.t.date)} · ${C3('платено от', 'bezahlt von', 'paid by')} ${esc(memberName(payerOf(x.t), s))}${x.amt < x.full - 0.004 ? ' · ' + C3('от', 'von', 'of') + ' ' + fmtEur2(x.full) : ''}</small></span><b style="color:${x.sign > 0 ? 'var(--green)' : 'var(--red)'}">${x.sign > 0 ? '+' : '−'}${fmtEur2(x.amt)}</b></div>`; }).join('')}
+        ${items.length > 4 ? `<button type="button" class="n61-more" onclick="N61DB['${m.id}']=!N61DB['${m.id}'];openDebts()">${all ? C3('По-малко', 'Weniger', 'Less') : C3('Всички', 'Alle', 'All') + ' ' + items.length}</button>` : ''}</div>` : ''}
+    </div>`;
+  };
+  const known = new Set(people.map(p => p.id)), rules = (s.splitRules || []).filter(r => Object.keys(r.split || {}).some(k => known.has(k)));
+  const ctSplit = (s.contracts || []).filter(c => c.active !== false && c.split && Object.keys(c.split).length);
+  const pctTxt = sp => Object.entries(sp).map(([k, p]) => `${esc(memberName(k, s))} ${p}%`).join(', ');
+  const history = s.transactions.filter(t => t.settle).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
+  openModal('🤝 ' + C3('Делене и дългове', 'Teilen und Schulden', 'Splitting and debts'), `
+    <div class="n57-stats two n61-dsum">${n57stat(C3('Дължат ти', 'Man schuldet dir', 'Owed to you'), '+' + fmtEur2(got), '', '#34D399')}${n57stat(C3('Дължиш', 'Du schuldest', 'You owe'), (owe ? '−' : '') + fmtEur2(owe), '', owe ? '#FB7185' : '')}</div>
+    ${pending.map(t => `<div class="n57-tip" style="display:block"><div style="display:flex;gap:10px;align-items:center">${nsq('bell', '#6D4DF2', 32)}<div style="flex:1;font-size:13px"><b>${esc(memberName(payerOf(t), s))}</b> ${C3('отбеляза уреждане', 'hat eine Begleichung eingetragen', 'marked a settle-up')}: ${t.settle.to === ME() ? C3('получаваш', 'du bekommst', 'you get') : C3('плащаш', 'du zahlst', 'you pay')} <b>${fmtEur2(t.amount)}</b> · ${fmtDate(t.date)}</div></div>
+      <div class="field" style="margin:10px 0 6px"><select id="mir_${t.id}">${walletsInOrder(s).filter(w => payerOf(w) === ME()).map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('')}</select></div>
+      <div style="display:flex;gap:8px"><button class="btn-primary" style="flex:1" onclick="mirrorSettle('${t.id}')">${C3('Отрази в сметката', 'Im Konto buchen', 'Book in account')}</button><button class="btn-sm" onclick="mirrorSettle('${t.id}', true)">${C3('Вече е записано', 'Schon gebucht', 'Already booked')}</button></div></div>`).join('')}
+    ${people.length ? people.map(card).join('') : `<div class="n57-tip">${nsq('users', '#8B5CF6', 36)}<div style="flex:1;font-size:13px">${C3('Още няма с кого да делиш. Покани член от Семейство или добави човек извън семейството.', 'Noch niemand zum Teilen. Lade ein Familienmitglied ein oder füge jemanden hinzu.', 'Nobody to split with yet. Invite a family member or add someone.')}</div></div>`}
+    <button type="button" class="n61-add" onclick="if(newContact())openDebts()">${n60s('plus', 18, 'currentColor', 2.4)} ${C3('Човек извън семейството', 'Person außerhalb der Familie', 'Someone outside the family')}</button>
+    ${n57h(C3('Правила', 'Regeln', 'Rules'))}
+    <div class="n57-card">${ctSplit.map(c => n57row(nsq('receipt', '#0EA5E9', 34), esc(n61Strip(c.name)), pctTxt(c.split), '', `openContractModal('${c.id}')`)).join('')}
+      ${rules.map(r => { const ci = r.kind === 'tag' ? null : catInfo(s, 'expense', r.key); return n57row(ci ? n60sq(ci.icon, ci.color, 34) : nsq('tag', '#8B5CF6', 34), r.kind === 'tag' ? '#' + esc(r.key) : esc(ci.label), pctTxt(r.split), `<button type="button" class="n61-x" onclick="delSplitRule('${r.id}')" aria-label="${C3('Махни', 'Entfernen', 'Remove')}">${n60s('x', 16)}</button>`); }).join('')}
+      ${!rules.length && !ctSplit.length ? `<div style="padding:12px 0;font-size:12.5px;color:var(--muted);line-height:1.5">${C3('Няма правила. При запис избери „Делене“ и „Винаги така за…“, или задай делене в договора.', 'Keine Regeln. Beim Eintrag „Teilen“ und „Immer so für…“ wählen oder im Vertrag festlegen.', 'No rules. When saving choose “Split” and “Always like this for…”, or set it in the contract.')}</div>` : ''}</div>
+    ${history.length ? n57h(C3('Уреждания', 'Begleichungen', 'Settle-ups')) + `<div class="n57-card">${history.map(t => n57row(nsq('check', '#22C55E', 34), `${esc(memberName(t.settle.from, s))} → ${esc(memberName(t.settle.to, s))}`, fmtDate(t.date), `<b>${fmtEur2(t.amount)}</b>`, `openTxModal('${t.id}')`)).join('')}</div>` : ''}
+    <div style="font-size:11.5px;color:var(--muted);margin-top:12px;line-height:1.5">${C3('Връщанията не се броят за приход, а уредените разходи — само с твоя дял.', 'Rückzahlungen zählen nicht als Einnahme, beglichene Ausgaben nur mit deinem Anteil.', 'Repayments do not count as income; settled expenses only with your share.')}</div>`);
+};
+
+// ---------- 4) останалите падащи менюта в прозорците → голям избор отдолу ----------
+let N61SL = null;
+function n61Selects(root) {
+  root.querySelectorAll('select').forEach(sel => {
+    if (sel.dataset.n61 || sel.classList.contains('n57-sel') || sel.dataset.n60w || sel.dataset.n60c || sel.multiple || sel.closest('.n57-keep,[data-keep]')) return;
+    if (getComputedStyle(sel).display === 'none') return;
+    sel.dataset.n61 = '1';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'n61-sel';
+    const upd = () => { const o = sel.options[sel.selectedIndex]; b.innerHTML = `<span>${esc(n61Strip(o ? o.text : '—') || '—')}</span>${n60s('chevd', 18)}`; };
+    Object.defineProperty(sel, 'value', { configurable: true, get() { return N57_SELDESC.get.call(this); }, set(v) { N57_SELDESC.set.call(this, v); upd(); } });
+    sel.addEventListener('change', upd); new MutationObserver(upd).observe(sel, { childList: true, subtree: true });
+    b.onclick = () => n61SelOpen(sel, n60lbl(sel));
+    sel.classList.add('n57-sel'); sel.after(b); upd();
+  });
+}
+window.n61SelOpen = (sel, title) => {
+  N61SL = sel; const el = n60Ov('n61sl'), many = sel.options.length > 9;
+  const draw = q => {
+    const qq = (q || '').trim().toLowerCase(); let html = '';
+    [...sel.children].forEach(ch => {
+      const opts = ch.tagName === 'OPTGROUP' ? [...ch.children] : [ch];
+      const vis = opts.filter(o => !qq || n61Strip(o.text).toLowerCase().includes(qq));
+      if (!vis.length) return;
+      if (ch.tagName === 'OPTGROUP') html += `<small>${esc(n61Strip(ch.label))}</small>`;
+      html += vis.map(o => `<button type="button" data-i="${o.index}" class="${o.index === sel.selectedIndex ? 'on' : ''}"${o.disabled ? ' disabled' : ''}>${esc(n61Strip(o.text) || '—')}</button>`).join('');
+    });
+    el.querySelector('.n61-sl').innerHTML = html;
+  };
+  el.innerHTML = `<div class="n60-sheet"><div class="n60-grab"></div><div class="n60-bar"><button type="button" onclick="document.getElementById('n61sl').classList.remove('on')">${C3('Отказ', 'Abbrechen', 'Cancel')}</button><b>${esc(n61Strip(title) || C3('Избери', 'Wählen', 'Choose'))}</b><span></span></div>${many ? `<input class="n61-sq" type="text" placeholder="${C3('Търси…', 'Suchen…', 'Search…')}">` : ''}<div class="n61-sl"></div></div>`;
+  draw(''); el.querySelector('.n61-sq')?.addEventListener('input', e => draw(e.target.value));
+  el.querySelector('.n61-sl').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; sel.selectedIndex = +b.dataset.i; n60fire(sel, 'input', 'change'); el.classList.remove('on'); try { sfx('tap'); } catch {} };
+  el.classList.add('on');
+};
+{
+  const _om = openModal;
+  openModal = function (t, h) { _om(t, h); setTimeout(() => { try { n61Selects(modalBody); } catch (e) { console.error(e); } }, 30); };
+  window.openModal = openModal;
+  const _os = window.openSheet;
+  window.openSheet = (h, o) => { _os(h, o); setTimeout(() => { try { n61Selects(document.getElementById('shBody')); } catch (e) { console.error(e); } }, 30); };
+}
+// листът с дългове — като картите
+window.openDebtsSheet = () => {
+  const s = loadState(), L = ledger(s), people = partiesOf(s).filter(m => Math.abs((L[m.id] || { net: 0 }).net) > 0.004);
+  let got = 0, owe = 0; Object.values(L).forEach(e => { if (e.net > 0) got += e.net; else owe -= e.net; });
+  openSheet(`<div class="csh-h" style="margin-top:0">${C3('Дългове', 'Schulden', 'Debts')}</div>
+    <div class="n57-stats two n61-dsum">${n57stat(C3('Дължат ти', 'Man schuldet dir', 'Owed to you'), '+' + fmtEur2(got), '', '#34D399')}${n57stat(C3('Дължиш', 'Du schuldest', 'You owe'), (owe ? '−' : '') + fmtEur2(owe), '', owe ? '#FB7185' : '')}</div>
+    ${people.length ? people.map(m => { const e = L[m.id], col = e.net > 0 ? '#22C55E' : '#F43F5E';
+      return `<div class="n61-dc" style="--c:${col};padding:12px"><div class="n61-dh">${n61Av(m.id, s, 42)}<div class="n61-dt"><b>${esc(memberName(m.id, s))}</b><small>${e.items.length} ${C3('неуредени', 'offen', 'open')}</small></div><div class="n61-dv"><b>${e.net > 0 ? '+' : '−'}${fmtEur2(Math.abs(e.net))}</b><small>${e.net > 0 ? C3('ти дължи', 'schuldet dir', 'owes you') : C3('дължиш', 'du schuldest', 'you owe')}</small></div></div>
+        <div class="n61-acts" style="grid-template-columns:repeat(3,minmax(0,1fr))">${n61Btn('swap', '#6D4DF2', C3('Уреди', 'Ausgleichen', 'Settle'), `closeSheet();openSettle('${m.id}')`)}${e.net > 0 ? n61Btn('share', '#EC4899', C3('Картата', 'Karte', 'Card'), `shareDebt('${m.id}')`) + n61Btn('file', '#0EA5E9', C3('Текст', 'Text', 'Text'), `shareDebtText('${m.id}')`) : ''}</div></div>`; }).join('')
+      : `<div class="n57-tip">${nsq('check', '#22C55E', 32)}<div style="flex:1;font-size:13px">${C3('Всичко е уредено', 'Alles ausgeglichen', 'All settled')}</div></div>`}
+    <button type="button" class="n61-add" onclick="closeSheet();openDebts()">${C3('Всички подробности', 'Alle Details', 'All details')}</button>`);
+};
 </script>
 </body>
 </html>

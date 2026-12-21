@@ -60,7 +60,7 @@ struct LockView: View {
             Circle().fill(Color.green.opacity(0.25)).frame(width: 360).blur(radius: 90).offset(x: 140, y: 260)
 
             VStack(spacing: 16) {
-                Text("💸").font(.system(size: 60))
+                Image(systemName: "creditcard.fill").font(.system(size: 54, weight: .bold)).foregroundStyle(model.accent)
                 Text(L10n.t("Финанси")).font(.title2.bold())
                 if showButton {
                     Button {

@@ -37,7 +37,7 @@ with sync_playwright() as pw:
     p.select_option('#txCategory',Bc); p.evaluate("delete document.getElementById('txCategory').dataset.touched")
     p.evaluate("tagToggle(true)"); p.fill('#txTags','Lidl Filiale'); p.dispatch_event('#txTags','change'); p.wait_for_timeout(250)
     assert p.eval_on_selector('#txCategory','e=>e.value')==A, 'правилото не попълни категорията'
-    assert 'Lidl'.lower() in hint().lower() and '🪄' in hint(), hint()
+    assert 'Lidl'.lower() in hint().lower() and 'Правило' in hint(), hint()   # 2.61: иконата вместо емоджи
     # 2) ръчен избор е по-важен
     p.select_option('#txCategory',Bc); p.evaluate("tagToggle(true)"); p.fill('#txTags','Lidl 2'); p.dispatch_event('#txTags','change'); p.wait_for_timeout(250)
     assert p.eval_on_selector('#txCategory','e=>e.value')==Bc, 'презаписа ръчния избор'

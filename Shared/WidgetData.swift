@@ -19,6 +19,12 @@ struct QuickCat: Codable, Equatable, Hashable { var key: String; var name: Strin
 /// 2.57: сметките (за избор от часовника) и честите разходи (един клик)
 struct WalletItem: Codable, Equatable, Hashable { var id: String; var name: String; var color: String; var bal: Double }
 struct FreqItem: Codable, Equatable, Hashable { var name: String; var cat: String; var color: String; var amount: Double; var wallet: String }
+/// 2.61: актив за часовника (портфолио)
+struct PfAsset: Codable, Equatable, Hashable, Identifiable {
+    var name: String; var sym: String; var value: Double; var price: Double; var qty: Double
+    var pnl: Double? = nil; var color: String; var freeDate: String? = nil
+    var id: String { sym + "|" + name }
+}
 
 struct WidgetData: Codable, Equatable {
     var holdings: [Holding]? = nil
@@ -61,6 +67,11 @@ struct WidgetData: Codable, Equatable {
     var wallets: [WalletItem]? = nil
     var frequent: [FreqItem]? = nil
     var week: [Double]? = nil         // 2.57: разходите по дни тази седмица (пон–нед)
+    var pfAssets: [PfAsset]? = nil    // 2.61: портфолио за часовника
+    var investDay: Double? = nil
+    var investPnl: Double? = nil
+    var investPnlP: Double? = nil
+    var pfSpark: [Double]? = nil
 
     private static let key = "widgetData"
 
@@ -107,7 +118,17 @@ struct WidgetData: Codable, Equatable {
     func taxLine(at now: Date = Date()) -> String? {
         guard let qty = nextFreeQty, let sym = nextFreeSymbol, let days = daysUntilFree(from: now) else { return nil }
         let when = days <= 0 ? L10n.t("свободни днес", lang) : L10n.inDays(days, lang)
-        return "⏳ \(Fmt.qty(qty)) \(sym) \(when)"
+        return "\(Fmt.qty(qty)) \(sym) \(when)"
+    }
+}
+
+extension WidgetData {
+    /// дни до дата „YYYY-MM-DD“
+    static func days(to text: String, from now: Date = Date()) -> Int? {
+        let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; f.locale = Locale(identifier: "en_US_POSIX")
+        guard let d = f.date(from: text) else { return nil }
+        let c = Calendar.current
+        return c.dateComponents([.day], from: c.startOfDay(for: now), to: c.startOfDay(for: d)).day
     }
 }
 

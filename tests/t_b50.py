@@ -51,8 +51,8 @@ with sync_playwright() as pw:
     p.evaluate("closeModal(); openCatManager('tags')"); p.wait_for_timeout(300)
     R['sticky']=p.evaluate("getComputedStyle(document.querySelector('.cm-segw')).position")
     p.evaluate("openTagMeta('Lidl')"); p.wait_for_timeout(200)
-    R['emo']=p.evaluate("document.querySelectorAll('.emo-grid button').length")
-    p.evaluate("document.querySelector('.emo-grid button').click()")
+    R['emo']=p.evaluate("document.querySelectorAll('.n60-icg button').length")   # 2.61: икони вместо емоджи
+    p.evaluate("document.querySelector('.n60-icg button').click()")
     R['emoval']=p.evaluate("document.getElementById('tmIcon').value")
     p.evaluate("closeModal(); mergeModal('tag','Lidl')"); p.wait_for_timeout(200)
     R['merge']=p.evaluate("[...document.querySelectorAll('#mgTo option')].map(o=>o.value)")

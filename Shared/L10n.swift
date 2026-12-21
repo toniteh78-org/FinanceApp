@@ -26,6 +26,7 @@ enum L10n {
         "Тук ще се появят честите ти разходи.": ("Hier erscheinen deine häufigen Ausgaben.", "Your frequent expenses will appear here."),
         "Напред": ("Weiter", "Next"), "Назад": ("Zurück", "Back"), "Отмени": ("Rückgängig", "Undo"), "Нов разход": ("Neue Ausgabe", "New expense"),
         "Един клик": ("Ein Tipp", "One tap"), "От коя сметка": ("Von welchem Konto", "From which account"),
+        "Добави": ("Hinzufügen", "Add"), "Пратено": ("Gesendet", "Sent"), "Бързо · един клик": ("Schnell · ein Tipp", "Quick · one tap"), "Пак": ("Nochmal", "Again"), "Напиши сума": ("Betrag eingeben", "Enter amount"), "за какво": ("wofür", "for what"), "Добави активи в приложението на iPhone.": ("Füge Anlagen in der iPhone-App hinzu.", "Add assets in the iPhone app."), "печалба": ("Gewinn", "profit"), "Имаш": ("Du hast", "You hold"), "Без данък": ("Steuerfrei", "Tax-free"), "сега": ("jetzt", "now"),
         "Сума": ("Betrag", "Amount"), "Категория": ("Kategorie", "Category"), "корона": ("Krone", "crown"), "Кажи": ("Sag", "Say"), "Още": ("Mehr", "More"), "Пратено към iPhone": ("An iPhone gesendet", "Sent to iPhone"), "Готово": ("Fertig", "Done"),
         "🎙 Кажи: 23,40 Лидл с картата": ("🎙 Sag: 23,40 Lidl mit Karte", "🎙 Say: 23.40 Lidl by card"),
         "Тази седмица": ("Diese Woche", "This week"), "Сатоши": ("Satoshi", "Satoshi"),

@@ -44,10 +44,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         UNUserNotificationCenter.current().delegate = self
         // 2.55: бутони в известията — Отложи 1 / 3 / 7 дни и Изключи
         let acts = [
-            UNNotificationAction(identifier: "snooze1", title: "⏰ 1 ден", options: []),
-            UNNotificationAction(identifier: "snooze3", title: "⏰ 3 дни", options: []),
-            UNNotificationAction(identifier: "snooze7", title: "⏰ 7 дни", options: []),
-            UNNotificationAction(identifier: "off", title: "🔕 Изключи", options: [.destructive])
+            UNNotificationAction(identifier: "snooze1", title: "1 ден", options: []),
+            UNNotificationAction(identifier: "snooze3", title: "3 дни", options: []),
+            UNNotificationAction(identifier: "snooze7", title: "7 дни", options: []),
+            UNNotificationAction(identifier: "off", title: "Изключи", options: [.destructive])
         ]
         UNUserNotificationCenter.current().setNotificationCategories([
             UNNotificationCategory(identifier: "FIN", actions: acts, intentIdentifiers: [], options: [])

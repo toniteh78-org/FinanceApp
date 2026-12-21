@@ -65,11 +65,12 @@ struct FinanceWidgetView: View {
         default: rectangular(d)
         }
         #else
+        // 2.61: на часовника — „+ Добави“ и портфолиото, ярко и без емоджи
         switch family {
-        case .accessoryCircular: circular(d)
-        case .accessoryInline: inline(d)
-        case .accessoryCorner: corner(d)
-        default: rectangular(d)
+        case .accessoryCircular: wAdd().widgetURL(URL(string: "finance://add"))
+        case .accessoryInline: wInline(d).widgetURL(URL(string: "finance://portfolio"))
+        case .accessoryCorner: wCorner().widgetURL(URL(string: "finance://add"))
+        default: wPortfolio(d).widgetURL(URL(string: "finance://portfolio"))
         }
         #endif
     }
@@ -112,25 +113,54 @@ struct FinanceWidgetView: View {
     private func rectangular(_ d: WidgetData) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             if let w = d.shortWallet, let a = d.shortAmount {
-                Text("⚠️ " + w).font(.headline).lineLimit(1).widgetAccentable()
+                (Text(Image(systemName: "exclamationmark.triangle.fill")) + Text(" " + w)).font(.headline).lineLimit(1).widgetAccentable()
                 Text(L10n.t("липсват") + " " + Fmt.eur(a)).font(.caption).privacySensitive()
                 if let f = d.shortFor { Text(f).font(.caption2).lineLimit(1) }
             } else if let line = d.nextLine {
-                Text("📅 " + L10n.t("СЛЕДВАЩО")).font(.caption2.bold()).widgetAccentable()
+                (Text(Image(systemName: "calendar")) + Text(" " + L10n.t("СЛЕДВАЩО"))).font(.caption2.bold()).widgetAccentable()
                 Text(line).font(.caption).lineLimit(2).minimumScaleFactor(0.7).privacySensitive()
             } else {
-                Text("💸 \(Fmt.eur(d.netWorth))").font(.headline).lineLimit(1).minimumScaleFactor(0.6).privacySensitive().widgetAccentable()
-                Text("⏳ " + Fmt.months(d.months) + " " + L10n.t("мес")).font(.caption).privacySensitive()
+                (Text(Image(systemName: "eurosign.circle.fill")) + Text(" \(Fmt.eur(d.netWorth))")).font(.headline).lineLimit(1).minimumScaleFactor(0.6).privacySensitive().widgetAccentable()
+                (Text(Image(systemName: "hourglass")) + Text(" " + Fmt.months(d.months) + " " + L10n.t("мес"))).font(.caption).privacySensitive()
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func inline(_ d: WidgetData) -> some View {
-        Text("₿ " + WidgetData.satsText(d.sats) + " · " + L10n.t("днес") + " " + Fmt.short(d.todayLeft ?? 0)).privacySensitive()
+        (Text(Image(systemName: "bitcoinsign.circle")) + Text(" " + WidgetData.satsText(d.sats) + " · " + L10n.t("днес") + " " + Fmt.short(d.todayLeft ?? 0))).privacySensitive()
     }
 
     #if os(watchOS)
+    private static let wPink = Color(red: 1, green: 0.22, blue: 0.37)
+    private static let wGreen = Color(red: 0.19, green: 0.82, blue: 0.35)
+    private static let wOrange = Color(red: 1, green: 0.62, blue: 0.04)
+    private func wAdd() -> some View {
+        ZStack {
+            Circle().fill(Self.wPink)
+            Image(systemName: "plus").font(.system(size: 22, weight: .heavy)).foregroundStyle(.white)
+        }
+        .widgetAccentable()
+    }
+    private func wCorner() -> some View {
+        Image(systemName: "plus.circle.fill").font(.system(size: 26, weight: .bold)).foregroundStyle(Self.wPink)
+            .widgetLabel { Text(L10n.t("Добави")) }
+    }
+    private func wInline(_ d: WidgetData) -> some View {
+        Text(L10n.t("Портфолио") + " " + Fmt.short(d.invest)).privacySensitive()
+    }
+    private func wPortfolio(_ d: WidgetData) -> some View {
+        let ch = d.investDay ?? d.investPnl ?? 0
+        return VStack(alignment: .leading, spacing: 1) {
+            Label(L10n.t("Портфолио"), systemImage: "chart.line.uptrend.xyaxis").font(.system(size: 13, weight: .heavy)).foregroundStyle(Self.wOrange).widgetAccentable()
+            Text(Fmt.eur(d.invest)).font(.system(size: 22, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5).privacySensitive()
+            if d.investDay != nil || d.investPnl != nil {
+                Text((ch >= 0 ? "▲ +" : "▼ −") + Fmt.eur(abs(ch)) + (d.investDay != nil ? " " + L10n.t("днес") : ""))
+                    .font(.system(size: 13, weight: .bold)).foregroundStyle(ch >= 0 ? Self.wGreen : Self.wPink).privacySensitive()
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
     private func corner(_ d: WidgetData) -> some View {
         Text(Fmt.short(d.todayLeft ?? 0).replacingOccurrences(of: " €", with: "€"))
             .font(.title3.bold())
@@ -170,7 +200,7 @@ struct FinanceWidgetView: View {
             }
             Spacer(minLength: 0)
             if let line = d.nextLine {
-                Text("📅 " + line).font(.system(size: 10, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.7).privacySensitive()
+                (Text(Image(systemName: "calendar")) + Text(" " + line)).font(.system(size: 10, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.7).privacySensitive()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -229,7 +259,7 @@ struct FinanceWidgetView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(L10n.t("ФИНАНСИ")).font(.system(size: 11, weight: .heavy)).foregroundStyle(fg.opacity(0.7))
                     Text(Fmt.eur(d.netWorth)).font(.system(size: 28, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5).privacySensitive()
-                    Text("⏳ " + Fmt.months(d.months) + " " + L10n.t("мес") + " · ₿ " + WidgetData.satsText(d.sats)).font(.caption2).privacySensitive()
+                    (Text(Image(systemName: "hourglass")) + Text(" " + Fmt.months(d.months) + " " + L10n.t("мес") + " · ") + Text(Image(systemName: "bitcoinsign.circle")) + Text(" " + WidgetData.satsText(d.sats))).font(.caption2).privacySensitive()
                 }
                 Spacer()
                 ZStack { ring(1 - d.todayRatio, .green, 50, 7); Text(Fmt.short(d.todayLeft ?? 0).replacingOccurrences(of: " €", with: "€")).font(.system(size: 10, weight: .heavy)).privacySensitive() }
@@ -244,9 +274,9 @@ struct FinanceWidgetView: View {
                 heatGrid(d)
             }
             if let w = d.shortWallet, let a = d.shortAmount {
-                Text("⚠️ " + w + ": " + L10n.t("липсват") + " " + Fmt.eur(a)).font(.caption.bold()).foregroundStyle(Color(red: 1, green: 0.65, blue: 0.7)).lineLimit(1).privacySensitive()
+                (Text(Image(systemName: "exclamationmark.triangle.fill")) + Text(" " + w + ": " + L10n.t("липсват") + " " + Fmt.eur(a))).font(.caption.bold()).foregroundStyle(Color(red: 1, green: 0.65, blue: 0.7)).lineLimit(1).privacySensitive()
             }
-            if let line = d.nextLine { Text("📅 " + line).font(.caption.bold()).lineLimit(1).privacySensitive() }
+            if let line = d.nextLine { (Text(Image(systemName: "calendar")) + Text(" " + line)).font(.caption.bold()).lineLimit(1).privacySensitive() }
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -324,7 +354,7 @@ struct SatsWidget: Widget {
         StaticConfiguration(kind: kind, provider: FinanceProvider()) { entry in
             SatsView(entry: entry)
         }
-        .configurationDisplayName("₿ " + L10n.t("Сатоши", WidgetData.load()?.lang))
+        .configurationDisplayName(L10n.t("Сатоши", WidgetData.load()?.lang))
         .description(L10n.t("Днес можеш, бърз запис, бюджети, следващо плащане и сатоши.", WidgetData.load()?.lang))
         .supportedFamilies([.systemSmall])
     }
@@ -336,14 +366,14 @@ struct SatsView: View {
         let d = entry.data
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
-                Text("₿").font(.system(size: 14, weight: .heavy)).foregroundStyle(.white)
+                Image(systemName: "bitcoinsign").font(.system(size: 14, weight: .heavy)).foregroundStyle(.white)
                     .frame(width: 26, height: 26).background(RoundedRectangle(cornerRadius: 9).fill(Color.black.opacity(0.22)))
                 Text(L10n.t("Сатоши")).font(.system(size: 13, weight: .heavy))
             }
             Spacer(minLength: 0)
             Text(WidgetData.satsText(d?.sats)).font(.system(size: 28, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5).privacySensitive()
             if let p = d?.btcEur, p > 0 {
-                Text("1 ₿ = " + Fmt.eur(p)).font(.system(size: 11, weight: .semibold)).opacity(0.9).lineLimit(1).minimumScaleFactor(0.6)
+                Text("1 BTC = " + Fmt.eur(p)).font(.system(size: 11, weight: .semibold)).opacity(0.9).lineLimit(1).minimumScaleFactor(0.6)
             }
         }
         .foregroundStyle(.white)
