@@ -256,17 +256,18 @@ struct AddFlow: View {
         }
     }
 
-    // 2.63: квадратни цифри от бяло стъкло като при отключване — големи, на целия екран
-    private func key(_ k: String) -> some View {
+    // 2.66: квадратни стъклени цифри; радиусът и шрифтът идват от padStep (части от екрана)
+    private func key(_ k: String, _ r: CGFloat = 12, _ fs: CGFloat = 26) -> some View {
         Button { press(k) } label: {
             Group {
-                if k == "del" { Image(systemName: "delete.left").fontWeight(.bold).imageScale(.medium) }
-                else { Text(k) }   // 2.64: размерът идва от padStep (части от екрана)
+                if k == "del" { Image(systemName: "delete.left").font(.system(size: fs * 0.8, weight: .bold)) }
+                else if k == "," { Text(",").font(.system(size: fs, weight: .bold)).offset(y: -fs * 0.22) }
+                else { Text(k).font(.system(size: fs, weight: .bold)) }
             }
             .foregroundStyle(Color.white)
             .shadow(color: .black.opacity(0.45), radius: 1, x: 0, y: 1)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .finClearGlass(nil, 12)
+            .finClearGlass(nil, r)
         }
         .buttonStyle(.plain)
     }
@@ -281,34 +282,37 @@ struct AddFlow: View {
 
     // 2.64: всичко е в части от екрана → еднакво на 41/42/45/46 mm и Ultra; „Напред“ винаги се вижда цял.
     // Хиксчето е само системното (горе вляво) — нашето е махнато.
+    // 2.66: сумата горе е бутонът „Напред“ (розова „22 € ›“; сива „0 €“, докато няма сума);
+    // цифрите взимат освободеното място. Всичко е в части от екрана → еднакво на 41/42/45/46 mm и Ultra.
     private var padStep: some View {
         GeometryReader { g in
             let w = g.size.width, h = g.size.height
-            let gap = max(3, h * 0.014)
-            let amtH = h * 0.11, btnH = h * 0.14
-            let rowH = max(18, (h - amtH - btnH - gap * 5) / 4)
+            let gap = max(3, h * 0.016)
+            let barH = h * 0.18
+            let rowH = max(20, (h - barH - gap * 4) / 4)
+            let fs = min(rowH * 0.62, w * 0.15)
+            let on = amount > 0.004
             VStack(spacing: gap) {
-                HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text(shown).font(.system(size: min(amtH * 0.85, w * 0.12), weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5)
-                    Text("€").font(.system(size: min(amtH * 0.5, w * 0.07), weight: .bold)).foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity, minHeight: amtH, maxHeight: amtH)
-                Grid(horizontalSpacing: gap, verticalSpacing: gap) {
-                    GridRow { key("1"); key("2"); key("3") }
-                    GridRow { key("4"); key("5"); key("6") }
-                    GridRow { key("7"); key("8"); key("9") }
-                    GridRow { key(","); key("0"); key("del") }
-                }
-                .frame(height: rowH * 4 + gap * 3)
-                .font(.system(size: min(rowH * 0.74, w * 0.16), weight: .semibold))
-                Button { if amount > 0.004 { step = 1 } } label: {
-                    Text(amount > 0.004 ? L10n.t("Напред") : L10n.t("Напиши сума")).font(.system(size: min(btnH * 0.42, w * 0.085), weight: .heavy)).foregroundStyle(.white)
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                        .frame(maxWidth: .infinity, minHeight: btnH, maxHeight: btnH)
-                        .finGlassCapsule(amount > 0.004 ? WC.pink : Color(white: 0.3))
+                Button { if on { step = 1 } } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text(shown).font(.system(size: barH * 0.56, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5)
+                            .foregroundStyle(on ? Color.white : Color(white: 0.8))
+                        Text("€").font(.system(size: barH * 0.36, weight: .bold)).foregroundStyle(on ? Color.white.opacity(0.9) : Color(white: 0.6))
+                        if on { Image(systemName: "chevron.right").font(.system(size: barH * 0.36, weight: .heavy)).foregroundStyle(.white).padding(.leading, 2) }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: barH, maxHeight: barH)
+                    .modifier(PadBar(on: on, r: barH * 0.42))
                 }
                 .buttonStyle(.plain)
-                .padding(.horizontal, w * 0.07)
+                .disabled(!on)
+                .padding(.horizontal, w * 0.04)
+                Grid(horizontalSpacing: gap, verticalSpacing: gap) {
+                    GridRow { key("1", rowH * 0.3, fs); key("2", rowH * 0.3, fs); key("3", rowH * 0.3, fs) }
+                    GridRow { key("4", rowH * 0.3, fs); key("5", rowH * 0.3, fs); key("6", rowH * 0.3, fs) }
+                    GridRow { key("7", rowH * 0.3, fs); key("8", rowH * 0.3, fs); key("9", rowH * 0.3, fs) }
+                    GridRow { key(",", rowH * 0.3, fs); key("0", rowH * 0.3, fs); key("del", rowH * 0.3, fs) }
+                }
+                .frame(height: rowH * 4 + gap * 3)
             }
             .frame(width: w, height: h, alignment: .top)
         }
@@ -529,5 +533,14 @@ struct PadGlow: View {
             Circle().fill(WC.green.opacity(0.45)).frame(width: 110).blur(radius: 36).offset(x: -20, y: 80)
             Circle().fill(WC.purple.opacity(0.5)).frame(width: 100).blur(radius: 36).offset(x: 60, y: 90)
         }
+    }
+}
+
+/// 2.66: лентата със сумата — розово стъкло, когато има сума; прозрачно стъкло, докато е 0
+struct PadBar: ViewModifier {
+    let on: Bool
+    let r: CGFloat
+    @ViewBuilder func body(content: Content) -> some View {
+        if on { content.finGlass(WC.pink, r) } else { content.finClearGlass(nil, r) }
     }
 }

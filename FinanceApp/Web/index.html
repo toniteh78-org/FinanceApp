@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.65.1">
-<meta name="finance-build" content="202612211709">
+<meta name="finance-version" content="2.66.1">
+<meta name="finance-build" content="202612211908">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -1501,7 +1501,7 @@ html.n65-lock,html.n65-lock body{overflow:hidden!important;overscroll-behavior:n
 .n65-coin::before{content:'';position:absolute;left:14%;right:14%;top:2px;height:40%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0));z-index:2;pointer-events:none}
 .n65-coin b{color:#fff;font-weight:800;position:relative;z-index:0}
 .n65-coin img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
-#sec-assets .pf-top button,#sec-assets .section-head button{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.14),0 6px 14px -8px rgba(0,0,0,.6)!important;border:0!important}
+#sec-assets .pf-top button,#sec-assets .section-head button:not(.help-btn){background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.14),0 6px 14px -8px rgba(0,0,0,.6)!important;border:0!important}
 #sec-assets .filter-btn.active,#sec-assets .seg button.on,#sec-assets [class*=range] button.active{background:linear-gradient(180deg,#A594FF,#6D4DF2 60%,#5B3BE0)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.22),0 6px 14px #6D4DF255!important;color:#fff!important}
 #n59pf .n57-card{background:linear-gradient(180deg,color-mix(in srgb,var(--text) 8%,transparent),color-mix(in srgb,var(--text) 3%,transparent))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px color-mix(in srgb,var(--text) 8%,transparent)!important}
 #n59pf .n57-dot{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 8px currentColor;border-radius:50%!important}
@@ -1541,6 +1541,102 @@ details.hist-cfg .chip.on{background:linear-gradient(180deg,#A594FF,#6D4DF2 60%,
 .n65-satsw>.n57-sq,.n65-wtot>.n57-sq,.n65-rwrow>.n57-sq{flex:none!important;width:36px!important;max-width:36px;min-width:36px}.n65-rwrow>.n57-sq{width:38px!important;max-width:38px;min-width:38px}.n65-wtot>.n57-sq{width:40px!important;max-width:40px;min-width:40px}
 .st-bw>i{border-radius:7px 7px 3px 3px!important;background-image:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 55%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 10px -2px currentColor}
 #rwBox~div .btn-sm,#rwBox~.btn-sm{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.12)!important;border:0!important;border-radius:14px!important}
+
+/* ===== 2.66 ===== */
+/* бутонът (i) — кръгъл стъклен навсякъде */
+.help-btn{width:28px!important;height:28px!important;min-width:28px!important;padding:0!important;border-radius:50%!important;border:0!important;display:inline-flex!important;align-items:center;justify-content:center;vertical-align:middle;font-size:15px!important;line-height:1;color:var(--text)!important;background:linear-gradient(180deg,color-mix(in srgb,var(--text) 16%,transparent),color-mix(in srgb,var(--text) 6%,transparent))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px color-mix(in srgb,var(--text) 14%,transparent)!important;margin-left:6px}
+#sec-assets .section-head button.help-btn{background:linear-gradient(180deg,color-mix(in srgb,var(--text) 16%,transparent),color-mix(in srgb,var(--text) 6%,transparent))!important}
+/* общо стъкло */
+.n66-tt,.n66-hb,.n66-sum,.n66-ct,.n66-car,.n66-who,.n66-pk,.n66-cin,.n66-txr,.n66-fhd,.n66-wsts .n66-wst,.n66-afford,.n66-whero,.n66-wch,.n66-bars,.n66-pick>button,.n66-sheetbtn{background:linear-gradient(180deg,color-mix(in srgb,var(--text) 9%,transparent),color-mix(in srgb,var(--text) 3.5%,transparent))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.17),inset 0 0 0 1px color-mix(in srgb,var(--text) 9%,transparent)!important;border:0!important;border-radius:20px}
+/* Пари → Пътувания */
+#sec-trips .n66-sh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+#sec-trips .n66-sh h2{flex:1;margin:0;font-size:19px}
+.n66-add{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:14px;padding:8px 13px;color:#fff;font:inherit;font-weight:800;cursor:pointer;background:linear-gradient(180deg,#A594FF,#6D4DF2 60%,#5B3BE0);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),0 6px 14px #6D4DF255}
+.n66-add svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}
+.n66-tl{display:flex;flex-direction:column;gap:9px}
+.n66-tt,.n66-hb{display:flex;align-items:center;gap:12px;width:100%;padding:12px 13px;color:var(--text);cursor:pointer;text-align:left;font:inherit}
+.n66-ttn,.n66-hb>span:not(.n57-sq){flex:1;min-width:0;display:flex;flex-direction:column}.n66-ttn b,.n66-hb b{font-size:15.5px}.n66-ttn small,.n66-hb small{color:var(--muted);font-size:12.5px}
+.n66-ttv{display:flex;flex-direction:column;align-items:flex-end;flex:none}.n66-ttv b{font-size:16px}.n66-ttv small{color:var(--muted);font-size:11.5px}
+/* Начало — лента */
+.n66-hb{margin:0 0 12px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 30%,transparent),color-mix(in srgb,#1e3a8a 25%,transparent))!important}
+.n66-hb .n66-hbv{font-size:17px;flex:none}.n66-hb>svg{width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;flex:none}
+/* страницата на пътуването */
+.n66-hero{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;min-height:120px;padding:16px;border-radius:24px;margin-bottom:12px;background:radial-gradient(60% 70% at 85% 15%,#fbbf2455,transparent 60%),linear-gradient(160deg,var(--c),#1e3a8a 60%,#0b0820);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.n66-hero>div{display:flex;flex-direction:column}.n66-hero b{font-size:22px;color:#fff}.n66-hero small{color:#dbeafe;font-size:12.5px;font-weight:700}
+.n66-hero>.n57-sq{align-self:flex-start}
+.n66-sum{display:flex;align-items:center;gap:14px;padding:14px}
+.n66-sum>div{display:flex;flex-direction:column;gap:2px;min-width:0}.n66-sum small{font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--muted)}.n66-sum b{font-size:24px;letter-spacing:-.02em}.n66-sum em{font-style:normal;font-size:12.5px;font-weight:700;color:color-mix(in srgb,var(--accent) 60%,var(--text))}.n66-sum .n65-pill{align-self:flex-start;margin-top:5px}
+.n66-cts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.n66-ct{padding:11px 12px;display:flex;flex-direction:column}
+.n66-cth{display:flex;align-items:center;justify-content:space-between}
+.n66-ct small{margin-top:8px;font-size:12px;font-weight:700;color:var(--muted)}.n66-ct b{font-size:17px}
+.n66-ct i{display:block;height:5px;border-radius:3px;margin-top:7px;background:linear-gradient(90deg,var(--c) var(--p),color-mix(in srgb,var(--text) 10%,transparent) var(--p));box-shadow:0 0 8px color-mix(in srgb,var(--c) 40%,transparent)}
+.n66-ct em{font-style:normal;font-size:11px;color:var(--muted);margin-top:3px}
+.n66-car{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 13px}
+.n66-car>span:not(.n57-sq){flex:1;min-width:0;display:flex;flex-direction:column}.n66-car small{color:var(--muted);font-size:12px}.n66-car>b{font-size:17px}
+.n66-carp{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap}
+.n66-bars{display:flex;gap:4px;align-items:flex-end;height:120px;padding:12px 10px 8px}
+.n66-bars button{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;border:0;background:none;padding:0;cursor:pointer;min-width:0}
+.n66-bars i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#A78BFA,#8B5CF655);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.n66-bars .hot i{background:linear-gradient(180deg,#DDD6FE,#7C3AED);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 12px #8B5CF6}
+.n66-bars small{font-size:9.5px;color:var(--muted)}
+.n66-who{padding:12px 13px;display:flex;flex-direction:column;gap:9px}
+.n66-who>div{display:flex;align-items:center;gap:10px}.n66-who>div b:nth-of-type(1){flex:1}
+.n66-av{width:32px;height:32px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#fff;background:linear-gradient(180deg,#A594FF,#6D4DF2)}
+.n66-who .n65-pill{align-self:flex-start}
+/* минало пътуване: отметки */
+.n66-fhd{display:flex;align-items:center;gap:12px;padding:12px 13px;background:linear-gradient(135deg,#8b5cf633,#0ea5e922)!important}
+.n66-fhd>div{display:flex;flex-direction:column}.n66-fhd small{color:var(--muted);font-size:12.5px}
+.n66-fq{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 4px}
+.n66-fq button{border:0;border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;color:var(--text);background:color-mix(in srgb,var(--text) 8%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 12%,transparent)}
+.n66-fday{display:flex;justify-content:space-between;margin:12px 2px 2px;font-size:12.5px;font-weight:800;color:color-mix(in srgb,var(--accent) 60%,var(--text))}
+.n66-frow{display:flex;align-items:center;gap:10px;width:100%;padding:8px 2px;border:0;border-bottom:1px solid color-mix(in srgb,var(--text) 7%,transparent);background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer;opacity:.55}
+.n66-frow.on{opacity:1}
+.n66-frow>span:not(.n57-sq){flex:1;min-width:0;display:flex;flex-direction:column}.n66-frow small{color:var(--muted);font-size:11.5px}
+.n66-cb{width:24px;height:24px;border-radius:8px;flex:none;display:inline-flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--text) 25%,transparent)}
+.n66-frow.on .n66-cb{background:linear-gradient(180deg,#A594FF,#6D4DF2);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.n66-cb svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+/* нов запис: ред „Пътуване“ */
+.n66-txr{display:flex;align-items:center;gap:11px;padding:10px 12px;cursor:pointer}
+.n66-txr>span:not(.n57-sq){flex:1;min-width:0;display:flex;flex-direction:column}.n66-txr small{color:var(--muted);font-size:11.5px;font-weight:600}
+/* Дневник: знак на пътуването; детайли: „Към пътуване“ */
+.n66-tm{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:10.5px;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent);vertical-align:middle}
+.n66-sheetbtn{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;margin-top:12px;color:var(--text);font:inherit;font-weight:800;cursor:pointer}
+.n66-pick{display:flex;flex-direction:column;gap:8px}
+.n66-pick>button{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.n66-pick>button>span:not(.n57-sq){flex:1;display:flex;flex-direction:column}.n66-pick small{color:var(--muted);font-size:12px}
+.n66-pick>button.on{box-shadow:inset 0 0 0 2px #8B5CF6,0 0 14px #8B5CF644!important}
+.n66-pick svg{width:16px;height:16px;fill:none;stroke:var(--green);stroke-width:3;stroke-linecap:round}
+.n66-pick .n66-pno{background:none!important;box-shadow:none!important;justify-content:center;color:var(--muted);font-weight:700}
+/* колата: „От тях в пътувания“ */
+.n66-cin{padding:12px 13px;margin:12px 0}
+.n66-cinh{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;margin-bottom:4px;border-bottom:1px solid color-mix(in srgb,var(--text) 8%,transparent);font-size:13.5px}.n66-cinh span{color:var(--muted)}.n66-cinh b{color:#5EEAD4}
+.n66-cin>button{display:flex;align-items:center;gap:11px;width:100%;padding:8px 0;border:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.n66-cin>button>span:not(.n57-sq){flex:1;min-width:0;display:flex;flex-direction:column}.n66-cin small{color:var(--muted);font-size:12px}
+.n66-tfhint{font-size:12.5px;color:var(--green);font-weight:700;margin:-2px 2px 8px}
+/* Джобове — обща карта */
+.n66-pk{padding:15px;margin-bottom:14px}
+.n66-pkt{display:flex;align-items:center;gap:15px}
+.n66-pkt>div:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.n66-pkt small{font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--muted)}.n66-pkt b{font-size:23px;letter-spacing:-.02em}.n66-pkt em{font-style:normal;font-size:13px;font-weight:700;color:color-mix(in srgb,var(--accent) 60%,var(--text))}.n66-pkt .n65-pill{align-self:flex-start;margin-top:6px}
+.n66-pkbar{display:flex;gap:3px;height:12px;border-radius:7px;overflow:hidden;margin:15px 0 10px;background:color-mix(in srgb,var(--text) 8%,transparent)}
+.n66-pkbar i{position:relative;overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 45%,transparent),color-mix(in srgb,var(--c) 25%,transparent))}
+.n66-pkbar i b{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0)),var(--c);box-shadow:0 0 10px var(--c)}
+.n66-pkleg{display:flex;flex-wrap:wrap;gap:7px 14px}
+.n66-pkleg span{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700}.n66-pkleg i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}.n66-pkleg em{font-style:normal;color:var(--muted)}
+.n66-pkr{margin-top:13px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--text) 8%,transparent);display:flex;flex-direction:column;gap:6px;font-size:13px}
+.n66-pkr>div{display:flex;justify-content:space-between;gap:10px}.n66-pkr span{color:var(--muted)}
+/* желание */
+.n66-whero{display:flex;align-items:center;gap:13px;padding:13px;margin-bottom:12px}
+.n66-whero>div{display:flex;flex-direction:column;gap:2px}.n66-whero b{font-size:28px;color:#F7931A;letter-spacing:-.02em}.n66-whero b i{font-style:normal;font-size:14px}.n66-whero small{color:var(--muted);font-size:12.5px}.n66-whero .n65-pill{align-self:flex-start;margin-top:4px}
+.n66-wch{padding:12px 10px 6px;margin:10px 0;color:var(--text)}.n66-wch svg{width:100%;height:150px;display:block;overflow:visible}
+.n66-wch0{font-size:13px;color:var(--muted);padding:16px;text-align:center}
+.n66-wsts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.n66-wst{padding:11px 12px;display:flex;flex-direction:column;gap:2px}.n66-wst small{font-size:12px;color:var(--muted);font-weight:700}.n66-wst b{font-size:17px}.n66-wst em{font-style:normal;font-size:11.5px;color:var(--muted)}.n66-wst .n65-pill{align-self:flex-start;margin-top:4px}
+.n66-afford{display:flex;align-items:center;gap:14px;padding:12px 13px;margin-top:10px}
+.n66-afford>div{display:flex;flex-direction:column;gap:3px}.n66-afford small{font-size:12.5px;color:var(--muted)}
+.n66-txw{margin:0 0 14px}.n66-txr{text-transform:none!important;letter-spacing:0!important;font-size:inherit!important;color:var(--text)!important;margin:0!important}.n66-txr b{font-size:14.5px}
+.n66-wtbl>div{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px solid color-mix(in srgb,var(--text) 7%,transparent)}
 </style>
 <meta name="theme-color" content="#0a0e14">
 <script>
@@ -11691,24 +11787,23 @@ window.openWishDetails = (id) => {
       <div class="st-row"><span class="t">✅ свободни от данък</span><b>${fmtNum(free)} BTC</b></div>
       ${locked > 1e-12 ? `<div class="st-row"><span class="t">⏳ облагаеми до ${fmtDate(nextFree)}</span><b>${fmtNum(locked)} BTC</b></div>` : ''}`;
   }
+  // 2.66: нов вид — линия на цената в sats, плочки с хапчета, „Мога ли да си го позволя“ с пръстен
+  const wp = (pct, word) => pct == null ? '' : `<span class="n65-pill" style="--pc:${pct > 0.05 ? 'var(--red)' : pct < -0.05 ? 'var(--green)' : 'var(--muted)'}">${pct > 0.05 ? '▲ +' : pct < -0.05 ? '▼ −' : ''}${Math.abs(pct).toFixed(1).replace('.', ',')} %${word ? ' ' + (pct > 0.05 ? C3('поскъпва', 'teurer', 'pricier') : pct < -0.05 ? C3('поевтинява', 'günstiger', 'cheaper') : C3('без промяна', 'unverändert', 'no change')) : ''}</span>`;
+  const ww = pct => pct == null ? '' : `<span class="n65-pill" style="--pc:${pct > 0.05 ? 'var(--red)' : pct < -0.05 ? 'var(--green)' : 'var(--muted)'}">${pct > 0.05 ? C3('поскъпва', 'teurer', 'pricier') : pct < -0.05 ? C3('поевтинява', 'günstiger', 'cheaper') : C3('без промяна', 'unverändert', 'no change')}</span>`;
+  const tile = (t, v, sub, pill) => `<div class="n66-wst"><small>${t}</small><b>${v}</b>${sub ? `<em>${sub}</em>` : ''}${pill || ''}</div>`;
+  const chg = ch ? ch.pct : null;
   openModal(w.name, `
-    <div style="text-align:center;margin-bottom:10px">
-      <div style="font-size:24px;font-weight:700;color:#f7931a">${nf(now)} sats</div>
-      <div style="font-size:13px;color:var(--muted)">${(now / 1e8).toFixed(6)} BTC · ${fmtEur2(w.priceEur)}</div>
-    </div>
+    <div class="n66-whero">${n65sq(n64Auto(w.name) || n65CatAuto(w.name) || 'gift', '#F7931A', 46, 15)}<div><b>${nf(now)} <i>sats</i></b><small>${(now / 1e8).toFixed(6).replace('.', ',')} BTC · ${PRIV_MASK ? '•••• €' : fmtEur2(w.priceEur)}</small>${wp(chg, true)}</div></div>
     <span id="wishDet" data-id="${w.id}" hidden></span>
     ${hc.range === 'period' ? periodBar('wish', WST) : `<div class="st-label" style="text-align:center;margin:4px 0 8px">${fmtDate(from)} – ${fmtDate(to)}</div>`}
-    ${wishHistHtml(s, w)}
-    ${ch ? `<div class="st-row"><span class="t">${hc.cmp === 'added' ? 'От деня на добавяне' : 'За периода'}</span><b style="color:${ch.pct <= 0 ? 'var(--green)' : 'var(--red)'}">${ch.pct <= 0 ? '▼' : '▲'} ${Math.abs(ch.pct).toFixed(1)}% <small>(${nf(ch.old)} → ${nf(ch.now)})</small></b></div>` : ''}
-    ${mn && mx && pts.length > 1 ? `<div class="st-row"><span class="t">Най-евтино</span><b>${nf(mn.v)} <small>${fmtDate(mn.d)}</small></b></div>
-      <div class="st-row"><span class="t">Най-скъпо</span><b>${nf(mx.v)} <small>${fmtDate(mx.d)}</small></b></div>` : ''}
-    ${sinceAdd != null ? `<div class="st-row"><span class="t">Откакто е добавено (${fmtDate(first.date)})</span><b style="color:${sinceAdd <= 0 ? 'var(--green)' : 'var(--red)'}">${sinceAdd <= 0 ? '▼' : '▲'} ${Math.abs(sinceAdd).toFixed(1)}%</b></div>` : ''}
-    <div class="st-meta"><span>💰 Мога ли да си го позволя</span></div>
-    <div class="budget-bar" style="height:8px"><div class="budget-fill ${cover >= 100 ? 'bg-green' : cover >= 50 ? 'bg-yellow' : 'bg-red'}" style="width:${Math.min(cover, 100)}%"></div></div>
-    <div class="st-meta"><span>Имаш ${nf(ownSats)} sats · ${cover.toFixed(0)}%</span><span>${cover >= 100 ? '✅ стига' : `още ${nf(now - ownSats)} sats`}</span></div>
+    ${n66WishChart(pts, mn, mx)}
+    <div class="n66-wsts">${tile(hc.cmp === 'added' ? C3('От деня на добавяне', 'Seit Hinzufügen', 'Since added') : C3('За периода', 'Im Zeitraum', 'This period'), chg == null ? '—' : (chg > 0 ? '+' : chg < 0 ? '−' : '') + Math.abs(chg).toFixed(1).replace('.', ',') + ' %', ch ? `${nf(ch.old)} → ${nf(ch.now)}` : '', ww(chg))}
+      ${tile(C3('Откакто е добавено', 'Seit Hinzufügen', 'Since added'), sinceAdd == null ? '—' : (sinceAdd > 0 ? '+' : sinceAdd < 0 ? '−' : '') + Math.abs(sinceAdd).toFixed(1).replace('.', ',') + ' %', first ? C3('от ', 'seit ', 'since ') + fmtDate(first.date) : '', ww(sinceAdd))}
+      ${mn && mx && pts.length > 1 ? tile(C3('Най-евтино', 'Am günstigsten', 'Cheapest'), nf(mn.v), fmtDate(mn.d)) + tile(C3('Най-скъпо', 'Am teuersten', 'Priciest'), nf(mx.v), fmtDate(mx.d)) : ''}</div>
+    <div class="n66-afford">${nring(Math.max(2, Math.min(100, cover)), '#F7931A', 76, 9, `<b style="font-size:16px">${cover.toFixed(0)} %</b>`)}<div><b>${C3('Мога ли да си го позволя?', 'Kann ich es mir leisten?', 'Can I afford it?')}</b><small>${C3('Имаш', 'Du hast', 'You have')} ${nf(ownSats)} sats · ${cover >= 100 ? C3('стига', 'reicht', 'enough') : C3('още', 'noch', 'still') + ' ' + nf(now - ownSats) + ' sats'}</small></div></div>
     ${taxHtml}
     <div style="font-size:11px;color:var(--muted2);margin-top:8px">Цената в € е тази, която си въвел; в сатоши се мени с цената на биткойна.</div>
-    <div class="modal-actions"><button class="btn-primary" onclick="openWishModal('${w.id}')">✏️ Редакция</button></div>`);
+    <div class="modal-actions"><button class="btn-secondary n66-wtab" onclick="n66WishTable('${w.id}')">${C3('Таблица', 'Tabelle', 'Table')}</button><button class="btn-primary" onclick="openWishModal('${w.id}')">${C3('Редакция', 'Bearbeiten', 'Edit')}</button></div>`);
 };
 
 // ========== ⚙️ ИСТОРИЯ: избираш сам обхват, стъпка, какво показва и с какво сравнява ==========
@@ -16088,6 +16183,369 @@ try { NEWS.unshift({ id: '2026-12-21g', items: {
   bg: ['Портфолио: всеки актив е стъклена плочка, сумите са с центове, за крипто — оригиналните икони на монетите', '„Месеци живот“ и Биткойн стандарт в новия вид', 'Нова категория: пишеш име, иконата идва сама; ~80 икони, същите и за подкатегориите', 'Километраж: снимай, от снимките или напиши', 'Часовник: по-големи цифри; собствена настройка за скриване на сумите', 'Подкатегории с икони и в договорите и плащанията', 'Плъзгаш прозорец — страницата отдолу не мърда'],
   de: ['Portfolio: jede Anlage als Glas-Kachel, Beträge mit Cent, bei Krypto die Original-Symbole', '„Monate Reserve“ und Bitcoin-Standard im neuen Look', 'Neue Kategorie: Name tippen, Symbol kommt von selbst; ~80 Symbole, auch für Unterkategorien', 'Kilometerstand: Foto, aus den Fotos oder eintippen', 'Uhr: größere Ziffern; eigene Einstellung zum Verbergen der Beträge', 'Unterkategorien mit Symbolen auch in Verträgen und Zahlungen', 'Fenster ziehen — die Seite darunter bleibt stehen'],
   en: ['Portfolio: each asset is a glass tile, amounts with cents, original coin icons for crypto', '“Months of runway” and Bitcoin standard in the new look', 'New category: type a name, the icon comes by itself; ~80 icons, also for subcategories', 'Odometer: take a photo, pick one, or type it', 'Watch: bigger digits; its own setting to hide amounts', 'Subcategories with icons in contracts and payments too', 'Dragging a window no longer moves the page behind it']
+} }); } catch {}
+
+// ======================= 2.66 =======================
+// Пътувания (и минали — намира записите от дните); колата: Винетка и Пътна такса отделно, „От тях в пътувания“;
+// Джобове — обща карта за всички цели; желание — графика, плочки, „Мога ли да си го позволя“; бутонът (i) — кръгъл стъклен.
+if (!SYNC_COLLS.includes('trips')) SYNC_COLLS.push('trips');   // пътуванията се синхронизират като останалото
+Object.assign(N57I, {
+  toll: 'M4 20V9l8-5 8 5v11M4 13h16M9 20v-4h6v4',
+  plane2: 'M10.5 13.5 4 11l1.5-1.5 7 .5 4.5-4.5c1-1 2.6-1.3 3-.9s.1 2-.9 3L14.5 12l.5 7L13.5 20.5 11 14l-3 3v2.5L6.5 21l-1-3.5L2 16.5 3.5 15H6l3-3'
+});
+Object.assign(CICO, { '🛣️': 'M8 3L4 21M16 3l4 18M12 5v2M12 11v2M12 17v2' });
+
+// ---------- колата: Винетка и Пътна такса — отделни групи ----------
+{
+  const tail = ['parts', 'other'].map(k => [k, CAR_GROUPS[k]]);
+  tail.forEach(([k]) => delete CAR_GROUPS[k]);
+  CAR_GROUPS.parking = ['🅿️', 'Паркинг', 'Parken', 'Parking'];
+  CAR_GROUPS.vignette = ['🎟️', 'Винетка', 'Vignette', 'Vignette'];
+  CAR_GROUPS.toll = ['🛣️', 'Пътна такса', 'Maut / Straßengebühr', 'Road toll'];
+  tail.forEach(([k, v]) => CAR_GROUPS[k] = v);
+  Object.assign(N64GRP, { vignette: 'ticket', toll: 'toll' });
+}
+const N66_VIG = /винет|vignet|pickerl|matrica|rovinieta|dálni|e-?vignet/i;
+const N66_TOLL = /\bmaut\b|toll|пътна такса|магистрал|autostrad|p[ée]age|tunnel|тунел|ферибот|ferry|brenner|asfinag|autopista|autoroute|ксфинаг/i;
+// веднъж: старите записи от „Паркинг, винетки, такси“ с такова име отиват в новата група
+function n66CarMigrate(s) {
+  if (s.n66grp) return false;
+  (s.transactions || []).forEach(t => {
+    if (t.car?.kind !== 'parking') return;
+    const txt = [t.name, ...(t.tags || []), t.note || ''].join(' ');
+    if (N66_VIG.test(txt)) t.car.kind = 'vignette'; else if (N66_TOLL.test(txt)) t.car.kind = 'toll';
+  });
+  s.n66grp = 1; return true;
+}
+try { if (localStorage.getItem(STORAGE_KEY)) { const s0 = loadState(); if (n66CarMigrate(s0)) saveState(s0); } } catch (e) { console.error(e); }
+// бон от бензиностанция/граница: винетка и пътна такса се познават
+{
+  const _pc = parseCarReceipt;
+  parseCarReceipt = function (lines, out) {
+    const r = _pc.apply(this, arguments);
+    try { const t = (lines || []).join('\n'); if (N66_VIG.test(t)) out.car = { ...(out.car || {}), kind: 'vignette' }; else if (N66_TOLL.test(t) && !(out.car && out.car.kind === 'fuel')) out.car = { ...(out.car || {}), kind: 'toll' }; } catch (e) {}
+    return r;
+  };
+}
+
+// ---------- пътувания: данни ----------
+const N66COLS = ['#14B8A6', '#F97316', '#0EA5E9', '#EC4899', '#8B5CF6', '#22C55E', '#EAB308', '#EF4444'];
+const tripsOf = s => (s.trips || []).slice().sort((a, b) => b.from.localeCompare(a.from));
+const tripTx = (s, id) => s.transactions.filter(t => t.trip === id && t.type === 'expense' && !isSettle(t));
+const tripOn = (tr, d = todayStr()) => tr.from <= d && d <= tr.to;
+const tripActive = s => tripsOf(s).find(tr => tripOn(tr));
+const tripDays = tr => Math.max(1, Math.round((new Date(tr.to + 'T12:00') - new Date(tr.from + 'T12:00')) / 864e5) + 1);
+function tripIcon(tr) { try { return tr.icon || n65CatAuto(tr.name) || '✈️'; } catch { return '✈️'; } }
+function tripCarKm(s, tr) {
+  const id = tr.car; if (!id) return 0;
+  const rd = s.transactions.filter(t => t.car?.id === id && t.car.km > 0).map(t => ({ d: t.date, km: t.car.km })).sort((a, b) => a.d.localeCompare(b.d));
+  const before = rd.filter(x => x.d <= tr.from).at(-1) || rd.find(x => x.d >= tr.from && x.d <= tr.to);
+  const after = rd.filter(x => x.d >= tr.to).at(0) || rd.filter(x => x.d >= tr.from && x.d <= tr.to).at(-1);
+  return before && after && after.km > before.km ? after.km - before.km : 0;
+}
+function tripSum(s, tr) {
+  const L = tripTx(s, tr.id), total = L.reduce((a, t) => a + t.amount, 0);
+  const car = L.filter(t => t.car), carSum = car.reduce((a, t) => a + t.amount, 0);
+  return { L, total, carSum };
+}
+
+// ---------- „Пари“: карта „Пътувания“ ----------
+function n66TripsSection() {
+  const s = loadState();
+  let sec = document.getElementById('sec-trips');
+  if (!sec) {
+    sec = document.createElement('section'); sec.className = 'card'; sec.id = 'sec-trips'; sec.dataset.tab = 'money';
+    const after = document.getElementById('sec-pets') || document.getElementById('sec-cars') || document.getElementById('sec-pockets');
+    if (!after) return; after.after(sec);
+  }
+  const T = tripsOf(s);
+  sec.innerHTML = `<div class="n66-sh">${nsq('✈️', '#14B8A6', 36, 11)}<h2>${C3('Пътувания', 'Reisen', 'Trips')}</h2><button type="button" class="n66-add" onclick="openTripForm()">${n57svg('plus', 16)}<span>${C3('Пътуване', 'Reise', 'Trip')}</span></button></div>
+    ${T.length ? `<div class="n66-tl">${T.map(tr => { const x = tripSum(s, tr), on = tripOn(tr), past = tr.to < todayStr(), col = tr.color || '#14B8A6';
+      return `<button type="button" class="n66-tt" onclick="openTrip('${tr.id}')">${nsq(tripIcon(tr), col, 42, 13)}<span class="n66-ttn"><b>${esc(tr.name)}</b><small>${fmtDate(tr.from)} – ${fmtDate(tr.to)}${on ? ' · ' + C3('сега', 'jetzt', 'now') : past ? '' : ' · ' + C3('предстои', 'geplant', 'upcoming')}</small></span>
+        <span class="n66-ttv"><b>${PRIV_MASK ? '•••• €' : fmtEur2(x.total)}</b>${tr.budget > 0 ? `<small>${Math.round(x.total / tr.budget * 100)} % ${C3('от бюджета', 'vom Budget', 'of budget')}</small>` : `<small>${x.L.length} ${C3('записа', 'Einträge', 'entries')}</small>`}</span></button>`; }).join('')}</div>`
+    : `<div class="n57-tip">${nsq('✈️', '#14B8A6', 36, 11)}<div style="flex:1;font-size:13px">${C3('Създай пътуване — докато трае, записите се отбелязват сами. Може и минало: ще намеря записите от тези дни.', 'Lege eine Reise an — währenddessen werden Einträge automatisch markiert. Auch vergangene: ich finde die Einträge dieser Tage.', 'Create a trip — while it runs, entries are tagged automatically. Past trips too: I will find the entries from those days.')}</div></div>`}`;
+}
+
+// ---------- Начало: лента, докато трае ----------
+function n66HomeBanner() {
+  const h = document.getElementById('n59home'); if (!h) return;
+  h.querySelector('.n66-hb')?.remove();
+  const s = loadState(), tr = tripActive(s); if (!tr) return;
+  const x = tripSum(s, tr), day = Math.round((new Date(todayStr() + 'T12:00') - new Date(tr.from + 'T12:00')) / 864e5) + 1;
+  h.insertAdjacentHTML('afterbegin', `<button type="button" class="n66-hb" style="--c:${tr.color || '#14B8A6'}" onclick="openTrip('${tr.id}')">${nsq(tripIcon(tr), tr.color || '#14B8A6', 40, 13)}<span><b>${esc(tr.name)}</b><small>${C3('ден', 'Tag', 'day')} ${day} ${C3('от', 'von', 'of')} ${tripDays(tr)}${tr.budget > 0 ? ' · ' + C3('бюджет', 'Budget', 'budget') + ' ' + Math.round(x.total / tr.budget * 100) + ' %' : ''}</small></span><b class="n66-hbv">${PRIV_MASK ? '•••• €' : fmtEur2(x.total)}</b>${n57svg('chev', 16)}</button>`);
+}
+
+// ---------- създаване / редакция ----------
+let N66TF = null;
+window.openTripForm = id => {
+  const s = loadState(), tr = id ? (s.trips || []).find(x => x.id === id) : null, cars = carsOf(s);
+  N66TF = { id: tr?.id || null };
+  const t = todayStr();
+  openModal(tr ? C3('Пътуване — редакция', 'Reise bearbeiten', 'Edit trip') : C3('Ново пътуване', 'Neue Reise', 'New trip'), `
+    <div class="field"><label>${C3('Име', 'Name', 'Name')}</label><input type="text" id="tfName" maxlength="40" value="${esc(tr?.name || '')}" placeholder="${C3('напр. Гърция 2027', 'z. B. Griechenland 2027', 'e.g. Greece 2027')}"></div>
+    <div class="field-row"><div class="field"><label>${C3('От', 'Von', 'From')}</label><input type="date" id="tfFrom" value="${tr?.from || t}"></div><div class="field"><label>${C3('До', 'Bis', 'To')}</label><input type="date" id="tfTo" value="${tr?.to || addDays(t, 6)}"></div></div>
+    ${cars.length ? `<div class="field"><label>${C3('С кола (по желание)', 'Mit Auto (optional)', 'With car (optional)')}</label><select id="tfCar"><option value="">—</option>${cars.map(c => `<option value="${c.id}" ${tr?.car === c.id ? 'selected' : ''}>${esc(carName(c))}</option>`).join('')}</select></div>` : ''}
+    <div class="field"><label>${C3('Бюджет € (по желание)', 'Budget € (optional)', 'Budget € (optional)')}</label><input type="number" step="1" inputmode="decimal" id="tfBudget" value="${tr?.budget || ''}" placeholder="0"></div>
+    <div class="n66-tfhint" id="tfHint"></div>
+    <div class="modal-actions">${tr ? `<button class="btn-secondary" style="color:var(--red)" onclick="n66TripDel('${tr.id}')">${C3('Изтрий', 'Löschen', 'Delete')}</button>` : ''}<button class="btn-primary" style="flex:1" onclick="n66TripSave()">${C3('Запази', 'Speichern', 'Save')}</button></div>`);
+  const hint = () => { const f = document.getElementById('tfFrom')?.value, el = document.getElementById('tfHint'); if (el) el.textContent = f && f < todayStr() && !N66TF.id ? C3('Минали дни: след запазване ще ти покажа записите от тях — отметваш кои са от пътуването.', 'Vergangene Tage: danach zeige ich dir die Einträge — du wählst, was zur Reise gehört.', 'Past days: after saving I will show you their entries — you tick what belongs to the trip.') : ''; };
+  document.getElementById('tfFrom')?.addEventListener('change', hint); hint();
+};
+window.n66TripSave = () => {
+  const name = document.getElementById('tfName').value.trim(), from = document.getElementById('tfFrom').value, to = document.getElementById('tfTo').value;
+  if (!name) return toast(C3('Напиши име', 'Name eingeben', 'Type a name'), 'error');
+  if (!from || !to || to < from) return toast(C3('Провери датите', 'Daten prüfen', 'Check the dates'), 'error');
+  const s = loadState(); s.trips = [...(s.trips || [])];
+  const car = document.getElementById('tfCar')?.value || '', budget = parseFloat(document.getElementById('tfBudget').value) || 0;
+  let tr = N66TF.id ? s.trips.find(x => x.id === N66TF.id) : null;
+  const isNew = !tr;
+  if (tr) Object.assign(tr, { name, from, to, car, budget });
+  else { tr = { id: uid(), name, from, to, car, budget, color: N66COLS[s.trips.length % N66COLS.length] }; s.trips.push(tr); }
+  saveState(s); closeModal(); render();
+  if (isNew && from < todayStr()) setTimeout(() => n66Find(tr.id), 250); else openTrip(tr.id);
+};
+window.n66TripDel = id => {
+  if (!confirm(C3('Да изтрия ли пътуването? Записите остават, махат се само отметките.', 'Reise löschen? Die Einträge bleiben, nur die Markierung geht.', 'Delete the trip? Entries stay, only the tag goes.'))) return;
+  const s = loadState(); s.trips = (s.trips || []).filter(x => x.id !== id); s.transactions.forEach(t => { if (t.trip === id) delete t.trip; });
+  saveState(s); closeModal(); render();
+};
+
+// ---------- минало пътуване: намерих записите — отметки ----------
+let N66F = null;
+const N66_TRAVEL = /хотел|hotel|airbnb|ресторант|restaurant|кафе|caf[eé]|забав|fun|пътув|reise|travel|такси|taxi|билет|ticket|музей|museum|плаж|beach|сувенир|souvenir|eis|сладолед|ice ?cream|бар\b|bar\b|pizza|пица|trattoria|taverna|таверна/i;
+function n66Pre(s, t) {
+  if (t.car) return true;
+  if (t.contract || t.recurring || t.rec) return false;
+  if (['housing', 'bills', 'insurance', 'investments', 'salary'].includes(t.category)) return false;
+  if (['fun', 'transport'].includes(t.category)) return true;
+  const ci = catInfo(s, 'expense', t.category);
+  return N66_TRAVEL.test(`${ci.label} ${t.name || ''} ${(t.tags || []).join(' ')} ${t.sub || ''}`);
+}
+window.n66Find = id => {
+  const s = loadState(), tr = (s.trips || []).find(x => x.id === id); if (!tr) return;
+  const L = s.transactions.filter(t => t.type === 'expense' && !isSettle(t) && t.date >= tr.from && t.date <= tr.to && (!t.trip || t.trip === id)).sort((a, b) => a.date.localeCompare(b.date));
+  N66F = { id, sel: new Set(L.filter(t => t.trip === id || n66Pre(s, t)).map(t => t.id)), ids: L.map(t => t.id) };
+  openModal(esc(tr.name), `<div class="n66-fhd">${nsq('search' in N57I ? 'search' : 'journal', '#8B5CF6', 38, 12)}<div><b id="n66FCnt"></b><small id="n66FSum"></small></div></div>
+    <div class="n66-fq"><button type="button" onclick="n66FAll(1)">${C3('Всички', 'Alle', 'All')}</button><button type="button" onclick="n66FAll(2)">${C3('Само кола и пътуване', 'Nur Auto und Reise', 'Car and travel only')}</button><button type="button" onclick="n66FAll(0)">${C3('Нищо', 'Nichts', 'None')}</button></div>
+    <div id="n66FL" class="n66-fl"></div>
+    <div class="modal-actions"><button class="btn-primary" id="n66FGo" onclick="n66FSave()"></button></div>`);
+  n66FDraw();
+};
+function n66FDraw() {
+  const s = loadState(), F = N66F; if (!F) return;
+  const L = F.ids.map(i => s.transactions.find(t => t.id === i)).filter(Boolean), by = {};
+  L.forEach(t => (by[t.date] = by[t.date] || []).push(t));
+  const box = document.getElementById('n66FL'); if (!box) return;
+  box.innerHTML = Object.entries(by).map(([d, ts]) => `<div class="n66-fday"><span>${new Date(d + 'T12:00').toLocaleDateString(LOC(), { weekday: 'short', day: '2-digit', month: '2-digit' })}</span><span>${ts.length} · ${fmtEur2(ts.reduce((a, t) => a + t.amount, 0))}</span></div>`
+    + ts.map(t => { const ci = catInfo(s, 'expense', t.category), on = F.sel.has(t.id), g = t.car ? (AREAS.car.groups[t.car.kind] || AREAS.car.groups.other) : null;
+      return `<button type="button" class="n66-frow ${on ? 'on' : ''}" data-id="${t.id}"><i class="n66-cb">${on ? n57svg('check', 14) : ''}</i>${nsq(t.car ? (N64GRP[t.car.kind] || 'car') : ci.icon, ci.color, 32, 10)}<span><b>${esc(txTitle(t))}</b><small>${esc(g ? C3(g[1], g[2], g[3]) + ' · ' + C3('кола', 'Auto', 'car') : ci.label)}</small></span><b>${fmtEur2(t.amount)}</b></button>`; }).join('')).join('')
+    || `<div style="color:var(--muted);font-size:13px;padding:10px 0">${C3('Няма записи в тези дни.', 'Keine Einträge an diesen Tagen.', 'No entries on these days.')}</div>`;
+  box.onclick = e => { const b = e.target.closest('[data-id]'); if (!b) return; F.sel.has(b.dataset.id) ? F.sel.delete(b.dataset.id) : F.sel.add(b.dataset.id); n66FDraw(); };
+  const sum = L.filter(t => F.sel.has(t.id)).reduce((a, t) => a + t.amount, 0);
+  document.getElementById('n66FCnt').textContent = `${C3('Намерих', 'Gefunden', 'Found')} ${L.length} ${C3('записа', 'Einträge', 'entries')}`;
+  document.getElementById('n66FSum').textContent = `${C3('отметнати', 'ausgewählt', 'ticked')} ${F.sel.size} · ${fmtEur2(sum)}`;
+  document.getElementById('n66FGo').textContent = `${C3('Добави', 'Hinzufügen', 'Add')} ${F.sel.size} ${C3('записа', 'Einträge', 'entries')}`;
+}
+window.n66FAll = m => { const s = loadState(), F = N66F; F.sel = new Set(m === 1 ? F.ids : m === 2 ? F.ids.filter(i => { const t = s.transactions.find(x => x.id === i); return t && n66Pre(s, t); }) : []); n66FDraw(); };
+window.n66FSave = () => {
+  const F = N66F; if (!F) return; const s = loadState();
+  s.transactions.forEach(t => { if (!F.ids.includes(t.id)) return; if (F.sel.has(t.id)) t.trip = F.id; else if (t.trip === F.id) delete t.trip; });
+  saveState(s); N66F = null; closeModal(); render(); openTrip(F.id);
+};
+
+// ---------- страницата на пътуването ----------
+window.openTrip = id => {
+  const s = loadState(), tr = (s.trips || []).find(x => x.id === id); if (!tr) return;
+  const { L, total, carSum } = tripSum(s, tr), col = tr.color || '#14B8A6', today = todayStr();
+  const past = tr.to < today, on = tripOn(tr), nd = tripDays(tr);
+  const dayN = on ? Math.round((new Date(today + 'T12:00') - new Date(tr.from + 'T12:00')) / 864e5) + 1 : past ? nd : 0;
+  const perDay = total / Math.max(1, dayN || nd), car = tr.car ? carsOf(s).find(c => c.id === tr.car) : null;
+  // по отделно: колата по групи, останалото по категории
+  const G = {};
+  L.forEach(t => { const k = t.car ? 'car:' + (t.car.kind || 'other') : 'cat:' + t.category; G[k] = (G[k] || 0) + t.amount; });
+  const tiles = Object.entries(G).sort((a, b) => b[1] - a[1]).map(([k, v]) => {
+    const isCar = k.startsWith('car:'), key = k.slice(4), p = total ? Math.round(v / total * 100) : 0;
+    let ic, c, n;
+    if (isCar) { const g = AREAS.car.groups[key] || AREAS.car.groups.other; ic = N64GRP[key] || 'car'; c = catInfo(s, 'expense', 'car').color; n = C3(g[1], g[2], g[3]); }
+    else { const ci = catInfo(s, 'expense', key); ic = ci.icon; c = ci.color; n = ci.label; }
+    return `<div class="n66-ct"><div class="n66-cth">${nsq(ic, c, 34, 11)}${isCar ? `<span class="n65-pill" style="--pc:#0EA5E9">${C3('кола', 'Auto', 'car')}</span>` : ''}</div><small>${esc(n)}</small><b>${PRIV_MASK ? '•••• €' : fmtEur2(v)}</b><i style="--c:${c};--p:${p}%"></i><em>${p} %</em></div>`; }).join('');
+  // по дни
+  const days = []; for (let d = tr.from, i = 0; d <= tr.to && i < 62; d = addDays(d, 1), i++) days.push(d);
+  const per = days.map(d => L.filter(t => t.date === d).reduce((a, t) => a + t.amount, 0)), mx = Math.max(1, ...per);
+  const bars = days.length > 1 ? `<div class="n66-bars">${days.map((d, i) => `<button type="button" class="${d === today ? 'hot' : ''}" aria-label="${fmtDate(d)} ${fmtEur2(per[i])}" onclick="closeModal();goJournal({from:'${d}',to:'${d}'})"><i style="height:${per[i] ? Math.max(6, Math.round(per[i] / mx * 100)) : 3}%"></i><small>${+d.slice(8, 10)}</small></button>`).join('')}</div>` : '';
+  // кой колко плати (семейство)
+  let who = '';
+  try {
+    if (inFamily()) {
+      const paid = {}, bal = {};
+      L.forEach(t => { const w = s.wallets.find(x => x.id === t.walletId), p = (w && typeof payerOf === 'function' ? payerOf(w) : null) || t._by || ME();
+        paid[p] = (paid[p] || 0) + t.amount; bal[p] = (bal[p] || 0) + t.amount;
+        const sp = t.split && Object.keys(t.split).length ? t.split : { [p]: t.amount }; Object.entries(sp).forEach(([m, v]) => bal[m] = (bal[m] || 0) - v); });
+      const me_ = ME(), mine = bal[me_] || 0;
+      who = Object.keys(paid).length ? n57h(C3('Кой колко плати', 'Wer hat wie viel bezahlt', 'Who paid what')) + `<div class="n66-who">${Object.entries(paid).sort((a, b) => b[1] - a[1]).map(([m, v]) => `<div><span class="n66-av">${esc((memberName(m, s) || '?')[0])}</span><b>${esc(memberName(m, s))}</b><b>${fmtEur2(v)}</b></div>`).join('')}
+        ${Math.abs(mine) > 0.009 ? `<span class="n65-pill" style="--pc:${mine > 0 ? 'var(--green)' : '#FBBF24'}">${mine > 0 ? C3('Дължат ти', 'Man schuldet dir', 'You are owed') : C3('Дължиш', 'Du schuldest', 'You owe')} ${fmtEur2(Math.abs(mine))}</span>` : ''}</div>` : '';
+    }
+  } catch (e) { console.error(e); }
+  const km = tripCarKm(s, tr);
+  const ring = tr.budget > 0 ? nring(Math.max(2, Math.min(100, total / tr.budget * 100)), total > tr.budget ? '#FB7185' : '#34D399', 112, 11, `<b style="font-size:22px">${Math.round(total / tr.budget * 100)} %</b><small style="font-size:10.5px;color:var(--muted)">${C3('от бюджета', 'vom Budget', 'of budget')}</small>`) : nsq(tripIcon(tr), col, 64, 20);
+  openModal(esc(tr.name), `
+    <div class="n66-hero" style="--c:${col}"><div><b>${esc(tr.name)}</b><small>${fmtDate(tr.from)} – ${fmtDate(tr.to)} · ${on ? C3('ден', 'Tag', 'day') + ' ' + dayN + ' ' + C3('от', 'von', 'of') + ' ' + nd : past ? nd + ' ' + C3('дни', 'Tage', 'days') : C3('предстои', 'geplant', 'upcoming')}${car ? ' · ' + esc(carName(car)) : ''}</small></div>${nsq(tripIcon(tr), col, 42, 13)}</div>
+    <div class="n66-sum">${ring}<div><small>${C3('ОБЩО ПОХАРЧЕНО', 'AUSGEGEBEN', 'TOTAL SPENT')}</small><b>${PRIV_MASK ? '•••• €' : fmtEur2(total)}</b><em>${tr.budget > 0 ? C3('от', 'von', 'of') + ' ' + fmtEur2(tr.budget) + ' · ' : ''}${fmtEur2(perDay)}/${C3('ден', 'Tag', 'day')}</em>${tr.budget > 0 ? `<span class="n65-pill" style="--pc:${total > tr.budget ? 'var(--red)' : '#FBBF24'}">${total > tr.budget ? C3('Над бюджета с', 'Über Budget um', 'Over budget by') + ' ' + fmtEur2(total - tr.budget) : C3('Остават', 'Übrig', 'Left') + ' ' + fmtEur2(tr.budget - total)}</span>` : ''}</div></div>
+    ${L.length ? n57h(C3('По отделно', 'Einzeln', 'Breakdown')) + `<div class="n66-cts">${tiles}</div>` : `<div class="n57-tip">${nsq('journal', '#8B5CF6', 34, 11)}<div style="flex:1;font-size:13px">${C3('Още няма записи в пътуването.', 'Noch keine Einträge in dieser Reise.', 'No entries in this trip yet.')}</div></div>`}
+    ${car ? n57h(C3('Колата в това пътуване', 'Das Auto auf dieser Reise', 'The car on this trip')) + `<div class="n66-car">${nsq('car', catInfo(s, 'expense', 'car').color, 42, 13)}<span><b>${esc(carName(car))}</b><small>${C3('гориво, винетки, такси, паркинг', 'Sprit, Vignetten, Maut, Parken', 'fuel, vignettes, tolls, parking')}</small></span><b>${fmtEur2(carSum)}</b><div class="n66-carp">${km ? `<span class="n65-pill" style="--pc:#0EA5E9">${km.toLocaleString(NUMLOC)} km</span><span class="n65-pill" style="--pc:var(--green)">${(carSum / km).toFixed(2).replace('.', ',')} €/km</span>` : `<small>${C3('Запиши километража в началото и в края, за да видиш км и €/км.', 'Trage den Kilometerstand am Anfang und Ende ein für km und €/km.', 'Log the odometer at start and end to see km and €/km.')}</small>`}</div></div>` : ''}
+    ${bars ? n57h(C3('По дни', 'Pro Tag', 'Per day')) + bars : ''}
+    ${who}
+    <div class="modal-actions"><button class="btn-secondary" onclick="closeModal();openTripForm('${tr.id}')">${C3('Редакция', 'Bearbeiten', 'Edit')}</button><button class="btn-primary" style="flex:1" onclick="n66Find('${tr.id}')">${C3('Добави записи', 'Einträge hinzufügen', 'Add entries')}</button></div>`);
+};
+
+// ---------- нов запис: „Пътуване: …“ — включено само, докато трае ----------
+let N66TX = null;   // { trip }
+function n66TxRow() {
+  const s = loadState(); if (!(s.trips || []).length) return;
+  const f = document.getElementById('txTagField'); if (!f || document.getElementById('n66TxTrip')) return;
+  const ed = document.getElementById('txModalEdit')?.value, tx = ed ? s.transactions.find(t => t.id === ed) : null;
+  const date = document.getElementById('txDate')?.value || todayStr();
+  const tr = tx?.trip ? s.trips.find(x => x.id === tx.trip) : s.trips.find(x => tripOn(x, date));
+  N66TX = { trip: tx ? (tx.trip || '') : (tr ? tr.id : '') };
+  f.insertAdjacentHTML('beforebegin', `<div class="n66-txw" id="n66TxTrip"></div>`);
+  const draw = () => {
+    const S = loadState(), d = document.getElementById('txDate')?.value || todayStr(), cur = S.trips.find(x => x.id === N66TX.trip);
+    const cand = cur || S.trips.find(x => tripOn(x, d));
+    const box = document.getElementById('n66TxTrip'); if (!box) return;
+    if (!cand) { box.innerHTML = ''; box.style.display = 'none'; return; }
+    box.style.display = '';
+    box.innerHTML = `<label class="n66-txr">${nsq(tripIcon(cand), cand.color || '#14B8A6', 32, 10)}<span><b>${C3('Пътуване', 'Reise', 'Trip')}: ${esc(cand.name)}</b><small>${C3('включва се само, докато трае; махаш, ако не е за него', 'nur während der Reise an; abwählen, wenn nicht dafür', 'on only during the trip; untick if not for it')}</small></span><input type="checkbox" class="n63-sw" ${N66TX.trip === cand.id ? 'checked' : ''} onchange="N66TX.trip=this.checked?'${cand.id}':''"></label>`;
+  };
+  document.getElementById('txDate')?.addEventListener('change', () => { if (!tx) { const S = loadState(), d = document.getElementById('txDate').value, c = S.trips.find(x => tripOn(x, d)); N66TX.trip = c ? c.id : ''; } draw(); });
+  draw();
+}
+{
+  const _ot = window.openTxModal;
+  window.openTxModal = function () { const r = _ot.apply(this, arguments); try { N66TX = null; n66TxRow(); } catch (e) { console.error(e); } return r; };
+  const _st = window.saveTx;
+  window.saveTx = function (editId) {
+    const nid = editId || (typeof TXNEW !== 'undefined' ? TXNEW : null), want = N66TX ? N66TX.trip : undefined;
+    const r = _st.apply(this, arguments);
+    try { if (want !== undefined && nid) { const s = loadState(), t = s.transactions.find(x => x.id === nid); if (t && (t.trip || '') !== want) { if (want) t.trip = want; else delete t.trip; saveState(s); render(); } } } catch (e) { console.error(e); }
+    return r;
+  };
+}
+// от часовника: по време на пътуване — също в пътуването
+{
+  const _wa = window.appWatchAdd;
+  if (typeof _wa === 'function') window.appWatchAdd = function () {
+    const before = new Set(loadState().transactions.map(t => t.id)), r = _wa.apply(this, arguments);
+    try { const s = loadState(); let ch = false; s.transactions.forEach(t => { if (!before.has(t.id) && !t.trip) { const tr = (s.trips || []).find(x => tripOn(x, t.date)); if (tr) { t.trip = tr.id; ch = true; } } }); if (ch) { saveState(s); render(); } } catch (e) { console.error(e); }
+    return r;
+  };
+}
+// Дневник: детайли на запис → „Към пътуване“; ред със знак на пътуването
+window.n66PickTrip = txId => {
+  const s = loadState(), t = s.transactions.find(x => x.id === txId); if (!t) return;
+  const T = tripsOf(s);
+  openSheet(`<div class="csh-h" style="margin-top:0">${C3('Към пътуване', 'Zur Reise', 'To a trip')}</div><div class="n66-pick">${T.map(tr => `<button type="button" class="${t.trip === tr.id ? 'on' : ''}" onclick="n66SetTrip('${txId}','${tr.id}')">${nsq(tripIcon(tr), tr.color || '#14B8A6', 34, 11)}<span><b>${esc(tr.name)}</b><small>${fmtDate(tr.from)} – ${fmtDate(tr.to)}</small></span>${t.trip === tr.id ? n57svg('check', 16) : ''}</button>`).join('')}
+    ${t.trip ? `<button type="button" class="n66-pno" onclick="n66SetTrip('${txId}','')">${C3('Махни от пътуването', 'Aus der Reise entfernen', 'Remove from the trip')}</button>` : ''}<button type="button" class="n66-pno" onclick="closeSheet();openTripForm()">+ ${C3('Ново пътуване', 'Neue Reise', 'New trip')}</button></div>`);
+};
+window.n66SetTrip = (txId, id) => { const s = loadState(), t = s.transactions.find(x => x.id === txId); if (!t) return; if (id) t.trip = id; else delete t.trip; saveState(s); closeSheet(); render(); toast(id ? C3('Добавено в пътуването', 'Zur Reise hinzugefügt', 'Added to the trip') : C3('Махнато', 'Entfernt', 'Removed'), 'success'); };
+{
+  const _os = window.openSheet;
+  window.openSheet = function (h, o) {
+    try { const m = String(h).match(/closeSheet\(\);openTxModal\('([^']+)'\)/); if (m && /delTx\(/.test(h)) h = String(h).replace(/(<div style="display:flex;gap:8px;margin-top:14px">)/, `<button type="button" class="n66-sheetbtn" onclick="closeSheet();n66PickTrip('${m[1]}')">${nsq('✈️', '#14B8A6', 28, 9)}<span>${C3('Към пътуване', 'Zur Reise', 'To a trip')}</span></button>$1`); } catch (e) {}
+    return _os.call(this, h, o);
+  };
+}
+function n66TxMarks() {
+  const s = loadState(), T = {}; (s.trips || []).forEach(tr => T[tr.id] = tr);
+  document.querySelectorAll('#transactionsList .tx-row[data-txid]').forEach(r => {
+    const t = s.transactions.find(x => x.id === r.dataset.txid), d = r.querySelector('.tx-desc'); if (!d) return;
+    const tr = t?.trip && T[t.trip], cur = d.querySelector('.n66-tm');
+    if (!tr) { cur?.remove(); return; }
+    if (cur && cur.dataset.id === tr.id) return; cur?.remove();
+    d.insertAdjacentHTML('beforeend', `<span class="n66-tm" data-id="${tr.id}" style="--c:${tr.color || '#14B8A6'}">${esc(tr.name)}</span>`);
+  });
+}
+
+// ---------- колата: „От тях в пътувания“ ----------
+{
+  const _ep = window.openEntPage;
+  window.openEntPage = function (type, id) {
+    const r = _ep.apply(this, arguments);
+    try {
+      if (type !== 'car') return r;
+      const s = loadState(), T = tripsOf(s), y = todayStr().slice(0, 4);
+      const rows = T.map(tr => { const L = s.transactions.filter(t => t.trip === tr.id && t.car?.id === id); return { tr, sum: L.reduce((a, t) => a + t.amount, 0), yr: L.filter(t => t.date.startsWith(y)).reduce((a, t) => a + t.amount, 0) }; }).filter(x => x.sum > 0);
+      if (!rows.length) return r;
+      const acts = modalBody.querySelector('.n57-acts'), tot = rows.reduce((a, x) => a + x.yr, 0);
+      const html = `<div class="n66-cin"><div class="n66-cinh"><span>${C3('От тях в пътувания', 'Davon auf Reisen', 'Of which on trips')} · ${y}</span><b>${fmtEur2(tot)}</b></div>${rows.map(x => `<button type="button" onclick="closeModal();openTrip('${x.tr.id}')">${nsq(tripIcon(x.tr), x.tr.color || '#14B8A6', 34, 11)}<span><b>${esc(x.tr.name)}</b><small>${fmtDate(x.tr.from)} – ${fmtDate(x.tr.to)}${tripCarKm(s, x.tr) ? ' · ' + tripCarKm(s, x.tr).toLocaleString(NUMLOC) + ' km' : ''}</small></span><b>${fmtEur2(x.sum)}</b></button>`).join('')}</div>`;
+      if (acts) acts.insertAdjacentHTML('beforebegin', html); else modalBody.insertAdjacentHTML('beforeend', html);
+    } catch (e) { console.error(e); }
+    return r;
+  };
+}
+
+// ---------- Джобове: обща карта за всички цели ----------
+function n66PocketsCard() {
+  const el = document.getElementById('pocketsList'); if (!el) return;
+  document.getElementById('n66Pk')?.remove();
+  const s = loadState(), P = s.pockets || []; if (!P.length) return;
+  const G = P.filter(p => p.target > 0), free = P.filter(p => !(p.target > 0)).reduce((a, p) => a + (p.balance || 0), 0);
+  const goal = G.reduce((a, p) => a + p.target, 0), saved = G.reduce((a, p) => a + Math.min(p.balance || 0, p.target), 0), all = P.reduce((a, p) => a + (p.balance || 0), 0);
+  const pct = goal ? saved / goal * 100 : 0, col = p => p.color || '#0EA5E9';
+  let done = null;
+  try {
+    const left = G.filter(p => p.balance < p.target);
+    if (left.length && left.every(p => pocketPace(p).pace > 0)) { const m = Math.max(...left.map(p => (p.target - p.balance) / pocketPace(p).pace)); const d = new Date(); d.setDate(d.getDate() + Math.ceil(m * 30.44)); done = d.toLocaleDateString(LOC(), { month: 'long', year: 'numeric' }); }
+    else if (!left.length && G.length) done = C3('всичко е събрано', 'alles gespart', 'all saved');
+  } catch (e) {}
+  const M = v => PRIV_MASK ? '•••• €' : fmtEur2(v);
+  const card = document.createElement('div'); card.id = 'n66Pk'; card.className = 'n66-pk';
+  card.innerHTML = G.length ? `<div class="n66-pkt">${nring(Math.max(2, pct), '#34D399', 118, 11, `<b style="font-size:24px">${Math.round(pct)} %</b><small style="font-size:10.5px;color:var(--muted)">${C3('от целите', 'der Ziele', 'of goals')}</small>`)}
+      <div><small>${C3('СЪБРАНИ', 'GESPART', 'SAVED')}</small><b>${M(saved)}</b><em>${C3('от', 'von', 'of')} ${M(goal)}</em><span class="n65-pill" style="--pc:#FBBF24">${C3('Остават', 'Fehlen', 'Left')} ${M(Math.max(0, goal - saved))}</span></div></div>
+    <div class="n66-pkbar">${G.map(p => `<i style="flex:${p.target};--c:${col(p)}"><b style="width:${Math.min(100, (p.balance || 0) / p.target * 100)}%"></b></i>`).join('')}</div>
+    <div class="n66-pkleg">${G.map(p => `<span><i style="--c:${col(p)}"></i>${esc(p.name)} <em>${Math.round(Math.min(100, (p.balance || 0) / p.target * 100))} %</em></span>`).join('')}</div>
+    <div class="n66-pkr">${done ? `<div><span>${C3('Готово около', 'Fertig etwa', 'Done around')}</span><b>${done}</b></div>` : ''}${free > 0 ? `<div><span>${C3('Без цел', 'Ohne Ziel', 'No goal')}</span><b>${M(free)}</b></div>` : ''}<div><span>${C3('Всичко в джобове', 'Alles in Töpfen', 'All in pockets')}</span><b>${M(all)}</b></div></div>`
+    : `<div class="n66-pkr" style="margin:0;border:0;padding:0"><div><span>${C3('Всичко в джобове', 'Alles in Töpfen', 'All in pockets')}</span><b>${M(all)}</b></div><div><span>${C3('Сложи цел на джоб, за да виждаш колко остава.', 'Setze ein Ziel, um zu sehen, was fehlt.', 'Set a goal on a pocket to see what is left.')}</span></div></div>`;
+  el.parentNode.insertBefore(card, el);
+}
+
+// ---------- желание: графика ----------
+function n66WishChart(pts, mn, mx) {
+  if (!pts || pts.length < 2) return `<div class="n66-wch n66-wch0">${C3('Графиката се появява, когато има поне две цени.', 'Die Kurve erscheint ab zwei Preisen.', 'The chart appears once there are two prices.')}</div>`;
+  const W = 320, H = 120, lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v)), rg = hi - lo || 1;
+  const xy = pts.map((p, i) => [i / (pts.length - 1) * W, 10 + (1 - (p.v - lo) / rg) * (H - 28)]);
+  const line = xy.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+  const li = pts.indexOf(mn), hi_ = pts.indexOf(mx), up = pts.at(-1).v >= pts[0].v, c = '#F7931A';
+  const lab = (i, t, col, dy) => i >= 0 ? `<circle cx="${xy[i][0]}" cy="${xy[i][1]}" r="5.5" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${Math.min(W - 30, Math.max(30, xy[i][0]))}" y="${xy[i][1] + dy}" fill="${col}" font-size="10.5" font-weight="800" text-anchor="middle">${t}</text>` : '';
+  const ticks = pts.length <= 12 ? pts.map((p, i) => `<text x="${xy[i][0]}" y="${H + 12}" fill="currentColor" opacity=".55" font-size="9.5" text-anchor="middle">${+p.d.slice(8, 10)}</text>`).join('') : '';
+  return `<div class="n66-wch"><svg viewBox="-6 0 ${W + 12} ${H + 16}" preserveAspectRatio="none"><defs><linearGradient id="n66wg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".42"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
+    <path d="M0,${H} L${line.replace(/ /g, ' L')} L${W},${H} Z" fill="url(#n66wg)"/><polyline points="${line}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 0 5px ${c})"/>
+    ${lab(hi_, C3('най-скъпо', 'am teuersten', 'priciest'), '#FB7185', -10)}${lab(li, C3('най-евтино', 'am günstigsten', 'cheapest'), '#34D399', 18)}${ticks}</svg></div>`;
+}
+window.n66WishTable = id => {
+  const s = loadState(), w = s.wishlist.find(x => x.id === id); if (!w) return;
+  const nf = n => new Intl.NumberFormat(NUMLOC).format(Math.round(n));
+  openSheet(`<div class="csh-h" style="margin-top:0">${esc(w.name)} · sats</div><div class="n66-wtbl">${[...(w.history || [])].reverse().map(h => `<div><span>${fmtDate(h.date)}</span><b>${nf(h.sats)}</b></div>`).join('') || '—'}</div>`);
+};
+
+// ---------- след всяко рисуване ----------
+{
+  const _r = render;
+  render = function () { const x = _r.apply(this, arguments); try { n66TripsSection(); n66HomeBanner(); n66PocketsCard(); n66TxMarks(); } catch (e) { console.error(e); } return x; };
+  const _rp = renderPockets;
+  renderPockets = function () { const x = _rp.apply(this, arguments); try { n66PocketsCard(); } catch (e) { console.error(e); } return x; };
+}
+// меню: „Пътувания“
+{
+  const _de = drEntries;
+  drEntries = function () { const r = _de.apply(this, arguments); try { (r.top || (r.top = [])).push({ g: 'top', ic: '✈️', l: C3('Пътувания', 'Reisen', 'Trips'), js: "closeDrawer();n66GoTrips()", kw: 'trip reise отпуск ваканция пътуване почивка' }); } catch (e) {} return r; };
+}
+window.n66GoTrips = () => { try { goView('money'); } catch {} setTimeout(() => document.getElementById('sec-trips')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 320); };
+try { n66TripsSection(); n66HomeBanner(); n66PocketsCard(); } catch (e) {}
+
+try { NEWS.unshift({ id: '2026-12-21h', items: {
+  bg: ['Пътувания: докато трае, записите влизат сами; може и минало — намирам записите от дните, ти отметваш', 'Страница на пътуването: общо, на ден, по отделно, колата (км и €/км), по дни, кой колко плати', 'Колата: Винетка и Пътна такса са отделно; „От тях в пътувания“', 'Джобове: обща карта — колко си събрал от всички цели и колко остава', 'Желание: графика на цената в sats, плочки и „Мога ли да си го позволя“', 'Часовник: сумата горе е бутонът „Напред“, цифрите са по-големи'],
+  de: ['Reisen: währenddessen werden Einträge automatisch zugeordnet; auch vergangene — ich finde die Einträge, du wählst aus', 'Reiseseite: gesamt, pro Tag, einzeln, Auto (km und €/km), pro Tag, wer was bezahlt hat', 'Auto: Vignette und Maut getrennt; „Davon auf Reisen“', 'Töpfe: Gesamtkarte — wie viel von allen Zielen gespart ist und was fehlt', 'Wunsch: Kurve in Sats, Kacheln und „Kann ich es mir leisten?“', 'Uhr: der Betrag oben ist der Weiter-Knopf, größere Ziffern'],
+  en: ['Trips: entries are added automatically while a trip runs; past trips too — I find the entries, you tick them', 'Trip page: total, per day, breakdown, the car (km and €/km), per day, who paid what', 'Car: vignette and road toll are separate; “Of which on trips”', 'Pockets: one card for all goals — how much is saved and what is left', 'Wish: sats price chart, tiles and “Can I afford it?”', 'Watch: the amount on top is the Next button, bigger digits']
 } }); } catch {}
 </script>
 </body>
