@@ -29,6 +29,8 @@ struct FinanceWebView: UIViewRepresentable {
             ucc.addScriptMessageHandler(FolderSyncBridge(), contentWorld: .page, name: "fsync")
             // 👨‍👩‍👧 семейство: сканиране на QR кода от другия телефон
             ucc.addScriptMessageHandler(QRScanBridge(), contentWorld: .page, name: "qrscan")
+            // Синхрон с Umbrel (свързване с QR)
+            ucc.addScriptMessageHandler(UmbrelBridge(), contentWorld: .page, name: "umbrel")
         }
         // 🧱 Без WebRTC: иначе страница може да изпрати данни покрай мрежовия филтър
         ucc.addUserScript(WKUserScript(source: NetFilter.noRTC, injectionTime: .atDocumentStart, forMainFrameOnly: false))
