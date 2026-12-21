@@ -1,6 +1,6 @@
 # Само за проверка в симулатор (workflow „6. Watch shots“) — не участва в билда за TestFlight.
 include:
-  - path: ../project.yml
+  - path: project.yml
     relativePaths: false
 targets:
   WatchUITests:
