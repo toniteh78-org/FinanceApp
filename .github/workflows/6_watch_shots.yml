@@ -36,6 +36,7 @@ jobs:
               name=str(mm(t))+'mm'; print('==',t['name'],rt['version'],flush=True)
               u=subprocess.check_output(['xcrun','simctl','create','shot-'+name,t['identifier'],rt['identifier']]).decode().strip()
               env=dict(os.environ,TEST_RUNNER_SHOT_DEVICE=name)
+              subprocess.run(['xcrun','simctl','boot',u]); subprocess.run(['xcrun','simctl','bootstatus',u,'-b'])
               r=subprocess.run(['xcodebuild','test','-project','FinanceApp.xcodeproj','-scheme','WatchShots','-destination','id='+u,'-resultBundlePath','/tmp/res-'+name,'CODE_SIGN_IDENTITY=-','CODE_SIGNING_REQUIRED=NO','-quiet'],env=env)
               fail|=r.returncode
           sys.exit(fail)

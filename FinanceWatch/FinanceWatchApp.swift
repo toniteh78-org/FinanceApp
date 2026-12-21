@@ -305,22 +305,35 @@ struct AddFlow: View {
                 let fs = min(rowH * 0.62, w * 0.15)
                 let on = amount > 0.004
                 VStack(spacing: 0) {
-                    Button { if on { step = 1 } } label: {
-                        HStack(alignment: .firstTextBaseline, spacing: 3) {
-                            Text(shown).font(.system(size: barH * 0.62, weight: .heavy))
-                                .foregroundStyle(on ? Color.white : Color(white: 0.75))
-                            Text("€").font(.system(size: barH * 0.46, weight: .bold))
-                                .foregroundStyle(on ? Color.white : Color(white: 0.6))
+                    ZStack {
+                        Button { if on { step = 1 } } label: {
+                            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                                Text(shown).font(.system(size: barH * 0.6, weight: .heavy))
+                                    .foregroundStyle(on ? Color.white : Color(white: 0.75))
+                                Text("€").font(.system(size: barH * 0.44, weight: .bold))
+                                    .foregroundStyle(on ? Color.white : Color(white: 0.6))
+                            }
+                            .lineLimit(1).minimumScaleFactor(0.45)
+                            .padding(.horizontal, 4)
+                            .frame(width: w * 0.39, height: barH)
+                            .modifier(PadBar(on: on, r: barH * 0.4))
+                            .contentShape(Rectangle())
                         }
-                        .lineLimit(1).minimumScaleFactor(0.45)
-                        .padding(.horizontal, 4)
-                        .frame(width: w * 0.42, height: barH)
-                        .modifier(PadBar(on: on, r: barH * 0.4))
-                        .contentShape(Rectangle())
+                        .buttonStyle(.plain)
+                        .disabled(!on)
+                        .accessibilityIdentifier("padNext")
+                        .offset(x: -w * 0.035)   // часът е вдясно
+                        // системната лента е скрита (иначе покрива сумата и тя не се натиска) → хиксчето е наше
+                        Button { close() } label: {
+                            Image(systemName: "xmark").font(.system(size: barH * 0.45, weight: .heavy)).foregroundStyle(.white)
+                                .frame(width: barH, height: barH)
+                                .finClearGlassCircle(WC.pink)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("padClose")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.leading, w * 0.055)
                     }
-                    .buttonStyle(.plain)
-                    .disabled(!on)
-                    .accessibilityIdentifier("padNext")
                     .frame(width: w, height: top)
                     VStack(spacing: gap) {
                         ForEach([["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], [",", "0", "del"]], id: \.self) { row in
@@ -339,6 +352,7 @@ struct AddFlow: View {
             .ignoresSafeArea()
         }
         .background(PadGlow().ignoresSafeArea())
+        .toolbar(.hidden, for: .navigationBar)
     }
 
     private var catStep: some View {

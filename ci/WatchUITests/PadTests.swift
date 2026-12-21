@@ -26,5 +26,10 @@ final class PadTests: XCTestCase {
         app.buttons["padNext"].tap()
         XCTAssertTrue(app.buttons["k1"].waitForNonExistence(timeout: 10), "сумата не води напред")
         try shot("3-next")
+        // хиксчето затваря
+        app.terminate(); app.launch()
+        XCTAssertTrue(app.buttons["padClose"].waitForExistence(timeout: 30))
+        app.buttons["padClose"].tap()
+        XCTAssertTrue(app.buttons["k1"].waitForNonExistence(timeout: 10), "хиксчето не затваря")
     }
 }
