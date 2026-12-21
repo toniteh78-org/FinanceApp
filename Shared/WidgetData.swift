@@ -44,6 +44,15 @@ struct WidgetData: Codable, Equatable {
     var updated: Date? = nil
     var lang: String? = nil           // "bg" / "de" / "en" — езикът от таблото
     var privacy: Bool? = nil          // 🙈 скриване на сумите (джаджи, часовник, заключен екран)
+    var watchPrivacy: Bool? = nil     // 2.65: скриване само на часовника (отделно от телефона)
+    /// какво да се крие тук: на часовника — неговата настройка, на телефона (джаджи) — тази на телефона
+    var hideFlag: Bool {
+        #if os(watchOS)
+        return watchPrivacy ?? false
+        #else
+        return privacy ?? false
+        #endif
+    }
     // 2.56: днес, бюджети, следващо плащане, липса, сатоши, семейство, календар, бързи категории
     var monthSpend: Double? = nil
     var monthIncome: Double? = nil
@@ -88,7 +97,7 @@ struct WidgetData: Codable, Equatable {
         guard let raw = store?.data(forKey: key),
               let value = try? JSONDecoder().decode(WidgetData.self, from: raw) else { return nil }
         if let l = value.lang { L10n.current = l }
-        Fmt.hidden = value.privacy ?? false
+        Fmt.hidden = value.hideFlag
         return value
     }
 
@@ -147,6 +156,18 @@ enum Fmt {
         f.locale = Locale(identifier: "de_DE")
         f.maximumFractionDigits = 0
         return f.string(from: NSNumber(value: value)) ?? "\(Int(value)) €"
+    }
+
+    /// 2.65: с центове — 1.234,56 €
+    static func eur2(_ value: Double) -> String {
+        if hidden { return mask + " €" }
+        let f = NumberFormatter()
+        f.numberStyle = .currency
+        f.currencyCode = "EUR"
+        f.locale = Locale(identifier: "de_DE")
+        f.minimumFractionDigits = 2
+        f.maximumFractionDigits = 2
+        return f.string(from: NSNumber(value: value)) ?? String(format: "%.2f €", value)
     }
 
     /// Кратко: 950 €, 1,2k €, 12k €, 1,3M €

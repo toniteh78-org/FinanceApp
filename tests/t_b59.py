@@ -35,7 +35,7 @@ with sync_playwright() as pw:
     R['home']=p.evaluate("[!!document.querySelector('#n59home .n59-hh'), document.querySelectorAll('#n59home .n59-wc button').length, document.querySelectorAll('#n59home .n59-wb button').length]")
     p.screenshot(path='/tmp/t59_home.png')
     p.evaluate("goView('invest')"); p.wait_for_timeout(300)
-    R['pf']=p.evaluate("[!!document.querySelector('#n59pf'), document.querySelectorAll('#n59pf .n60-alist .n57-row').length]")   # 2.60: активите като списък
+    R['pf']=p.evaluate("[!!document.querySelector('#n59pf'), document.querySelectorAll('#n59pf .n65-alist .n65-at').length]")   # 2.65: активите като плочки
     p.screenshot(path='/tmp/t59_pf.png', full_page=True)
     p.evaluate("openAssetDetails('a1')"); p.wait_for_timeout(200)
     R['asset']=p.evaluate("document.querySelectorAll('#modalBody .n57-acts button').length")

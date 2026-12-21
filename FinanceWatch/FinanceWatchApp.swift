@@ -44,7 +44,7 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
         if let current = WidgetData.load(), let a = current.updated, let b = value.updated, a > b { return }
         WidgetData.save(value)
         if let l = value.lang { L10n.current = l }
-        Fmt.hidden = value.privacy ?? false
+        Fmt.hidden = value.hideFlag   // 2.65: собствената настройка на часовника
         WidgetCenter.shared.reloadAllTimelines()
         DispatchQueue.main.async { self.data = value }
     }
@@ -284,13 +284,13 @@ struct AddFlow: View {
     private var padStep: some View {
         GeometryReader { g in
             let w = g.size.width, h = g.size.height
-            let gap = max(3, h * 0.022)
-            let amtH = h * 0.15, btnH = h * 0.17
+            let gap = max(3, h * 0.014)
+            let amtH = h * 0.11, btnH = h * 0.14
             let rowH = max(18, (h - amtH - btnH - gap * 5) / 4)
             VStack(spacing: gap) {
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text(shown).font(.system(size: w * 0.13, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5)
-                    Text("€").font(.system(size: w * 0.075, weight: .bold)).foregroundStyle(.secondary)
+                    Text(shown).font(.system(size: min(amtH * 0.85, w * 0.12), weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5)
+                    Text("€").font(.system(size: min(amtH * 0.5, w * 0.07), weight: .bold)).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, minHeight: amtH, maxHeight: amtH)
                 Grid(horizontalSpacing: gap, verticalSpacing: gap) {
@@ -300,7 +300,7 @@ struct AddFlow: View {
                     GridRow { key(","); key("0"); key("del") }
                 }
                 .frame(height: rowH * 4 + gap * 3)
-                .font(.system(size: min(rowH * 0.62, w * 0.13), weight: .semibold))
+                .font(.system(size: min(rowH * 0.74, w * 0.16), weight: .semibold))
                 Button { if amount > 0.004 { step = 1 } } label: {
                     Text(amount > 0.004 ? L10n.t("Напред") : L10n.t("Напиши сума")).font(.system(size: min(btnH * 0.42, w * 0.085), weight: .heavy)).foregroundStyle(.white)
                         .lineLimit(1).minimumScaleFactor(0.6)
@@ -423,7 +423,7 @@ struct PortfolioPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
                 Text(L10n.t("Портфолио")).font(.system(size: 17, weight: .heavy)).foregroundStyle(WC.orange)
-                Text(Fmt.eur(d.invest)).font(.system(size: 30, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5).privacySensitive()
+                Text(Fmt.eur2(d.invest)).font(.system(size: 30, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5).privacySensitive()
                 HStack(spacing: 6) {
                     if let day = d.investDay {
                         chip((day >= 0 ? "+" : "−") + Fmt.eur(abs(day)) + " " + L10n.t("днес"), day >= 0 ? WC.green : WC.pink)
@@ -441,7 +441,7 @@ struct PortfolioPage: View {
                             Text(a.name).font(.system(size: 15, weight: .bold)).lineLimit(1)
                             Spacer(minLength: 4)
                             VStack(alignment: .trailing, spacing: 0) {
-                                Text(Fmt.short(a.value)).font(.system(size: 14, weight: .heavy)).privacySensitive()
+                                Text(Fmt.eur2(a.value)).font(.system(size: 14, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.6).privacySensitive()
                                 if let p = a.pnl {
                                     Text((p >= 0 ? "+" : "−") + String(format: "%.1f%%", abs(p)).replacingOccurrences(of: ".", with: ",")).font(.system(size: 11, weight: .heavy)).foregroundStyle(p >= 0 ? WC.green : WC.pink)
                                 }
@@ -494,11 +494,11 @@ struct AssetView: View {
                 Color.clear.frame(width: 48, height: 48).finGlassCircle(Color(hex: a.color) ?? WC.orange)
                     .overlay(Group { if isBtc { Image(systemName: "bitcoinsign").font(.system(size: 24, weight: .heavy)) } else { Text(String((a.sym.isEmpty ? a.name : a.sym).prefix(1))).font(.system(size: 22, weight: .heavy)) } }.foregroundStyle(.white))
                 Text(a.name).font(.system(size: 15, weight: .bold)).foregroundStyle(Color(hex: a.color) ?? WC.orange)
-                Text(Fmt.eur(a.price)).font(.system(size: 28, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5).privacySensitive()
+                Text(Fmt.eur2(a.price)).font(.system(size: 28, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5).privacySensitive()
                 if let p = a.pnl {
                     Text((p >= 0 ? "▲ +" : "▼ −") + String(format: "%.1f%%", abs(p)).replacingOccurrences(of: ".", with: ",") + " " + L10n.t("печалба")).font(.system(size: 13, weight: .heavy)).foregroundStyle(p >= 0 ? WC.green : WC.pink)
                 }
-                row(L10n.t("Имаш"), Fmt.qty(a.qty) + " · " + Fmt.short(a.value), .white)
+                row(L10n.t("Имаш"), Fmt.qty(a.qty) + " · " + Fmt.eur2(a.value), .white)
                 if let f = a.freeDate, let days = WidgetData.days(to: f) {
                     row(L10n.t("Без данък"), days <= 0 ? L10n.t("сега") : L10n.inDays(days, nil), WC.orange)
                 }

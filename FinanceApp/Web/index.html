@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.64.1">
-<meta name="finance-build" content="202612211520">
+<meta name="finance-version" content="2.65.1">
+<meta name="finance-build" content="202612211709">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -1464,6 +1464,83 @@ select.sel-hidden + .n61-sel{display:none!important}
 /* последното поле не стои под „Запази“ */
 #modalBody{scroll-padding-bottom:120px}
 .n63-sig button svg{fill:none!important;stroke:#fff!important;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== 2.65 ===== */
+/* фонът не се плъзга, докато е отворен прозорец */
+html.n65-lock,html.n65-lock body{overflow:hidden!important;overscroll-behavior:none}
+#modal .modal-content,.n60-ov .n60-sheet,#sheetRoot .sh-panel,#sheetRoot .sh-panel *{overscroll-behavior:contain}
+/* стъклена основа */
+.n65-at,.n65-wish,.n65-wtot,.n65-rwrow,.n65-satsw,.n65-arbtn,.n65-rwif,.n65-kmm>button:not(.n65-kmx){background:linear-gradient(180deg,color-mix(in srgb,var(--text) 9%,transparent),color-mix(in srgb,var(--text) 3.5%,transparent))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px color-mix(in srgb,var(--text) 9%,transparent)!important;border:0!important;border-radius:20px!important}
+.n65-pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;color:var(--pc);background:color-mix(in srgb,var(--pc) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pc) 35%,transparent)}
+/* нова категория */
+.n65-cols{display:flex;flex-wrap:wrap;gap:10px;padding-bottom:10px}
+.n65-cols button{width:30px;height:30px;border-radius:50%;border:0;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.n65-cols button.on{box-shadow:0 0 0 3px var(--surface,#151327),0 0 0 5px #fff}
+.n65-nc .n64-grid{max-height:34vh;overflow-y:auto}
+/* подкатегории в договор/плащане */
+.n65-subc{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
+/* договор: „Свържи с кола или любимец“ */
+.n65-area{margin:6px 0 12px}
+.n65-arbtn{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;color:var(--text);cursor:pointer;text-align:left;font:inherit}
+.n65-arbtn b{flex:1;font-size:14.5px}.n65-arbtn small{color:var(--muted);font-size:12px}
+.n65-arbtn svg{width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round}
+.n65-arbox{display:none}.n65-area.on .n65-arbtn{display:none}.n65-area.on .n65-arbox{display:block}
+.n65-arx{border:0;background:none;color:var(--red);font-weight:700;font-size:12px;margin-left:8px;cursor:pointer;padding:0}
+/* километраж: меню */
+.n65-kmm{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.n65-kmt{display:block;text-align:center;margin:2px 0 12px;font-size:16px}
+.n65-kmm>button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;margin-bottom:8px;color:var(--text);cursor:pointer;text-align:left;font:inherit}
+.n65-kmm>button span{display:flex;flex-direction:column;font-weight:800}.n65-kmm>button small{font-weight:600;color:var(--muted);font-size:12px}
+.n65-kmm .n65-kmx{justify-content:center;background:none!important;border:0;color:var(--muted);font-weight:700}
+/* Портфолио */
+.n65-alist{display:flex;flex-direction:column;gap:9px}
+.n65-at{display:flex;align-items:center;gap:12px;width:100%;padding:12px 13px;color:var(--text);cursor:pointer;text-align:left;font:inherit}
+.n65-atn{flex:1;min-width:0;display:flex;flex-direction:column}.n65-atn b{font-size:15.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.n65-atn small{color:var(--muted);font-size:12.5px}
+.n65-atv{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}.n65-atv b{font-size:16.5px;letter-spacing:-.01em}
+.n65-coin{position:relative;flex:none;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 75%,#000));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.22),0 6px 14px color-mix(in srgb,var(--c) 45%,transparent)}
+.n65-coin::before{content:'';position:absolute;left:14%;right:14%;top:2px;height:40%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0));z-index:2;pointer-events:none}
+.n65-coin b{color:#fff;font-weight:800;position:relative;z-index:0}
+.n65-coin img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+#sec-assets .pf-top button,#sec-assets .section-head button{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.14),0 6px 14px -8px rgba(0,0,0,.6)!important;border:0!important}
+#sec-assets .filter-btn.active,#sec-assets .seg button.on,#sec-assets [class*=range] button.active{background:linear-gradient(180deg,#A594FF,#6D4DF2 60%,#5B3BE0)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.22),0 6px 14px #6D4DF255!important;color:#fff!important}
+#n59pf .n57-card{background:linear-gradient(180deg,color-mix(in srgb,var(--text) 8%,transparent),color-mix(in srgb,var(--text) 3%,transparent))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px color-mix(in srgb,var(--text) 8%,transparent)!important}
+#n59pf .n57-dot{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 8px currentColor;border-radius:50%!important}
+/* Месеци живот */
+.n65-rwhero{position:relative;display:grid;grid-template-columns:auto auto;justify-content:space-around;align-items:center;gap:8px;padding:16px 10px 14px;border-radius:24px;margin-bottom:4px;background:linear-gradient(180deg,color-mix(in srgb,var(--text) 8%,transparent),color-mix(in srgb,var(--text) 3%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px color-mix(in srgb,var(--text) 8%,transparent)}
+.n65-rwhero .n57-ring svg circle:last-child,.n65-rwhero svg circle:nth-child(2){filter:drop-shadow(0 0 6px currentColor)}
+.n65-rwcash{display:flex;flex-direction:column;align-items:center;gap:6px}.n65-rwcash small{font-size:12px;color:var(--muted)}
+.n65-rwsub{grid-column:1/-1;text-align:center;font-size:13px;font-weight:700;color:color-mix(in srgb,var(--accent) 60%,var(--text))}
+.n65-seg{display:flex;gap:3px;padding:4px;border-radius:15px;background:color-mix(in srgb,var(--text) 5%,transparent);overflow-x:auto}
+.n65-seg button{flex:1;min-width:max-content;border:0;background:none;color:var(--muted);font:inherit;font-weight:800;font-size:13px;padding:8px 10px;border-radius:12px;cursor:pointer}
+.n65-seg button.on{background:linear-gradient(180deg,#A594FF,#6D4DF2 60%,#5B3BE0);color:#fff;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.22),0 6px 14px #6D4DF255}
+.n65-rwl{display:flex;flex-direction:column;gap:8px}
+.n65-rwrow{display:flex;align-items:center;gap:12px;padding:10px 12px;cursor:pointer}
+.n65-rwrow>span:not(.n57-sq){flex:1;display:flex;flex-direction:column}.n65-rwrow small{color:var(--muted);font-size:12.5px}
+.n65-always{font-style:normal;font-size:12px;font-weight:800;color:var(--green);padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--green) 15%,transparent)}
+.n65-rwif{padding:12px 14px}
+.n65-rwifl{font-size:13.5px;font-weight:700}
+.n65-range{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:4px;margin:16px 0 6px;background:linear-gradient(90deg,#8B5CF6,#C4B5FD) 0/var(--p,0%) 100% no-repeat,color-mix(in srgb,var(--text) 12%,transparent);outline:none}
+.n65-range::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:linear-gradient(180deg,#fff,#ddd);box-shadow:0 2px 8px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.6)}
+.n65-rwres{margin-top:10px;font-size:15px;font-weight:800;color:var(--green)}
+.n65-rwres em{font-style:normal}.n65-rwres small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:2px}
+#runwayHist .bar,#rwHist .bar,.rw-hist i{border-radius:7px 7px 3px 3px}
+/* История (панелът с обхват) — стъкло */
+details.hist-cfg>summary{background:linear-gradient(180deg,color-mix(in srgb,var(--text) 9%,transparent),color-mix(in srgb,var(--text) 3%,transparent))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px color-mix(in srgb,var(--text) 9%,transparent)!important;border:0!important;border-radius:16px!important}
+details.hist-cfg .chip.on{background:linear-gradient(180deg,#A594FF,#6D4DF2 60%,#5B3BE0)!important;color:#fff!important;border-color:transparent!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 6px 14px #6D4DF244!important}
+/* Биткойн стандарт */
+.n65-satsw{display:flex!important;align-items:center;gap:12px;padding:11px 12px!important;margin:12px 0!important}
+.n65-satsw>span:not(.n57-sq){flex:1}
+.n65-wtot{display:flex!important;align-items:center;gap:12px;padding:11px 13px!important;margin:10px 0!important;text-align:left!important}
+.n65-wtot>span:not(.n57-sq){flex:1;display:flex;flex-direction:column}.n65-wtot small{color:var(--muted);font-size:12px;font-weight:700}.n65-wtot b{font-size:18px}
+.wish-card.n65-wish{display:block!important;padding:12px 13px!important;margin-bottom:9px!important}
+.n65-wt{display:flex;align-items:center;gap:12px}
+.n65-wn{flex:1;min-width:0;display:flex;flex-direction:column}.n65-wn b{font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.n65-wn small{color:var(--muted);font-size:12.5px}
+.n65-wv{display:flex;flex-direction:column;align-items:flex-end;flex:none}.n65-wv b{font-size:17px;color:#F7931A;letter-spacing:-.01em}.n65-wv b i{font-style:normal;font-size:12px;opacity:.85}.n65-wv small{color:var(--muted);font-size:12px}
+.n65-wb{display:flex;align-items:center;gap:10px;margin-top:9px}
+.n65-wsp{flex:1;height:26px;min-width:0}
+.n65-satsw>.n57-sq,.n65-wtot>.n57-sq,.n65-rwrow>.n57-sq{flex:none!important;width:36px!important;max-width:36px;min-width:36px}.n65-rwrow>.n57-sq{width:38px!important;max-width:38px;min-width:38px}.n65-wtot>.n57-sq{width:40px!important;max-width:40px;min-width:40px}
+.st-bw>i{border-radius:7px 7px 3px 3px!important;background-image:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 55%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 10px -2px currentColor}
+#rwBox~div .btn-sm,#rwBox~.btn-sm{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.12)!important;border:0!important;border-radius:14px!important}
 </style>
 <meta name="theme-color" content="#0a0e14">
 <script>
@@ -3033,7 +3110,7 @@ function satsHeroHtml(s, px) {
   return `<div class="sats-hero"><span class="st-ico" style="background:#F7931A;width:52px;height:52px;margin:0 auto">${cicoInner('₿')}</span>
     <b>${big}</b><small>${u === 'sats' ? C3('сатоши', 'Sats', 'sats') + ' · ' : ''}${qty.toFixed(4).replace('.', ',')} ₿ · ${fmtEur2(qty * px)}</small>
     <div class="seg" style="margin-top:12px">${[['sats', 'sats'], ['btc', '₿'], ['eur', '€']].map(([k, l]) => `<button type="button" class="${u === k ? 'on' : ''}" onclick="satsUnit('${k}')">${l}</button>`).join('')}</div></div>
-    <label class="sats-sw"><span><b>${C3('Покупки в сатоши', 'Einkäufe in Sats', 'Purchases in sats')}</b><small>${C3('Последните ти разходи, превърнати в сатоши', 'Deine letzten Ausgaben in Sats', 'Your latest spending in sats')}</small></span><input type="checkbox" class="sw" ${on ? 'checked' : ''} onchange="satsBuys(this.checked)"></label>
+    <label class="sats-sw n65-satsw">${n65sq('cart', '#F7931A', 36, 12)}<span><b>${C3('Покупки в сатоши', 'Einkäufe in Sats', 'Purchases in sats')}</b><small>${C3('Последните ти разходи, превърнати в сатоши', 'Deine letzten Ausgaben in Sats', 'Your latest spending in sats')}</small></span><input type="checkbox" class="n63-sw" ${on ? 'checked' : ''} onchange="satsBuys(this.checked)"></label>
     ${on && last.length ? `<div class="mt-grid">${last.map(x => { const ci = catInfo(s, 'expense', x.category); return `<div class="mtile" style="--cc:${ci.color}" role="button" tabindex="0" onclick="openTxModal('${x.id}')"><span class="st-ico" style="background:${ci.color}">${cicoInner(ci.icon)}</span><span class="ct-n">${esc(txTitle(x))}</span><b class="ct-a">${PRIV_MASK ? '••••' : nf.format(Math.round(x.amount / px * 1e8))}</b><span class="ct-s">${C3('сатоши', 'Sats', 'sats')} · ${fmtEur2(x.amount)}</span></div>`; }).join('')}</div>` : ''}`;
 }
 function renderWishlist(s) {
@@ -3070,17 +3147,7 @@ function renderWishlist(s) {
     }
 
     return `
-      <div class="wish-card" onclick="openWishDetails('${w.id}')">
-        <div class="wish-info">
-          <div class="wish-name">${esc(w.name)}</div>
-          <div class="wish-price-eur">${fmtEur2(w.priceEur)}</div>
-          ${changeHtml}
-        </div>
-        <div class="wish-sats">
-          <div class="wish-sats-val">${new Intl.NumberFormat(NUMLOC).format(Math.round(sats))} sats</div>
-          <div class="wish-sats-btc">${btc.toFixed(6)} BTC</div>
-        </div>
-      </div>
+      <div class="wish-card n65-wish" onclick="openWishDetails('${w.id}')">${n65WishCard(s, w, sats, btc)}</div>
     `;
   }).join('');
 }
@@ -4102,7 +4169,7 @@ function syncWidget(s, base) {
     free: coinOf[a.id]?.freeQty || 0, locked: coinOf[a.id]?.lockedQty || 0
   }));
   const data = {
-    holdings, lang: LANG, privacy: privEnabled(s), accent: (ACCENTS[getTheme().accent] || ACCENTS.violet).rgb,
+    holdings, lang: LANG, privacy: privEnabled(s), watchPrivacy: !!s.watchHide, accent: (ACCENTS[getTheme().accent] || ACCENTS.violet).rgb,
     netWorth: r(base.netWorth), cash: r(base.cash), invest: r(base.invest),
     months: r(base.months), cashMonths: r(base.cashMonths), expense: r(base.expense),
     taxFreeValue: r(freeV), taxLockedValue: r(lockedV),
@@ -7790,17 +7857,14 @@ function watchNewCat(sel, typeArg) {
   let prev = sel.value === '__new' ? '' : sel.value;
   sel.addEventListener('change', () => {
     if (sel.value !== '__new') { prev = sel.value; return; }
-    const name = prompt('Име на новата категория:');
-    if (!name || !name.trim()) { sel.value = prev; return; }
-    const key = name.trim(), s = loadState(), type = typeof typeArg === 'function' ? typeArg() : typeArg;
-    const personal = inFamily() && confirm(`„${key}“ лична ли е?\n\nOK = само за теб (другите я виждат като „Други на ${memberName(me(), s)}“)\nОтказ = обща за домакинството`);
-    s.catMeta = { ...(s.catMeta || {}) };
-    const look = catInfo(s, type, key);
-    s.catMeta[`${type}:${key}`] = { icon: look.icon, color: look.color, ...(personal ? { owner: me() } : {}) };
-    saveState(s);
-    sel.innerHTML = catOptions(loadState(), type, key);
-    sel.value = key; prev = key;
-    sel.dispatchEvent(new Event('change'));
+    // 2.65: име, икона (идва сама от името) и цвят в долен прозорец
+    const type = typeof typeArg === 'function' ? typeArg() : typeArg;
+    n65NewCat(type, key => {
+      if (!key) { sel.value = prev; n60fire(sel, 'change'); return; }
+      sel.innerHTML = catOptions(loadState(), type, key);
+      sel.value = key; prev = key;
+      sel.dispatchEvent(new Event('change'));
+    });
   });
 }
 // ===== 2.50: универсален прозорец отдолу (половин / цял екран) + избор на категория и тагове =====
@@ -9553,11 +9617,16 @@ function contractAreaField(s, c) {
   const opts = Object.values(AREAS).flatMap(A => entsOf(s, A).map(e => `<option value="${A.type}:${e.id}" ${c?.area?.type === A.type && c.area.id === e.id ? 'selected' : ''}>${A.icon} ${esc(entName(A, e))}</option>`));
   if (!opts.length) return '';
   const A = AREAS[c?.area?.type] || AREAS.car;
-  return `<div class="field-row"><div class="field"><label>🧭 ${C3('Към област')}</label><select id="ctArea" onchange="ctAreaChange()"><option value="">—</option>${opts.join('')}</select></div>
-    <div class="field"><label>${C3('Група')}</label><select id="ctAreaKind">${Object.keys(A.groups).map(k => `<option value="${k}" ${c?.area?.kind === k ? 'selected' : ''}>${groupLabel(A, k)}</option>`).join('')}</select></div></div>`;
+  // 2.65: скрито, докато не потрябва — „Свържи с кола или любимец“ (по желание); „Група“ — само след избор
+  const on = !!c?.area;
+  return `<div class="n65-area ${on ? 'on' : ''}" id="n65Area"><button type="button" class="n65-arbtn" onclick="n65AreaOpen(true)">${nsq('car', '#64748B', 34, 11)}<b>${C3('Свържи с кола или любимец', 'Mit Auto oder Haustier verbinden', 'Link to a car or pet')}</b><small>${C3('по желание', 'optional', 'optional')}</small>${n57svg('chev', 16)}</button>
+    <div class="n65-arbox"><div class="field"><label>${C3('Към', 'Zu', 'To')} <button type="button" class="n65-arx" onclick="n65AreaOpen(false)">${C3('махни', 'entfernen', 'remove')}</button></label><select id="ctArea" onchange="ctAreaChange()"><option value="">—</option>${opts.join('')}</select></div>
+    <div class="field" id="n65ArKindF" style="${on ? '' : 'display:none'}"><label>${C3('Група', 'Gruppe', 'Group')}</label><select id="ctAreaKind">${Object.keys(A.groups).map(k => `<option value="${k}" ${c?.area?.kind === k ? 'selected' : ''}>${groupLabel(A, k)}</option>`).join('')}</select></div></div></div>`;
 }
 window.ctAreaChange = () => {
-  const v = document.getElementById('ctArea').value, A = AREAS[v.split(':')[0]]; if (!A) return;
+  const v = document.getElementById('ctArea').value, A = AREAS[v.split(':')[0]];
+  const kf = document.getElementById('n65ArKindF'); if (kf) kf.style.display = A ? '' : 'none';   // 2.65: „Група“ само след избор
+  if (!A) return;
   const k = document.getElementById('ctAreaKind');
   k.innerHTML = Object.keys(A.groups).map(g => `<option value="${g}" ${g === 'insurance' ? 'selected' : ''}>${groupLabel(A, g)}</option>`).join('');
 };
@@ -11533,26 +11602,29 @@ function renderRunway() {
   }
   const dropVal = RW.drop ? (catAvg[RW.drop] || 0) : 0;
   const ifExp = Math.max(1, (mExp - dropVal) * (1 - RW.cut / 100)), ifMonths = assets / ifExp;
-  const seg = [['30d', '30 дни'], ['3m', '3 мес.'], ['12m', '12 мес.'], ['custom', '📅 По избор'], ['manual', '✍️ Сума']];
-  openModal('⏳ Месеци живот', `<span id="rwBox" hidden></span>
-    <div class="field"><label>Месечен разход на база</label>
-      <div class="chips">${seg.map(([k, l]) => `<button type="button" class="chip ${b.mode === k ? 'on' : ''}" onclick="RW.basis.mode='${k}';renderRunway()">${l}</button>`).join('')}</div></div>
-    ${b.mode === 'custom' ? `<div class="field-row"><div class="field"><label>От</label><input type="date" value="${b.from}" onchange="RW.basis.from=this.value;renderRunway()"></div>
-      <div class="field"><label>До</label><input type="date" value="${b.to}" onchange="RW.basis.to=this.value;renderRunway()"></div></div>` : ''}
-    ${b.mode === 'manual' ? `<div class="field"><label>Сума на месец (€)</label><input type="number" step="0.01" id="rwAmt" value="${RW.manual || s.monthlyExpense || 1500}" onchange="RW.manual=parseFloat(this.value)||0;renderRunway()"></div>` : ''}
-    <div class="rw-big"><b>${months.toFixed(1)}</b> <span>мес.</span><small>${fmtEur2(mExp)}/мес · до ${until(months)}</small></div>
-    <div class="st-meta" style="justify-content:center"><span>💵 Само с кеш: ${cashMonths.toFixed(1)} мес.</span></div>
-    <div class="field" style="margin-top:12px"><label>Какво се брои</label>
-      <label class="sw-row"><span>💳 Сметки и кеш <small style="color:var(--muted)">${fmtEur2(parts.cash)}</small></span><input type="checkbox" class="sw" checked disabled></label>
-      <label class="sw-row"><span>💼 Джобовете <small style="color:var(--muted)">${fmtEur2(parts.pockets)}</small></span><input type="checkbox" class="sw" ${RW.incl.pockets ? 'checked' : ''} onchange="RW.incl.pockets=this.checked;renderRunway()"></label>
-      <label class="sw-row"><span>📈 Инвестиции <small style="color:var(--muted)">${fmtEur2(parts.invest)}</small></span><input type="checkbox" class="sw" ${RW.incl.invest ? 'checked' : ''} onchange="RW.incl.invest=this.checked;renderRunway()"></label></div>
+  const seg = [['30d', C3('30 дни', '30 Tage', '30 days')], ['3m', C3('3 мес.', '3 Mon.', '3 mo')], ['12m', C3('12 мес.', '12 Mon.', '12 mo')], ['custom', C3('По избор', 'Eigene', 'Custom')], ['manual', C3('Сума', 'Betrag', 'Amount')]];
+  // 2.65: нов вид — пръстен с месеците, стъклени сегменти и плочки, „Ако…“ с резултат веднага
+  window.N65RW = { assets, mExp, dropVal, months };
+  const ringP = Math.max(3, Math.min(100, months / 12 * 100)), cashP = Math.max(3, Math.min(100, cashMonths / 12 * 100));
+  const row = (ic, col, name, val, key) => `<label class="n65-rwrow">${nsq(ic, col, 38, 12)}<span><b>${name}</b><small>${fmtEur2(val)}</small></span>${key ? `<input type="checkbox" class="n63-sw" ${RW.incl[key] ? 'checked' : ''} onchange="RW.incl.${key}=this.checked;renderRunway()">` : `<em class="n65-always">${C3('винаги', 'immer', 'always')}</em>`}</label>`;
+  openModal(C3('Месеци живот', 'Monate Reserve', 'Months of runway'), `<span id="rwBox" hidden></span>
+    <div class="n65-rwhero">${nring(ringP, '#34D399', 150, 13, `<b style="font-size:38px;letter-spacing:-.03em">${months.toFixed(1).replace('.', ',')}</b><small style="font-size:12px;color:var(--muted)">${C3('месеца', 'Monate', 'months')}</small>`)}
+      <div class="n65-rwcash">${nring(cashP, '#FBBF24', 92, 9, `<b style="font-size:21px">${cashMonths.toFixed(1).replace('.', ',')}</b>`)}<small>${C3('само с кеш', 'nur Bargeld', 'cash only')}</small></div>
+      <div class="n65-rwsub">${fmtEur2(mExp)} ${C3('на месец', 'pro Monat', 'a month')} · ${C3('до', 'bis', 'until')} ${until(months)}</div></div>
+    <div class="n57-lbl">${C3('Месечен разход на база', 'Monatliche Ausgaben nach', 'Monthly spending based on')}</div>
+    <div class="n65-seg">${seg.map(([k, l]) => `<button type="button" class="${b.mode === k ? 'on' : ''}" onclick="RW.basis.mode='${k}';renderRunway()">${l}</button>`).join('')}</div>
+    ${b.mode === 'custom' ? `<div class="field-row" style="margin-top:10px"><div class="field"><label>${C3('От', 'Von', 'From')}</label><input type="date" value="${b.from}" onchange="RW.basis.from=this.value;renderRunway()"></div>
+      <div class="field"><label>${C3('До', 'Bis', 'To')}</label><input type="date" value="${b.to}" onchange="RW.basis.to=this.value;renderRunway()"></div></div>` : ''}
+    ${b.mode === 'manual' ? `<div class="field" style="margin-top:10px"><label>${C3('Сума на месец (€)', 'Betrag pro Monat (€)', 'Amount per month (€)')}</label><input type="number" step="0.01" id="rwAmt" value="${RW.manual || s.monthlyExpense || 1500}" onchange="RW.manual=parseFloat(this.value)||0;renderRunway()"></div>` : ''}
+    <div class="n57-lbl">${C3('Какво се брои', 'Was zählt', 'What counts')}</div>
+    <div class="n65-rwl">${row('wallet', '#3B82F6', C3('Сметки и кеш', 'Konten und Bargeld', 'Accounts and cash'), parts.cash, '')}${row('pig', '#8B5CF6', C3('Джобове', 'Töpfe', 'Pockets'), parts.pockets, 'pockets')}${row('chart', '#22C55E', C3('Инвестиции', 'Anlagen', 'Investments'), parts.invest, 'invest')}</div>
     ${runwayHistHtml(s)}
-    <div class="field"><label>Ако…</label>
-      <div class="st-meta" style="margin-top:0"><span>намаля разходите с ${RW.cut}%</span></div>
-      <input type="range" min="0" max="50" step="5" value="${RW.cut}" oninput="RW.cut=+this.value" onchange="renderRunway()" style="width:100%">
-      ${Object.keys(catAvg).length ? `<select onchange="RW.drop=this.value;renderRunway()" style="margin-top:8px"><option value="">— без махане на категория —</option>
-        ${Object.entries(catAvg).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<option value="${esc(k)}" ${RW.drop === k ? 'selected' : ''}>${catInfo(s, 'expense', k).icon} ${esc(catInfo(s, 'expense', k).label)} · ${fmtEur(v)}/мес</option>`).join('')}</select>` : ''}
-      ${RW.cut || RW.drop ? `<div class="rw-if">→ <b>${ifMonths.toFixed(1)} мес.</b> <span style="color:var(--green)">(+${(ifMonths - months).toFixed(1)})</span> · ${fmtEur2(ifExp)}/мес · до ${until(ifMonths)}</div>` : ''}</div>
+    <div class="n57-lbl">${C3('Ако…', 'Was wäre, wenn …', 'What if …')}</div>
+    <div class="n65-rwif"><div class="n65-rwifl"><span id="n65RwCutL">${C3('намаля разходите с', 'Ausgaben senken um', 'cut spending by')} ${RW.cut} %</span></div>
+      <input type="range" class="n65-range" id="n65RwRange" style="--p:${RW.cut * 2}%" min="0" max="50" step="5" value="${RW.cut}" oninput="RW.cut=+this.value;n65RwIf()" onchange="n65RwIf()">
+      ${Object.keys(catAvg).length ? `<select onchange="RW.drop=this.value;renderRunway()" style="margin-top:10px"><option value="">${C3('— без махане на категория —', '— keine Kategorie weglassen —', '— drop no category —')}</option>
+        ${Object.entries(catAvg).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<option value="${esc(k)}" ${RW.drop === k ? 'selected' : ''}>${esc(catInfo(s, 'expense', k).label)} · ${fmtEur(v)}/${C3('мес', 'Mon', 'mo')}</option>`).join('')}</select>` : ''}
+      <div class="n65-rwres" id="n65RwRes"></div></div>
     <div class="modal-actions"><button class="btn-primary" onclick="saveRunway()">Запази</button></div>`);
 }
 window.saveRunway = () => {
@@ -11593,8 +11665,7 @@ function wishBarHtml(s) {
   const pct = old ? (now - old) / old * 100 : 0;
   return `${hc.range === 'period' ? periodBar('wish', WST) : `<div class="st-label" style="text-align:center;margin:4px 0 8px">${hc.range === 'since' ? HR_LBL.since : `${fmtDate(hf)} – ${fmtDate(ht)}`}</div>`}
     ${histPanel('wish', hc, { ranges: ['period', '3m', '6m', '12m', '24m', 'since', 'custom'], shows: [['sats', 'sats'], ['eur', 'BTC в €'], ['cover', '% покритие'], ['all', 'Всички желания']], cmps: [['start', 'Началото на периода'], ['added', 'Деня на добавяне']] })}
-    ${items.length ? `<div class="wish-total">Всички желания: <b>${new Intl.NumberFormat(NUMLOC).format(now)} sats</b>
-      <span style="color:${pct <= 0 ? 'var(--green)' : 'var(--red)'}">${pct <= 0 ? '▼' : '▲'} ${Math.abs(pct).toFixed(1)}%</span></div>` : ''}`;
+    ${items.length ? `<div class="wish-total n65-wtot">${n65sq('gift', '#F7931A', 40, 13)}<span><small>${C3('Всички желания', 'Alle Wünsche', 'All wishes')}</small><b>${new Intl.NumberFormat(NUMLOC).format(now)} sats</b></span>${n65WishPill(pct)}</div>` : ''}`;
 }
 window.openWishDetails = (id) => {
   const s = loadState(), w = s.wishlist.find(x => x.id === id);
@@ -15342,7 +15413,7 @@ window.n63SubIcon = (type, key, i) => {
 };
 function n63SiDraw() {
   const b = document.getElementById('n63SiBox'); if (!b) return;
-  b.innerHTML = `<div class="n60-icg n63-sig">${N64ICONS.map(e => `<button type="button" class="${e === N63SI.icon ? 'on' : ''}" style="background:${N63SI.color};color:#fff" onclick="N63SI.icon='${e}';n63SiDraw()">${n57svg(e, 20)}</button>`).join('')}</div>
+  b.innerHTML = `<div class="n60-icg n63-sig">${N64ICONS.map(e => `<button type="button" class="${e === N63SI.icon ? 'on' : ''}" style="background:${N63SI.color};color:#fff" onclick="N63SI.icon='${e}';n63SiDraw()">${n65svg(e, 20)}</button>`).join('')}</div>
     <div class="n60-lbl">${C3('Цвят', 'Farbe', 'Colour')}</div><div class="n60-cog">${CAT_PALETTE.map(c => `<button type="button" class="${c === N63SI.color ? 'on' : ''}" style="background:${c}" aria-label="${c}" onclick="N63SI.color='${c}';n63SiDraw()"></button>`).join('')}</div>`;
 }
 window.n63SubIconSave = reset => {
@@ -15365,6 +15436,7 @@ window.openWatchCfg = () => {
   if (!C.custom) { const cnt = {}; s.transactions.forEach(t => { if (t.type === 'expense') cnt[t.category] = (cnt[t.category] || 0) + 1; }); C.order.sort((a, b) => (cnt[b] || 0) - (cnt[a] || 0)); C.on = new Set(C.order.slice(0, 4)); }
   window.N63WC = { order: C.order, on: C.on, noCat: C.noCat };
   openModal(C3('Часовник · бързи бутони', 'Uhr · Schnelltasten', 'Watch · quick buttons'), `<div class="help-p" style="margin-top:0">${C3('Включи кои категории да са на часовника. Дърпай ≡ за реда — първите 4 са на часовника.', 'Wähle die Kategorien für die Uhr. Ziehe ≡ für die Reihenfolge — die ersten 4 sind auf der Uhr.', 'Choose the categories for the watch. Drag ≡ to order them — the first 4 are on the watch.')}</div>
+    <label class="n63-row n63-nc n65-wh">${n63Ico('eye', '#64748B', 32, 10)}<span>${C3('Скривай сумите на часовника', 'Beträge auf der Uhr verbergen', 'Hide amounts on the watch')}<small>${C3('отделно от телефона · изключено = винаги ги виждаш', 'unabhängig vom Handy · aus = immer sichtbar', 'separate from the phone · off = always visible')}</small></span><input type="checkbox" class="n63-sw" id="n65Wh" ${s.watchHide ? 'checked' : ''} onchange="n65WatchHide(this.checked)"></label>
     <div id="n63Wl" class="n63-wl"></div>
     <label class="n63-row n63-nc"><span>${C3('Бутон „Без категория“', 'Taste „Ohne Kategorie“', '“No category” button')}<small>${C3('записва веднага, допълваш после тук', 'speichert sofort, später hier ergänzen', 'saves at once, fill in later here')}</small></span><input type="checkbox" class="n63-sw" ${C.noCat ? 'checked' : ''} onchange="N63WC.noCat=this.checked;n63WcSave()"></label>`);
   n63WcDraw();
@@ -15404,7 +15476,8 @@ function n63WcSave() {
   const _os63 = window.openSettings;
   window.openSettings = (...a) => {
     const r = _os63(...a);
-    Promise.resolve(r).then(() => { try { const l = modalBody.querySelector('.set-list'); if (l && !l.querySelector('.n63-wset')) l.insertAdjacentHTML('beforeend', `<button class="set-item n63-wset" onclick="openWatchCfg()"><span class="ic">${nsq('watch', '#FF375F', 30, 9)}</span><span>${C3('Часовник', 'Uhr', 'Watch')}<small>${C3('бързи бутони, „Без категория“', 'Schnelltasten, „Ohne Kategorie“', 'quick buttons, “No category”')}</small></span></button>`); } catch (e) { console.error(e); } });
+    Promise.resolve(r).then(() => { try { const l = modalBody.querySelector('.set-list'); if (l && !l.querySelector('.n63-wset')) { const seps = l.querySelectorAll('.set-sep'), at = seps.length > 2 ? seps[1] : seps.length ? seps[seps.length - 1] : null;   // 2.65: при общите (преди „Данни“), не в „Опасна зона“
+        const html = `<button class="set-item n63-wset" onclick="openWatchCfg()"><span class="ic">${nsq('watch', '#8B5CF6', 30, 9)}</span><span>${C3('Часовник', 'Uhr', 'Watch')}<small>${C3('бързи бутони, „Без категория“', 'Schnelltasten, „Ohne Kategorie“', 'quick buttons, “No category”')}</small></span></button>`; if (at) at.insertAdjacentHTML('beforebegin', html); else l.insertAdjacentHTML('beforeend', html); } } catch (e) { console.error(e); } });
     return r;
   };
 }
@@ -15682,6 +15755,339 @@ try { NEWS.unshift({ id: '2026-12-21f', items: {
   bg: ['Подкатегории по подразбиране за всяка категория — иконата идва сама от името (Интернет, Ток, Вода…)', '„+ Нова“ подкатегория: пишеш име, иконата се предлага сама, можеш да я смениш', 'Формата на записа: категорията и подкатегорията са по един ред', 'Разход за колата: снимаш таблото и километрите се попълват сами', 'Часовник: клавиатурата се събира цяла на 41, 46 и Ultra'],
   de: ['Standard-Unterkategorien für jede Kategorie — das Symbol kommt vom Namen (Internet, Strom, Wasser …)', 'Neue Unterkategorie: Name eingeben, Symbol wird vorgeschlagen und ist änderbar', 'Buchung: Kategorie und Unterkategorie je eine Zeile', 'Autokosten: Tacho fotografieren, Kilometer werden eingetragen', 'Uhr: Tastatur passt ganz auf 41, 46 und Ultra'],
   en: ['Default subcategories for every category — the icon comes from the name (Internet, Electricity, Water …)', 'New subcategory: type a name, the icon is suggested and can be changed', 'Entry form: one row each for category and subcategory', 'Car costs: photograph the dashboard and the km fill in', 'Watch: the keypad fits fully on 41, 46 and Ultra']
+} }); } catch {}
+
+// ======================= 2.65 =======================
+// фонът не се плъзга с прозорците; скриване само за часовника; нова категория с икона от името (~70 икони);
+// подкатегории с икони във всички прозорци; договор — „Към област“ скрито; километраж — снимай / от снимките / напиши;
+// Портфолио, „Месеци живот“ и Биткойн стандарт в новия вид.
+
+// ---------- икони: още ~40, като знаци (рисуват се с наш SVG, никъде емоджи) ----------
+Object.assign(N57I, { image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01' });
+Object.assign(CICO, {
+  '👟': 'M3 15h9l3-3 4 1c1.5.5 2 1.5 2 3v2H3zM8 15l1-3M11 15l1-3',
+  '💄': 'M9 21h6v-9H9zM10 12V7l4-3v8',
+  '💇': 'M6 7a2.5 2.5 0 1 0 0 .01M6 17a2.5 2.5 0 1 0 0 .01M8 8.5L20 18M8 15.5L20 6',
+  '🦷': 'M7 3c-3 0-4 3-3 6l2 10c.5 2 2 2 2.5 0L10 14h4l1.5 5c.5 2 2 2 2.5 0l2-10c1-3 0-6-3-6c-2 0-3 1-5 1S9 3 7 3z',
+  '👓': 'M3 14a3 3 0 1 0 6 0a3 3 0 0 0-6 0zM15 14a3 3 0 1 0 6 0a3 3 0 0 0-6 0zM9 14h6M3 14l2-6M21 14l-2-6',
+  '🍼': 'M9 3h6M10 3v3l-2 3v11a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V9l-2-3V3M8 12h8M8 16h8',
+  '📚': 'M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5z',
+  '🎵': 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0z',
+  '🌿': 'M5 19C5 10 11 4 20 4c0 9-6 15-15 15zM5 19l8-8',
+  '🛠️': 'M14.5 6.5a4 4 0 0 0 5 5l-9 9a2.1 2.1 0 0 1-3-3zM3 7l4-4 3 3-4 4z',
+  '🛋️': 'M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M3 11h18v6H3zM5 17v2M19 17v2',
+  '❤️': 'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z',
+  '🍷': 'M8 3h8l-.5 6a3.5 3.5 0 0 1-7 0zM12 13v7M8 21h8',
+  '⚽': 'M12 3a9 9 0 1 1 0 18a9 9 0 0 1 0-18zM12 8l3.5 2.5-1.3 4h-4.4l-1.3-4zM12 8V4M15.5 10.5l3.5-1M14.2 14.5l2 3.5M9.8 14.5l-2 3.5M8.5 10.5l-3.5-1',
+  '🎨': 'M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.5-4-8-9-8zM7.5 11h.01M10 7.5h.01M15 7.5h.01',
+  '💡': 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.3 1 2.1h5c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z',
+  '💧': 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',
+  '🔥': 'M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5c0 2 1 3 2 3c0-3-1-5.5.5-8z',
+  '📶': 'M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01',
+  '🔑': 'M14.5 4.5a5 5 0 1 1 0 10a5 5 0 0 1 0-10zM10.8 13.2L3 21M6 18l2.5 2.5M8.5 15.5l2 2',
+  '🔧': 'M14.5 6.5a4 4 0 0 0 5 5l-9 9a2.1 2.1 0 0 1-3-3z',
+  '🎬': 'M4 5h16v14H4zM8 5v14M16 5v14M4 9h4M4 15h4M16 9h4M16 15h4',
+  '🎟️': 'M3 8a2 2 0 0 0 0 4a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4a2 2 0 0 0 0-4V6H3zM14 6v12',
+  '🚕': 'M5 13l2-5h10l2 5M4 13h16v5H4zM7 18v2M17 18v2M10 5h4',
+  '🛞': 'M12 3a9 9 0 1 1 0 18a9 9 0 0 1 0-18zM12 8a4 4 0 1 1 0 8a4 4 0 0 1 0-8z',
+  '🚆': 'M6 4h12v11a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3zM6 10h12M9 21l1.5-3M15 21l-1.5-3M9 14h.01M15 14h.01',
+  '🍞': 'M5 11a7 4 0 0 1 14 0v8H5zM9 11v8M15 11v8',
+  '🥦': 'M12 13v8M9 21h6M7 13a3 3 0 0 1-1-5.8A4 4 0 0 1 12 4a4 4 0 0 1 6 3.2A3 3 0 0 1 17 13z',
+  '🍕': 'M12 21L3 7c5.5-4 12.5-4 18 0zM9 9h.01M14 11h.01M11 14h.01',
+  '🧴': 'M10 3h4v3h-4zM9 6h6l1 3v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9zM8 13h8',
+  '🧹': 'M14 3l-4 9M7 12h7l3 9H4zM9 16l-1 5M13 16l1 5',
+  '🐶': 'M5 8l2-4 3 2h4l3-2 2 4v5a7 7 0 0 1-14 0zM9.5 12h.01M14.5 12h.01M11 16h2',
+  '🐱': 'M5 4l4 3h6l4-3v9a7 7 0 0 1-14 0zM9.5 12h.01M14.5 12h.01M11 15h2M4 14l-2 1M20 14l2 1',
+  '🚲': 'M5.5 13a3.5 3.5 0 1 1 0 7a3.5 3.5 0 0 1 0-7zM18.5 13a3.5 3.5 0 1 1 0 7a3.5 3.5 0 0 1 0-7zM5.5 16.5L9 9h6l3.5 7.5M12 16.5L9 9M14 6h3',
+  '🏖️': 'M3 20h18M7 20l5-13M12 7c-4 0-7 2-8 5l8-5zM12 7c4 0 7 2 8 5l-8-5zM12 7c0-2 1-3 2-4',
+  '🏨': 'M3 21V5h12v16M15 10h6v11M7 9h2M11 9h2M7 13h2M11 13h2M7 17h6M2 21h20',
+  '💍': 'M12 9a6 6 0 1 1 0 12a6 6 0 0 1 0-12zM9 3h6l2 3-5 3-5-3z',
+  '💳': 'M3 6h18v12H3zM3 10h18M7 15h4',
+  '✉️': 'M3 6h18v12H3zM3 6l9 7 9-7',
+  '🎂': 'M4 21h16v-8H4zM4 16c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1.5 4 0M12 13V9M12 6a1 1 0 0 1 0-2a1 1 0 0 1 0 2',
+  '🧈': 'M3 16l4-8h10l4 8zM3 16h18',
+  '📜': 'M7 3h11a2 2 0 0 1 2 2v2h-4M7 3a2 2 0 0 0-2 2v12a3 3 0 0 0 3 3h10a2 2 0 0 0 2-2V7M9 9h6M9 13h6',
+  '💶': 'M3 7h18v10H3zM15 9.5a3 3 0 1 0 0 5M9.5 11h4M9.5 13h4',
+  '📊': 'M4 20h16M7 16v-5M12 16V7M17 16v-8'
+});
+const N65NEW = ['👟', '💄', '💇', '🦷', '👓', '🍼', '📚', '🎵', '🌿', '🛠️', '🛋️', '❤️', '🍷', '⚽', '🎨', '💡', '💧', '🔥', '📶', '🔑', '🔧', '🎬', '🎟️', '🚕', '🛞', '🚆', '🍞', '🥦', '🍕', '🧴', '🧹', '🐶', '🐱', '🚲', '🏖️', '🏨', '💍', '💳', '✉️', '🎂'];
+N65NEW.forEach(e => { if (!N60EMO.includes(e)) N60EMO.push(e); });
+if (!N60EMO.includes('🎮')) N60EMO.push('🎮');
+// същите икони и за подкатегориите
+N65NEW.forEach(e => { if (!N64ICONS.includes(e)) N64ICONS.push(e); });
+const n65svg = (e, z = 20) => N57I[e] ? n57svg(e, z) : cicoInner(e);
+// часовник и джаджи: SF Symbols за новите
+{
+  const M65 = { '👟': 'shoeprints.fill', '💄': 'paintbrush.pointed.fill', '💇': 'scissors', '🦷': 'mouth.fill', '👓': 'eyeglasses', '🍼': 'drop.fill', '📚': 'books.vertical.fill', '🎵': 'music.note', '🌿': 'leaf.fill',
+    '🛠️': 'hammer.fill', '🛠': 'hammer.fill', '🛋️': 'sofa.fill', '🛋': 'sofa.fill', '❤️': 'heart.fill', '❤': 'heart.fill', '🍷': 'wineglass.fill', '⚽': 'soccerball', '🎨': 'paintpalette.fill', '💡': 'lightbulb.fill',
+    '💧': 'drop.fill', '🔥': 'flame.fill', '📶': 'wifi', '🔑': 'key.fill', '🔧': 'wrench.fill', '🎬': 'film.fill', '🎟️': 'ticket.fill', '🎟': 'ticket.fill', '🚕': 'car.fill', '🛞': 'circle.circle', '🚆': 'tram.fill',
+    '🍞': 'basket.fill', '🥦': 'carrot.fill', '🍕': 'fork.knife', '🧴': 'drop.fill', '🧹': 'sparkles', '🐶': 'pawprint.fill', '🐱': 'pawprint.fill', '🚲': 'bicycle', '🏖️': 'sun.max.fill', '🏖': 'sun.max.fill',
+    '🏨': 'bed.double.fill', '💍': 'sparkle', '💳': 'creditcard.fill', '✉️': 'envelope.fill', '✉': 'envelope.fill', '🎂': 'gift.fill', '🎮': 'gamecontroller.fill' };
+  const _sf = n62Sf;
+  n62Sf = function (emo) { const k = String(emo || '').trim(); return M65[k] || M65[k.replace(/\uFE0F/g, '')] || _sf.apply(this, arguments); };
+}
+// име → икона за категория (по-конкретните първи); иначе старите правила (CAT_DEFAULTS)
+const N65CAUTO = [
+  ['👟', /обув|маратон|schuh|shoe|sneaker/], ['👕', /дрех|облек|kleid|kleidung|cloth|fashion|мода/], ['💄', /козмет|грим|kosmetik|beauty|makeup|парфюм/], ['💇', /фризьор|подстриг|friseur|hair|бръснар|barber/],
+  ['🦷', /зъб|дентал|zahn|dent/], ['👓', /очил|оптик|brille|optik|glasses/], ['🍼', /бебе|памперс|baby|windel/], ['👶', /дете|деца|детск|kind|kinder|child|kita|детска градина/],
+  ['📚', /книг|учебн|buch|bücher|book|школ|курс|kurs/], ['🎓', /училищ|универс|образов|schule|uni|school|tuition/], ['🎵', /музик|spotify|musik|music|концерт|konzert/], ['🎮', /игр|gaming|spiel|game|playstation|xbox|steam/],
+  ['⚽', /спорт|футбол|sport|verein|клуб/], ['🏋️', /фитнес|gym|fitness|зала/], ['🌿', /градин|растен|цвет|garten|pflanz|garden|plant|blume/], ['🛠️', /инструм|ремонт|werkzeug|tool|baumarkt|diy/],
+  ['🛋️', /мебел|обзавеж|möbel|furniture|ikea|интериор/], ['❤️', /дарен|благотвор|spende|charity|donat/], ['🍷', /алкохол|вино|бира|wein|bier|alcohol|wine|beer/], ['🚬', /цигар|тютюн|zigarett|tabak|cigar|smok/],
+  ['🎨', /изкуств|хоби|kunst|hobby|art\b|craft/], ['💡', /ток|електр|strom|electric/], ['💧', /вода|wasser|water/], ['🔥', /парно|отопл|газ|heiz|heating/], ['📶', /интернет|internet|wlan|телеком|telekom/],
+  ['🔑', /наем|miete|rent|жилищ/], ['🎬', /кино|филм|kino|cinema|netflix|стрийм/], ['🎟️', /билет|ticket|събит|event/], ['🚕', /такси|taxi|uber/], ['🚲', /колел|велосип|fahrrad|bike|bicycle/],
+  ['🚆', /влак|bahn|zug|train/], ['🍞', /пекарн|хляб|bäck|bakery/], ['🥦', /зеленчук|плод|obst|gemüse|vegetable|fruit|био/], ['🍕', /пица|бързо хран|fast food|pizza|lieferando|достав/],
+  ['☕', /кафе|kaffee|coffee|café/], ['🍽️', /ресторант|заведен|restaurant|essen gehen|dining/], ['🧴', /хигиен|дрогер|drogerie|dm\b|rossmann|hygien/], ['🧹', /почист|чистен|reinig|putz|clean/],
+  ['🐶', /куче|hund|dog/], ['🐱', /котк|katze|cat\b/], ['🏖️', /почив|ваканц|отпуск|urlaub|vacation|holiday|море/], ['🏨', /хотел|hotel|airbnb|нощувк/], ['✈️', /пътуван|полет|reise|flug|travel|flight/],
+  ['💍', /бижу|злат.*бижу|schmuck|jewel/], ['💳', /такс.*банк|банков|gebühr|bank fee|кредитн|kredit/], ['✉️', /пощ|куриер|post|paket|dhl|courier/], ['🎂', /рожден|празник|geburtstag|birthday|парти|party/],
+  ['🎁', /подар|geschenk|gift/], ['💊', /аптек|лекарств|apothek|medik|pharm/], ['🏥', /лекар|болниц|здрав|arzt|kranken|health|doctor/], ['🛡️', /застрах|versich|insur/], ['🏛️', /данък|steuer|tax|общин/],
+  ['📱', /телефон|мобил|handy|phone/], ['📺', /\bтв\b|телевиз|\btv\b|rundfunk/], ['🔁', /абонам|\babo\b|subscri/], ['🚗', /кола|авто|\bkfz\b|\bauto\b|\bcar\b/], ['⛽', /гориво|бензин|дизел|tank|fuel|benzin/],
+  ['🅿️', /паркинг|parken|parking/], ['🛒', /магазин|супермаркет|хранит|einkauf|lebensmittel|grocer|supermarkt/], ['🐾', /любим|животн|haustier|pet/], ['💼', /работ|бизнес|arbeit|business|office/]
+];
+function n65CatAuto(name) {
+  const n = String(name || '').toLowerCase().trim(); if (!n) return '';
+  for (const [e, re] of N65CAUTO) if (re.test(n)) return e;
+  try { const hit = CAT_DEFAULTS.find(([re]) => re.test(name)); if (hit) return hit[1]; } catch {}
+  return '';
+}
+
+// ---------- 5) нова категория: име → икона сама; ~80 икони; цвят ----------
+let N65NC = null;
+window.n65NewCat = (type, cb) => {
+  N65NC = { type, cb, icon: '', picked: false, color: '', cpicked: false, personal: false };
+  const el = n60Ov('n65nc');
+  el.innerHTML = `<div class="n60-sheet n64-ns n65-nc"><div class="n60-grab"></div>
+    <div class="n60-bar"><button type="button" onclick="n65NcClose(false)">${C3('Отказ', 'Abbrechen', 'Cancel')}</button><b>${type === 'income' ? C3('Нова категория приход', 'Neue Einnahmen-Kategorie', 'New income category') : C3('Нова категория', 'Neue Kategorie', 'New category')}</b><button type="button" class="n64-ok" onclick="n65NcSave()">${C3('Добави', 'Hinzufügen', 'Add')}</button></div>
+    <div class="n57-lbl">${C3('Име', 'Name', 'Name')}</div>
+    <label class="n64-name"><span id="n65ncIco"></span><input id="n65ncName" type="text" maxlength="40" autocomplete="off" placeholder="${C3('напр. Дрехи', 'z. B. Kleidung', 'e.g. Clothes')}"></label>
+    <div class="n64-hint" id="n65ncHint"></div>
+    ${inFamily() ? `<label class="n63-row n63-nc" style="margin-top:10px"><span>${C3('Лична (само за мен)', 'Privat (nur für mich)', 'Personal (only me)')}<small>${C3('другите я виждат като „Други“', 'andere sehen sie als „Sonstiges“', 'others see it as “Other”')}</small></span><input type="checkbox" class="n63-sw" onchange="N65NC.personal=this.checked"></label>` : ''}
+    <div class="n57-lbl">${C3('Икона', 'Symbol', 'Icon')}</div><div class="n64-grid" id="n65ncGrid"></div>
+    <div class="n57-lbl">${C3('Цвят', 'Farbe', 'Colour')}</div><div class="n65-cols" id="n65ncCols"></div></div>`;
+  el.classList.add('on');
+  const inp = el.querySelector('#n65ncName');
+  inp.addEventListener('input', () => { if (!N65NC.picked) N65NC.icon = n65CatAuto(inp.value); n65NcDraw(); });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); n65NcSave(); } });
+  n65NcDraw(); setTimeout(() => inp.focus(), 60);
+};
+function n65NcColor() {
+  const o = N65NC; if (o.cpicked && o.color) return o.color;
+  const name = document.getElementById('n65ncName')?.value.trim() || '';
+  try { const hit = CAT_DEFAULTS.find(([re]) => re.test(name)); if (hit?.[2]) return hit[2]; } catch {}
+  let h = 0; for (const ch of name || 'x') h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return CAT_PALETTE[h % CAT_PALETTE.length];
+}
+function n65NcDraw() {
+  const o = N65NC; if (!o) return;
+  const col = n65NcColor(), ic = o.icon || '📦', name = document.getElementById('n65ncName')?.value.trim();
+  const b = document.getElementById('n65ncIco'); if (b) b.innerHTML = nsq(ic, col, 36, 11);
+  const h = document.getElementById('n65ncHint'); if (h) h.textContent = name && o.icon && !o.picked ? C3('Иконата се избра сама от името — можеш да я смениш.', 'Das Symbol kommt vom Namen — du kannst es ändern.', 'The icon comes from the name — you can change it.') : '';
+  const g = document.getElementById('n65ncGrid');
+  if (g) { g.innerHTML = N60EMO.map(e => `<button type="button" class="${e === o.icon ? 'on' : ''}" data-k="${e}">${nsq(e, e === o.icon ? col : '#3A3656', 38, 12)}</button>`).join('');
+    g.onclick = ev => { const x = ev.target.closest('[data-k]'); if (!x) return; o.icon = x.dataset.k; o.picked = true; n65NcDraw(); try { sfx('tap'); } catch {} }; }
+  const c = document.getElementById('n65ncCols');
+  if (c) { c.innerHTML = CAT_PALETTE.map(x => `<button type="button" class="${x === col ? 'on' : ''}" data-c="${x}" style="background:${x}" aria-label="${x}"></button>`).join('');
+    c.onclick = ev => { const x = ev.target.closest('[data-c]'); if (!x) return; o.color = x.dataset.c; o.cpicked = true; n65NcDraw(); }; }
+}
+window.n65NcClose = ok => { document.getElementById('n65nc')?.classList.remove('on'); const o = N65NC; N65NC = null; if (!ok && o?.cb) o.cb(''); };
+window.n65NcSave = () => {
+  const o = N65NC; if (!o) return;
+  const key = (document.getElementById('n65ncName')?.value || '').trim();
+  if (!key) { document.getElementById('n65ncName')?.focus(); return toast(C3('Напиши име', 'Name eingeben', 'Type a name'), 'error'); }
+  const s = loadState(); s.catMeta = { ...(s.catMeta || {}) };
+  const look = catInfo(s, o.type, key);
+  s.catMeta[`${o.type}:${key}`] = { ...(s.catMeta[`${o.type}:${key}`] || {}), icon: o.icon || look.icon, color: n65NcColor(), ...(o.personal ? { owner: me() } : {}) };
+  saveState(s);
+  document.getElementById('n65nc')?.classList.remove('on'); N65NC = null;
+  try { sfx('tap'); } catch {}
+  o.cb?.(key);
+};
+
+// ---------- 10) подкатегории с икони във всички прозорци (договор, плащане) ----------
+{
+  const _ws = wireSub;
+  wireSub = function (catSel, subSel, typeFn, cur) {
+    const r = _ws.apply(this, arguments);
+    try { if (subSel && subSel.id !== 'txSub') n65SubChips(catSel, subSel, typeFn); } catch (e) { console.error(e); }
+    return r;
+  };
+}
+function n65SubChips(catSel, subSel, typeFn) {
+  subSel.classList.add('sel-hidden'); subSel.tabIndex = -1;
+  let w = subSel.parentNode.querySelector(':scope > .n65-subc');
+  if (!w) { w = document.createElement('div'); w.className = 'chips n65-subc'; subSel.parentNode.appendChild(w); }
+  const draw = () => {
+    const s = loadState(), type = typeFn(), key = catSel.value, fld = subSel.closest('.field');
+    if (!key || key === '__new') { w.innerHTML = ''; if (fld) fld.style.display = 'none'; return; }
+    if (fld) fld.style.display = '';
+    const cur = subSel.value && subSel.value !== '__new' ? subSel.value : '';
+    const l = [...subsOf(s, type, key)]; if (cur && !l.includes(cur)) l.unshift(cur);
+    w.innerHTML = l.map(n => { const si = n63SubInfo(s, type, key, n); return `<button type="button" class="chip n64-chip ${n === cur ? 'on' : ''}" data-sub="${esc(n)}" style="--c:${si.color}">${nsq(si.icon, si.color, 24, 12)}<span>${esc(n)}</span></button>`; }).join('')
+      + `<button type="button" class="chip n64-new" data-sub="__new">${n57svg('plus', 14)}<span>${C3('Нова', 'Neu', 'New')}</span></button>`;
+  };
+  w.onclick = e => { const b = e.target.closest('[data-sub]'); if (!b) return; const v = b.dataset.sub;
+    if (v === '__new') { subSel.value = '__new'; n60fire(subSel, 'change'); return; }
+    subSel.value = subSel.value === v ? '' : v; n60fire(subSel, 'change'); try { sfx('tap'); } catch {} };
+  catSel.addEventListener('change', () => setTimeout(draw, 0));
+  subSel.addEventListener('change', () => setTimeout(draw, 0));
+  draw();
+}
+
+// ---------- 9) договор: „Свържи с кола или любимец“ ----------
+window.n65AreaOpen = on => {
+  const b = document.getElementById('n65Area'); if (!b) return;
+  b.classList.toggle('on', !!on);
+  if (!on) { const sel = document.getElementById('ctArea'); if (sel) { sel.value = ''; n60fire(sel, 'change'); } }
+};
+
+// ---------- 6) километраж: Снимай / От снимките / Напиши ----------
+function n65KmMenu(onFile, typeIt) {
+  const el = n60Ov('n65km');
+  el.innerHTML = `<div class="n60-sheet n65-kmm"><div class="n60-grab"></div><b class="n65-kmt">${C3('Километраж', 'Kilometerstand', 'Odometer')}</b>
+    <button type="button" data-k="cam">${nsq('camera', '#0EA5E9', 36, 11)}<span>${C3('Снимай', 'Foto aufnehmen', 'Take photo')}<small>${C3('таблото — числото се чете само', 'Tacho — die Zahl wird gelesen', 'dashboard — the number is read')}</small></span></button>
+    <button type="button" data-k="lib">${nsq('image', '#8B5CF6', 36, 11)}<span>${C3('От снимките', 'Aus den Fotos', 'From photos')}<small>${C3('вече направена снимка', 'ein vorhandenes Foto', 'an existing photo')}</small></span></button>
+    <button type="button" data-k="type">${nsq('type', '#64748B', 36, 11)}<span>${C3('Напиши', 'Eintippen', 'Type it')}<small>${C3('на ръка', 'von Hand', 'by hand')}</small></span></button>
+    <button type="button" class="n65-kmx" data-k="x">${C3('Отказ', 'Abbrechen', 'Cancel')}</button></div>`;
+  el.classList.add('on');
+  el.querySelector('.n65-kmm').onclick = e => {
+    const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k; el.classList.remove('on');
+    if (k === 'type') return typeIt?.(); if (k === 'x') return;
+    const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; if (k === 'cam') f.setAttribute('capture', 'environment');
+    f.onchange = () => { const file = f.files?.[0]; if (file) onFile(file); }; f.click();
+  };
+}
+async function n65KmRead(file, cur) {
+  if (!window.webkit?.messageHandlers?.receipts) { toast(C3('Разчитането работи в приложението. Въведи числото.', 'Lesen geht nur in der App. Zahl eingeben.', 'Reading works in the app. Type the number.'), 'error'); return 0; }
+  const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(file); });
+  try { const lines = (await window.webkit.messageHandlers.receipts.postMessage({ action: 'scan', data, kind: 'jpg' }))?.lines || []; return n64KmPick(lines, cur); }
+  catch (e) { toast(C3('Не можах да прочета снимката', 'Foto nicht lesbar', 'Could not read the photo'), 'error'); return 0; }
+}
+window.n64KmShot = () => n65KmMenu(async file => {
+  const best = await n65KmRead(file, carLastKm(loadState(), n64CarId()) || 0);
+  if (!best) return toast(C3('Не намерих число — въведи го.', 'Keine Zahl gefunden — bitte eingeben.', 'No number found — type it.'), 'error');
+  const inp = document.getElementById('carKm'); if (!inp) return; inp.value = best; N64KM_READ = true; n64KmNote(); try { sfx('tap'); } catch {}
+}, () => { const i = document.getElementById('carKm'); i?.focus(); i?.scrollIntoView({ block: 'center' }); });
+window.n57OdoShot = carId => n65KmMenu(async file => {
+  const cur = carLastKm(loadState(), carId) || 0, best = await n65KmRead(file, cur);
+  N57_ODO_ASK?.(best || '', best ? `<b>${Number(best).toLocaleString(NUMLOC)} km</b>${cur && best > cur ? ` · +${(best - cur).toLocaleString(NUMLOC)} km` : ''}` : C3('Не намерих число — въведи го.', 'Keine Zahl gefunden — bitte eingeben.', 'No number found — type it.'));
+}, () => document.getElementById('odoKm')?.focus());
+
+// ---------- 1) фонът не се плъзга, докато е отворен прозорец ----------
+{
+  let on = false, q = 0;
+  const open = () => !!document.querySelector('#modal.show, #sheetRoot.show, .n60-ov.on');
+  const sync = () => { q = 0; const o = open(); if (o === on) return; on = o; document.documentElement.classList.toggle('n65-lock', o); };
+  new MutationObserver(() => { if (!q) q = requestAnimationFrame(sync); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  // докосване върху тъмния фон на прозореца не мърда страницата
+  document.addEventListener('touchmove', e => { if (on && (e.target.id === 'modal' || e.target.classList?.contains('n60-ov') || e.target.classList?.contains('sh-back'))) e.preventDefault(); }, { passive: false });
+  sync();
+}
+
+// ---------- 4) часовник: собствено скриване на сумите ----------
+window.n65WatchHide = v => { const s = loadState(); s.watchHide = !!v; saveState(s); try { syncWidget(); } catch {} try { sfx('tap'); } catch {} };
+
+// ---------- 7) Портфолио: всеки актив — стъклена плочка; суми с центове; крипто — оригиналните икони ----------
+const N65COIN = { BTC: '#F7931A', ETH: '#627EEA', SOL: '#9945FF', XRP: '#3B82F6', ADA: '#2563EB', DOGE: '#C2A633', LTC: '#A6A9AA', DOT: '#E6007A', AVAX: '#E84142', LINK: '#2A5ADA', MATIC: '#8247E5', POL: '#8247E5', BNB: '#F3BA2F', USDT: '#26A17B', USDC: '#2775CA', TRX: '#EF0027', XLM: '#7D00FF', ATOM: '#2E3148', SHIB: '#FFA409' };
+const N65SIGN = { BTC: '₿', ETH: 'Ξ', LTC: 'Ł', DOGE: 'Ð' };
+function n65Sym(a) { return (String(a.symbol || a.name || '?').toUpperCase().match(/[A-Z0-9]+/) || ['?'])[0]; }
+function n65AssetIco(a, z = 44) {
+  const sym = n65Sym(a);
+  if (a.type === 'crypto') {
+    const col = N65COIN[sym] || (() => { let h = 0; for (const ch of sym) h = (h * 31 + ch.codePointAt(0)) >>> 0; return CAT_PALETTE[h % CAT_PALETTE.length]; })();
+    const txt = N65SIGN[sym] || sym.slice(0, 4);
+    return `<span class="n65-coin" style="--c:${col};width:${z}px;height:${z}px;font-size:${Math.round(z * (txt.length > 2 ? .26 : .42))}px"><b>${esc(txt)}</b><img alt="" src="https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/svg/color/${encodeURIComponent(sym.toLowerCase())}.svg" onerror="this.remove()"></span>`;
+  }
+  const T = { etf: ['🌐', '#8B5CF6'], stock: ['📈', '#3B82F6'], gold: ['🧈', '#EAB308'], bond: ['📜', '#14B8A6'], cash: ['💶', '#22C55E'] }[a.type] || (/gold|злат|silver|сребр/i.test(a.name || '') ? ['🧈', '#EAB308'] : ['📊', '#0EA5E9']);
+  return nsq(T[0], a.color || T[1], z, Math.round(z * .32));
+}
+function n65Pill(pct, eur, word) {
+  if (pct == null || !isFinite(pct)) return '';
+  const up = pct >= 0, c = up ? 'var(--green)' : 'var(--red)';
+  return `<span class="n65-pill" style="--pc:${c}">${up ? '▲' : '▼'} ${eur ? eur + ' · ' : ''}${up ? '+' : '−'}${Math.abs(pct).toFixed(1).replace('.', ',')} %${word ? ' ' + word : ''}</span>`;
+}
+function n65Portfolio() {
+  const el = document.getElementById('n59pf'); if (!el) return;
+  const s = loadState(); let det; try { det = calcPortfolio(s).details; } catch { return; }
+  const items = s.assets.map(a => { const d = det[a.id] || {}, v = (d.qty || 0) * (a.currentPrice || 0), cost = d.totalCost || 0; return { a, v, q: d.qty || 0, cost, pnl: cost > 0 ? (v - cost) / cost * 100 : null }; }).filter(x => x.q > 1e-12).sort((x, y) => y.v - x.v);
+  const L = el.querySelector('.n60-alist');
+  if (L) {
+    const g = document.createElement('div'); g.className = 'n65-alist';
+    g.innerHTML = items.map(x => { const sign = x.v - x.cost;
+      return `<button type="button" class="n65-at" onclick="openAssetDetails('${x.a.id}')">${n65AssetIco(x.a, 44)}<span class="n65-atn"><b>${esc(x.a.name || x.a.symbol)}</b><small>${x.q.toLocaleString(NUMLOC, { maximumFractionDigits: 8 })} ${esc(x.a.symbol || '')}</small></span>
+        <span class="n65-atv"><b>${PRIV_MASK ? '•••• €' : fmtEur2(x.v)}</b>${x.pnl != null && !PRIV_MASK ? n65Pill(x.pnl, (sign >= 0 ? '+' : '−') + fmtEur2(Math.abs(sign))) : ''}</span></button>`; }).join('');
+    L.replaceWith(g);
+  }
+  // сделки: стъклени стрелки вместо „К“/„П“
+  el.querySelectorAll('.n57-card .n57-row .n59-ab').forEach(sp => {
+    const buy = /34,\s*197,\s*94|22c55e|green/i.test(sp.getAttribute('style') || '');
+    sp.outerHTML = nsq(buy ? 'down' : 'up', buy ? '#22C55E' : '#EF4444', 38, 12);
+  });
+}
+{
+  const _pf = n60Portfolio;
+  n60Portfolio = function () { const r = _pf.apply(this, arguments); try { n65Portfolio(); } catch (e) { console.error(e); } return r; };
+  const _ad = window.openAssetDetails;
+  window.openAssetDetails = id => {
+    const r = _ad(id);
+    try { const a = loadState().assets.find(x => x.id === id); const ab = modalBody.querySelector('.n59-ab'); if (a && ab) ab.outerHTML = n65AssetIco(a, 52); } catch (e) { console.error(e); }
+    return r;
+  };
+}
+
+// ---------- 8) „Месеци живот“: „Ако…“ показва резултата веднага ----------
+window.n65RwIf = () => {
+  const R = window.N65RW; if (!R) return;
+  const l = document.getElementById('n65RwCutL'); if (l) l.textContent = `${C3('намаля разходите с', 'Ausgaben senken um', 'cut spending by')} ${RW.cut} %`;
+  const rg = document.getElementById('n65RwRange'); if (rg) rg.style.setProperty('--p', RW.cut * 2 + '%');
+  const box = document.getElementById('n65RwRes'); if (!box) return;
+  if (!RW.cut && !RW.drop) { box.innerHTML = `<span style="color:var(--muted)">${C3('Плъзни, за да видиш колко повече месеца ще имаш.', 'Schieben, um zu sehen, wie viele Monate mehr.', 'Slide to see how many more months.')}</span>`; return; }
+  const ifExp = Math.max(1, (R.mExp - R.dropVal) * (1 - RW.cut / 100)), m = R.assets / ifExp;
+  const x = new Date(); x.setDate(x.getDate() + Math.round(m * 30.44));
+  box.innerHTML = `→ <b>${m.toFixed(1).replace('.', ',')} ${C3('месеца', 'Monate', 'months')}</b> <em>(+${(m - R.months).toFixed(1).replace('.', ',')})</em><small>${fmtEur2(ifExp)}/${C3('мес', 'Mon', 'mo')} · ${C3('до', 'bis', 'until')} ${fmtDate(localDate(x))}</small>`;
+};
+{
+  const _rr = renderRunway;
+  renderRunway = function () { const r = _rr.apply(this, arguments); try { n65RwIf(); } catch (e) { console.error(e); } return r; };
+}
+
+// ---------- 11) Биткойн стандарт: желание като стъклена плочка ----------
+// при първото рисуване (преди иконите да са заредени) — без икона; следващото рисуване я слага
+function n65sq(...a) { try { return nsq(...a); } catch { return ''; } }
+function n65WishCard(s, w, sats, btc) {
+  const nf = n => new Intl.NumberFormat(NUMLOC).format(Math.round(n));
+  let pct = null, diff = 0;
+  const pc = wishChange(s, w);
+  if (pc) { pct = pc.pct; diff = pc.now - pc.old; }
+  else if (w.history && w.history.length > 1) { const prev = w.history[w.history.length - 2].sats; diff = sats - prev; pct = prev ? diff / prev * 100 : null; }
+  const word = pct == null ? '' : pct > 0.05 ? C3('поскъпва', 'teurer', 'pricier') : pct < -0.05 ? C3('поевтинява', 'günstiger', 'cheaper') : '';
+  const pts = (w.history || []).map(h => h.sats).filter(v => v > 0).slice(-20).concat(Math.round(sats));
+  let spark = '';
+  if (pts.length > 1) { const mn = Math.min(...pts), mx = Math.max(...pts), rg = mx - mn || 1, up = pts.at(-1) >= pts[0];
+    spark = `<svg class="n65-wsp" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="${pts.map((p, i) => `${(i / (pts.length - 1) * 100).toFixed(1)},${(27 - (p - mn) / rg * 24).toFixed(1)}`).join(' ')}" fill="none" stroke="${up ? '#FB7185' : '#34D399'}" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>`; }
+  let ic = 'gift'; try { ic = n64Auto(w.name) || n65CatAuto(w.name) || 'gift'; } catch {}   // първото рисуване е преди списъците с икони
+  return `<div class="n65-wt">${n65sq(ic, '#F7931A', 44, 14)}<span class="n65-wn"><b>${esc(w.name)}</b><small>${PRIV_MASK ? '•••• €' : fmtEur2(w.priceEur)}</small></span>
+      <span class="n65-wv"><b>${nf(sats)} <i>sats</i></b><small>${btc.toFixed(6).replace('.', ',')} BTC</small></span></div>
+    <div class="n65-wb">${pct != null && Math.abs(pct) > 0.05 ? `<span class="n65-pill" style="--pc:${pct > 0 ? 'var(--red)' : 'var(--green)'}">${pct > 0 ? '▲' : '▼'} ${pct > 0 ? '+' : '−'}${nf(Math.abs(diff))} sats · ${Math.abs(pct).toFixed(1).replace('.', ',')} % ${word}</span>` : `<span class="n65-pill" style="--pc:var(--muted)">${C3('без промяна', 'unverändert', 'no change')}</span>`}${spark}</div>`;
+}
+// обща сума на желанията: хапчето — червено, ако поскъпват (в sats), зелено — ако поевтиняват
+function n65WishPill(pct) {
+  if (pct == null || !isFinite(pct) || Math.abs(pct) < 0.05) return `<span class="n65-pill" style="--pc:var(--muted)">${C3('без промяна', 'unverändert', 'no change')}</span>`;
+  return `<span class="n65-pill" style="--pc:${pct > 0 ? 'var(--red)' : 'var(--green)'}">${pct > 0 ? '▲ +' : '▼ −'}${Math.abs(pct).toFixed(1).replace('.', ',')} %</span>`;
+}
+// договор за колата (застраховка, данък, лизинг…) → „Свържи с кола“ се отваря само (без да избира)
+{
+  const _oc = window.openContractModal;
+  window.openContractModal = function (id) {
+    const r = _oc.apply(this, arguments);
+    try { const s = loadState(), c = id ? s.contracts.find(x => x.id === id) : null, cat = document.getElementById('ctCat')?.value || '';
+      if (!c?.area && (cat === 'car' || /kfz|auto|кола|лизинг|leasing|винет|vignette|данък.*кол/i.test(c?.name || ''))) n65AreaOpen(true); } catch (e) { console.error(e); }
+    return r;
+  };
+}
+
+try { NEWS.unshift({ id: '2026-12-21g', items: {
+  bg: ['Портфолио: всеки актив е стъклена плочка, сумите са с центове, за крипто — оригиналните икони на монетите', '„Месеци живот“ и Биткойн стандарт в новия вид', 'Нова категория: пишеш име, иконата идва сама; ~80 икони, същите и за подкатегориите', 'Километраж: снимай, от снимките или напиши', 'Часовник: по-големи цифри; собствена настройка за скриване на сумите', 'Подкатегории с икони и в договорите и плащанията', 'Плъзгаш прозорец — страницата отдолу не мърда'],
+  de: ['Portfolio: jede Anlage als Glas-Kachel, Beträge mit Cent, bei Krypto die Original-Symbole', '„Monate Reserve“ und Bitcoin-Standard im neuen Look', 'Neue Kategorie: Name tippen, Symbol kommt von selbst; ~80 Symbole, auch für Unterkategorien', 'Kilometerstand: Foto, aus den Fotos oder eintippen', 'Uhr: größere Ziffern; eigene Einstellung zum Verbergen der Beträge', 'Unterkategorien mit Symbolen auch in Verträgen und Zahlungen', 'Fenster ziehen — die Seite darunter bleibt stehen'],
+  en: ['Portfolio: each asset is a glass tile, amounts with cents, original coin icons for crypto', '“Months of runway” and Bitcoin standard in the new look', 'New category: type a name, the icon comes by itself; ~80 icons, also for subcategories', 'Odometer: take a photo, pick one, or type it', 'Watch: bigger digits; its own setting to hide amounts', 'Subcategories with icons in contracts and payments too', 'Dragging a window no longer moves the page behind it']
 } }); } catch {}
 </script>
 </body>

@@ -23,7 +23,7 @@ with sync_playwright() as pw:
     R['pin top']=p.evaluate("Math.round(document.getElementById('n59home').getBoundingClientRect().top)")
     p.evaluate("goView('invest')"); p.wait_for_timeout(250)
     R['pin other']=p.evaluate("getComputedStyle(document.getElementById('n59home')).display")
-    R['pf']=p.evaluate("[document.querySelectorAll('#n59pf .n60-alist .n57-row').length, document.querySelectorAll('#n59pf .n60-leg span').length]")
+    R['pf']=p.evaluate("[document.querySelectorAll('#n59pf .n65-alist .n65-at').length, document.querySelectorAll('#n59pf .n60-leg span').length]")
     p.evaluate("goView('home')"); p.wait_for_timeout(250)
     # Накратко: цветове
     R['colors']=p.evaluate("Object.fromEntries([...document.querySelectorAll('#summaryBox .sum-card')].map(c=>[c.dataset.id,(c.className.match(/n60-(\\w)/)||[])[1]]))")
