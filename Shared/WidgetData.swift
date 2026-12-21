@@ -63,6 +63,8 @@ struct WidgetData: Codable, Equatable {
     var heat: [Int]? = nil
     var heatStart: Int? = nil
     var quick: [QuickCat]? = nil
+    /// 2.63: бутон „Без категория“ на часовника (nil = включен)
+    var quickNoCat: Bool? = nil
     var family: String? = nil
     var wallets: [WalletItem]? = nil
     var frequent: [FreqItem]? = nil

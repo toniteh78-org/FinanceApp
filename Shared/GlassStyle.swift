@@ -51,6 +51,7 @@ extension View {
     func finGlassCircle(_ col: Color) -> some View { modifier(FinGlassFill(col: col, shape: Circle())) }
     func finGlassCapsule(_ col: Color) -> some View { modifier(FinGlassFill(col: col, shape: Capsule())) }
     func finClearGlassCircle(_ tint: Color?) -> some View { modifier(FinGlassClear(tint: tint, shape: Circle())) }
+    func finClearGlass(_ tint: Color?, _ radius: CGFloat) -> some View { modifier(FinGlassClear(tint: tint, shape: RoundedRectangle(cornerRadius: radius, style: .continuous))) }
 }
 
 /// 2.62: икона на категория (SF Symbol) — от приложението, иначе по ключа и името

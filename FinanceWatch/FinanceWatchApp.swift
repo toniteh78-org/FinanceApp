@@ -256,21 +256,17 @@ struct AddFlow: View {
         }
     }
 
-    // 2.62: кръгли стъклени цифри като при отключване — всяка с ясен свой цвят (вариант Б)
-    private let keyColors: [Color] = [WC.green, WC.orange, WC.pink, WC.blue, WC.purple, WC.teal, WC.yellow, WC.red, WC.indigo]
+    // 2.63: квадратни цифри от бяло стъкло като при отключване — големи, на целия екран
     private func key(_ k: String) -> some View {
-        let col: Color? = k == "," ? WC.orange : k == "del" ? nil : k == "0" ? Color(red: 0.39, green: 0.82, blue: 1) : keyColors[(Int(k) ?? 1) - 1]
-        return Button { press(k) } label: {
+        Button { press(k) } label: {
             Group {
-                if k == "del" { Image(systemName: "delete.left").font(.system(size: 17, weight: .bold)) }
-                else { Text(k).font(.system(size: 22, weight: .semibold)) }
+                if k == "del" { Image(systemName: "delete.left").font(.system(size: 20, weight: .bold)) }
+                else { Text(k).font(.system(size: 26, weight: .semibold)) }
             }
-            .foregroundStyle(col ?? Color.white)
-            .shadow(color: .black.opacity(0.4), radius: 1, x: 0, y: 1)
+            .foregroundStyle(Color.white)
+            .shadow(color: .black.opacity(0.45), radius: 1, x: 0, y: 1)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .aspectRatio(1, contentMode: .fit)
-            .finClearGlassCircle(col)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .finClearGlass(nil, 12)
         }
         .buttonStyle(.plain)
     }
@@ -284,14 +280,14 @@ struct AddFlow: View {
     }
 
     private var padStep: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 5) {
             HStack(alignment: .firstTextBaseline) {
                 Button { close() } label: { Image(systemName: "xmark").font(.system(size: 12, weight: .bold)) }.buttonStyle(.plain).foregroundStyle(.secondary)
                 Spacer()
-                Text(shown).font(.system(size: 28, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5)
+                Text(shown).font(.system(size: 26, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5)
                 Text("€").font(.system(size: 16, weight: .bold)).foregroundStyle(.secondary)
             }
-            Grid(horizontalSpacing: 4, verticalSpacing: 4) {
+            Grid(horizontalSpacing: 5, verticalSpacing: 5) {
                 GridRow { key("1"); key("2"); key("3") }
                 GridRow { key("4"); key("5"); key("6") }
                 GridRow { key("7"); key("8"); key("9") }
@@ -315,11 +311,17 @@ struct AddFlow: View {
                 Text(Fmt.eur(amount) + " · " + L10n.t("за какво")).font(.system(size: 14, weight: .heavy)).foregroundStyle(WC.green).frame(maxWidth: .infinity, alignment: .leading)
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
                     ForEach(list, id: \.self) { c in
-                        Button { pick(c) } label: { tile(WC.icon(c.key), c.name, Color(hex: c.color) ?? WC.purple) }.buttonStyle(.plain)
+                        Button { pick(c) } label: { tile((c.ico?.isEmpty == false ? c.ico! : WC.icon(c.key)), CatSym.short(c.name), Color(hex: c.color) ?? WC.purple) }.buttonStyle(.plain)
                     }
                     if cats.count > 4 && !more {
                         Button { more = true } label: { tile("chevron.right", L10n.t("Още"), WC.purple) }.buttonStyle(.plain)
                     }
+                }
+                if d.quickNoCat != false {   // 2.63: записва веднага, категорията се допълва в телефона
+                    Button { pick(QuickCat(key: "_none", name: L10n.t("Без категория"), color: "#64748B")) } label: {
+                        Text(L10n.t("Без категория")).font(.system(size: 15, weight: .heavy)).foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, minHeight: 44).finClearGlass(nil, 16)
+                    }.buttonStyle(.plain)
                 }
                 Button(L10n.t("Назад")) { step = 0 }.font(.footnote)
             }
