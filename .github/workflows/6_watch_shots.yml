@@ -36,10 +36,15 @@ jobs:
               name=str(mm(t))+'mm'; print('==',t['name'],rt['version'],flush=True)
               u=subprocess.check_output(['xcrun','simctl','create','shot-'+name,t['identifier'],rt['identifier']]).decode().strip()
               env=dict(os.environ,TEST_RUNNER_SHOT_DEVICE=name)
-              r=subprocess.run(['xcodebuild','test','-project','FinanceApp.xcodeproj','-scheme','WatchShots','-destination','id='+u,'CODE_SIGN_IDENTITY=-','CODE_SIGNING_REQUIRED=NO','-quiet'],env=env)
+              r=subprocess.run(['xcodebuild','test','-project','FinanceApp.xcodeproj','-scheme','WatchShots','-destination','id='+u,'-resultBundlePath','/tmp/res-'+name,'CODE_SIGN_IDENTITY=-','CODE_SIGNING_REQUIRED=NO','-quiet'],env=env)
               fail|=r.returncode
           sys.exit(fail)
           PY
+      - name: Резултати и снимки в дневника
+        if: always()
+        run: |
+          for r in /tmp/res-*; do echo "#### $r"; xcrun xcresulttool get test-results summary --path "$r" | grep -E '"(failureText|result|testName)"' || true; done
+          for f in /tmp/shots/*.png; do [ -f "$f" ] || continue; sips -Z 300 "$f" --out /tmp/small.png >/dev/null; echo "IMG $(basename "$f") $(base64 -i /tmp/small.png | tr -d '\n')"; done
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
