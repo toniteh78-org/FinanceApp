@@ -159,11 +159,11 @@ struct AddPage: View {
                             Text(L10n.t("Сума")).font(.system(size: 15, weight: .bold))
                         }
                         .foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 78)
-                        .background(RoundedRectangle(cornerRadius: 24).fill(WC.pink))
+                        .finGlass(WC.pink, 24)
                     }
                     .buttonStyle(.plain)
                     ZStack {
-                        RoundedRectangle(cornerRadius: 24).fill(WC.blue)
+                        Color.clear
                         VStack(spacing: 2) {
                             Image(systemName: "mic.fill").font(.system(size: 24, weight: .bold))
                             Text(sent ? L10n.t("Пратено") : L10n.t("Кажи")).font(.system(size: 15, weight: .bold))
@@ -178,6 +178,7 @@ struct AddPage: View {
                             }
                     }
                     .frame(maxWidth: .infinity, minHeight: 78)
+                    .finGlass(WC.blue, 24)
                 }
                 let fr = Array((d.frequent ?? []).prefix(3))
                 if !fr.isEmpty {
@@ -190,7 +191,7 @@ struct AddPage: View {
                                     Text(f.name).font(.system(size: 11, weight: .semibold)).lineLimit(1).opacity(0.9)
                                 }
                                 .foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 52)
-                                .background(RoundedRectangle(cornerRadius: 16).fill(Color(hex: f.color) ?? tiles[i % 3]))
+                                .finGlass(Color(hex: f.color) ?? tiles[i % 3], 16)
                             }
                             .buttonStyle(.plain)
                         }
@@ -199,12 +200,12 @@ struct AddPage: View {
                         Button { start(AddStart(kind: .preset, preset: f)) } label: {
                             HStack(spacing: 8) {
                                 Image(systemName: "arrow.clockwise").font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
-                                    .frame(width: 30, height: 30).background(RoundedRectangle(cornerRadius: 9).fill(WC.green))
+                                    .frame(width: 30, height: 30).finGlass(WC.green, 9, shadow: false)
                                 Text(L10n.t("Пак") + ": " + f.name).font(.system(size: 15, weight: .bold)).lineLimit(1)
                                 Spacer()
                                 Text(Fmt.eur(f.amount)).font(.system(size: 14, weight: .semibold)).foregroundStyle(.secondary).privacySensitive()
                             }
-                            .padding(8).background(RoundedRectangle(cornerRadius: 16).fill(WC.card))
+                            .padding(8).finGlass(Color(white: 0.22), 16, shadow: false)
                         }
                         .buttonStyle(.plain)
                     }
@@ -255,19 +256,21 @@ struct AddFlow: View {
         }
     }
 
-    // ярки, пъстри цифри
+    // 2.62: кръгли стъклени цифри като при отключване — всяка с ясен свой цвят (вариант Б)
     private let keyColors: [Color] = [WC.green, WC.orange, WC.pink, WC.blue, WC.purple, WC.teal, WC.yellow, WC.red, WC.indigo]
     private func key(_ k: String) -> some View {
-        let isDigit = Int(k) != nil
-        let col: Color = k == "," ? WC.orange : k == "del" ? WC.gray : k == "0" ? WC.teal : keyColors[(Int(k) ?? 1) - 1]
+        let col: Color? = k == "," ? WC.orange : k == "del" ? nil : k == "0" ? Color(red: 0.39, green: 0.82, blue: 1) : keyColors[(Int(k) ?? 1) - 1]
         return Button { press(k) } label: {
             Group {
-                if k == "del" { Image(systemName: "delete.left.fill").font(.system(size: 18, weight: .bold)) }
-                else { Text(k).font(.system(size: 22, weight: .heavy)) }
+                if k == "del" { Image(systemName: "delete.left").font(.system(size: 17, weight: .bold)) }
+                else { Text(k).font(.system(size: 22, weight: .semibold)) }
             }
-            .foregroundStyle(isDigit && (k == "7") ? Color.black : Color.white)
+            .foregroundStyle(col ?? Color.white)
+            .shadow(color: .black.opacity(0.4), radius: 1, x: 0, y: 1)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(RoundedRectangle(cornerRadius: 12).fill(col))
+            .aspectRatio(1, contentMode: .fit)
+            .finClearGlassCircle(col)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .buttonStyle(.plain)
     }
@@ -295,11 +298,14 @@ struct AddFlow: View {
                 GridRow { key(","); key("0"); key("del") }
             }
             Button { if amount > 0.004 { step = 1 } } label: {
-                Text(amount > 0.004 ? L10n.t("Напред") : L10n.t("Напиши сума")).font(.system(size: 16, weight: .heavy)).frame(maxWidth: .infinity)
+                Text(amount > 0.004 ? L10n.t("Напред") : L10n.t("Напиши сума")).font(.system(size: 16, weight: .heavy)).foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, minHeight: 36)
+                    .finGlassCapsule(amount > 0.004 ? WC.pink : Color(white: 0.3))
             }
-            .tint(amount > 0.004 ? WC.pink : WC.gray).buttonStyle(.borderedProminent).clipShape(Capsule())
+            .buttonStyle(.plain)
         }
         .padding(.horizontal, 2)
+        .background(PadGlow().ignoresSafeArea())
     }
 
     private var catStep: some View {
@@ -326,7 +332,7 @@ struct AddFlow: View {
         }
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity, minHeight: 72)
-        .background(RoundedRectangle(cornerRadius: 22).fill(col))
+        .finGlass(col, 22)
     }
     private func pick(_ c: QuickCat) {
         cat = c
@@ -340,7 +346,7 @@ struct AddFlow: View {
                 ForEach(wallets, id: \.self) { w in
                     Button { wallet = w; step = 3; startUndo(name: nil) } label: {
                         HStack {
-                            RoundedRectangle(cornerRadius: 9).fill(Color(hex: w.color) ?? WC.purple).frame(width: 32, height: 32)
+                            Color.clear.frame(width: 32, height: 32).finGlass(Color(hex: w.color) ?? WC.purple, 9, shadow: false)
                                 .overlay(Image(systemName: "creditcard.fill").font(.system(size: 13, weight: .bold)).foregroundStyle(.white))
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(w.name).font(.system(size: 17, weight: .bold)).lineLimit(1)
@@ -366,11 +372,15 @@ struct AddFlow: View {
                 Text("−" + Fmt.eur(amount)).font(.system(size: 26, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.6)
                 Text([cat?.name, wallet?.name].compactMap { $0 }.joined(separator: " · ")).font(.system(size: 14, weight: .bold)).foregroundStyle(WC.green).lineLimit(1)
                 if left > 0 && timer != nil {
-                    Button(L10n.t("Отмени") + " · \(left)") { timer?.invalidate(); timer = nil; if start.kind == .preset { close() } else { step = 0 } }
-                        .font(.system(size: 16, weight: .heavy)).tint(WC.gray).buttonStyle(.borderedProminent).clipShape(Capsule())
+                    Button { timer?.invalidate(); timer = nil; if start.kind == .preset { close() } else { step = 0 } } label: {
+                        Text(L10n.t("Отмени") + " · \(left)").font(.system(size: 16, weight: .heavy)).foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, minHeight: 36).finGlassCapsule(Color(white: 0.32))
+                    }.buttonStyle(.plain)
                 } else {
-                    Button(L10n.t("Готово")) { close() }
-                        .font(.system(size: 16, weight: .heavy)).tint(WC.gray).buttonStyle(.borderedProminent).clipShape(Capsule())
+                    Button { close() } label: {
+                        Text(L10n.t("Готово")).font(.system(size: 16, weight: .heavy)).foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, minHeight: 36).finGlassCapsule(WC.green)
+                    }.buttonStyle(.plain)
                 }
             }
         }
@@ -412,7 +422,7 @@ struct PortfolioPage: View {
                 ForEach(d.pfAssets ?? []) { a in
                     Button { open = a } label: {
                         HStack(spacing: 8) {
-                            Circle().fill(Color(hex: a.color) ?? WC.orange).frame(width: 30, height: 30)
+                            Color.clear.frame(width: 30, height: 30).finGlassCircle(Color(hex: a.color) ?? WC.orange)
                                 .overlay(Text(String((a.sym.isEmpty ? a.name : a.sym).prefix(1))).font(.system(size: 14, weight: .heavy)).foregroundStyle(.white))
                             Text(a.name).font(.system(size: 15, weight: .bold)).lineLimit(1)
                             Spacer(minLength: 4)
@@ -423,7 +433,7 @@ struct PortfolioPage: View {
                                 }
                             }
                         }
-                        .padding(8).background(RoundedRectangle(cornerRadius: 16).fill(WC.card))
+                        .padding(8).finGlass(Color(white: 0.22), 16, shadow: false)
                     }
                     .buttonStyle(.plain)
                 }
@@ -467,7 +477,7 @@ struct AssetView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 6) {
-                Circle().fill(Color(hex: a.color) ?? WC.orange).frame(width: 48, height: 48)
+                Color.clear.frame(width: 48, height: 48).finGlassCircle(Color(hex: a.color) ?? WC.orange)
                     .overlay(Group { if isBtc { Image(systemName: "bitcoinsign").font(.system(size: 24, weight: .heavy)) } else { Text(String((a.sym.isEmpty ? a.name : a.sym).prefix(1))).font(.system(size: 22, weight: .heavy)) } }.foregroundStyle(.white))
                 Text(a.name).font(.system(size: 15, weight: .bold)).foregroundStyle(Color(hex: a.color) ?? WC.orange)
                 Text(Fmt.eur(a.price)).font(.system(size: 28, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5).privacySensitive()
@@ -483,7 +493,7 @@ struct AssetView: View {
     }
     private func row(_ k: String, _ v: String, _ c: Color) -> some View {
         HStack { Text(k).font(.system(size: 13)).foregroundStyle(.secondary); Spacer(); Text(v).font(.system(size: 13, weight: .bold)).foregroundStyle(c).lineLimit(1).minimumScaleFactor(0.6).privacySensitive() }
-            .padding(10).background(RoundedRectangle(cornerRadius: 14).fill(WC.card))
+            .padding(10).finGlass(Color(white: 0.2), 14, shadow: false)
     }
 }
 
@@ -492,5 +502,18 @@ enum WKInterfaceDeviceHaptic {
         #if os(watchOS)
         WKInterfaceDevice.current().play(.success)
         #endif
+    }
+}
+
+/// 2.62: цветни петна зад стъклените цифри, за да се вижда стъклото
+struct PadGlow: View {
+    var body: some View {
+        ZStack {
+            Color.black
+            Circle().fill(WC.pink.opacity(0.55)).frame(width: 120).blur(radius: 36).offset(x: -50, y: -30)
+            Circle().fill(WC.blue.opacity(0.55)).frame(width: 120).blur(radius: 36).offset(x: 55, y: 10)
+            Circle().fill(WC.green.opacity(0.45)).frame(width: 110).blur(radius: 36).offset(x: -20, y: 80)
+            Circle().fill(WC.purple.opacity(0.5)).frame(width: 100).blur(radius: 36).offset(x: 60, y: 90)
+        }
     }
 }

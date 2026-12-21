@@ -80,12 +80,12 @@ struct FinanceWidgetView: View {
     private var background: some View {
         #if os(iOS)
         if renderingMode == .fullColor && (family == .systemSmall || family == .systemMedium || family == .systemLarge) {
-            ZStack {
-                Color(red: 0.05, green: 0.07, blue: 0.11)
-                LinearGradient(
-                    colors: [accent.opacity(0.05), accent.opacity(0.45)],
-                    startPoint: .topLeading, endPoint: .bottomTrailing
-                )
+            ZStack {   // 2.62: черно стъкло
+                Color(red: 0.035, green: 0.035, blue: 0.045)
+                LinearGradient(colors: [Color.white.opacity(0.13), Color.white.opacity(0.03), accent.opacity(0.10)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                Circle().fill(Color.white.opacity(0.06)).frame(width: 120, height: 120)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).offset(x: 40, y: -40)
             }
         } else {
             Color.clear
@@ -137,7 +137,7 @@ struct FinanceWidgetView: View {
     private static let wOrange = Color(red: 1, green: 0.62, blue: 0.04)
     private func wAdd() -> some View {
         ZStack {
-            Circle().fill(Self.wPink)
+            Color.clear.finGlassCircle(Self.wPink)
             Image(systemName: "plus").font(.system(size: 22, weight: .heavy)).foregroundStyle(.white)
         }
         .widgetAccentable()
@@ -210,16 +210,17 @@ struct FinanceWidgetView: View {
     private func medium(_ d: WidgetData) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(L10n.t("Месец")).font(.system(size: 12, weight: .heavy))
-                Text("−" + Fmt.eur(d.monthSpend ?? 0)).font(.system(size: 12, weight: .heavy)).foregroundStyle(Color(red: 1, green: 0.45, blue: 0.52)).privacySensitive()
+                Image(systemName: "chart.pie.fill").font(.system(size: 10, weight: .bold)).foregroundStyle(.white)
+                    .frame(width: 20, height: 20).finGlass(Color(red: 0.93, green: 0.28, blue: 0.6), 7, shadow: false)
+                Text(L10n.t("Месец")).font(.system(size: 13, weight: .heavy))
+                Text("−" + Fmt.eur(d.monthSpend ?? 0)).font(.system(size: 13, weight: .heavy)).foregroundStyle(Color(red: 0.97, green: 0.44, blue: 0.44)).privacySensitive()
                 Spacer()
-                Text(L10n.t("тап = запис")).font(.system(size: 10)).foregroundStyle(fg.opacity(0.6))
             }
             HStack(spacing: 8) {
                 quickButton("minus", L10n.t("Разход"), Color(red: 0.96, green: 0.25, blue: 0.37), "add?type=expense")
                 quickButton("plus", L10n.t("Приход"), Color(red: 0.06, green: 0.73, blue: 0.51), "add?type=income")
                 ForEach((d.quick ?? []).prefix(2), id: \.self) { q in
-                    quickButton("circle.fill", q.name, Color(hex: q.color) ?? .purple, "add?type=expense&cat=" + (q.key.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""))
+                    quickButton(CatSym.of(q), CatSym.short(q.name), Color(hex: q.color) ?? .purple, "add?type=expense&cat=" + (q.key.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""))
                 }
             }
             if let b = d.budgets, !b.isEmpty {
@@ -230,7 +231,9 @@ struct FinanceWidgetView: View {
                             GeometryReader { g in
                                 ZStack(alignment: .leading) {
                                     Capsule().fill(Color.white.opacity(0.12))
-                                    Capsule().fill(x.pct >= 100 ? Color.red : x.pct >= 80 ? Color.yellow : (Color(hex: x.color) ?? .green)).frame(width: g.size.width * min(1, x.pct / 100))
+                                    let bc = x.pct >= 100 ? Color.red : x.pct >= 80 ? Color.yellow : (Color(hex: x.color) ?? .green)
+                                    Capsule().fill(LinearGradient(colors: [bc.opacity(0.75), bc], startPoint: .top, endPoint: .bottom))
+                                        .frame(width: max(5, g.size.width * min(1, x.pct / 100))).shadow(color: bc.opacity(0.7), radius: 3)
                                 }
                             }.frame(height: 5)
                         }
@@ -245,9 +248,10 @@ struct FinanceWidgetView: View {
     private func quickButton(_ sf: String, _ title: String, _ color: Color, _ path: String) -> some View {
         Link(destination: URL(string: "finansi://" + path) ?? URL(string: "finansi://add")!) {
             VStack(spacing: 4) {
-                Image(systemName: sf).font(.system(size: 16, weight: .bold)).foregroundStyle(.white)
-                    .frame(width: 38, height: 38).background(RoundedRectangle(cornerRadius: 12).fill(color))
-                Text(title).font(.system(size: 9, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                Image(systemName: sf).font(.system(size: 17, weight: .bold)).foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 1)
+                    .frame(width: 42, height: 42).finGlass(color, 13)
+                Text(title).font(.system(size: 10, weight: .bold)).lineLimit(1).minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity)
         }
@@ -367,7 +371,7 @@ struct SatsView: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
                 Image(systemName: "bitcoinsign").font(.system(size: 14, weight: .heavy)).foregroundStyle(.white)
-                    .frame(width: 26, height: 26).background(RoundedRectangle(cornerRadius: 9).fill(Color.black.opacity(0.22)))
+                    .frame(width: 26, height: 26).finGlass(Color(red: 0.96, green: 0.62, blue: 0.04), 9, shadow: false)
                 Text(L10n.t("Сатоши")).font(.system(size: 13, weight: .heavy))
             }
             Spacer(minLength: 0)

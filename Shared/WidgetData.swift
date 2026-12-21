@@ -15,7 +15,7 @@ struct Holding: Codable, Equatable {
 }
 
 struct BudgetItem: Codable, Equatable, Hashable { var name: String; var color: String; var pct: Double }
-struct QuickCat: Codable, Equatable, Hashable { var key: String; var name: String; var color: String }
+struct QuickCat: Codable, Equatable, Hashable { var key: String; var name: String; var color: String; var ico: String? = nil }
 /// 2.57: сметките (за избор от часовника) и честите разходи (един клик)
 struct WalletItem: Codable, Equatable, Hashable { var id: String; var name: String; var color: String; var bal: Double }
 struct FreqItem: Codable, Equatable, Hashable { var name: String; var cat: String; var color: String; var amount: Double; var wallet: String }

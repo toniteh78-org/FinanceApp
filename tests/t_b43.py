@@ -56,6 +56,7 @@ with sync_playwright() as pw:
     p.evaluate("TXF.cat='';renderTransactions(loadState())")
     # 7) знак на магазин
     R['mark']=p.evaluate("document.querySelectorAll('#transactionsList .st-mark').length")
+    R['mark62']=p.evaluate("[...document.querySelectorAll('#transactionsList .st-mark')].every(m=>m.classList.contains('n62-tm')&&m.querySelector('svg'))")   # 2.62: всеки ред — стъклена иконка на категорията
     # 5) страница на категория
     p.evaluate("openCatManager('expense')"); p.wait_for_timeout(250)
     R['rows']=p.evaluate("document.querySelectorAll('#modalBody .cm-tap').length")
@@ -76,7 +77,7 @@ assert any('Айра' in x for x in R['search']) and len(R['search'])>=3,R
 assert R['search2']==1,R
 assert R['kind opts']==['kind:insurance'],R
 assert R['kind n']==3 and 'общо' in R['kind'] and 'Домашни любимци' in R['kind'] and 'Автомобил' in R['kind'],R
-assert R['mark']==1,R
+assert R['mark']>=1 and R['mark62'],R
 assert R['rows']>=4 and 'Домашни' in R['page title'] and R['page back']!='none',R
 assert any(x.startswith('Подкатегории') for x in R['page items']) and 'Преименувай' in R['page items'],R
 assert 'Застраховка' in R['subs'] and 'Ветеринар' in R['subs'],R

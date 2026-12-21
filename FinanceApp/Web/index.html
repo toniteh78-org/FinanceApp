@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.61.1">
-<meta name="finance-build" content="202612210109">
+<meta name="finance-version" content="2.62.1">
+<meta name="finance-build" content="202612211035">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -1286,6 +1286,93 @@ body.in-app #sec-assets.n59-pfon #allocBox{padding:16px;border-radius:26px;backg
 .n61-i{width:1.1em;height:1.1em;margin:0 .3em 0 0;vertical-align:-.18em}.n61-i svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 .n61-dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;margin-right:.35em;vertical-align:.05em}
 #sheetRoot .sh-panel{will-change:height,transform}
+/* 2.62 */
+/* стъкло за всяка цветна иконка: пълен цвят, отблясък отгоре, светъл кант, мека сянка в същия цвят */
+.n57-sq,.n60-sq,.st-ico,.n62-gi,.st-mark.n62-tm,.action-btns .icon-btn,.dr-avatar,html[data-icons="glass"] .ico:not(.bare){position:relative;overflow:hidden;isolation:isolate;background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 55%,rgba(0,0,0,.16))!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.22),inset 0 -4px 8px rgba(0,0,0,.22),0 6px 14px -5px var(--sc,rgba(0,0,0,.55))!important}
+.n57-sq::before,.n60-sq::before,.st-ico::before,.n62-gi::before,.st-mark.n62-tm::before,.action-btns .icon-btn::before,.dr-avatar::before,html[data-icons="glass"] .ico:not(.bare)::before{content:'';position:absolute;left:12%;right:12%;top:2px;height:40%;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0));pointer-events:none;z-index:0}
+.n57-sq>*,.n60-sq>*,.st-ico>*,.n62-gi>*,.st-mark.n62-tm>*,.action-btns .icon-btn>*,.dr-avatar>*,html[data-icons="glass"] .ico:not(.bare)>*{position:relative;z-index:1}
+html[data-icons="glass"] .ico:not(.bare){background-color:color-mix(in srgb,var(--c) 82%,#000)!important;color:#fff!important;border:0!important}
+.n60-cg button.on .n60-sq{box-shadow:0 0 0 2px var(--surface),0 0 0 4.5px #fff,inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.22)!important}
+.n62-gi{display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;border-radius:8px;color:#fff}
+.n62-gi svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.n62-gi.ph{background-size:cover!important;background-position:center!important}
+.n62-gi.ph::before{opacity:.5}
+
+/* Накратко и Анализ: всичко вляво, нищо не се реже */
+#summaryBox .sum-card:not(.sz-name):not(.sz-icon),#anTiles .sum-card{text-align:left!important;align-items:stretch!important}
+#summaryBox .sum-card:not(.sz-name):not(.sz-icon) .l,#anTiles .sum-card .l{display:flex!important;align-items:center;justify-content:flex-start!important;gap:8px;font-size:13.5px;font-weight:800;color:var(--text);white-space:normal;line-height:1.15;overflow:visible;position:relative;z-index:1;word-break:normal;overflow-wrap:anywhere}
+#summaryBox .sum-card:not(.sz-name):not(.sz-icon) .v,#anTiles .sum-card .v{white-space:nowrap;overflow:visible;text-overflow:clip;text-align:left!important;position:relative;z-index:1}
+#summaryBox .sum-card:not(.sz-name):not(.sz-icon) .s,#anTiles .sum-card .s{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-align:left!important;line-height:1.3;position:relative;z-index:1}
+.n62-s1{display:block;font-weight:700;color:var(--text)}.n62-s2{display:block}
+#anTiles .sum-card{overflow:hidden;border-radius:22px}
+#anTiles .an-dots{flex-wrap:nowrap;gap:5px;align-items:center}
+#anTiles .an-dots .st-ico{width:26px!important;height:26px!important;border-radius:8px!important;flex:none}
+.n62-more{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:color-mix(in srgb,var(--text) 10%,transparent);font-size:11px;font-weight:800;flex:none}
+
+/* тема „Черни плочки“ (вариант А): черно стъкло, бял текст, цветни стъклени иконки */
+html[data-tiles="black"] #summaryBox .sum-card,html[data-tiles="black"] #anTiles .sum-card{background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.03) 70%),#0A0A0C!important;border:1px solid rgba(255,255,255,.13)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 24px -14px #000!important}
+html[data-tiles="black"] #summaryBox .sum-card::before,html[data-tiles="black"] #anTiles .sum-card::after{background:rgba(255,255,255,.06)!important}
+html[data-tiles="black"] #summaryBox .sum-card .l,html[data-tiles="black"] #anTiles .sum-card .l{color:#F5F5F7!important}
+html[data-tiles="black"] #summaryBox .sum-card .s,html[data-tiles="black"] #anTiles .sum-card .s{color:#A1A1AA!important}
+html[data-tiles="black"] .n62-s1{color:#E4E4E7}
+#anTiles .sum-card::after{content:'';position:absolute;right:-30px;top:-30px;width:96px;height:96px;border-radius:50%;background:color-mix(in srgb,var(--tc,#8B5CF6) 16%,transparent);pointer-events:none}
+#anTiles .sum-card{background:linear-gradient(150deg,color-mix(in srgb,var(--tc,#8B5CF6) 18%,transparent),color-mix(in srgb,var(--tc,#8B5CF6) 5%,transparent) 70%)!important;border:1px solid color-mix(in srgb,var(--tc,#8B5CF6) 30%,transparent)!important}
+#anTiles .sum-card.an-add{background:none!important;border:1.5px dashed color-mix(in srgb,var(--accent) 45%,transparent)!important}#anTiles .sum-card.an-add::after{display:none}
+
+/* Начало: кръгът целият вътре в картата */
+.n59-hh .n57-ring{flex:none}.n59-hh>div{min-width:0}
+.n59-hh .n57-ring svg{overflow:visible}
+
+/* Дневник: период със стрелки и календар; категорията като стъклена иконка */
+.n62-nav{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.n62-nav>button{width:42px;height:42px;border-radius:14px;border:0;background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.n62-nav>button:first-child svg{transform:scaleX(-1)}.n62-nav>button:disabled{opacity:.3}
+.n62-nav svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.n62-navl{flex:1;min-width:0;height:42px;border-radius:14px;border:0;background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text);display:flex;align-items:center;justify-content:center;gap:8px;font:800 14px inherit;font-family:inherit;cursor:pointer}
+.n62-navl svg{stroke:#A594FF;flex:none}.n62-navl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-row .st-mark.n62-tm{width:32px;height:32px;border-radius:10px;font-size:0;margin-right:10px;vertical-align:middle;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.tx-row .st-mark.n62-tm svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+
+/* Отчет: период и имената не се режат */
+.n62-exseg{margin-bottom:10px!important}
+.n62-pr{display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center;font-size:12.5px;margin:7px 0;color:#222}
+.n62-pr span{font-weight:600}.n62-pr b{color:#111;text-align:right}
+.n62-pr i{grid-column:1/3;height:6px;border-radius:3px;background:#eee;overflow:hidden;display:block}.n62-pr em{display:block;height:100%;border-radius:3px}
+.n62-ft{display:flex;gap:8px;margin:0 0 6px}.n62-ft label{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.n62-ft small{font-size:11px;color:var(--muted);font-weight:700;margin-left:4px}
+
+/* договор: денят като мрежа 7 × 5, нищо не бяга встрани */
+.field-row:has(.n60-days){display:flex;flex-wrap:wrap}.field-row .field:has(.n60-days){flex:1 0 100%;order:9}
+#n59jt .n62-nav{width:100%;flex:0 0 100%}
+.n62-nav>.n62-navl{flex:1 1 auto!important;width:auto!important;min-width:0!important;max-width:none!important;padding:0 10px!important}.n62-nav>button:not(.n62-navl){width:42px!important;flex:none!important;padding:0!important}
+.n60-days{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;overflow:visible!important}
+.n60-days button{width:auto!important;height:auto!important;aspect-ratio:1;border-radius:13px}
+.n60-days button.on{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.25),0 6px 14px -4px #6D4DF2}
+.n62-dnote{grid-column:1/-1;font-size:11.5px;color:var(--muted);margin:2px 2px 0}
+
+/* менюто: долните бутони са стъкло и не са под лентата */
+.dr-bot .dr-mini{position:relative;overflow:hidden;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:9px 2px 8px!important;border-radius:16px!important;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 0 0 1px rgba(255,255,255,.1),0 6px 14px -8px #000!important;display:flex!important}
+.dr-bot .dr-mini span{font-size:10px!important;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip}
+body.in-app #drawer .dr-panel{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+#drawer{z-index:900}
+
+/* Анализ: снимка отгоре за кола, любимец, дете… */
+.n62-ahero{position:relative;height:220px;margin:-4px -4px 14px;border-radius:26px;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--hc) 70%,#1d2f55),#0b1226)}
+.n62-ahero .img{position:absolute;inset:0;background-size:cover;background-position:center}
+.n62-ahero .big{position:absolute;right:-18px;bottom:-26px;opacity:.22}.n62-ahero .big svg{width:210px;height:210px;fill:none;stroke:#fff;stroke-width:1.2}
+.n62-ahero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,0) 35%,rgba(8,7,16,.9));pointer-events:none}
+.n62-ahero .cam{position:absolute;top:12px;right:12px;z-index:2;width:38px;height:38px;border-radius:13px;border:0;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.n62-ahero .cam svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.n62-ahero .n62-who{position:absolute;left:16px;right:16px;bottom:14px;z-index:2;display:flex;align-items:center;gap:12px;color:#fff}
+.n62-ahero .n62-who b{display:block;font-size:24px;line-height:1.1;letter-spacing:-.02em}.n62-ahero .n62-who small{font-size:13px;opacity:.85}
+.n62-ahero .n62-gi{width:46px;height:46px;border-radius:15px}.n62-ahero .n62-gi svg{width:23px;height:23px}
+
+/* прозорецът никога не се мести встрани */
+#modal .modal-content{overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y}
+#modalBody>.set-sw,#modalBody>.cm-segw,#modalBody .set-sw,#modalBody .cm-segw{margin-left:-18px!important;margin-right:-18px!important;padding-left:18px!important;padding-right:18px!important}
+/* долните избори и календарът: разпънати */
+.n60-sheet.n62-full{min-height:90vh}.n60-sheet.n62-full .n61-sl{max-height:calc(90vh - 150px)}
+.n60-sheet{touch-action:pan-y}
 </style>
 <meta name="theme-color" content="#0a0e14">
 <script>
@@ -3949,7 +4036,7 @@ function syncWidget(s, base) {
     const byDay = Array(dim).fill(0); mon.forEach(x => { byDay[Number(x.date.slice(8, 10)) - 1] += x.amount; }); const mx = Math.max(1, ...byDay);
     data.heat = byDay.map(v => v ? Math.min(4, 1 + Math.floor(v / mx * 3.999)) : 0); data.heatStart = (new Date(y, m - 1, 1).getDay() + 6) % 7;
     const cnt = {}; exp.forEach(x => { cnt[x.category] = (cnt[x.category] || 0) + 1; });
-    data.quick = Object.keys(cnt).sort((a2, b2) => cnt[b2] - cnt[a2]).slice(0, 4).map(k => { const ci = catInfo(s, 'expense', k); return { key: k, name: ci.label, color: ci.color }; });
+    data.quick = Object.keys(cnt).sort((a2, b2) => cnt[b2] - cnt[a2]).slice(0, 4).map(k => { const ci = catInfo(s, 'expense', k); return { key: k, name: ci.label, color: ci.color, ico: n62Sf(ci.icon) }; });
     data.family = inFamily() ? AUTH.householdName || null : null;
     // 2.57: сметки за часовника, чести разходи (един клик), седмицата по дни
     data.wallets = walletsInOrder(s).slice(0, 8).map(w => ({ id: w.id, name: w.name, color: walletColor(w), bal: r(wEur(w, s)) }));
@@ -9600,7 +9687,7 @@ function renderAreaCard(s, A) {
   const pwHtml = pw.map(([p, c, t, k]) => `<div style="font-size:12px;margin-top:6px;color:${c === 'red' ? 'var(--red)' : 'var(--amber,#f59e0b)'}">⚠️ ${esc(partName(p))}: ${esc(t)} <a href="#" onclick="event.preventDefault();openFineInfo('${k}')">📖</a></div>`).join('');
   el.innerHTML = head + editor + pwHtml + `
     <div class="chips" style="margin:8px 0">${chip('period', 'month', C3('Месец'))}${chip('period', '3m', C3('3 мес.'))}${chip('period', 'year', C3('Година'))}${chip('period', 'all', C3('Всичко', 'Gesamt', 'All'))}</div>
-    ${ents.length > 1 ? `<div class="chips" style="margin-bottom:8px">${chip('ent', 'all', C3('Всички'))}${ents.map(e => chip('ent', e.id, esc(entName(A, e)))).join('')}</div>` : ''}
+    ${ents.length > 1 ? `<div class="chips" style="margin-bottom:8px">${chip('ent', 'all', C3('Всички'))}${ents.map((e, i) => { const nm = entName(A, e), same = ents.filter(x => entName(A, x) === nm); return chip('ent', e.id, esc(nm) + (same.length > 1 ? ' · ' + (same.indexOf(e) + 1) : '')); }).join('')}</div>` : ''}
     <div class="st-cards">${cards}</div>
     ${gHtml ? `<div class="car-gl">${gHtml}</div>` : ''}
     ${bars}${remHtml}${table}`;
@@ -12458,7 +12545,7 @@ function nsq(n, col, s = 40, r) {
 }
 function nring(p, col, s = 52, t = 6, inner = '') {
   const r = s / 2 - t / 2 - 1, L = 2 * Math.PI * r, v = Math.max(0, Math.min(100, p || 0));
-  return `<span class="n57-ring" style="width:${s}px;height:${s}px"><svg width="${s}" height="${s}" aria-hidden="true"><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="${t}"/><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="${col}" stroke-width="${t}" stroke-linecap="round"${v < 0.5 ? ' stroke-opacity="0"' : ''} stroke-dasharray="${(L * v / 100).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 ${s / 2} ${s / 2})"/></svg><span>${inner}</span></span>`;
+  return `<span class="n57-ring" style="width:${s}px;height:${s}px"><svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true"><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="${t}"/><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="${col}" stroke-width="${t}" stroke-linecap="round"${v < 0.5 ? ' stroke-opacity="0"' : ''} stroke-dasharray="${(L * v / 100).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 ${s / 2} ${s / 2})"/></svg><span>${inner}</span></span>`;
 }
 const N57PAL = ['#8B5CF6', '#14B8A6', '#F97316', '#EC4899', '#0EA5E9', '#22C55E', '#F59E0B', '#EF4444', '#6366F1'];
 const n57col = t => { let h = 0; for (const c of String(t)) h = (h * 31 + c.codePointAt(0)) >>> 0; return N57PAL[h % N57PAL.length]; };
@@ -12915,11 +13002,15 @@ window.n57KidSave = mid => { const s = loadState(), m = (s.family?.members || []
 
 // ---------- 9) отчет: PDF, Excel, CSV, картинка ----------
 let N57EX = 'month';
+// 2.62: Месец/Година с ‹ › назад и напред, „Избери“ — от дата до дата
+let N62EXO = 0, N62EXF = '', N62EXT = '';
 function n57ExRange() {
   const t = todayStr();
-  if (N57EX === 'year') return [t.slice(0, 4) + '-01-01', t];
   if (N57EX === 'all') return ['1970-01-01', t];
-  return [t.slice(0, 7) + '-01', t];
+  if (N57EX === 'custom') { const f = N62EXF || t.slice(0, 7) + '-01', e = N62EXT || t; return f <= e ? [f, e] : [e, f]; }
+  if (N57EX === 'year') { const y = +t.slice(0, 4) + N62EXO; return [y + '-01-01', y === +t.slice(0, 4) ? t : y + '-12-31']; }
+  const d = new Date(+t.slice(0, 4), +t.slice(5, 7) - 1 + N62EXO, 1), f = localDate(d), last = localDate(new Date(d.getFullYear(), d.getMonth() + 1, 0));
+  return [f, last > t ? t : last];
 }
 function n57ExData() {
   const s = loadState(), [a, b] = n57ExRange(), L = s.transactions.filter(t => t.date >= a && t.date <= b && !isSettle(t)).sort((x, y) => x.date.localeCompare(y.date));
@@ -12927,14 +13018,27 @@ function n57ExData() {
   const cats = {}; L.filter(t => t.type === 'expense').forEach(t => { cats[t.category] = (cats[t.category] || 0) + t.amount; });
   return { s, a, b, L, out, inc, cats: Object.entries(cats).sort((x, y) => y[1] - x[1]) };
 }
-const n57ExName = ext => `finance-${N57EX === 'month' ? todayStr().slice(0, 7) : N57EX === 'year' ? todayStr().slice(0, 4) : 'all'}.${ext}`;
+const n57ExName = ext => { const [a, b] = n57ExRange(); return `finance-${N57EX === 'month' ? a.slice(0, 7) : N57EX === 'year' ? a.slice(0, 4) : N57EX === 'custom' ? a + '_' + b : 'all'}.${ext}`; };
+function n62ExTitle(D) {
+  if (N57EX === 'month') return new Date(D.a + 'T12:00').toLocaleDateString(LOC(), { month: 'long', year: 'numeric' });
+  if (N57EX === 'year') return D.a.slice(0, 4);
+  return fmtDate(D.a === '1970-01-01' ? (D.L[0]?.date || D.b) : D.a) + ' – ' + fmtDate(D.b);
+}
+window.n62ExSet = (k, v) => {
+  if (k === 'mode') { N57EX = v; N62EXO = 0; }
+  else if (k === 'step') { const n = N62EXO + v; if (n <= 0) N62EXO = n; }
+  else if (k === 'f') N62EXF = v; else if (k === 't') N62EXT = v;
+  const b = document.getElementById('modalBody'), y = b ? b.scrollTop : 0; openExport(); if (b) b.scrollTop = y;
+};
 window.openExport = () => {
   const D = n57ExData(), mx = Math.max(1, ...D.cats.map(c => c[1]));
-  const b = (k, l) => `<button type="button" class="n57-chip ${N57EX === k ? 'on' : ''}" onclick="N57EX='${k}';openExport()">${l}</button>`;
-  openModal('📄 ' + C3('Отчет', 'Bericht', 'Report'), `<div class="n57-paper"><div style="display:flex;justify-content:space-between;font-size:11px;color:#666"><b style="color:#111">${C3('Отчет', 'Bericht', 'Report')} · ${fmtDate(D.a === '1970-01-01' ? (D.L[0]?.date || D.b) : D.a)} – ${fmtDate(D.b)}</b><span>${C3('Моите финанси', 'Meine Finanzen', 'My finances')}</span></div>
-      <div style="display:flex;gap:16px;margin-top:10px"><div><div style="font-size:11px;color:#666">${C3('разходи', 'Ausgaben', 'expenses')}</div><b style="font-size:22px">−${fmtEur(D.out)}</b></div><div><div style="font-size:11px;color:#666">${C3('приходи', 'Einnahmen', 'income')}</div><b style="font-size:22px;color:#16a34a">+${fmtEur(D.inc)}</b></div></div>
-      <div style="margin-top:10px">${D.cats.slice(0, 5).map(([k, v]) => { const ci = catInfo(D.s, 'expense', k); return `<div style="display:flex;align-items:center;gap:8px;font-size:12px;margin:4px 0"><span style="width:90px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(ci.label)}</span><span style="flex:1;height:7px;border-radius:6px;background:#eee"><i style="display:block;height:100%;width:${v / mx * 100}%;border-radius:6px;background:${ci.color}"></i></span><b>${fmtEur(v)}</b></div>`; }).join('')}</div></div>
-    <div class="n57-lbl">${C3('Период', 'Zeitraum', 'Period')}</div><div class="n57-chips">${b('month', C3('Месец', 'Monat', 'Month'))}${b('year', C3('Година', 'Jahr', 'Year'))}${b('all', C3('Всичко', 'Alles', 'All'))}</div>
+  const seg = (k, l) => `<button type="button" class="${N57EX === k ? 'on' : ''}" onclick="n62ExSet('mode','${k}')">${l}</button>`;
+  const nav = N57EX === 'month' || N57EX === 'year' ? `<div class="n62-nav"><button type="button" aria-label="${C3('Назад', 'Zurück', 'Back')}" onclick="n62ExSet('step',-1)">${n57svg('chev', 18)}</button><div class="n62-navl">${n57svg('cal', 16)}<span>${esc(n62ExTitle(D))}</span></div><button type="button" aria-label="${C3('Напред', 'Weiter', 'Next')}" ${N62EXO >= 0 ? 'disabled' : ''} onclick="n62ExSet('step',1)">${n57svg('chev', 18)}</button></div>`
+    : N57EX === 'custom' ? `<div class="n62-ft"><label><small>${C3('от', 'von', 'from')}</small><input type="date" value="${D.a}" max="${todayStr()}" onchange="n62ExSet('f',this.value)"></label><label><small>${C3('до', 'bis', 'to')}</small><input type="date" value="${D.b}" max="${todayStr()}" onchange="n62ExSet('t',this.value)"></label></div>` : '';
+  openModal(C3('Отчет', 'Bericht', 'Report'), `<div class="n57-paper"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:11px;color:#666"><b style="color:#111;font-size:13px">${C3('Отчет', 'Bericht', 'Report')} · ${esc(n62ExTitle(D))}</b><span style="white-space:nowrap">${C3('Моите финанси', 'Meine Finanzen', 'My finances')}</span></div>
+      <div style="display:flex;gap:18px;margin-top:10px"><div><div style="font-size:11px;color:#666">${C3('разходи', 'Ausgaben', 'expenses')}</div><b style="font-size:22px">−${fmtEur(D.out)}</b></div><div><div style="font-size:11px;color:#666">${C3('приходи', 'Einnahmen', 'income')}</div><b style="font-size:22px;color:#16a34a">+${fmtEur(D.inc)}</b></div></div>
+      <div style="margin-top:8px">${D.cats.slice(0, 5).map(([k, v]) => { const ci = catInfo(D.s, 'expense', k); return `<div class="n62-pr"><span>${esc(ci.label)}</span><b>${fmtEur(v)}</b><i><em style="width:${v / mx * 100}%;background:${ci.color}"></em></i></div>`; }).join('')}</div></div>
+    <div class="n57-lbl">${C3('Период', 'Zeitraum', 'Period')}</div><div class="n57-seg n62-exseg">${seg('month', C3('Месец', 'Monat', 'Month'))}${seg('year', C3('Година', 'Jahr', 'Year'))}${seg('all', C3('Всичко', 'Alles', 'All'))}${seg('custom', C3('Избери', 'Wählen', 'Choose'))}</div>${nav}
     <div class="n57-lbl" style="margin-top:16px!important">${C3('Формат', 'Format', 'Format')}</div><div class="n57-fmt">
       <button type="button" onclick="n57ExPdf()">${nsq('file', '#EF4444', 36)}<span><b>PDF</b><small>${C3('за банка, счетоводител', 'für Bank, Steuerberater', 'for bank, accountant')}</small></span></button>
       <button type="button" onclick="n57ExXlsx()">${nsq('db', '#22C55E', 36)}<span><b>Excel</b><small>${C3('всички движения', 'alle Buchungen', 'all entries')}</small></span></button>
@@ -13216,7 +13320,7 @@ window.openNotifs = () => {
       + G(C3('Имоти и хора', 'Besitz und Menschen', 'Things and people'), [T('car', '#0EA5E9', C3('Коли', 'Autos', 'Cars'), "closeDrawer();openArea('car')"), T('paw', '#F97316', C3('Любимци', 'Haustiere', 'Pets'), "closeDrawer();openArea('pet')"), T('users', '#D946EF', C3('Семейство', 'Familie', 'Family'), 'closeDrawer();openFamily()'), T('swap', '#22C55E', C3('Дългове', 'Schulden', 'Debts'), 'closeDrawer();openDebts()')])
       + G(C3('Инвестиции', 'Investments', 'Investments'), [T('chart', '#8B5CF6', C3('Портфолио', 'Portfolio', 'Portfolio'), "closeDrawer();goView('invest')"), T('btc', '#F59E0B', C3('Биткойн', 'Bitcoin', 'Bitcoin'), "closeDrawer();goView('bitcoin')"), T('star', '#EAB308', C3('Желания', 'Wünsche', 'Wishes'), "closeDrawer();goTo('bitcoin','sec-wishlist')"), T('hour', '#14B8A6', C3('Месеци', 'Monate', 'Months'), 'closeDrawer();openRunway()')])
       + (extra.length ? G(C3('Още', 'Mehr', 'More'), extra.map(e => { const [i, c] = icoFor(e.l); return T(i, c, esc(e.l.replace(N59_EMO_G, '')), e.js); })) : '')
-      + `<div class="dr-bot">${[['gear', C3('Настройки', 'Einstellungen', 'Settings'), 'closeDrawer();openSettings()'], ['import', C3('Внос', 'Import', 'Import'), 'closeDrawer();openImportList()'], ['db', C3('Копия', 'Sicherungen', 'Backups'), 'closeDrawer();openCopies()'], ['help', C3('Помощ', 'Hilfe', 'Help'), 'closeDrawer();openHelp()'], ['report', C3('Доклад', 'Bericht', 'Report'), 'closeDrawer();openReport()']].map(([i, l, js]) => `<button class="dr-item dr-mini" onclick="${js}">${n57svg(i, 18)}<span>${l}</span></button>`).join('')}</div>`;
+      + `<div class="dr-bot">${[['gear', C3('Настройки', 'Einstellungen', 'Settings'), 'closeDrawer();openSettings()'], ['import', C3('Внос', 'Import', 'Import'), 'closeDrawer();openImportList()'], ['db', C3('Копия', 'Sicherungen', 'Backups'), 'closeDrawer();openCopies()'], ['help', C3('Помощ', 'Hilfe', 'Help'), 'closeDrawer();openHelp()'], ['report', C3('Доклад', 'Bericht', 'Report'), 'closeDrawer();openReport()']].map(([i, l, js]) => `<button class="dr-item dr-mini" onclick="${js}">${nsq(i, ({ gear: '#64748B', import: '#0EA5E9', db: '#22C55E', help: '#6366F1', report: '#EF4444' })[i] || '#6D4DF2', 28, 9)}<span>${l}</span></button>`).join('')}</div>`;
   };
 }
 
@@ -13826,10 +13930,9 @@ function n60HContract() {
   modalBody.prepend(top); draw(); a.addEventListener('input', draw); per?.addEventListener('change', draw);
   const strip = document.createElement('div'); strip.className = 'n60-days';
   const sync = () => strip.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.d === String(d.value)));
-  strip.innerHTML = [...Array(31)].map((_, i) => `<button type="button" data-d="${i + 1}"><small>${C3('ден', 'Tag', 'day')}</small>${i + 1}</button>`).join('');
+  strip.innerHTML = [...Array(31)].map((_, i) => `<button type="button" data-d="${i + 1}">${i + 1}</button>`).join('') + `<p class="n62-dnote">${C3('31 = последният ден и в по-късите месеци', '31 = auch in kürzeren Monaten der letzte Tag', '31 = the last day in shorter months too')}</p>`;
   strip.onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; d.value = b.dataset.d; n60fire(d, 'input', 'change'); sync(); };
   d.addEventListener('input', sync); d.classList.add('n57-sel'); d.after(strip); sync();
-  setTimeout(() => { const b = strip.querySelector('.on'); if (b) strip.scrollLeft = b.offsetLeft - strip.clientWidth / 2 + b.offsetWidth / 2; }, 60);
 }
 // сделка: общо и сатоши под количеството
 function n60HAssetTx() {
@@ -14612,6 +14715,340 @@ window.openDebtsSheet = () => {
       : `<div class="n57-tip">${nsq('check', '#22C55E', 32)}<div style="flex:1;font-size:13px">${C3('Всичко е уредено', 'Alles ausgeglichen', 'All settled')}</div></div>`}
     <button type="button" class="n61-add" onclick="closeSheet();openDebts()">${C3('Всички подробности', 'Alle Details', 'All details')}</button>`);
 };
+
+// ======================= 2.62 =======================
+// SF Symbol за иконата на категорията (джаджата и часовникът); самостоятелна — вика се и преди края на скрипта
+function n62Sf(emo) {
+  const M = { '🏠': 'house.fill', '🛒': 'cart.fill', '✈️': 'airplane', '✈': 'airplane', '🛡️': 'checkmark.shield.fill', '🛡': 'checkmark.shield.fill', '💊': 'pills.fill', '⛽': 'fuelpump.fill', '🚗': 'car.fill', '🎁': 'gift.fill', '🌐': 'globe',
+    '📱': 'iphone', '⚡': 'bolt.fill', '💻': 'laptopcomputer', '🚬': 'smoke.fill', '🔁': 'arrow.triangle.2.circlepath', '🍎': 'leaf.fill', '🅿️': 'parkingsign', '🅿': 'parkingsign', '🏛️': 'building.columns.fill', '🏛': 'building.columns.fill',
+    '🌾': 'leaf.fill', '🏦': 'building.columns.fill', '₿': 'bitcoinsign.circle.fill', '☕': 'cup.and.saucer.fill', '🎉': 'party.popper.fill', '📺': 'tv.fill', '🐾': 'pawprint.fill', '👤': 'person.fill', '🚇': 'tram.fill',
+    '💼': 'briefcase.fill', '📈': 'chart.line.uptrend.xyaxis', '💸': 'banknote.fill', '📦': 'shippingbox.fill', '🍻': 'wineglass.fill', '🧾': 'doc.text.fill', '🎯': 'target', '🏥': 'cross.case.fill', '👕': 'tshirt.fill',
+    '🎓': 'graduationcap.fill', '🍽️': 'fork.knife', '🍽': 'fork.knife', '🏋️': 'dumbbell.fill', '🏋': 'dumbbell.fill', '👶': 'figure.and.child.holdinghands', '🎮': 'gamecontroller.fill', '💰': 'eurosign.circle.fill' };
+  const k = String(emo || '').trim();
+  return M[k] || M[k.replace(/\uFE0F/g, '')] || '';
+}
+
+// ---------- 1) тема на плочките: цветни или черни (вариант А) ----------
+const N62_TILES = 'finance_tiles';
+function n62TilesTheme() { try { return localStorage.getItem(N62_TILES) === 'black' ? 'black' : 'color'; } catch { return 'color'; } }
+function n62ApplyTiles() { document.documentElement.dataset.tiles = n62TilesTheme(); }
+n62ApplyTiles();
+window.n62SetTiles = v => { try { localStorage.setItem(N62_TILES, v); } catch {} n62ApplyTiles(); try { sfx('tap'); } catch {} const b = document.querySelector('.n62-tilesseg'); if (b) b.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === v)); };
+{
+  const _otm = window.openThemeModal;
+  window.openThemeModal = (...a) => {
+    _otm(...a);
+    try {
+      const v = n62TilesTheme(), b = document.getElementById('modalBody'); if (!b || b.querySelector('.n62-tilesseg')) return;
+      b.insertAdjacentHTML('beforeend', `<div class="n57-lbl" style="margin-top:16px!important">${C3('Плочки', 'Kacheln', 'Tiles')}</div>
+        <div class="n57-seg n62-tilesseg"><button type="button" data-v="color" class="${v === 'color' ? 'on' : ''}" onclick="n62SetTiles('color')">${C3('Цветни', 'Farbig', 'Colour')}</button><button type="button" data-v="black" class="${v === 'black' ? 'on' : ''}" onclick="n62SetTiles('black')">${C3('Черни', 'Schwarz', 'Black')}</button></div>
+        <div style="font-size:12px;color:var(--muted);margin:-4px 4px 0">${C3('Важи за Накратко и Анализ. Иконките остават цветни, от стъкло.', 'Gilt für Übersicht und Analyse. Die Symbole bleiben farbig, aus Glas.', 'For At a glance and Analysis. Icons stay coloured glass.')}</div>`);
+    } catch (e) { console.error(e); }
+  };
+}
+
+// ---------- 2) плочките: стъклена иконка в своя цвят, вляво, нищо не се реже ----------
+const N62_SHORT = { 'Следващо теглене': 'Теглене', 'Nächste Abbuchung': 'Abbuchung', 'Next payment': 'Next payment' };
+const N62_AN = { 'sec-stats': ['pie', '#EC4899'], 'sec-invstats': ['chart', '#8B5CF6'], 'sec-cars': ['car', '#0EA5E9'], 'sec-pets': ['paw', '#F97316'], 'x:cats': ['db', '#0EA5E9'] };
+const N62_TONE = { 'n60-g': '#22C55E', 'n60-r': '#F43F5E', 'n60-a': '#F59E0B', 'n60-n': '#64748B' };
+function n62Fit(el, min = 14) {
+  if (!el || !el.isConnected || !el.clientWidth) return;
+  el.style.fontSize = ''; el.style.whiteSpace = '';
+  let f = parseFloat(getComputedStyle(el).fontSize) || 19, n = 0;
+  while (el.scrollWidth > el.clientWidth + 1 && f > min && n++ < 12) { f -= 1; el.style.fontSize = f + 'px'; }
+  if (el.scrollWidth > el.clientWidth + 1) { el.style.whiteSpace = 'normal'; el.style.lineHeight = '1.15'; }   // по-добре на два реда, отколкото отрязано
+}
+function n62FitAll() { document.querySelectorAll('#summaryBox .sum-card .v,#anTiles .sum-card .v').forEach(v => n62Fit(v, 15)); }
+function n62Head(card, ico, col, photo, own) {
+  const l = card.querySelector('.l'); if (!l) return;
+  const had = l.querySelector('.n62-gi');
+  if (had && had.dataset.k === (photo || ico) + col) return;
+  had?.remove();
+  const first = l.firstElementChild && l.firstElementChild.classList.contains('n59-i') ? l.firstElementChild : null;
+  let svg = own && first ? first.querySelector('svg') : null;
+  if (!svg && ico && N57I[ico]) { const t = document.createElement('span'); t.innerHTML = n57svg(ico, 15); svg = t.firstChild; }
+  if (first) first.remove();
+  const g = document.createElement('span'); g.className = 'n62-gi' + (photo ? ' ph' : ''); g.setAttribute('aria-hidden', 'true');
+  g.style.background = photo ? `url(${photo}) center/cover, ${col}` : col; g.style.setProperty('--sc', col); g.dataset.k = (photo || ico) + col;
+  if (!photo && svg) { svg = svg.cloneNode(true); svg.removeAttribute('width'); svg.removeAttribute('height'); svg.removeAttribute('class'); g.appendChild(svg); }
+  l.prepend(g);
+  [...l.childNodes].forEach(n => { if (n.nodeType === 3 && N62_SHORT[n.textContent.trim()]) n.textContent = N62_SHORT[n.textContent.trim()]; });
+}
+function n62Sub(card) {
+  const s = card.querySelector('.s'); if (!s || s.dataset.n62) return;
+  s.querySelectorAll('.n59-i,.ico,svg').forEach(i => i.remove());
+  const t = s.textContent.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').replace(/\s+/g, ' ').trim(); s.dataset.n62 = '1';
+  if (!t) return;
+  const parts = t.split(' · ');
+  s.innerHTML = parts.length > 1 ? `<span class="n62-s1">${esc(parts[0])}</span><span class="n62-s2">${esc(parts.slice(1).join(' · '))}</span>` : `<span class="n62-s2">${esc(t)}</span>`;
+}
+function n62EntPhoto(s, A) {
+  try { const st = asOf(A.type), L = entsOf(s, A), e = (st.ent && st.ent !== 'all' && L.find(x => x.id === st.ent)) || entDefault(s, A); return e ? n60Cover(e) || e.photo || '' : ''; } catch { return ''; }
+}
+function n62Tiles() {
+  try {
+    const s = loadState();
+    document.querySelectorAll('#summaryBox .sum-card[data-id]:not(.sz-name):not(.sz-icon)').forEach(c => {
+      if (c.dataset.n62 === c.innerHTML.length + '') return;
+      const tone = Object.keys(N62_TONE).find(k => c.classList.contains(k));
+      const ic = c.querySelector('.l .ico[data-ico]'), col = tone ? N62_TONE[tone] : (ic ? ic.style.getPropertyValue('--c') : '') || n57col(c.dataset.id);
+      const id = c.dataset.id || '', icoName = /теглене|abbuch|payment/i.test(id) ? 'cal' : /дълг|schuld|debt/i.test(id) ? 'swap' : /договор|vertr|contract/i.test(id) ? 'file' : /бюджет|budget/i.test(id) ? 'target' : /джоб|topf|pocket/i.test(id) ? 'wallet' : /данък|steuer|tax/i.test(id) ? 'receipt' : /инвест|invest/i.test(id) ? 'chart' : 'spark';
+      n62Head(c, icoName, col, '', true);
+      c.querySelector('.v')?.querySelectorAll('.n59-i').forEach(i => i.remove());
+      n62Sub(c);
+      n62Fit(c.querySelector('.v'), 15);
+      c.dataset.n62 = c.innerHTML.length + '';
+    });
+    const ym = todayStr().slice(0, 7);
+    document.querySelectorAll('#anTiles .sum-card').forEach(c => {
+      if (c.dataset.n62 === c.innerHTML.length + '') return;
+      const id = c.dataset.id || '';
+      let [ico, col] = N62_AN[id] || ['spark', '#6D4DF2'], photo = '';
+      if (id.startsWith('cs:')) { const cs = (s.customStats || []).find(x => 'cs:' + x.id === id); col = cs?.color || n57col(id); ico = 'pie'; }
+      if (c.classList.contains('an-add')) { ico = 'plus'; col = '#6D4DF2'; c.querySelector('.l') && (c.querySelector('.l').childNodes.forEach(n => { if (n.nodeType === 3) n.textContent = n.textContent.replace(/^[+＋]\s*/, ''); })); }
+      const A = id === 'sec-cars' ? AREAS.car : id === 'sec-pets' ? AREAS.pet : null;
+      if (A) photo = n62EntPhoto(s, A);
+      c.style.setProperty('--tc', col);
+      n62Head(c, ico, col, photo);
+      c.querySelector('.v')?.querySelectorAll('.n59-i').forEach(i => i.remove());
+      if (id === 'x:cats') {
+        const d = c.querySelector('.an-dots');
+        if (d && !d.dataset.n62) {
+          d.dataset.n62 = '1';
+          let total = 0; try { const [f, e] = [ym + '-01', todayStr()]; total = catRows(s, 'expense', f, e).length; } catch {}
+          const ics = [...d.querySelectorAll('.st-ico')]; ics.slice(4).forEach(x => x.remove());
+          const more = Math.max(0, total - Math.min(4, ics.length)); if (more > 0) d.insertAdjacentHTML('beforeend', `<span class="n62-more">+${more}</span>`);
+        }
+      }
+      n62Sub(c);
+      n62Fit(c.querySelector('.v'), 15);
+      c.dataset.n62 = c.innerHTML.length + '';
+    });
+  } catch (e) { console.error(e); }
+}
+{
+  let q = 0;
+  const kick = () => { if (q) return; q = requestAnimationFrame(() => { q = 0; n62Tiles(); }); };
+  const mo = new MutationObserver(kick);
+  const watch = () => { ['summaryBox', 'anTiles'].forEach(id => { const el = document.getElementById(id); if (el && !el.dataset.n62w) { el.dataset.n62w = '1'; mo.observe(el, { childList: true, subtree: true }); } }); };
+  const _r62 = render;
+  render = function () { const x = _r62.apply(this, arguments); try { watch(); n62Tiles(); n62AreaHero(); n62TxIcons(); } catch (e) { console.error(e); } return x; };
+  addEventListener('resize', n62FitAll);
+  const _gv = window.goView;
+  if (_gv) window.goView = (...a) => { const x = _gv(...a); requestAnimationFrame(() => { try { n62FitAll(); } catch {} }); return x; };
+  setTimeout(() => { watch(); kick(); }, 0);
+}
+
+// ---------- 3) Дневник: горният избор винаги показва периода; ‹ период › и календар ----------
+function n62JLabel(m) {
+  const t = todayStr();
+  if (m === 'day') return new Date((TXRANGE?.from || t) + 'T12:00').toLocaleDateString(LOC(), { weekday: 'short', day: 'numeric', month: 'long' });
+  if (m === 'week') { const f = TXRANGE ? TXRANGE.from : n57Mon(t), e = arAddDays(f, 6), a = new Date(f + 'T12:00'), b = new Date(e + 'T12:00');
+    return a.getMonth() === b.getMonth() ? `${a.getDate()} – ${b.toLocaleDateString(LOC(), { day: 'numeric', month: 'long' })}` : `${a.toLocaleDateString(LOC(), { day: 'numeric', month: 'short' })} – ${b.toLocaleDateString(LOC(), { day: 'numeric', month: 'short' })}`; }
+  if (m === 'month') { const ym = n62JYm(); return new Date(ym + '-15T12:00').toLocaleDateString(LOC(), { month: 'long', year: 'numeric' }); }
+  if (m === 'year') return TXRANGE ? TXRANGE.from.slice(0, 4) : t.slice(0, 4);
+  if (TXRANGE) return fmtDate(TXRANGE.from) + ' – ' + fmtDate(TXRANGE.to);
+  return C3('Всичко', 'Alles', 'All');
+}
+function n62JYm() { if (TXRANGE) return TXRANGE.from.slice(0, 7); if (currentTxMonth) return String(currentTxMonth).slice(0, 7); return todayStr().slice(0, 7); }
+window.n62JStep = d => {
+  const m = n57TxMode(), t = todayStr();
+  if (m === 'day') { const x = arAddDays(TXRANGE?.from || t, d); if (x > t) return; n57TxGo('day', x); return; }
+  if (m === 'week') { const f = arAddDays(TXRANGE ? TXRANGE.from : n57Mon(t), d * 7); if (f > t) return; n57TxGo('week', f); return; }
+  if (m === 'month') { const ym = n62JYm(), x = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + d, 15), v = localDate(x).slice(0, 7); if (v > t.slice(0, 7)) return; n57TxGo('month', v); return; }
+  if (m === 'year') { const y = +(TXRANGE ? TXRANGE.from.slice(0, 4) : t.slice(0, 4)) + d; if (y > +t.slice(0, 4)) return; n57TxGo('year', String(y)); }
+};
+function n62JNav() {
+  const top = document.getElementById('n59jt'); if (!top) return;
+  top.querySelector('.n62-nav')?.remove();
+  const m = n57TxMode(), arrows = ['day', 'week', 'month', 'year'].includes(m), t = todayStr();
+  const atEnd = m === 'day' ? (TXRANGE?.from || t) >= t : m === 'week' ? arAddDays(TXRANGE ? TXRANGE.from : n57Mon(t), 7) > t : m === 'month' ? n62JYm() >= t.slice(0, 7) : m === 'year' ? (TXRANGE ? TXRANGE.from.slice(0, 4) : t.slice(0, 4)) >= t.slice(0, 4) : true;
+  const html = `<div class="n62-nav">${arrows ? `<button type="button" aria-label="${C3('Назад', 'Zurück', 'Back')}" onclick="n62JStep(-1)">${n57svg('chev', 18)}</button>` : ''}<button type="button" class="n62-navl" onclick="openTxRange()">${n57svg('cal', 16)}<span>${esc(n62JLabel(m))}</span></button>${arrows ? `<button type="button" aria-label="${C3('Напред', 'Weiter', 'Next')}" ${atEnd ? 'disabled' : ''} onclick="n62JStep(1)">${n57svg('chev', 18)}</button>` : ''}</div>`;
+  const seg = top.querySelector('.n57-seg');
+  if (seg) seg.insertAdjacentHTML('afterend', html); else top.insertAdjacentHTML('afterbegin', html);
+}
+function n62TxIcons() {
+  try {
+    const s = loadState(), byId = new Map(s.transactions.map(t => [t.id, t]));
+    document.querySelectorAll('#sec-transactions .tx-row[data-txid] .tx-desc').forEach(d => {   // малката сива иконка на категорията — вече е голямата цветна отляво
+      d.querySelectorAll(':scope > span[style*="font-size:11px"]').forEach(x => { if (!x.textContent.replace(/[\p{Extended_Pictographic}\uFE0F\u200D\s]/gu, '') && (x.querySelector('.n59-i,svg') || /\p{Extended_Pictographic}/u.test(x.textContent))) x.remove(); });
+    });
+    document.querySelectorAll('#sec-transactions .tx-row[data-txid]').forEach(r => {
+      const t = byId.get(r.dataset.txid); if (!t || (t.type !== 'expense' && t.type !== 'income')) return;
+      let m = r.querySelector('.st-mark');
+      if (!m) { const dsc = r.querySelector('.tx-desc'); if (!dsc) return; m = document.createElement('span'); m.className = 'st-mark'; dsc.prepend(m); }
+      if (m.classList.contains('n62-tm')) return;
+      const ci = catInfo(s, t.type === 'income' ? 'income' : 'expense', t.category);
+      m.classList.add('n62-tm'); m.style.background = ci.color; m.style.setProperty('--sc', ci.color); m.innerHTML = cicoInner(ci.icon);
+      m.setAttribute('aria-label', ci.label); m.removeAttribute('aria-hidden');
+      r.querySelectorAll('.tx-desc .n59-i').forEach(x => { if (x.closest('.st-mark,.tag,.who')) return; const p = x.parentElement; x.remove(); if (p && p !== r.querySelector('.tx-desc') && !p.textContent.trim() && !p.children.length) p.remove(); });
+    });
+  } catch (e) { console.error(e); }
+}
+{
+  const _nj = n59Journal;
+  n59Journal = function () { const x = _nj.apply(this, arguments); try { n62JNav(); } catch (e) { console.error(e); } return x; };
+  const _rt = renderTransactions;
+  renderTransactions = function () { const x = _rt.apply(this, arguments); try { n59Journal(); n62TxIcons(); } catch (e) { console.error(e); } return x; };
+}
+
+// ---------- 4) Анализ: снимка отгоре за кола, любимец … ----------
+window.n62HeroPhoto = (type, id) => { try { if (!id) return; if (window.n57EntPhoto) n57EntPhoto(type, id); else openEntPage(type, id); } catch (e) { console.error(e); } };
+function n62AreaHero() {
+  try {
+    const b = document.getElementById('anBody'); if (!b) return;
+    const A = AN_SEC === 'sec-cars' ? AREAS.car : AN_SEC === 'sec-pets' ? AREAS.pet : null;
+    const old = b.querySelector('.n62-ahero');
+    if (!A) { old?.remove(); return; }
+    const s = loadState(), st = asOf(A.type), L = entsOf(s, A), e = (st.ent && st.ent !== 'all' && L.find(x => x.id === st.ent)) || (L.length === 1 ? L[0] : null), base = e || entDefault(s, A);
+    const ph = base ? (n60Cover(base) || base.photo || '') : '', col = A.type === 'car' ? '#0EA5E9' : '#F97316', ico = A.type === 'car' ? 'car' : 'paw';
+    let sub = L.length + ' · ' + A.name();
+    if (e && A.type === 'car') { let km = 0; try { km = carLastKm(s, e.id) || 0; } catch {} sub = [km ? km.toLocaleString(NUMLOC) + ' km' : '', CAR_FUELS[e.fuel] ? n61S(CAR_FUELS[e.fuel]) : ''].filter(Boolean).join(' · '); }
+    if (e && A.type === 'pet') { const m = e.birth ? Math.max(0, Math.floor((new Date() - new Date(e.birth)) / 2.63e9)) : null; sub = [m == null ? '' : m >= 12 ? `${Math.floor(m / 12)} ${C3('г.', 'J.', 'y')}` : `${m} ${C3('м.', 'M.', 'm')}`, e.breed || ''].filter(Boolean).join(' · '); }
+    const html = `<div class="n62-ahero" style="--hc:${col}">${ph ? `<span class="img" style="background-image:url(${ph})"></span>` : `<span class="big">${n57svg(ico, 210)}</span>`}
+      ${base ? `<button type="button" class="cam" aria-label="${C3('Снимка', 'Foto', 'Photo')}" onclick="n62HeroPhoto('${A.type}','${base.id}')">${n57svg('camera', 18)}</button>` : ''}
+      <div class="n62-who"><span class="n62-gi" style="background:${col};--sc:${col}">${n57svg(ico, 23)}</span><div><b>${esc(e ? entName(A, e) : A.all())}</b><small>${esc(sub)}</small></div></div></div>`;
+    if (old) old.outerHTML = html; else b.insertAdjacentHTML('afterbegin', html);
+  } catch (e) { console.error(e); }
+}
+{
+  const _ao2 = window.anOpen;
+  window.anOpen = id => { _ao2(id); n62AreaHero(); };
+  const _rac = renderAreaCards;
+  renderAreaCards = function () { const x = _rac.apply(this, arguments); try { n62AreaHero(); } catch (e) { console.error(e); } return x; };
+}
+
+// ---------- 5) следване на пръста навсякъде ----------
+const n62NoDrag = t => !!t.closest('input[type=range],textarea,select,.n62-nodrag,[data-nodrag],.sort-handle,.sum-grid.editing,.n57-wk,.chips,.n57-chips,canvas');
+function n62Scrolled(t, stop) { for (let n = t; n && n !== stop; n = n.parentElement) { if (n.scrollTop > 0 && n.scrollHeight > n.clientHeight + 2) return true; } return false; }
+// прозорецът: надолу слиза с пръста и се затваря; от левия ръб назад тръгва с пръста
+{
+  const mc = modal.querySelector('.modal-content');
+  let S = null;
+  const back = () => { mc.style.transition = 'transform .25s cubic-bezier(.2,.8,.2,1),opacity .25s'; mc.style.transform = ''; mc.style.opacity = ''; modal.style.background = ''; setTimeout(() => { mc.style.transition = ''; }, 260); };
+  mc.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1 || !modal.classList.contains('show') || (typeof OV !== 'undefined' && OV)) { S = null; return; }
+    const t = e.touches[0], tg = e.target;
+    S = { x0: t.clientX, y0: t.clientY, lx: t.clientX, ly: t.clientY, t: Date.now(), v: 0, vx: 0, mode: null,
+      edge: !!MODAL_BACK && t.clientX < 30, head: !!tg.closest('.modal-header'), no: n62NoDrag(tg), inner: n62Scrolled(tg, mc) };
+  }, { passive: true });
+  mc.addEventListener('touchmove', e => {
+    if (!S) return;
+    const t = e.touches[0], dx = t.clientX - S.x0, dy = t.clientY - S.y0;
+    if (!S.mode) {
+      if (Math.hypot(dx, dy) < 7) return;
+      if (S.edge && dx > 0 && Math.abs(dx) > Math.abs(dy)) S.mode = 'back';
+      else if (!S.no && dy > 0 && Math.abs(dy) > Math.abs(dx) * 1.2 && (S.head || (mc.scrollTop <= 0 && !S.inner))) S.mode = 'down';
+      else { S = null; return; }
+      mc.style.transition = 'none';
+    }
+    e.preventDefault();
+    const now = Date.now(), dt = Math.max(1, now - S.t);
+    S.v = (t.clientY - S.ly) / dt; S.vx = (t.clientX - S.lx) / dt; S.ly = t.clientY; S.lx = t.clientX; S.t = now;
+    if (S.mode === 'down') { const y = Math.max(0, dy); mc.style.transform = `translateY(${y}px)`; modal.style.background = `rgba(0,0,0,${Math.max(0.12, 0.8 - y / 500).toFixed(2)})`; }
+    else { const x = Math.max(0, dx); mc.style.transform = `translateX(${x}px)`; mc.style.opacity = String(Math.max(0.4, 1 - x / 700)); }
+  }, { passive: false });
+  const end = e => {
+    const s = S; S = null; if (!s || !s.mode) return;
+    e.stopPropagation();
+    const dy = s.ly - s.y0, dx = s.lx - s.x0;
+    if (s.mode === 'down') {
+      if ((dy > 130 || (s.v > 0.8 && dy > 40)) && !(typeof MODAL_LOCK !== 'undefined' && MODAL_LOCK)) {
+        mc.style.transition = 'transform .2s ease-in'; mc.style.transform = `translateY(${innerHeight}px)`;
+        setTimeout(() => { closeModal(); mc.style.transition = ''; mc.style.transform = ''; modal.style.background = ''; }, 190);
+        try { sfx('tap'); } catch {}
+      } else back();
+    } else if (dx > 110 || (s.vx > 0.7 && dx > 40)) {
+      mc.style.transition = 'transform .18s ease-in,opacity .18s'; mc.style.transform = `translateX(${innerWidth}px)`; mc.style.opacity = '0';
+      setTimeout(() => { mc.style.transition = 'none'; mc.style.transform = ''; mc.style.opacity = ''; modalGoBack(); requestAnimationFrame(() => { mc.style.transition = ''; }); }, 170);
+    } else back();
+  };
+  mc.addEventListener('touchend', end); mc.addEventListener('touchcancel', end);
+}
+// страничното меню: отваря се и се затваря с пръста
+{
+  const d = document.getElementById('drawer'), P = () => d.querySelector('.dr-panel'), B = () => d.querySelector('.dr-back');
+  let S = null;
+  const busy = () => modal.classList.contains('show') || document.querySelector('.n60-ov.on,#sheetRoot.show,#anFull.on') || document.body.classList.contains('ov-lock');
+  document.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1 || !d) { S = null; return; }
+    const t = e.touches[0], open = d.classList.contains('show');
+    if (open) { S = e.target.closest('#drawer') && !n62NoDrag(e.target) ? { x0: t.clientX, y0: t.clientY, lx: t.clientX, t: Date.now(), v: 0, open: true, mode: null } : null; return; }
+    S = t.clientX < 22 && !busy() ? { x0: t.clientX, y0: t.clientY, lx: t.clientX, t: Date.now(), v: 0, open: false, mode: null } : null;
+  }, { passive: true, capture: true });
+  document.addEventListener('touchmove', e => {
+    if (!S) return;
+    const t = e.touches[0], dx = t.clientX - S.x0, dy = t.clientY - S.y0;
+    if (!S.mode) {
+      if (Math.hypot(dx, dy) < 8) return;
+      if (Math.abs(dx) <= Math.abs(dy) * 1.2 || (S.open ? dx > 0 : dx < 0)) { S = null; return; }
+      S.mode = 'drag'; if (!S.open) openDrawer();
+      const p = P(); S.w = p.getBoundingClientRect().width || 300; p.style.transition = 'none'; B().style.transition = 'none';
+    }
+    e.preventDefault();
+    const now = Date.now(); S.v = (t.clientX - S.lx) / Math.max(1, now - S.t); S.lx = t.clientX; S.t = now;
+    const off = S.open ? Math.min(0, dx) : Math.min(0, dx - S.w);
+    P().style.transform = `translateX(${off}px)`; B().style.opacity = String(Math.max(0, 1 + off / S.w));
+  }, { passive: false, capture: true });
+  const end = e => {
+    const s = S; S = null; if (!s || !s.mode) return;
+    e.stopPropagation();
+    const p = P(), b = B(), dx = s.lx - s.x0, off = s.open ? Math.min(0, dx) : Math.min(0, dx - s.w);
+    p.style.transition = ''; b.style.transition = ''; p.style.transform = ''; b.style.opacity = '';
+    const keep = s.v > 0.5 ? true : s.v < -0.5 ? false : off > -s.w * 0.5;
+    if (keep) d.classList.add('show'); else closeDrawer();
+  };
+  document.addEventListener('touchend', end, true); document.addEventListener('touchcancel', end, true);
+}
+// долните избори и календарът: надолу затваря, нагоре разпъва — следват пръста
+{
+  let S = null;
+  document.addEventListener('touchstart', e => {
+    const sh = e.target.closest && e.target.closest('.n60-ov.on .n60-sheet');
+    if (!sh || e.touches.length !== 1 || n62NoDrag(e.target)) { S = null; return; }
+    const t = e.touches[0];
+    let inner = null; for (let n = e.target; n && n !== sh; n = n.parentElement) { if (n.scrollHeight > n.clientHeight + 2 && /(auto|scroll)/.test(getComputedStyle(n).overflowY)) { inner = n; break; } }
+    S = { sh, ov: sh.closest('.n60-ov'), y0: t.clientY, x0: t.clientX, ly: t.clientY, t: Date.now(), v: 0, mode: null, head: !!e.target.closest('.n60-grab,.n60-bar'), inner, h0: sh.getBoundingClientRect().height };
+  }, { passive: true, capture: true });
+  document.addEventListener('touchmove', e => {
+    if (!S) return;
+    const t = e.touches[0], dy = t.clientY - S.y0, dx = t.clientX - S.x0;
+    if (!S.mode) {
+      if (Math.abs(dy) < 7) { if (Math.abs(dx) > 10) S = null; return; }
+      if (Math.abs(dx) > Math.abs(dy)) { S = null; return; }
+      const innerTop = !S.inner || S.inner.scrollTop <= 0, full = S.sh.classList.contains('n62-full');
+      if (dy > 0 && (S.head || innerTop)) S.mode = 'down';
+      else if (dy < 0 && !full) S.mode = 'up';
+      else { S = null; return; }
+      S.sh.style.transition = 'none';
+    }
+    e.preventDefault();
+    const now = Date.now(); S.v = (t.clientY - S.ly) / Math.max(1, now - S.t); S.ly = t.clientY; S.t = now;
+    if (S.mode === 'down') S.sh.style.transform = `translateY(${Math.max(0, dy)}px)`;
+    else S.sh.style.minHeight = Math.min(innerHeight * 0.9, S.h0 - dy) + 'px';
+  }, { passive: false, capture: true });
+  const end = e => {
+    const s = S; S = null; if (!s || !s.mode) return;
+    e.stopPropagation();
+    const dy = s.ly - s.y0, sh = s.sh;
+    if (s.mode === 'down') {
+      if (dy > 110 || (s.v > 0.8 && dy > 30)) {
+        sh.style.transition = 'transform .2s ease-in'; sh.style.transform = 'translateY(100%)';
+        setTimeout(() => { s.ov.classList.remove('on'); sh.classList.remove('n62-full'); sh.style.transition = ''; sh.style.transform = ''; sh.style.minHeight = ''; }, 190);
+      } else { sh.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)'; sh.style.transform = ''; setTimeout(() => { sh.style.transition = ''; }, 230); }
+    } else {
+      sh.style.transition = ''; sh.style.minHeight = '';
+      if (-dy > 60 || s.v < -0.5) sh.classList.add('n62-full');
+    }
+    try { sfx('tap'); } catch {}
+  };
+  document.addEventListener('touchend', end, true); document.addEventListener('touchcancel', end, true);
+}
+
+try { NEWS.unshift({ id: '2026-12-21d', items: {
+  bg: ['Стъкло навсякъде: всяка цветна иконка е от стъкло в своя цвят, и в менюто, и в джаджите', 'Часовник: цифрите са кръгло стъкло като при отключване, всяка в свой цвят; бутоните — цветно стъкло', 'Всеки прозорец, изборите отдолу, календарът, „назад“ и менюто следват пръста', 'Дневник: Ден/Седмица/Месец/Година работят, ‹ › назад и напред и календар; категорията като цветна иконка', 'Отчет: Месец и Година със стрелки, „Избери“ — от дата до дата; имената не се режат', 'Накратко и Анализ: всичко вляво, нищо не се реже; нова тема „Черни плочки“ в Облик', 'Кола и любимец в Анализ: голяма снимка отгоре; договор: денят като мрежа; кръгът в Начало — целият'],
+  de: ['Glas überall: jedes farbige Symbol ist Glas in seiner Farbe, auch im Menü und in den Widgets', 'Uhr: die Ziffern sind rundes Glas wie beim Entsperren, jede in ihrer Farbe; Tasten aus farbigem Glas', 'Jedes Fenster, die Auswahl unten, der Kalender, „zurück“ und das Menü folgen dem Finger', 'Journal: Tag/Woche/Monat/Jahr funktionieren, ‹ › vor und zurück und Kalender; Kategorie als farbiges Symbol', 'Bericht: Monat und Jahr mit Pfeilen, „Wählen“ — von Datum bis Datum; Namen werden nicht abgeschnitten', 'Übersicht und Analyse: alles links, nichts abgeschnitten; neues Design „Schwarze Kacheln“', 'Auto und Haustier in der Analyse: großes Foto oben; Vertrag: Tag als Raster; der Kreis auf Start ist ganz'],
+  en: ['Glass everywhere: every coloured icon is glass in its own colour, in the menu and widgets too', 'Watch: digits are round glass like the unlock keypad, each in its colour; buttons in coloured glass', 'Every window, the pickers, the calendar, “back” and the menu follow your finger', 'Journal: Day/Week/Month/Year work, ‹ › back and forward and a calendar; category as a coloured icon', 'Report: Month and Year with arrows, “Choose” — from date to date; names are not cut', 'At a glance and Analysis: everything left-aligned, nothing cut; new “Black tiles” look', 'Car and pet in Analysis: big photo on top; contract: day as a grid; the ring on Home is whole'] } }); } catch (e) {}
 </script>
 </body>
 </html>
