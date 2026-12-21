@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.63.1">
-<meta name="finance-build" content="202612211328">
+<meta name="finance-version" content="2.64.1">
+<meta name="finance-build" content="202612211520">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -1428,6 +1428,42 @@ body.in-app #drawer .dr-panel{padding-bottom:calc(120px + env(safe-area-inset-bo
 .n63-sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}.n63-sw:checked{background:#34c759}.n63-sw:checked::after{left:21px}
 .n63-src{display:flex;align-items:center;gap:4px;font-size:11.5px;color:#a594ff;font-weight:700;margin-top:2px}.n63-src svg{fill:none;stroke:currentColor;stroke-width:2.2}
 .n63-fill{border:0;background:none;color:#fbbf24;font-weight:800;font-size:11.5px;font-family:inherit;padding:0;cursor:pointer}
+
+/* ===== 2.64 ===== */
+/* скритото меню (заменено от бутон/чипове) не показва и втори бутон от 2.61 */
+select.sel-hidden + .n61-sel{display:none!important}
+/* чипове на подкатегориите и „Какво“ — със стъклена иконка в цвета на категорията */
+.chips .n64-chip,.n64-chips .n64-chip{display:inline-flex;align-items:center;gap:7px;padding:4px 12px 4px 4px;border-radius:999px;font-weight:700}
+.chips .n64-chip .n57-sq{flex:none}
+.chips .n64-chip.on{background:color-mix(in srgb,var(--c) 22%,transparent)!important;box-shadow:inset 0 0 0 2px var(--c),0 0 14px color-mix(in srgb,var(--c) 40%,transparent)!important;color:var(--text)!important;border-color:transparent!important}
+.chips .n64-new{display:inline-flex;align-items:center;gap:6px;border:1.5px dashed color-mix(in srgb,var(--text) 28%,transparent)!important;background:none!important;color:var(--accent)!important;font-weight:700}
+.chips .n64-new svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.n64-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
+/* „+ Нова подкатегория“ */
+.n64-ns .n64-ok{color:var(--accent)!important;font-weight:800}
+.n64-ns .n60-bar{gap:10px}.n64-ns .n60-bar b{flex:1;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n64-ns .n57-lbl{margin-top:14px}
+.n64-name{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:16px;background:color-mix(in srgb,var(--text) 6%,transparent);border:1px solid color-mix(in srgb,var(--text) 12%,transparent)}
+.n64-name input{flex:1;min-width:0;border:0!important;background:none!important;box-shadow:none!important;padding:8px 0!important;font-size:17px;font-weight:700;color:var(--text);outline:none}
+.n64-hint{min-height:18px;margin:6px 4px 0;font-size:12.5px;font-weight:700;color:var(--green)}
+.n64-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px 4px;padding-bottom:8px}
+.n64-grid button{border:0;background:none;padding:2px;display:flex;justify-content:center;border-radius:14px;cursor:pointer}
+.n64-grid button.on{outline:3px solid #fff;outline-offset:1px}
+/* километраж: поле + стъклена камера + бележка */
+.n64-kmrow{display:flex;gap:10px;align-items:center}
+.n64-kmrow input{flex:1;min-width:0}
+.n64-cam{border:0;background:none;padding:0;cursor:pointer;flex:none;display:flex}
+.n64-kmnote{display:flex;align-items:center;gap:6px;margin:7px 4px 0;font-size:12.5px;font-weight:700;color:var(--green);min-height:0}
+.n64-kmnote:empty{display:none}
+.n64-kmnote svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.n64-kmnote .n64-warn{color:var(--yellow,#F59E0B)}
+#txAreaWrap .field>label svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;vertical-align:-2px}
+/* „Пълен резервоар“ на един ред, обяснението отдолу */
+#carFuelBox .sw-row>span{white-space:normal}
+#carFuelBox .sw-row>span small{display:block;margin-top:2px;font-size:11.5px}
+/* последното поле не стои под „Запази“ */
+#modalBody{scroll-padding-bottom:120px}
+.n63-sig button svg{fill:none!important;stroke:#fff!important;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <meta name="theme-color" content="#0a0e14">
 <script>
@@ -7894,7 +7930,7 @@ function subChipsRender() {
   s.transactions.forEach(t => { if (t.type === type && t.category === key && t.sub) cnt[t.sub] = (cnt[t.sub] || 0) + 1; });
   const cur = sub.value && sub.value !== '__new' ? sub.value : '';
   const all = [...list].sort((a, b) => (cnt[b] || 0) - (cnt[a] || 0)); if (cur && !all.includes(cur)) all.unshift(cur);
-  w.innerHTML = all.map(n => `<button type="button" class="chip ${n === cur ? 'on' : ''}" data-sub="${esc(n)}">${esc(n)}</button>`).join('') + `<button type="button" class="chip" data-sub="__new">＋ ${C3('Нова', 'Neu', 'New')}</button>`;
+  w.innerHTML = all.map(n => { const si = n63SubInfo(s, type, key, n); return `<button type="button" class="chip n64-chip ${n === cur ? 'on' : ''}" data-sub="${esc(n)}" style="--c:${si.color}">${nsq(si.icon, si.color, 24, 12)}<span>${esc(n)}</span></button>`; }).join('') + `<button type="button" class="chip n64-new" data-sub="__new">${n57svg('plus', 14)}<span>${C3('Нова', 'Neu', 'New')}</span></button>`;   // 2.64: с икони
   w.querySelectorAll('button').forEach(bn => bn.onclick = () => {
     const v = bn.dataset.sub;
     if (v === '__new') { sub.value = '__new'; sub.dispatchEvent(new Event('change')); setTimeout(subChipsRender, 0); return; }
@@ -8050,13 +8086,10 @@ function wireSub(catSel, subSel, typeFn, cur) {
   catSel.addEventListener('change', () => fill(''));
   subSel.addEventListener('change', () => {
     if (subSel.value !== '__new') { prev = subSel.value; return; }
-    const name = (prompt(C3('Име на подкатегорията:', 'Name der Unterkategorie:', 'Subcategory name:')) || '').trim();
     const cat = catSel.value;
-    if (!name || cat === '__new') { subSel.value = prev; return; }
-    const s = loadState(), k = `${typeFn()}:${cat}`;
-    s.subcats = { ...(s.subcats || {}) };
-    if (!(s.subcats[k] || []).includes(name)) s.subcats[k] = [...(s.subcats[k] || []), name];
-    saveState(s); fill(name);
+    if (!cat || cat === '__new') { subSel.value = prev; return; }
+    // 2.64: име + икона в долен прозорец (иконата се предлага сама от името)
+    n64NewSub(typeFn(), cat, name => { if (!name) { subSel.value = prev; n60fire(subSel, 'change'); return; } fill(name); n60fire(subSel, 'change'); });
   });
 }
 window.openSubManager = (type, key) => {
@@ -15309,7 +15342,7 @@ window.n63SubIcon = (type, key, i) => {
 };
 function n63SiDraw() {
   const b = document.getElementById('n63SiBox'); if (!b) return;
-  b.innerHTML = `<div class="n60-icg n63-sig">${N60EMO.map(e => `<button type="button" class="${e === N63SI.icon ? 'on' : ''}" style="background:${N63SI.color}" onclick="N63SI.icon='${e}';n63SiDraw()">${n60emo(e, 20, '#fff')}</button>`).join('')}</div>
+  b.innerHTML = `<div class="n60-icg n63-sig">${N64ICONS.map(e => `<button type="button" class="${e === N63SI.icon ? 'on' : ''}" style="background:${N63SI.color};color:#fff" onclick="N63SI.icon='${e}';n63SiDraw()">${n57svg(e, 20)}</button>`).join('')}</div>
     <div class="n60-lbl">${C3('Цвят', 'Farbe', 'Colour')}</div><div class="n60-cog">${CAT_PALETTE.map(c => `<button type="button" class="${c === N63SI.color ? 'on' : ''}" style="background:${c}" aria-label="${c}" onclick="N63SI.color='${c}';n63SiDraw()"></button>`).join('')}</div>`;
 }
 window.n63SubIconSave = reset => {
@@ -15405,7 +15438,7 @@ function n63TxMarks() {
     document.querySelectorAll('#sec-transactions .tx-row[data-txid]').forEach(r => {
       const t = byId.get(r.dataset.txid); if (!t) return;
       const d = r.querySelector('.tx-desc'); if (!d) return;
-      if (t.sub) { const m = r.querySelector('.st-mark.n62-tm'); const si = n63SubInfo(s, t.type, t.category, t.sub); if (m && m.dataset.n63 !== si.icon + si.color) { m.style.background = si.color; m.style.setProperty('--sc', si.color); m.innerHTML = cicoInner(si.icon); m.dataset.n63 = si.icon + si.color; } }
+      if (t.sub) { const m = r.querySelector('.st-mark.n62-tm'); const si = n63SubInfo(s, t.type, t.category, t.sub); if (m && m.dataset.n63 !== si.icon + si.color) { m.style.background = si.color; m.style.setProperty('--sc', si.color); m.innerHTML = N57I[si.icon] ? n57svg(si.icon, 17) : cicoInner(si.icon); m.dataset.n63 = si.icon + si.color; } }
       if ((t.src === 'watch' || t.needCat) && !d.querySelector('.n63-src')) d.insertAdjacentHTML('beforeend', `<span class="n63-src">${n63s('watch', 12)} ${C3('от часовника', 'von der Uhr', 'from the watch')}${t.needCat ? ` · <button type="button" class="n63-fill" onclick="event.stopPropagation();openTxModal('${t.id}')">${C3('допълни', 'ergänzen', 'fill in')} ›</button>` : ''}</span>`);
     });
   } catch (e) { console.error(e); }
@@ -15419,6 +15452,237 @@ try { NEWS.unshift({ id: '2026-12-21e', items: {
   bg: ['Уреждане: избираш за какво плащаш, сумата и сметката; картата казва колко е върнато и колко остава', 'Семейство: натискаш човека и го променяш — снимка, име; може и да се махне (записите остават)', 'Стъкло и по картите на сметките, седмицата, бутоните и месеците', 'Подкатегориите имат свои иконки', 'Часовник: големи квадратни цифри от стъкло, „Без категория“; бутоните се избират в Настройки › Часовник; записите от него са с „от часовника“'],
   de: ['Ausgleich: wähle wofür, den Betrag und das Konto; die Karte zeigt, was bezahlt ist und was offen bleibt', 'Familie: Person antippen und ändern — Foto, Name; kann auch entfernt werden (Einträge bleiben)', 'Glas auch bei Kontokarten, Woche, Tasten und Monaten', 'Unterkategorien haben eigene Symbole', 'Uhr: große eckige Glasziffern, „Ohne Kategorie“; Tasten in Einstellungen › Uhr wählen; Einträge mit „von der Uhr“'],
   en: ['Settle up: choose what for, the amount and the account; the card shows what is paid and what is left', 'Family: tap a person to edit — photo, name; can also be removed (entries stay)', 'Glass on account cards, the week, buttons and months too', 'Subcategories have their own icons', 'Watch: big square glass digits, “No category”; choose buttons in Settings › Watch; entries marked “from the watch”'] } }); } catch (e) {}
+
+// ======================= 2.64 =======================
+// Подкатегории по подразбиране + икона от името; „+ Нова“ с име и икона; „Какво“ за кола/любимец като чипове;
+// километраж със снимка при всеки разход за колата.
+Object.assign(N57I, {
+  wifi: 'M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01',
+  key: 'M14.5 4.5a5 5 0 1 1 0 10a5 5 0 0 1 0-10zM10.8 13.2L3 21M6 18l2.5 2.5M8.5 15.5l2 2',
+  drop: 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',
+  flame: 'M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5c0 2 1 3 2 3c0-3-1-5.5.5-8z',
+  tv: 'M3 7h18v12H3zM8 3l4 4 4-4',
+  ticket: 'M3 8a2 2 0 0 0 0 4a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4a2 2 0 0 0 0-4V6H3zM14 6v12',
+  taxi: 'M5 13l2-5h10l2 5M4 13h16v5H4zM7 18v2M17 18v2M10 5h4',
+  park: 'M5 3h14v18H5zM10 16V8h3a2.5 2.5 0 0 1 0 5h-3',
+  tyre: 'M12 3a9 9 0 1 1 0 18a9 9 0 0 1 0-18zM12 8a4 4 0 1 1 0 8a4 4 0 0 1 0-8z',
+  film: 'M4 5h16v14H4zM8 5v14M16 5v14M4 9h4M4 15h4M16 9h4M16 15h4',
+  bread: 'M5 11a7 4 0 0 1 14 0v8H5zM9 11v8M15 11v8',
+  pill: 'M10.5 3.5a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7-7zM7 7l7 7',
+  bowl: 'M3 11h18a9 9 0 0 1-18 0zM8 7c0-1.5 1-2 1-3M12 7c0-1.5 1-2 1-3M16 7c0-1.5 1-2 1-3',
+  syringe: 'M18 2l4 4M20 4l-11 11M15 5l4 4M8 12l4 4M5 15l4 4M3 21l3-3',
+  road: 'M8 3L4 21M16 3l4 18M12 5v2M12 11v2M12 17v2',
+  train: 'M6 4h12v11a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3zM6 10h12M9 21l1.5-3M15 21l-1.5-3M9 14h.01M15 14h.01',
+  scissors: 'M6 7a2.5 2.5 0 1 0 0 .01M6 17a2.5 2.5 0 1 0 0 .01M8 8.5L20 18M8 15.5L20 6',
+  tax: 'M4 10h16M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18M12 3l8 5H4z'
+});
+// име → икона (bg/de/en); по-конкретните първи
+const N64AUTO = [
+  ['wifi', /интернет|internet|wlan|wi-?fi|рутер|router/],
+  ['tv', /\bтв\b|телевиз|\btv\b|netflix|стрийм|stream|fernseh|rundfunk|gez/],
+  ['phone', /телефон|мобил|handy|phone|gsm/],
+  ['repeat', /абонамент|\babo\b|subscri/],
+  ['bolt', /^ток|\bток\b|електр|strom|electric|power/],
+  ['drop', /вода|wasser|water|канал/],
+  ['flame', /парно|газ\b|^газ|отопл|heiz|heating|\bgas\b(?!.*(station|tank))/],
+  ['key', /наем|miete|\brent\b|kaution|депозит/],
+  ['wrench', /ремонт|сервиз|поддръж|reparat|werkstatt|repair|service|wartung/],
+  ['receipt', /сметк|rechnung|\bbills?\b|такс|gebühr|fee/],
+  ['gas', /гориво|бензин|дизел|зарежд|tank|fuel|benzin|diesel|petrol|kraftstoff/],
+  ['tyre', /гуми|reifen|tyre|tire/],
+  ['park', /паркинг|parken|parking|parkhaus/],
+  ['road', /винетк|магистр|maut|vignette|toll|пътна/],
+  ['ticket', /билет|ticket|fahrkarte|карта за градск|monatskarte|deutschlandticket/],
+  ['taxi', /такси|taxi|uber|bolt ride/],
+  ['train', /влак|метро|\bbahn\b|zug|train|subway|u-bahn|s-bahn/],
+  ['bread', /пекарн|хляб|bäck|bakery|bread|brot/],
+  ['coffee', /кафе|kaffee|coffee|café/],
+  ['bowl', /ресторант|храна|пазар|restaurant|essen|food|futter|markt|market|lieferando/],
+  ['cart', /магазин|супермаркет|einkauf|grocer|shop|supermarkt|lidl|aldi|rewe|kaufland|billa/],
+  ['syringe', /ветерин|tierarzt|\bvet\b/],
+  ['pill', /здрав|аптек|лекар|лекарств|arzt|apothek|health|doctor|pharm|medik|medic/],
+  ['film', /кино|kino|cinema|филм|movie/],
+  ['plane', /пътуван|почив|ваканц|urlaub|reise|travel|flug|flight|хотел|hotel/],
+  ['gift', /играч|подар|spielzeug|\btoys?\b|gift|geschenk/],
+  ['scissors', /подстриг|фризьор|friseur|grooming|haircut/],
+  ['shield', /застрах|versich|insur/],
+  ['tax', /данък|steuer|\btax\b/],
+  ['users', /живот|\bleben\b|\blife\b/],
+  ['car', /^кола|\bкола\b|\bавто|\bkfz\b|\bauto\b|\bcar\b/],
+  ['house', /\bдом\b|жилищ|\bhaus\b|\bhome\b|wohnung|къща/],
+  ['paw', /куче|котка|hund|katze|\bdog\b|\bcat\b/],
+  ['child', /дете|деца|детск|kind|child|kita|училищ|schule|school/],
+  ['star', /забав|спорт|фитнес|sport|fitness|hobby|хоби/]
+];
+function n64Auto(name) {
+  const n = String(name || '').toLowerCase().trim(); if (!n) return '';
+  for (const [k, re] of N64AUTO) if (re.test(n) && N57I[k]) return k;
+  return '';
+}
+// икона и цвят на подкатегория: твоя → по името → на категорията; цветът винаги е на категорията, ако не си избрал друг
+n63SubInfo = function (s, type, key, sub) {
+  const ci = catInfo(s, type, key), x = (s.subIcons || {})[`${type}:${key}:${sub}`];
+  return { icon: x?.icon || n64Auto(sub) || ci.icon, color: x?.color || ci.color };
+};
+// ---------- 1) подкатегории по подразбиране (веднъж; твоите остават, само се допълват) ----------
+const N64DEF = {
+  housing: [['Наем', 'Miete', 'Rent'], ['Ток', 'Strom', 'Electricity'], ['Вода', 'Wasser', 'Water'], ['Парно', 'Heizung', 'Heating'], ['Интернет', 'Internet', 'Internet'], ['Ремонт', 'Reparatur', 'Repairs']],
+  bills: [['Телефон', 'Handy', 'Phone'], ['Интернет', 'Internet', 'Internet'], ['ТВ', 'TV', 'TV'], ['Абонаменти', 'Abos', 'Subscriptions']],
+  food: [['Магазин', 'Supermarkt', 'Supermarket'], ['Пазар', 'Markt', 'Market'], ['Пекарна', 'Bäckerei', 'Bakery']],
+  transport: [['Билет', 'Ticket', 'Ticket'], ['Такси', 'Taxi', 'Taxi'], ['Влак', 'Bahn', 'Train']],
+  insurance: [['Кола', 'Auto', 'Car'], ['Здраве', 'Gesundheit', 'Health'], ['Дом', 'Haus', 'Home'], ['Живот', 'Leben', 'Life']],
+  fun: [['Ресторант', 'Restaurant', 'Restaurant'], ['Кафе', 'Café', 'Café'], ['Кино', 'Kino', 'Cinema'], ['Пътуване', 'Reise', 'Travel']]
+};
+// собствени категории с иконата на вградена → същия списък
+const N64ICO = { '🏠': 'housing', '⚡': 'bills', '🛒': 'food', '🚇': 'transport', '🛡️': 'insurance', '🛡': 'insurance', '🍻': 'fun' };
+function n64Seed(s) {
+  if (s.n64seed) return false;
+  s.subcats = { ...(s.subcats || {}) };
+  const keys = (() => { try { return catKeys(s, 'expense'); } catch { return Object.keys(CATEGORIES); } })();
+  keys.forEach(k => {
+    if (k === 'car' || k === 'pets' || (typeof areaByCat === 'function' && areaByCat(k))) return;   // при кола/любимец „Какво“ е подкатегорията
+    let src = N64DEF[k];
+    if (!src) { try { src = N64DEF[N64ICO[catInfo(s, 'expense', k).icon]]; } catch {} }
+    if (!src) return;
+    const id = `expense:${k}`, cur = [...(s.subcats[id] || [])], low = new Set(cur.map(x => x.toLowerCase()));
+    src.forEach(t => { const n = C3(t[0], t[1], t[2]); if (!low.has(n.toLowerCase())) { cur.push(n); low.add(n.toLowerCase()); } });
+    s.subcats[id] = cur;
+  });
+  s.n64seed = 1; return true;
+}
+try { if (localStorage.getItem(STORAGE_KEY)) { const s0 = loadState(); if (n64Seed(s0)) saveState(s0); } } catch (e) { console.error(e); }   // само при вече записани данни (не пречи на първото пускане)
+
+// ---------- 2) „+ Нова подкатегория“: име + икона (предлага се сама) ----------
+const N64ICONS = ['wifi', 'bolt', 'drop', 'flame', 'key', 'wrench', 'phone', 'tv', 'repeat', 'receipt', 'cart', 'bowl', 'bread', 'coffee', 'gas', 'car', 'tyre', 'park', 'road', 'ticket', 'taxi', 'train', 'plane', 'film', 'star', 'gift', 'pill', 'syringe', 'paw', 'child', 'house', 'shield', 'tax', 'users', 'scissors', 'tag'];
+let N64NS = null;   // { type, key, icon, auto, cb }
+window.n64NewSub = (type, key, cb) => {
+  const s = loadState(), ci = catInfo(s, type, key);
+  N64NS = { type, key, icon: '', picked: false, cb, col: ci.color };
+  const el = n60Ov('n64ns');
+  el.innerHTML = `<div class="n60-sheet n64-ns"><div class="n60-grab"></div>
+    <div class="n60-bar"><button type="button" onclick="n64NsClose(false)">${C3('Отказ', 'Abbrechen', 'Cancel')}</button><b>${C3('Нова подкатегория', 'Neue Unterkategorie', 'New subcategory')}</b><button type="button" class="n64-ok" onclick="n64NsSave()">${C3('Добави', 'Hinzufügen', 'Add')}</button></div>
+    <div class="n57-lbl">${C3('Име', 'Name', 'Name')}</div>
+    <label class="n64-name"><span id="n64nsIco"></span><input id="n64nsName" type="text" maxlength="40" autocomplete="off" placeholder="${C3('напр. Газ', 'z. B. Gas', 'e.g. Gas')}"></label>
+    <div class="n64-hint" id="n64nsHint"></div>
+    <div class="n57-lbl">${C3('Икона', 'Symbol', 'Icon')}</div>
+    <div class="n64-grid" id="n64nsGrid"></div></div>`;
+  el.classList.add('on');
+  const inp = el.querySelector('#n64nsName');
+  inp.addEventListener('input', () => { if (!N64NS.picked) N64NS.icon = n64Auto(inp.value); n64NsDraw(); });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); n64NsSave(); } });
+  n64NsDraw(); setTimeout(() => inp.focus(), 60);
+};
+function n64NsDraw() {
+  const o = N64NS; if (!o) return;
+  const s = loadState(), ci = catInfo(s, o.type, o.key), ic = o.icon || ci.icon, name = document.getElementById('n64nsName')?.value.trim();
+  const box = document.getElementById('n64nsIco'); if (box) box.innerHTML = nsq(ic, o.col, 36, 11);
+  const h = document.getElementById('n64nsHint');
+  if (h) h.textContent = name && o.icon && !o.picked ? C3('Иконата се избра сама от името — можеш да я смениш.', 'Das Symbol kommt vom Namen — du kannst es ändern.', 'The icon comes from the name — you can change it.') : '';
+  const g = document.getElementById('n64nsGrid');
+  if (g) g.innerHTML = N64ICONS.map(k => `<button type="button" class="${k === o.icon ? 'on' : ''}" data-k="${k}" aria-label="${k}">${nsq(k, k === o.icon ? o.col : '#3A3656', 38, 12)}</button>`).join('');
+  g && (g.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; o.icon = b.dataset.k; o.picked = true; n64NsDraw(); try { sfx('tap'); } catch {} });
+}
+window.n64NsClose = ok => { document.getElementById('n64ns')?.classList.remove('on'); const o = N64NS; N64NS = null; if (!ok && o?.cb) o.cb(''); };
+window.n64NsSave = () => {
+  const o = N64NS; if (!o) return;
+  const name = (document.getElementById('n64nsName')?.value || '').trim();
+  if (!name) { document.getElementById('n64nsName')?.focus(); return toast(C3('Напиши име', 'Name eingeben', 'Type a name'), 'error'); }
+  const s = loadState(), k = `${o.type}:${o.key}`;
+  s.subcats = { ...(s.subcats || {}) };
+  const l = s.subcats[k] || [], have = l.find(x => x.toLowerCase() === name.toLowerCase());
+  const nm = have || name;
+  if (!have) s.subcats[k] = [...l, nm];
+  if (o.icon && o.icon !== n64Auto(nm)) { s.subIcons = { ...(s.subIcons || {}) }; s.subIcons[`${o.type}:${o.key}:${nm}`] = { icon: o.icon, color: o.col }; }
+  saveState(s);
+  document.getElementById('n64ns')?.classList.remove('on'); N64NS = null;
+  try { sfx('tap'); } catch {}
+  if (o.cb) o.cb(nm);
+};
+
+// ---------- 3) кола / любимец: „Какво“ като чипове с икони ----------
+const N64GRP = { fuel: 'gas', repair: 'wrench', tuv: 'check', insurance: 'shield', tax: 'tax', tyres: 'tyre', care: 'drop', parking: 'park', parts: 'gear', other: 'tag',
+  food: 'bowl', vet: 'syringe', meds: 'pill', grooming: 'scissors', toys: 'gift', sitter: 'house', training: 'star' };
+function n64KindChips() {
+  const sel = document.getElementById('arKind'); if (!sel) return;
+  const tt = document.getElementById('txType')?.value, cat = document.getElementById('txCategory')?.value;
+  const s = loadState(), col = catInfo(s, tt || 'expense', cat).color;
+  sel.classList.add('sel-hidden');
+  let w = document.getElementById('n64Kind');
+  if (!w) { w = document.createElement('div'); w.id = 'n64Kind'; w.className = 'chips n64-chips'; const anchor = sel.nextElementSibling?.classList.contains('n61-sel') ? sel.nextElementSibling : sel; anchor.after(w); sel.addEventListener('change', n64KindChips); }
+  w.innerHTML = [...sel.options].map(o => `<button type="button" class="chip n64-chip ${o.value === sel.value ? 'on' : ''}" data-v="${esc(o.value)}" style="--c:${col}">${nsq(N64GRP[o.value] || 'tag', col, 24, 12)}<span>${esc(n61Strip(o.text))}</span></button>`).join('');
+  w.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; sel.value = b.dataset.v; sel.dispatchEvent(new Event('change', { bubbles: true })); try { sfx('tap'); } catch {} };
+}
+// кола/любимец: подкатегориите не се показват отделно (освен ако вече имаш свои) — „Какво“ е подкатегорията
+function n64SubVis() {
+  const wrap = document.getElementById('txSubWrap'), cat = document.getElementById('txCategory')?.value, tt = document.getElementById('txType')?.value;
+  if (!wrap || !cat) return;
+  const A = tt === 'expense' && typeof areaByCat === 'function' ? areaByCat(cat) : null;
+  if (A && !subsOf(loadState(), tt, cat).length) wrap.style.display = 'none';
+}
+{
+  const _at = areaToggle;
+  areaToggle = function () { const r = _at.apply(this, arguments); try { n64KindChips(); n64KmWire(); n64SubVis(); } catch (e) { console.error(e); } return r; };
+  const _sc = subChipsRender;
+  subChipsRender = function () { const r = _sc.apply(this, arguments); try { n64SubVis(); } catch (e) { console.error(e); } return r; };
+}
+
+// ---------- 4) километраж: снимка на таблото при всеки разход за колата ----------
+function n64CarId() { const v = document.getElementById('arSel')?.value; return v && v !== 'new' ? v : ''; }
+function n64KmNote() {
+  const n = document.getElementById('n64KmNote'), km = Number(document.getElementById('carKm')?.value || 0); if (!n) return;
+  const id = n64CarId(), last = id ? carLastKm(loadState(), id) || 0 : 0;
+  if (km && last && km > last) n.innerHTML = `${n57svg('check', 14)}<span>${N64KM_READ ? C3('Прочетено от снимката', 'Vom Foto gelesen', 'Read from the photo') + ' · ' : ''}+${(km - last).toLocaleString(NUMLOC)} km ${C3('от последния път', 'seit dem letzten Mal', 'since last time')}</span>`;
+  else if (km && last && km < last) n.innerHTML = `<span class="n64-warn">${C3('По-малко от последното', 'Weniger als zuletzt', 'Less than last time')} (${last.toLocaleString(NUMLOC)})</span>`;
+  else n.innerHTML = N64KM_READ && km ? `${n57svg('check', 14)}<span>${C3('Прочетено от снимката', 'Vom Foto gelesen', 'Read from the photo')}</span>` : '';
+}
+let N64KM_READ = false;
+function n64KmWire() {
+  const inp = document.getElementById('carKm'); if (!inp || inp.dataset.n64) return;
+  inp.dataset.n64 = '1';
+  const row = document.createElement('div'); row.className = 'n64-kmrow';
+  inp.parentNode.insertBefore(row, inp); row.appendChild(inp);
+  row.insertAdjacentHTML('beforeend', `<button type="button" class="n64-cam" onclick="n64KmShot()" aria-label="${C3('Снимай километража', 'Kilometerstand fotografieren', 'Photograph the odometer')}">${nsq('camera', '#0EA5E9', 48, 15)}</button>`);
+  row.insertAdjacentHTML('afterend', '<div class="n64-kmnote" id="n64KmNote"></div>');
+  inp.addEventListener('input', () => { N64KM_READ = false; n64KmNote(); });
+  document.getElementById('arSel')?.addEventListener('change', n64KmNote);
+  const lab = inp.closest('.field')?.querySelector('label'); if (lab) lab.innerHTML = `${n57svg('gauge', 15)} ${C3('Километраж', 'Kilometerstand', 'Odometer')}`;
+  N64KM_READ = false; n64KmNote();
+}
+window.n64KmShot = () => {
+  const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.setAttribute('capture', 'environment');
+  f.onchange = async () => {
+    const file = f.files?.[0]; if (!file) return;
+    if (!window.webkit?.messageHandlers?.receipts) return toast(C3('Разчитането работи в приложението. Въведи числото.', 'Lesen geht nur in der App. Zahl eingeben.', 'Reading works in the app. Type the number.'), 'error');
+    const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(file); });
+    try {
+      const lines = (await window.webkit.messageHandlers.receipts.postMessage({ action: 'scan', data, kind: 'jpg' }))?.lines || [];
+      const best = n64KmPick(lines, carLastKm(loadState(), n64CarId()) || 0);
+      if (!best) return toast(C3('Не намерих число — въведи го.', 'Keine Zahl gefunden — bitte eingeben.', 'No number found — type it.'), 'error');
+      const inp = document.getElementById('carKm'); inp.value = best; N64KM_READ = true; n64KmNote();
+      try { sfx('tap'); } catch {}
+    } catch (e) { toast(C3('Не можах да прочета снимката', 'Foto nicht lesbar', 'Could not read the photo'), 'error'); }
+  };
+  f.click();
+};
+// най-вероятното число от таблото: близо до последното (и не по-малко), иначе най-голямото
+function n64KmPick(lines, cur) {
+  const nums = (lines || []).join(' ').replace(/(\d)[ .,'](?=\d{3}\b)/g, '$1').match(/\d{3,7}/g) || [];
+  const N = nums.map(Number).filter(n => n < 2e6);
+  return N.filter(n => n >= cur * 0.9).sort((a, b) => Math.abs(a - cur) - Math.abs(b - cur))[0] || N.sort((a, b) => b - a)[0] || 0;
+}
+window.n64KmPick = n64KmPick;
+
+// ---------- 5) формата: полето на фокус не се крие под „Запази“ ----------
+document.addEventListener('focusin', e => {
+  const t = e.target; if (!t.matches || !t.matches('#modalBody input, #modalBody textarea')) return;
+  setTimeout(() => { try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch {} }, 250);
+});
+
+try { NEWS.unshift({ id: '2026-12-21f', items: {
+  bg: ['Подкатегории по подразбиране за всяка категория — иконата идва сама от името (Интернет, Ток, Вода…)', '„+ Нова“ подкатегория: пишеш име, иконата се предлага сама, можеш да я смениш', 'Формата на записа: категорията и подкатегорията са по един ред', 'Разход за колата: снимаш таблото и километрите се попълват сами', 'Часовник: клавиатурата се събира цяла на 41, 46 и Ultra'],
+  de: ['Standard-Unterkategorien für jede Kategorie — das Symbol kommt vom Namen (Internet, Strom, Wasser …)', 'Neue Unterkategorie: Name eingeben, Symbol wird vorgeschlagen und ist änderbar', 'Buchung: Kategorie und Unterkategorie je eine Zeile', 'Autokosten: Tacho fotografieren, Kilometer werden eingetragen', 'Uhr: Tastatur passt ganz auf 41, 46 und Ultra'],
+  en: ['Default subcategories for every category — the icon comes from the name (Internet, Electricity, Water …)', 'New subcategory: type a name, the icon is suggested and can be changed', 'Entry form: one row each for category and subcategory', 'Car costs: photograph the dashboard and the km fill in', 'Watch: the keypad fits fully on 41, 46 and Ultra']
+} }); } catch {}
 </script>
 </body>
 </html>

@@ -9,7 +9,7 @@ d=st['transactions'][-1]['date'] if st['transactions'] else '2026-12-21'
 # още две общи неща с Ани (m2), за да има какво да се избира
 st['transactions'].append({"id":"t30","type":"expense","name":"Кино","category":"fun","amount":48,"date":"2026-12-10","walletId":"w2","_by":"m1","split":{"m1":24,"m2":24}})
 st['transactions'].append({"id":"t31","type":"expense","name":"Пазар","category":"food","amount":47.4,"date":"2026-12-15","walletId":"w2","_by":"m1","split":{"m1":23.7,"m2":23.7},"sub":"Пазар"})
-st['subcats']={'expense:food':['Пазар','Пекарна']}
+st['subcats']={'expense:food':['Пазар','Пекарна']}; st['n64seed']=1   # 2.64: без подкатегориите по подразбиране тук
 R={}
 with sync_playwright() as pw:
     br=pw.chromium.launch(); p=br.new_context(viewport={'width':390,'height':844},has_touch=True).new_page()

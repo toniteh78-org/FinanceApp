@@ -260,8 +260,8 @@ struct AddFlow: View {
     private func key(_ k: String) -> some View {
         Button { press(k) } label: {
             Group {
-                if k == "del" { Image(systemName: "delete.left").font(.system(size: 20, weight: .bold)) }
-                else { Text(k).font(.system(size: 26, weight: .semibold)) }
+                if k == "del" { Image(systemName: "delete.left").fontWeight(.bold).imageScale(.medium) }
+                else { Text(k) }   // 2.64: размерът идва от padStep (части от екрана)
             }
             .foregroundStyle(Color.white)
             .shadow(color: .black.opacity(0.45), radius: 1, x: 0, y: 1)
@@ -279,26 +279,38 @@ struct AddFlow: View {
         WKInterfaceDevice.current().play(.click)
     }
 
+    // 2.64: всичко е в части от екрана → еднакво на 41/42/45/46 mm и Ultra; „Напред“ винаги се вижда цял.
+    // Хиксчето е само системното (горе вляво) — нашето е махнато.
     private var padStep: some View {
-        VStack(spacing: 5) {
-            HStack(alignment: .firstTextBaseline) {
-                Button { close() } label: { Image(systemName: "xmark").font(.system(size: 12, weight: .bold)) }.buttonStyle(.plain).foregroundStyle(.secondary)
-                Spacer()
-                Text(shown).font(.system(size: 26, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5)
-                Text("€").font(.system(size: 16, weight: .bold)).foregroundStyle(.secondary)
+        GeometryReader { g in
+            let w = g.size.width, h = g.size.height
+            let gap = max(3, h * 0.022)
+            let amtH = h * 0.15, btnH = h * 0.17
+            let rowH = max(18, (h - amtH - btnH - gap * 5) / 4)
+            VStack(spacing: gap) {
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text(shown).font(.system(size: w * 0.13, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5)
+                    Text("€").font(.system(size: w * 0.075, weight: .bold)).foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, minHeight: amtH, maxHeight: amtH)
+                Grid(horizontalSpacing: gap, verticalSpacing: gap) {
+                    GridRow { key("1"); key("2"); key("3") }
+                    GridRow { key("4"); key("5"); key("6") }
+                    GridRow { key("7"); key("8"); key("9") }
+                    GridRow { key(","); key("0"); key("del") }
+                }
+                .frame(height: rowH * 4 + gap * 3)
+                .font(.system(size: min(rowH * 0.62, w * 0.13), weight: .semibold))
+                Button { if amount > 0.004 { step = 1 } } label: {
+                    Text(amount > 0.004 ? L10n.t("Напред") : L10n.t("Напиши сума")).font(.system(size: min(btnH * 0.42, w * 0.085), weight: .heavy)).foregroundStyle(.white)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .frame(maxWidth: .infinity, minHeight: btnH, maxHeight: btnH)
+                        .finGlassCapsule(amount > 0.004 ? WC.pink : Color(white: 0.3))
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, w * 0.07)
             }
-            Grid(horizontalSpacing: 5, verticalSpacing: 5) {
-                GridRow { key("1"); key("2"); key("3") }
-                GridRow { key("4"); key("5"); key("6") }
-                GridRow { key("7"); key("8"); key("9") }
-                GridRow { key(","); key("0"); key("del") }
-            }
-            Button { if amount > 0.004 { step = 1 } } label: {
-                Text(amount > 0.004 ? L10n.t("Напред") : L10n.t("Напиши сума")).font(.system(size: 16, weight: .heavy)).foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, minHeight: 36)
-                    .finGlassCapsule(amount > 0.004 ? WC.pink : Color(white: 0.3))
-            }
-            .buttonStyle(.plain)
+            .frame(width: w, height: h, alignment: .top)
         }
         .padding(.horizontal, 2)
         .background(PadGlow().ignoresSafeArea())
