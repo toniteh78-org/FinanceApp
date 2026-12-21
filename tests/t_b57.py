@@ -87,7 +87,7 @@ with sync_playwright() as pw:
     br.close()
 print(json.dumps(R,ensure_ascii=False)); print('ERR',errs)
 assert not errs, errs
-assert R['title'][0]=='⚙️ Тест' and R['title'][1], R
+assert R['title'][0].replace('⚙️','').strip()=='Тест' and R['title'][1], R   # 2.61+: емоджито може вече да е махнато (зависи кога минава наблюдателят)
 assert R['chip']=='b' and R['chipSync']=='a', R
 assert R['budgets'][0] and R['budgets'][1]==2 and R['budgets'][2], R
 assert R['bmodal'][0] and R['bmodal'][1] and R['bmodal'][2]>3, R
