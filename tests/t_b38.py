@@ -63,7 +63,7 @@ assert R['status'][0] in ('soon','late') and R['status'][1] in ('soon','late'),R
 assert R['badges']>=2,R
 assert R['need sub']==0,R
 assert R['paid'][:4]==[43.5,'Интернет','housing','paid'] and abs(R['paid'][4]-(1000-50-43.5))<0.01,R['paid']
-assert R['card'] and 'платено вече' in R['card'] and '44' in R['card'],R['card']
+assert R['card'] and 'платено вече' in R['card'] and '43,50' in R['card'],R['card']
 assert R['no dup']==1,R
 assert not errs,errs
 print('OK t_b38')

@@ -116,7 +116,7 @@ with sync_playwright() as pw:
     else: R['ov']=['none']
     # Анализ: снимка отгоре
     p.evaluate("MODAL_LOCK=false;closeModal();goView('stats');anOpen('sec-cars')"); p.wait_for_timeout(400)
-    R['hero']=p.evaluate("[!!document.querySelector('#anBody .n62-ahero'), document.querySelector('#anBody .n62-ahero b')?.textContent]")
+    R['hero']=p.evaluate("[!!document.querySelector('#anFull .n75-hd .n62-gi'), document.querySelector('#anFull .n75-hd b')?.textContent]")
     p.evaluate("anClose()")
     R['errs']=errs[:10]
     br.close()

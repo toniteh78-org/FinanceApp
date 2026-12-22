@@ -53,7 +53,7 @@ with sync_playwright() as pw:
     p.evaluate("closeModal(); goView('journal')"); p.wait_for_timeout(300)
     R['jmonth']=p.evaluate("[!!document.querySelector('#n59jt .n57-seg, #transactionsList .n57-seg'), document.querySelectorAll('#transactionsList .tc-d').length]")
     p.evaluate("n57TxGo('week')"); p.wait_for_timeout(300)
-    R['jweek']=p.evaluate("document.querySelectorAll('#transactionsList .n57-wk > button').length")
+    R['jweek']=p.evaluate("document.querySelectorAll('#transactionsList .n75-7 > button, #transactionsList .n57-wk > button').length")
     p.screenshot(path='/tmp/t57_week.png')
     p.evaluate("n57TxGo('year')"); p.wait_for_timeout(300)
     R['jyear']=p.evaluate("document.querySelectorAll('#transactionsList .n57-yr button').length")

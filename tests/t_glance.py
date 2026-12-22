@@ -49,7 +49,7 @@ with sync_playwright() as pw:
     p.evaluate("goView('home');window.scrollTo(0,0)"); p.wait_for_timeout(500); p.screenshot(path="/tmp/t_glance.png", full_page=True)
     if errs: bad.append(f'грешки: {errs[:3]}')
     br.close()
-exp={'pockets small':True,'pockets sum':'300€','new cards':True,'runway one':1,'runway two nums':True,'hidden debts':True,'pockets first':True,'reset back':True,
+exp={'pockets small':True,'pockets sum':'300,00€','new cards':True,'runway one':1,'runway two nums':True,'hidden debts':True,'pockets first':True,'reset back':True,
      'budget gear':True,'add hidden collapsed':'none','budget sorter btn':False}
 for k,v in exp.items():
     if R.get(k)!=v: bad.append(f'{k}: {R.get(k)!r} ≠ {v!r}')

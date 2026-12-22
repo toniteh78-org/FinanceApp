@@ -50,7 +50,7 @@ with sync_playwright() as pw:
     br.close()
 print(json.dumps(R,ensure_ascii=False))
 assert any('Детето' in x for x in R['tiles']) and any('Моите статистики' in x for x in R['tiles']),R
-assert '33' in R['val'],R
+assert '32,50' in R['val'],R
 assert R['ov']==[True,R['ov'][1]] and R['ov'][1]>=2,R
 assert R['order'][0].startswith('cs:'),R
 assert R['cs'][0] and R['cs'][1]==2 and '32' in R['cs'][2],R
