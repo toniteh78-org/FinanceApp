@@ -20,6 +20,7 @@ with sync_playwright() as pw:
     p.goto(B); p.wait_for_timeout(300)
     p.evaluate("st=>{localStorage.setItem('finance_lang','bg'); localStorage.setItem('finance_dashboard_v16', JSON.stringify(st))}", st)
     p.reload(); p.wait_for_timeout(1300); p.evaluate("closeModal()")
+    p.evaluate("document.body.classList.add('n74-sum')")   # 2.74: „Накратко“ е скрито на телефона; редакторът остава проверен
     ids=lambda: p.evaluate("[...document.querySelectorAll('#summaryBox .sum-card')].map(c=>c.dataset.id)")
     R['start']=ids(); R['n']=len(R['start'])
     p.evaluate("(()=>{const b=document.getElementById('summaryBox'), pin=document.getElementById('n59home'); window.scrollTo(0, b.getBoundingClientRect().top + scrollY - (pin ? pin.getBoundingClientRect().bottom + 30 : 200))})()"); p.wait_for_timeout(200)   # горният блок на Начало е закован

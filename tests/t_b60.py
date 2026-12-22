@@ -18,7 +18,7 @@ with sync_playwright() as pw:
     p.reload(); p.wait_for_timeout(1500); p.evaluate("MODAL_LOCK=false;closeModal()")
     # горе: настройки, без „+“; Начало: закован блок само на Начало
     R['hdr']=p.evaluate("[!!document.getElementById('plusBtn'), getComputedStyle(document.getElementById('settingsBtn')).display]")
-    R['pin']=p.evaluate("[getComputedStyle(document.getElementById('n59home')).position, document.getElementById('n59home').dataset.tab, !!document.querySelector('#n59home .n60-wk .n60-wl')]")
+    R['pin']=p.evaluate("[getComputedStyle(document.getElementById('n59home')).position, document.getElementById('n59home').dataset.tab, !!document.querySelector('#n59home .n74-h .n74-nav')]")
     p.evaluate("window.scrollTo(0,600)"); p.wait_for_timeout(150)
     R['pin top']=p.evaluate("Math.round(document.getElementById('n59home').getBoundingClientRect().top)")
     p.evaluate("goView('invest')"); p.wait_for_timeout(250)
@@ -102,7 +102,7 @@ with sync_playwright() as pw:
 print(json.dumps(R,ensure_ascii=False))
 assert not errs, errs
 assert R['hdr']==[False,'flex'] or (not R['hdr'][0] and R['hdr'][1]!='none'), R
-assert R['pin'][0]=='sticky' and R['pin'][1]=='home' and R['pin'][2] and 40<=R['pin top']<=80 and R['pin other']=='none', R
+assert R['pin'][0]=='static' and R['pin'][1]=='home' and R['pin'][2] and R['pin other']=='none', R
 assert R['pf'][0]==2 and R['pf'][1]==2, R
 assert R['colors'].get('💸 Разходи')=='r' and R['colors'].get('💰 Приходи')=='g', R
 assert R['date btn'][0] and R['date btn'][1]=='Днес' and R['date pick']==[True,'Вчера'] and R['wallet cards']>=3, R

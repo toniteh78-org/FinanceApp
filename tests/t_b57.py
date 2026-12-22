@@ -34,7 +34,7 @@ with sync_playwright() as pw:
     p.click('.n57-chip[data-v=b]'); R['chip']=p.evaluate("document.getElementById('selX').value")
     p.evaluate("document.getElementById('selX').value='a'"); R['chipSync']=p.evaluate("document.querySelector('.n57-chip.on').dataset.v")
     p.evaluate("closeModal(); goView('money')"); p.wait_for_timeout(400)
-    R['budgets']=p.evaluate("[!!document.querySelector('#budgetsList .n57-hero'), document.querySelectorAll('#budgetsList .n57-btile .n57-ring').length, !!document.querySelector('#budgetsList .n57-add')]")
+    R['budgets']=p.evaluate("[!!document.querySelector('#budgetsList .n57-hero'), document.querySelectorAll('#budgetsList .n74-b .n74-bar').length, !!document.querySelector('#budgetsList .n57-add')]")
     p.screenshot(path='/tmp/t57_money.png', full_page=True)
     p.evaluate("openBudgetModal()"); p.wait_for_timeout(200)
     R['bmodal']=p.evaluate("[!!document.querySelector('.n57-big #bAmount'), !!document.getElementById('bRange'), document.querySelectorAll('#modalBody .csh-cell').length]")

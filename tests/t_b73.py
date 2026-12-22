@@ -30,8 +30,8 @@ probe = r'''
     assert p.evaluate(vis) == ['sec-contracts']
     # бутонът +
     p.evaluate("appShowTab('home');openPlus()"); p.wait_for_timeout(500)
-    assert p.locator('.n73-q').count() >= 1 and 'В джоб' in p.locator('.n73-q').first.inner_text()
-    p.locator('.n73-q').first.click(); p.wait_for_timeout(500)
+    assert p.locator('.n59-pg > button').count() == 4 and 'В джоб' not in p.locator('.n59-pg').inner_text() and 'Купи' not in p.locator('.n59-pg').inner_text()   # 2.74
+    p.evaluate("closeSheet();openPocketActionModal('p1','add')"); p.wait_for_timeout(500)
     assert p.locator('#paAmount').count() == 1 and p.locator('.n73-chips button').count() == 2
     p.evaluate("closeModal()"); p.wait_for_timeout(300)
     # „Платено“ направо на Начало
@@ -54,7 +54,7 @@ probe = r'''
     m = p.locator('#drBody').inner_text()
     assert 'Сметки' not in m and 'Договори' not in m and 'Коли' in m and 'Внос' in m, m
     p.evaluate("closeDrawer()"); p.wait_for_timeout(300)
-    assert p.evaluate("document.querySelector('meta[name=finance-version]').content") == '2.73'
+    assert p.evaluate("document.querySelector('meta[name=finance-version]').content") == '2.74'
     # скрит екран не се рисува веднага, а при отваряне е свеж
     p.evaluate("appShowTab('home')"); p.wait_for_timeout(1500)
     p.evaluate("(()=>{const s=loadState();s.transactions.push({id:'t2',type:'expense',amount:77.77,category:'food',date:todayStr(),walletId:'w1'});saveState(s);render();appShowTab('journal')})()")

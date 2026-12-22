@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.73">
+<meta name="finance-version" content="2.74">
 <meta name="finance-build" content="202612212003">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
@@ -988,8 +988,8 @@ header #bellBtn,header #plusBtn{display:inline-flex!important}
 .n59-say{display:flex;align-items:center;gap:10px;margin-top:16px;padding:10px;border-radius:22px;background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
 .n59-mic{width:44px;height:44px;flex:none;border-radius:50%;background:var(--g57);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 7px color-mix(in srgb,var(--accent) 15%,transparent)}
 .n59-mic svg{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
-.n59-say input{flex:1;background:transparent;border:0;outline:0;color:var(--text);font-size:16px;font-family:inherit}
-.n59-say button{border:0;border-radius:14px;padding:10px 12px;background:var(--g57);color:#fff;font-weight:800;font-size:13px;font-family:inherit;cursor:pointer}
+.n59-say input{flex:1;min-width:0;text-overflow:ellipsis;background:transparent;border:0;outline:0;color:var(--text);font-size:16px;font-family:inherit}
+.n59-say button{flex:none;border:0;border-radius:14px;padding:10px 12px;background:var(--g57);color:#fff;font-weight:800;font-size:13px;font-family:inherit;cursor:pointer}
 /* известия */
 .n59-nt{border-radius:22px;padding:13px;margin-bottom:10px;background:color-mix(in srgb,var(--text) 4%,transparent);border:1px solid color-mix(in srgb,var(--text) 9%,transparent)}
 .n59-nt.hot{background:color-mix(in srgb,var(--nc) 12%,transparent);border-color:color-mix(in srgb,var(--nc) 45%,transparent)}
@@ -13103,7 +13103,7 @@ const N57I = {
   spark: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z', check: 'M5 12l5 5 9-10', lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3', gift: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v20',
   bank: 'M3 9l9-5 9 5M5 9v9M10 9v9M14 9v9M19 9v9M3 20h18', file: 'M6 3h8l4 4v14H6zM14 3v4h4', db: 'M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6',
   gauge: 'M4 16a8 8 0 1 1 16 0M12 16l4-5M12 16h.01', eye: 'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6M12 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5', home: 'M4 11l8-7 8 7M6 10v10h12V10M10 20v-5h4v5',
-  mail: 'M4 6h16v12H4zM4 7l8 6 8-6', back: 'M15 6l-6 6 6 6', chev: 'M9 6l6 6-6 6', wrench: 'M14.5 6.5a4 4 0 0 0 5 5L21 13l-8 8-3-3 8-8M3 21l6-6'
+  mail: 'M4 6h16v12H4zM4 7l8 6 8-6', back: 'M15 6l-6 6 6 6', chev: 'M9 6l6 6-6 6', back2: 'M18 6l-6 6 6 6M11 6l-6 6 6 6', chev2: 'M6 6l6 6-6 6M13 6l6 6-6 6', wrench: 'M14.5 6.5a4 4 0 0 0 5 5L21 13l-8 8-3-3 8-8M3 21l6-6'
 };
 const n57svg = (n, s = 20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><path d="${N57I[n] || N57I.spark}"/></svg>`;
 // икона в цветно квадратче: n = име от N57I или емоджи (то минава през иконите на категориите)
@@ -13403,7 +13403,7 @@ let N57_AREA_LIST = false;
 
 // ---------- 5) Дневник: календар и за Ден / Седмица / Година / Всичко ----------
 function n57TxMode() {
-  if (TXRANGE) { if (TXRANGE.from === TXRANGE.to) return 'day'; const d = (new Date(TXRANGE.to) - new Date(TXRANGE.from)) / 864e5; if (d === 6 && new Date(TXRANGE.from + 'T12:00').getDay() === 1) return 'week'; return TXRANGE.from.slice(0, 7) === TXRANGE.to.slice(0, 7) ? 'month' : 'range'; }
+  if (TXRANGE) { if (TXRANGE.from === TXRANGE.to) return 'day'; const d = (new Date(TXRANGE.to) - new Date(TXRANGE.from)) / 864e5; if (d === 6 && new Date(TXRANGE.from + 'T12:00').getDay() === 1) return 'week'; if (TXRANGE.from.slice(5) === '01-01' && TXRANGE.to === TXRANGE.from.slice(0, 4) + '-12-31') return 'year'; return TXRANGE.from.slice(0, 7) === TXRANGE.to.slice(0, 7) ? 'month' : 'range'; }
   if (currentTxMonth) return 'month';
   return { weekly: 'week', monthly: 'month', yearly: 'year', all: 'all' }[currentTxFilter] || 'month';
 }
@@ -13602,7 +13602,7 @@ window.n62ExSet = (k, v) => {
 window.openExport = () => {
   const D = n57ExData(), mx = Math.max(1, ...D.cats.map(c => c[1]));
   const seg = (k, l) => `<button type="button" class="${N57EX === k ? 'on' : ''}" onclick="n62ExSet('mode','${k}')">${l}</button>`;
-  const nav = N57EX === 'month' || N57EX === 'year' ? `<div class="n62-nav"><button type="button" aria-label="${C3('Назад', 'Zurück', 'Back')}" onclick="n62ExSet('step',-1)">${n57svg('chev', 18)}</button><div class="n62-navl">${n57svg('cal', 16)}<span>${esc(n62ExTitle(D))}</span></div><button type="button" aria-label="${C3('Напред', 'Weiter', 'Next')}" ${N62EXO >= 0 ? 'disabled' : ''} onclick="n62ExSet('step',1)">${n57svg('chev', 18)}</button></div>`
+  const nav = N57EX === 'month' || N57EX === 'year' ? `<div class="n62-nav"><button type="button" aria-label="${C3('Назад', 'Zurück', 'Back')}" onclick="n62ExSet('step',-1)">${n57svg('chev', 18)}</button><button type="button" class="n62-navl" onclick="n74Export()">${n57svg('cal', 16)}<span>${esc(n62ExTitle(D))}</span>${n57svg('chevd', 14)}</button><button type="button" aria-label="${C3('Напред', 'Weiter', 'Next')}" ${N62EXO >= 0 ? 'disabled' : ''} onclick="n62ExSet('step',1)">${n57svg('chev', 18)}</button></div>`
     : N57EX === 'custom' ? `<div class="n62-ft"><label><small>${C3('от', 'von', 'from')}</small><input type="date" value="${D.a}" max="${todayStr()}" onchange="n62ExSet('f',this.value)"></label><label><small>${C3('до', 'bis', 'to')}</small><input type="date" value="${D.b}" max="${todayStr()}" onchange="n62ExSet('t',this.value)"></label></div>` : '';
   openModal(C3('Отчет', 'Bericht', 'Report'), `<div class="n57-paper"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:11px;color:#666"><b style="color:#111;font-size:13px">${C3('Отчет', 'Bericht', 'Report')} · ${esc(n62ExTitle(D))}</b><span style="white-space:nowrap">${C3('Моите финанси', 'Meine Finanzen', 'My finances')}</span></div>
       <div style="display:flex;gap:18px;margin-top:10px"><div><div style="font-size:11px;color:#666">${C3('разходи', 'Ausgaben', 'expenses')}</div><b style="font-size:22px">−${fmtEur(D.out)}</b></div><div><div style="font-size:11px;color:#666">${C3('приходи', 'Einnahmen', 'income')}</div><b style="font-size:22px;color:#16a34a">+${fmtEur(D.inc)}</b></div></div>
@@ -13825,16 +13825,6 @@ window.n59Parse = text => {   // „23,40 лидл с картата“ → су
   const w0 = name.split(' ')[0] || '', hit = w0 && [...s.transactions].reverse().find(x => x.type === o.type && (((x.name || '') + ' ' + (x.tags || []).join(' ')).toLowerCase().includes(w0) || catInfo(s, o.type, x.category).label.toLowerCase().includes(w0)));
   o.cat = hit?.category || 'other'; return o;
 };
-// 2.73: „В джоб“ и „Купи“ с едно докосване — последният джоб и последно купеният актив
-function n73Quick(s) {
-  const Q = (ic, a, b, l, sub, js) => `<button type="button" class="n59-pt n73-q" style="background:linear-gradient(150deg,${a},${b});box-shadow:0 18px 34px -16px ${a}" onclick="${js}"><span class="n59-pti">${n57svg(ic, 20)}</span><span><b>${l}</b><small>${sub}</small></span></button>`;
-  let id = ''; try { id = localStorage.getItem('finance_lastpk') || ''; } catch (e) {}
-  const P = pocketsSorted(s), p = P.find(x => x.id === id) || P[0];
-  const buy = [...(s.assetTxs || [])].filter(t => t.type === 'buy').sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
-  const as = (s.assets || []).find(a => a.id === buy?.assetId) || (s.assets || [])[0];
-  return (p ? Q('pocket', '#0EA5E9', '#0369A1', C3('В джоб', 'In den Topf', 'To a pocket'), esc(p.name), `closeSheet();openPocketActionModal('${p.id}','add')`) : '')
-    + (as ? Q('btc', '#F59E0B', '#B45309', C3('Купи', 'Kaufen', 'Buy'), esc(as.name), `closeSheet();openAssetTxModal('${as.id}')`) : '');
-}
 {
   const _pa = window.openPocketActionModal;   // горе — другите джобове, за смяна с едно докосване
   window.openPocketActionModal = (pocketId, action) => {
@@ -13843,8 +13833,6 @@ function n73Quick(s) {
     const P = pocketsSorted(loadState()); if (P.length < 2) return;
     modalBody.insertAdjacentHTML('afterbegin', `<div class="n73-chips">${P.map(p => `<button type="button" class="${p.id === pocketId ? 'on' : ''}" onclick="openPocketActionModal('${p.id}','add')">${esc(p.name)}</button>`).join('')}</div>`);
   };
-  const _spa = window.savePocketAction;
-  window.savePocketAction = (pocketId, action) => { if (action === 'add') try { localStorage.setItem('finance_lastpk', pocketId); } catch (e) {} return _spa(pocketId, action); };
 }
 window.openPlus = () => {
   const s = loadState(); try { closeModal(); } catch {}
@@ -13855,10 +13843,10 @@ window.openPlus = () => {
       ${T('minus', '#F43F5E', '#BE123C', C3('Разход', 'Ausgabe', 'Expense'), lastW ? esc(lastW.name) + ' · ' + C3('последно', 'zuletzt', 'last') : '', "closeSheet();openQuickAdd('expense')")}
       ${T('plus', '#22C55E', '#047857', C3('Приход', 'Einnahme', 'Income'), C3('заплата, връщане', 'Gehalt, Erstattung', 'salary, refund'), "closeSheet();openQuickAdd('income')")}
       ${T('swap', '#A78BFA', '#6D28D9', C3('Превод', 'Umbuchung', 'Transfer'), C3('между сметки', 'zwischen Konten', 'between accounts'), 'closeSheet();openTransferModal()')}
-      ${T('camera', '#FBBF24', '#B45309', C3('Бележка', 'Beleg', 'Receipt'), C3('снимай → готово', 'Foto → fertig', 'photo → done'), 'closeSheet();n59Receipt()')}${n73Quick(s)}</div>
+      ${T('camera', '#FBBF24', '#B45309', C3('Бележка', 'Beleg', 'Receipt'), C3('снимай → готово', 'Foto → fertig', 'photo → done'), 'closeSheet();n59Receipt()')}</div>
     ${fr.length ? `<div class="n57-lbl" style="margin-top:16px!important">${C3('Един клик', 'Ein Tipp', 'One tap')}</div><div class="n59-fr">${fr.map((f, i) => { const ci = catInfo(s, 'expense', f.cat), w = s.wallets.find(x => x.id === f.wallet);
       return `<button type="button" onclick="N59FR&&n59Save(N59FR[${i}])&&closeSheet()"><span class="st-ico" style="background:${ci.color};width:32px;height:32px">${cicoInner(ci.icon)}</span><span><b>${esc(f.name)}</b><small>${fmtEur2(f.amount)}${w ? ' · ' + esc(w.name) : ''}</small></span></button>`; }).join('')}</div>` : ''}
-    <div class="n59-say"><span class="n59-mic">${n57svg('mic', 22)}</span><input id="sayQ" type="text" enterkeyhint="done" autocomplete="off" placeholder="${C3('Кажи или напиши: 23,40 Лидл с картата', 'Sag oder schreib: 23,40 Lidl mit Karte', 'Say or type: 23.40 Lidl by card')}" onkeydown="if(event.key==='Enter')n59Say()"><button type="button" class="n59-keep" onclick="n59Say()">${C3('Запиши', 'Speichern', 'Save')}</button></div>
+    <div class="n59-say"><span class="n59-mic">${n57svg('mic', 22)}</span><input id="sayQ" type="text" enterkeyhint="done" autocomplete="off" placeholder="${C3('Кажи: 23,40 Лидл', 'Sag: 23,40 Lidl', 'Say: 23.40 Lidl')}" onkeydown="if(event.key==='Enter')n59Say()"><button type="button" class="n59-keep" onclick="n59Say()">${C3('Запиши', 'Speichern', 'Save')}</button></div>
     <div style="font-size:11.5px;color:var(--muted);margin:6px 4px 0">${C3('За глас натисни микрофона на клавиатурата.', 'Für Sprache das Mikrofon der Tastatur nutzen.', 'For voice, use the keyboard microphone.')}</div></div>`);
   N59FR = fr;
 };
@@ -14276,9 +14264,10 @@ function n60DateRender() {
   el.innerHTML = `<div class="n60-sheet" role="dialog" aria-label="${C3('Дата', 'Datum', 'Date')}"><div class="n60-grab"></div>
     <div class="n60-bar"><button type="button" onclick="n60DateClose()">${C3('Отказ', 'Abbrechen', 'Cancel')}</button><b>${C3('Дата', 'Datum', 'Date')}</b><span></span></div>
     <div class="n60-seg3">${quick.map(([ds, l]) => `<button type="button" class="${ds === v ? 'on' : ''}" onclick="n60DatePick('${ds}')">${l}</button>`).join('')}${d.inp.dataset.n60opt ? `<button type="button" class="${v ? '' : 'on'}" onclick="n60DatePick('')">${C3('Без', 'Keins', 'None')}</button>` : ''}</div>
-    <div class="n60-mh"><button type="button" onclick="n60DateMon(-1)" aria-label="${C3('Назад', 'Zurück', 'Back')}">${n60s('back', 20)}</button><b>${new Date(y, m - 1, 1).toLocaleDateString(LOC(), { month: 'long', year: 'numeric' })}</b><button type="button" onclick="n60DateMon(1)" aria-label="${C3('Напред', 'Weiter', 'Next')}">${n60s('chev', 20)}</button></div>
+    ${d.pick ? n74YM(y, m) : `<div class="n74-nav"><button type="button" onclick="n60DateMon(-12)" aria-label="${C3('Година назад', 'Ein Jahr zurück', 'Year back')}">${n60s('back2', 20)}</button><button type="button" onclick="n60DateMon(-1)" aria-label="${C3('Назад', 'Zurück', 'Back')}">${n60s('back', 20)}</button><button type="button" class="t" onclick="n74DateView()">${n74MonY(y, m)}${n60s('chevd', 16)}</button><button type="button" onclick="n60DateMon(1)" aria-label="${C3('Напред', 'Weiter', 'Next')}">${n60s('chev', 20)}</button><button type="button" onclick="n60DateMon(12)" aria-label="${C3('Година напред', 'Ein Jahr vor', 'Year forward')}">${n60s('chev2', 20)}</button></div>
     <div class="n60-dw">${C3('П,В,С,Ч,П,С,Н', 'M,D,M,D,F,S,S', 'M,T,W,T,F,S,S').split(',').map(x => `<span>${x}</span>`).join('')}</div>
-    <div class="n60-dg">${cells}</div></div>`;
+    <div class="n60-dg">${cells}</div>`}</div>`;
+  if (d.pick) n74Center(el);
 }
 const N60_INDESC = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
 function n60Dates(root) {
@@ -15460,7 +15449,7 @@ function n62JNav() {
   top.querySelector('.n62-nav')?.remove();
   const m = n57TxMode(), arrows = ['day', 'week', 'month', 'year'].includes(m), t = todayStr();
   const atEnd = m === 'day' ? (TXRANGE?.from || t) >= t : m === 'week' ? arAddDays(TXRANGE ? TXRANGE.from : n57Mon(t), 7) > t : m === 'month' ? n62JYm() >= t.slice(0, 7) : m === 'year' ? (TXRANGE ? TXRANGE.from.slice(0, 4) : t.slice(0, 4)) >= t.slice(0, 4) : true;
-  const html = `<div class="n62-nav">${arrows ? `<button type="button" aria-label="${C3('Назад', 'Zurück', 'Back')}" onclick="n62JStep(-1)">${n57svg('chev', 18)}</button>` : ''}<button type="button" class="n62-navl" onclick="openTxRange()">${n57svg('cal', 16)}<span>${esc(n62JLabel(m))}</span></button>${arrows ? `<button type="button" aria-label="${C3('Напред', 'Weiter', 'Next')}" ${atEnd ? 'disabled' : ''} onclick="n62JStep(1)">${n57svg('chev', 18)}</button>` : ''}</div>`;
+  const html = `<div class="n62-nav">${arrows ? `<button type="button" aria-label="${C3('Назад', 'Zurück', 'Back')}" onclick="n62JStep(-1)">${n57svg('chev', 18)}</button>` : ''}<button type="button" class="n62-navl" onclick="n74Journal()">${n57svg('cal', 16)}<span>${esc(n62JLabel(m))}</span>${n57svg('chevd', 14)}</button>${arrows ? `<button type="button" aria-label="${C3('Напред', 'Weiter', 'Next')}" ${atEnd ? 'disabled' : ''} onclick="n62JStep(1)">${n57svg('chev', 18)}</button>` : ''}</div>`;
   const seg = top.querySelector('.n57-seg');
   if (seg) seg.insertAdjacentHTML('afterend', html); else top.insertAdjacentHTML('afterbegin', html);
 }
@@ -17238,10 +17227,7 @@ try { n69Portfolio(); } catch (e) { console.error(e); }
 #helpQ:not(:placeholder-shown)~.n60-hg{display:none}
 #modalBody .field:has(>.n60-cg)>select,#modalBody .field:has(>.n60-cg)>.csh-grid{display:none!important}
 .modal-actions .btn-primary[onclick^="openAssetModal("]{display:none!important}
-.n73-q .n59-pti{position:static!important;flex:none;margin:0!important}
 .n59-ics .n59-ic>.n57-sq{width:44px!important;height:44px!important;flex:none}
-.n59-pg>.n73-q{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px;min-height:0!important;height:auto!important;padding:12px!important}
-.n73-q>span:last-child{min-width:0;text-align:left}.n73-q b,.n73-q small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .n73-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.n73-chips button{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:12px;padding:8px 11px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.n73-chips button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 35%,transparent)}
 .attn.n73-due{display:flex;align-items:center;gap:8px}.n73-go{display:flex;align-items:center;gap:10px;flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}
 .n73-paid{display:inline-flex;align-items:center;gap:5px;flex:none;border:0;border-radius:13px;padding:9px 12px;color:#fff;font:inherit;font-weight:800;font-size:13px;cursor:pointer;background:linear-gradient(180deg,#4ade80,#16a34a 60%,#15803d);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5)}
@@ -17347,9 +17333,9 @@ window.n73Open = k => {
 }
 try { n73Money(); } catch (e) { console.error(e); }
 try { NEWS.unshift({ id: '2026-12-22a', items: {
-  bg: ['„Пари“ е на плочки: отваряш една и виждаш само нея; Дълговете са там', 'Джобове: по един на ред, цели имена, без кръгчета', '„В джоб“ и „Купи“ в бутона +, „Платено“ направо на Начало', 'По-чисто меню, без повторения, по-бързо прерисуване'],
-  de: ['„Geld“ als Kacheln: eine öffnen, nur sie sehen; Schulden sind dort', 'Töpfe: einer pro Zeile, volle Namen, ohne Ringe', '„In den Topf“ und „Kaufen“ im Plus-Knopf, „Bezahlt“ direkt auf Start', 'Aufgeräumtes Menü, ohne Doppeltes, schnelleres Neuzeichnen'],
-  en: ['Money is now tiles: open one and see only it; debts live there', 'Pockets: one per row, full names, no rings', '“To a pocket” and “Buy” in the + button, “Paid” right on Home', 'Cleaner menu, no duplicates, faster redraw'],
+  bg: ['„Пари“ е на плочки: отваряш една и виждаш само нея; Дълговете са там', 'Джобове: по един на ред, цели имена, без кръгчета', '„Платено“ направо на Начало', 'По-чисто меню, без повторения, по-бързо прерисуване'],
+  de: ['„Geld“ als Kacheln: eine öffnen, nur sie sehen; Schulden sind dort', 'Töpfe: einer pro Zeile, volle Namen, ohne Ringe', '„Bezahlt“ direkt auf Start', 'Aufgeräumtes Menü, ohne Doppeltes, schnelleres Neuzeichnen'],
+  en: ['Money is now tiles: open one and see only it; debts live there', 'Pockets: one per row, full names, no rings', '“Paid” right on Home', 'Cleaner menu, no duplicates, faster redraw'],
 } }); } catch {}
 </script>
 <script>
@@ -17411,6 +17397,261 @@ if (window.FINANCE_UMBREL) {
   const L = document.getElementById('transactionsList');
   if (L) { new MutationObserver(fitCal).observe(L, { childList: true }); new ResizeObserver(fitCal).observe(L); }
 }
+</script>
+<style>
+/* 2.74: бърз избор на месец и година — във всеки календар */
+.n74-nav{display:flex;align-items:center;gap:6px;margin:16px 0 10px}
+.n74-nav button{flex:none;width:40px;height:40px;border-radius:13px;border:0;background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;padding:0}
+.n74-nav button:disabled{opacity:.3}
+#n60dp .n74-nav{gap:4px}#n60dp .n74-nav button:not(.t){width:35px}
+.n74-nav .t{flex:1;min-width:0;width:auto;gap:4px;font-weight:800;font-size:15px;line-height:1.1;color:var(--text);background:color-mix(in srgb,var(--accent) 18%,transparent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+.n74-ys{display:flex;gap:7px;overflow-x:auto;margin:16px -4px 12px;padding:2px 4px;scrollbar-width:none}.n74-ys::-webkit-scrollbar{display:none}
+.n74-ys button{flex:0 0 66px}.n74-ms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding-bottom:10px}.n74-ms.y{padding-top:14px}
+.n74-ys button,.n74-ms button,.n74-rg{border-radius:14px;border:1px solid color-mix(in srgb,var(--text) 9%,transparent);background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text);font-family:inherit;font-weight:800;font-size:15px;padding:12px 0;cursor:pointer;text-transform:capitalize}
+.n74-ms button{padding:16px 0}.n74-ms button:disabled{opacity:.28}
+.n74-ys button.on,.n74-ms button.on{background:linear-gradient(150deg,#A594FF,#6D4DF2);border-color:transparent;color:#fff;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5)}
+.n74-rg{width:100%;text-transform:none;margin-bottom:8px}
+button.n62-navl{font-family:inherit;cursor:pointer}#n59jt .n62-navl svg:last-child{display:block!important;flex:none}.st-nav .st-label{cursor:pointer}
+/* 2.74: прозорците стигат до долу и нищо не се реже */
+body.n74 .modal{padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
+body.n74 #modalBody .modal-actions:last-child{bottom:0;margin:12px -18px -22px;padding:12px 18px 18px;background:linear-gradient(180deg,transparent,var(--surface) 12px)!important}
+body.n74 #modalBody .modal-actions:not(:last-child){position:static;margin:14px 0;padding:0;background:none}
+body.n74 #n60Save{display:none}body.n74.n74-kb #n60Save:not([hidden]){display:block}
+body.n74 #modalBody .field-row:has(.n60-wc){grid-template-columns:minmax(0,1fr)}
+body.n74 #modalBody:has(>.n60-trf) .n60-wc{display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));overflow:visible}
+body.n74 #modalBody:has(>.n60-trf) .n60-wc button small{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+body.n74 #modalBody:has(>.n60-trf) .n60-wc button{width:auto;min-width:0;min-height:52px;padding:7px 10px}
+body.n74 #modalBody:has(>.n60-trf) .n60-wc button b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.n74 #modalBody:has(>.n60-trf) .field{margin-bottom:9px}body.n74 #modalBody>.n60-trf{padding-top:8px;padding-bottom:8px}
+.n74-more{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:none;color:var(--text);font-family:inherit;font-weight:700;font-size:14px;padding:8px 4px;cursor:pointer}
+.n74-more svg{transition:transform .15s}.n74-more[aria-expanded=true] svg{transform:rotate(180deg)}#modalBody .n74-hid{display:none}
+body.n74 .n61-acts:has(>:nth-child(5)):not(:has(>:nth-child(6))){grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+body.n74 .n61-acts:has(>:nth-child(5)) .n61-ab{padding-left:0;padding-right:0;font-size:10.5px;min-width:0}
+body.n74 .n66-hero{min-height:96px}
+/* 2.74: бюджети — по един на ред */
+body.n74 #budgetsList>.n57-hero{display:none}
+body.n74 #budgetsList .mt-grid{grid-template-columns:minmax(0,1fr)}
+body.n74 #budgetsList .mtile.n74-b{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 12px;align-items:center;min-height:0!important;padding:14px;background:linear-gradient(150deg,color-mix(in srgb,var(--cc) 24%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--cc) 45%,transparent)}
+.n74-b .st-ico{grid-row:1/3;width:42px;height:42px;margin:0}
+.n74-b b{font-size:15.5px;overflow-wrap:anywhere}.n74-b small{font-size:12.5px;color:var(--muted);white-space:normal}.n74-b .r{text-align:right;white-space:nowrap}
+.n74-bar{grid-column:1/-1;height:8px;margin-top:6px;border-radius:5px;overflow:hidden;background:color-mix(in srgb,var(--text) 11%,transparent)}.n74-bar i{display:block;height:100%;border-radius:5px}
+body.n74 #budgetsList .mtile.n57-add{flex-direction:row;justify-content:center;gap:10px;min-height:0!important;padding:14px}
+body.n74[data-tab="money"][data-msec="budgets"] #sec-budgets>.section-head{display:none!important}
+body.n74[data-tab="money"]{padding-bottom:150px}
+/* 2.74: Начало */
+body.n74:not(.n74-sum) #sec-summary,body.n74 #privHint,body.n74 #sec-hero.n74-empty{display:none!important}
+body.in-app.n74 #n59home.n60-pin{position:static;background:none;padding-bottom:0}body.in-app.n74 #n59home.n60-pin::after{display:none}
+.n74-h{margin-top:10px;padding:10px 12px 6px;border-radius:26px;background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 20%,transparent),color-mix(in srgb,var(--surface2) 90%,transparent));border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+.n74-h .n57-seg{margin:0}.n74-h .n74-nav{margin:9px 0}.n74-h .n74-nav button{height:36px}
+.n74-two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.n74-io{min-width:0;text-align:left;font-family:inherit;cursor:pointer;border-radius:18px;padding:9px 12px;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 13%,transparent)}
+.n74-io small,.n74-io b,.n74-io i{display:block;font-style:normal}.n74-io small{font-size:13px;font-weight:800}.n74-io b{font-size:22px;letter-spacing:-.02em;margin:2px 0;white-space:nowrap}.n74-io i{font-size:11px;min-height:14px}
+.n74-l{display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:18px;padding:7px 14px;margin:8px 0 2px;background:color-mix(in srgb,var(--accent) 24%,transparent);border:1px solid color-mix(in srgb,var(--accent) 50%,transparent)}
+.n74-l small{display:block;font-size:12px}.n74-l b{font-size:20px}.n74-l em{font-style:normal;font-weight:800;font-size:28px;color:#c4b5fd}
+html[data-mode="light"] .n74-l em,html[data-mode="light"] .n74-r em{color:#6D4DF2}
+.n74-r{display:flex;align-items:center;gap:11px;width:100%;border:0;border-top:1px solid color-mix(in srgb,var(--text) 8%,transparent);background:none;color:var(--text);font-family:inherit;font-size:14px;font-weight:700;text-align:left;padding:6px 4px;cursor:pointer}
+.n74-l+.n74-r{border-top:0}.n74-r .st-ico{width:28px;height:28px;margin:0;flex:none}.n74-r .n{flex:1;min-width:0;overflow-wrap:anywhere}.n74-r em{font-style:normal;color:#b9a8ff;min-width:42px;text-align:right}
+.n74-r.m{justify-content:center;color:var(--accent);padding:9px 4px}.n74-0{padding:12px 4px;text-align:center;font-size:13px;color:var(--muted)}
+</style>
+<script>
+// ---------- 2.74: бърз избор на месец и година ----------
+const n74Phone = IN_APP && !window.FINANCE_UMBREL;   // новата подредба е само за телефона
+if (n74Phone) document.body.classList.add('n74');
+function n74MonY(y, m) { const t = new Date(y, m - 1, 15).toLocaleDateString(LOC(), { month: 'long' }); return t[0].toUpperCase() + t.slice(1) + ' ' + y; }
+function n74YM(y, m, fn = 'n74DateYM', lo = 0, max = '') {
+  const now = +todayStr().slice(0, 4), a = lo || Math.min(y, now) - 25, b = max ? +max.slice(0, 4) : Math.max(y, now) + 15;
+  const ys = [...Array(Math.max(1, b - a + 1))].map((_, i) => a + i);
+  return `<div class="n74-ys">${ys.map(v => `<button type="button" class="${v === y ? 'on' : ''}" onclick="${fn}(${v},0)">${v}</button>`).join('')}</div>
+    <div class="n74-ms">${[...Array(12)].map((_, i) => `<button type="button" class="${i + 1 === m ? 'on' : ''}" ${max && `${y}-${String(i + 1).padStart(2, '0')}` > max ? 'disabled' : ''} onclick="${fn}(${y},${i + 1})">${esc(new Date(2026, i, 15).toLocaleDateString(LOC(), { month: 'long' }).slice(0, 3))}</button>`).join('')}</div>`;
+}
+function n74Center(el) { const r = el.querySelector('.n74-ys'), o = r?.querySelector('.on'); if (o) r.scrollLeft = o.offsetLeft - r.offsetLeft - (r.clientWidth - o.offsetWidth) / 2; }
+// долната лента на телефона се скрива, докато календарът е отворен
+function n74Bar(el) {
+  if (!el || el.dataset.n74bar) return; el.dataset.n74bar = '1';
+  new MutationObserver(() => ovNative(el.classList.contains('on') || modal.classList.contains('show') || !!OV || document.body.classList.contains('ov-lock'))).observe(el, { attributes: true, attributeFilter: ['class'] });
+}
+window.n74DateView = () => { if (!N60DP) return; N60DP.pick = true; n60DateRender(); };
+window.n74DateYM = (y, m) => { const d = N60DP; if (!d) return; d.ym = `${y}-${m ? String(m).padStart(2, '0') : d.ym.slice(5, 7)}`; d.pick = !m; n60DateRender(); };
+{
+  const _do = window.n60DateOpen;
+  window.n60DateOpen = inp => { n74Bar(n60Ov('n60dp')); _do(inp); };
+}
+let N74P = null;
+// kind: day/week → дните; month → година и месец; year → само година. cb(дата)
+window.n74Pick = (kind, cur, cb, o = {}) => {
+  if (kind === 'day' || kind === 'week') {
+    const i = document.createElement('input'); i.type = 'date'; i.value = cur; i.addEventListener('change', () => { if (i.value) cb(i.value); });
+    return n60DateOpen(i);
+  }
+  let lo = +todayStr().slice(0, 4) - 4;
+  loadState().transactions.forEach(t => { const y = +String(t.date).slice(0, 4); if (y > 1990 && y < lo) lo = y; });
+  N74P = { kind, y: +cur.slice(0, 4), m: +cur.slice(5, 7) || 1, cy: +cur.slice(0, 4), cb, o, lo: Math.min(lo, +cur.slice(0, 4)) };
+  const el = n60Ov('n74pk'); n74Bar(el); n74PickDraw(); el.classList.add('on'); n74Center(el);
+};
+window.n74PickClose = () => { document.getElementById('n74pk')?.classList.remove('on'); N74P = null; };
+window.n74PickYM = (y, m) => {
+  const p = N74P; if (!p) return;
+  if (p.kind === 'month' && !m) { p.y = y; n74PickDraw(); return n74Center(document.getElementById('n74pk')); }
+  n74PickClose(); try { sfx('tap'); } catch {}
+  p.cb(`${y}-${String(m || 1).padStart(2, '0')}-01`);
+};
+window.n74PickRange = () => { const f = N74P?.o.range; n74PickClose(); f?.(); };
+function n74PickDraw() {
+  const p = N74P, el = document.getElementById('n74pk'), t = todayStr(), now = +t.slice(0, 4);
+  const body = p.kind === 'month' ? n74YM(p.y, p.y === p.cy ? p.m : 0, 'n74PickYM', p.lo, t.slice(0, 7))
+    : `<div class="n74-ms y">${[...Array(Math.max(1, now - p.lo + 1))].map((_, i) => now - i).map(y => `<button type="button" class="${y === p.y ? 'on' : ''}" onclick="n74PickYM(${y},0)">${y}</button>`).join('')}</div>`;
+  el.innerHTML = `<div class="n60-sheet" role="dialog" aria-label="${C3('Период', 'Zeitraum', 'Period')}"><div class="n60-grab"></div>
+    <div class="n60-bar"><button type="button" onclick="n74PickClose()">${C3('Отказ', 'Abbrechen', 'Cancel')}</button><b>${p.kind === 'month' ? C3('Месец', 'Monat', 'Month') : C3('Година', 'Jahr', 'Year')}</b><span></span></div>${body}
+    ${p.o.range ? `<button type="button" class="n74-rg" onclick="n74PickRange()">${C3('От дата до дата', 'Von Datum bis Datum', 'From date to date')}</button>` : ''}</div>`;
+}
+// Дневник: името на периода отваря бързия избор
+window.n74Journal = () => {
+  const m = n57TxMode(), t = todayStr(), cur = m === 'month' ? n62JYm() + '-01' : TXRANGE?.from || t;
+  if (!['day', 'week', 'month', 'year'].includes(m)) return openTxRange();
+  n74Pick(m, cur, d => n57TxGo(m, m === 'month' ? d.slice(0, 7) : m === 'year' ? d.slice(0, 4) : d), { range: () => openTxRange() });
+};
+// Отчет
+window.n74Export = () => {
+  const t = todayStr(), D = n57ExData();
+  n74Pick(N57EX, D.a, d => n62ExSet('step', (N57EX === 'year' ? +d.slice(0, 4) - +t.slice(0, 4) : (+d.slice(0, 4) - +t.slice(0, 4)) * 12 + +d.slice(5, 7) - +t.slice(5, 7)) - N62EXO));
+};
+// Анализ, инвестиции, желания: надписът между стрелките
+document.addEventListener('click', e => {
+  const l = e.target.closest?.('.st-nav>.st-label'); if (!l) return;
+  const b = l.previousElementSibling; if (!b) return;
+  const st = b.dataset.pb ? PB[b.dataset.pb] : b.dataset.itShift ? IT : ST;
+  if (!st || !['day', 'week', 'month', 'year'].includes(st.period)) return;
+  n74Pick(st.period, localDate(stRange(st)[0]), d => { st.anchor = new Date(d + 'T12:00'); if (st.render) st.render(); else if (st === IT) renderInvStats(loadState()); else if (b.hasAttribute('onclick')) anRefresh(); else renderStats(loadState()); });
+});
+
+// ---------- 2.74: Начало — приходи и разходи по период, с цифри и % ----------
+const N74H = { k: 'month', o: 0, all: false };
+try { const k = localStorage.getItem('finance_home_per'); if (['day', 'week', 'month', 'year'].includes(k)) N74H.k = k; } catch (e) {}
+function n74Range(k, o) {
+  const t = todayStr(), Y = +t.slice(0, 4), M = +t.slice(5, 7) - 1, cap = l => l[0].toUpperCase() + l.slice(1);
+  const at = q => {
+    if (k === 'day') { const d = arAddDays(t, q); return [d, d]; }
+    if (k === 'week') { const f = n57Mon(arAddDays(t, 7 * q)); return [f, arAddDays(f, 6)]; }
+    if (k === 'year') return [`${Y + q}-01-01`, `${Y + q}-12-31`];
+    return [localDate(new Date(Y, M + q, 1, 12)), localDate(new Date(Y, M + q + 1, 0, 12))];
+  };
+  const [a, b] = at(o); let [pa, pb] = at(o - 1);
+  if (!o && k !== 'day') { const x = arAddDays(pa, Math.round((new Date(t + 'T12:00') - new Date(a + 'T12:00')) / 864e5)); if (x < pb) pb = x; }   // честно: същите дни от миналия период
+  const f = (d, op) => new Date(d + 'T12:00').toLocaleDateString(LOC(), op);
+  const label = k === 'day' ? (o ? cap(f(a, { weekday: 'short', day: 'numeric', month: 'long' })) : C3('Днес', 'Heute', 'Today'))
+    : k === 'week' ? `${f(a, a.slice(5, 7) === b.slice(5, 7) ? { day: 'numeric' } : { day: 'numeric', month: 'short' })} – ${f(b, { day: 'numeric', month: 'short' })}`
+      : k === 'year' ? a.slice(0, 4) : n74MonY(+a.slice(0, 4), +a.slice(5, 7));
+  const prev = k === 'day' ? (o ? C3('предния ден', 'Vortag', 'day before') : C3('вчера', 'gestern', 'yesterday')) : k === 'week' ? C3('предната седмица', 'Vorwoche', 'week before') : k === 'year' ? pa.slice(0, 4) : f(pa, { month: 'long' });
+  return { a, b, pa, pb, label, prev };
+}
+window.n74HomeSet = (k, v) => {
+  if (k === 'k') { N74H.k = v; N74H.o = 0; N74H.all = false; try { localStorage.setItem('finance_home_per', v); } catch (e) {} }
+  else if (k === 'step') N74H.o = Math.min(0, N74H.o + v);
+  else N74H.all = !N74H.all;
+  try { sfx('tap'); } catch {}
+  n74HomeCard();
+};
+window.n74HomePick = () => {
+  const { k, o } = N74H, t = todayStr();
+  n74Pick(k, n74Range(k, o).a, d => {
+    N74H.o = Math.min(0, k === 'day' ? Math.round((new Date(d + 'T12:00') - new Date(t + 'T12:00')) / 864e5) : k === 'week' ? Math.round((new Date(n57Mon(d) + 'T12:00') - new Date(n57Mon(t) + 'T12:00')) / 6048e5)
+      : k === 'year' ? +d.slice(0, 4) - +t.slice(0, 4) : (+d.slice(0, 4) - +t.slice(0, 4)) * 12 + +d.slice(5, 7) - +t.slice(5, 7));
+    n74HomeCard();
+  });
+};
+function n74HomeCard() {
+  const h = document.getElementById('n59home'); if (!h) return;
+  const s = loadState(), { k, o, all } = N74H, R = n74Range(k, o), X = s.transactions.filter(t => !isSettle(t));
+  const sum = (ty, a, b) => sumAmt(X.filter(t => t.type === ty && t.date >= a && t.date <= b));
+  const inc = sum('income', R.a, R.b), out = sum('expense', R.a, R.b), left = inc - out;
+  const dif = (v, p) => { if (!(p > 0)) return ''; const n = Math.round((v / p - 1) * 100); return `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)} % ${C3('спрямо', 'zu', 'vs')} ${esc(R.prev)}`; };
+  const by = {}; X.forEach(t => { if (t.type === 'expense' && t.date >= R.a && t.date <= R.b) by[t.category] = (by[t.category] || 0) + t.amount; });
+  const cats = Object.entries(by).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]), show = all ? cats : cats.slice(0, 3);
+  const go = (c = '') => `goJournal({from:'${R.a}',to:'${R.b}'${c}})`, seg = (v, l) => `<button type="button" class="${k === v ? 'on' : ''}" onclick="n74HomeSet('k','${v}')">${l}</button>`;
+  let el = h.querySelector('.n74-h'); if (!el) { el = document.createElement('div'); el.className = 'n74-h'; h.append(el); }
+  el.innerHTML = `<div class="n57-seg">${seg('day', C3('Ден', 'Tag', 'Day'))}${seg('week', C3('Седмица', 'Woche', 'Week'))}${seg('month', C3('Месец', 'Monat', 'Month'))}${seg('year', C3('Година', 'Jahr', 'Year'))}</div>
+    <div class="n74-nav"><button type="button" aria-label="${C3('Назад', 'Zurück', 'Back')}" onclick="n74HomeSet('step',-1)">${n60s('back', 20)}</button><button type="button" class="t" onclick="n74HomePick()">${esc(R.label)}${n60s('chevd', 16)}</button><button type="button" aria-label="${C3('Напред', 'Weiter', 'Next')}" ${o >= 0 ? 'disabled' : ''} onclick="n74HomeSet('step',1)">${n60s('chev', 20)}</button></div>
+    <div class="n74-two"><button type="button" class="n74-io" style="--c:var(--green)" onclick="${go()}"><small>${C3('Приходи', 'Einnahmen', 'Income')}</small><b>${inc ? '+' : ''}${fmtEur(inc)}</b><i>${dif(inc, sum('income', R.pa, R.pb))}</i></button><button type="button" class="n74-io" style="--c:var(--red)" onclick="${go()}"><small>${C3('Разходи', 'Ausgaben', 'Expenses')}</small><b>${out ? '−' : ''}${fmtEur(out)}</b><i>${dif(out, sum('expense', R.pa, R.pb))}</i></button></div>
+    <div class="n74-l"><span><small>${left < 0 ? C3('Повече от приходите', 'Mehr als eingenommen', 'More than income') : C3('Остават', 'Übrig', 'Left')}</small><b style="${left < 0 ? 'color:var(--red)' : ''}">${left < 0 ? '−' : ''}${fmtEur(Math.abs(left))}</b></span>${inc > 0 ? `<em style="${left < 0 ? 'color:var(--red)' : ''}">${left < 0 ? '−' : ''}${Math.abs(Math.round(left / inc * 100))} %</em>` : ''}</div>
+    ${show.map(([c, v]) => { const ci = catInfo(s, 'expense', c); return `<button type="button" class="n74-r" data-c="${esc(c)}"><span class="st-ico" style="background:${ci.color};--sc:${ci.color}">${cicoInner(ci.icon)}</span><span class="n">${esc(ci.label)}</span><b>${fmtEur(v)}</b><em>${Math.round(v / out * 100)} %</em></button>`; }).join('') || `<div class="n74-0">${C3('Няма разходи за този период', 'Keine Ausgaben in diesem Zeitraum', 'No expenses in this period')}</div>`}
+    ${cats.length > 3 ? `<button type="button" class="n74-r m" onclick="n74HomeSet('all')">${all ? C3('По-малко', 'Weniger', 'Less') : C3('Всички', 'Alle', 'All') + ` (${cats.length})`}</button>` : ''}`;
+  el.querySelectorAll('[data-c]').forEach(b => { b.onclick = () => goJournal({ from: R.a, to: R.b, cat: 'expense:' + b.dataset.c }); });
+}
+function n74Hero() {   // под картата остават само предупрежденията; ако няма — нищо
+  const e = document.getElementById('sec-hero'); if (!e) return;
+  e.classList.remove('n74-empty');
+  if (document.body.dataset.tab === 'home') e.classList.toggle('n74-empty', ![...e.children].some(c => c.offsetHeight > 0 && c.innerText.trim()));
+}
+if (n74Phone) {
+  const _h = n59Home;
+  n59Home = function () {
+    const r = _h.apply(this, arguments);
+    try {
+      const h = document.getElementById('n59home'); if (!h) return r;
+      h.querySelector('.n59-wb')?.remove(); h.querySelectorAll(':scope>.n57-h,:scope>.n60-wk').forEach(x => x.remove());
+      h.querySelector('.n59-hh>div>div')?.remove();   // „месец … / …“ вече е в картата
+      const top = h.querySelector('.n59-hh'); if (top) { top.setAttribute('role', 'button'); top.tabIndex = 0; top.onclick = () => openRunway(); }
+      n74HomeCard();
+    } catch (e) { console.error(e); }
+    return r;
+  };
+  const _r = render;
+  render = function () { const x = _r.apply(this, arguments); try { n74Hero(); } catch (e) { console.error(e); } return x; };
+  const _t = window.appShowTab;
+  window.appShowTab = function (tab) { if (tab === 'home') { N74H.o = 0; N74H.all = false; } const x = _t.apply(this, arguments); if (tab === 'home') try { n74HomeCard(); n74Hero(); } catch (e) { console.error(e); } return x; };
+
+  // ---------- бюджети: по един на ред ----------
+  const _rb = renderBudgets;
+  renderBudgets = function (s) {
+    const x = _rb.apply(this, arguments);
+    try {
+      document.querySelectorAll('#budgetsList .mtile.budget-item[data-id]').forEach(t => {
+        const k = t.dataset.id, b = s.budgets[k]; if (!b) return;
+        const sp = n57bSpent(s, k, b), p = b.amount > 0 ? Math.round(sp / b.amount * 100) : 0, ci = catInfo(s, 'expense', k), col = p >= 100 ? '#FB7185' : p >= 80 ? '#F59E0B' : ci.color;
+        const per = { daily: C3('дневен', 'täglich', 'daily'), weekly: C3('седмичен', 'wöchentlich', 'weekly'), monthly: C3('месечен', 'monatlich', 'monthly'), yearly: C3('годишен', 'jährlich', 'yearly') }[b.period] || '';
+        t.classList.add('n74-b'); t.style.setProperty('--cc', ci.color);
+        t.innerHTML = `<span class="st-ico" style="background:${ci.color};--sc:${ci.color}">${cicoInner(ci.icon)}</span><b>${esc(ci.label)}</b><b class="r">${p} %</b><small style="${sp > b.amount ? 'color:var(--red)' : ''}">${sp > b.amount ? C3('над с', 'über um', 'over by') + ' ' + fmtEur(sp - b.amount) : C3('остават', 'übrig', 'left') + ' ' + fmtEur(b.amount - sp)}${per ? ' · ' + per : ''}</small><small class="r">${fmtEur(sp)} ${C3('от', 'von', 'of')} ${fmtEur(b.amount)}</small><div class="n74-bar"><i style="width:${Math.max(0, Math.min(100, p))}%;background:${col}"></i></div>`;
+      });
+    } catch (e) { console.error(e); }
+    return x;
+  };
+  const _nd = n73Data;   // „≈ … на ден“ остава — горе, до свободните
+  n73Data = function (s) {
+    const D = _nd.apply(this, arguments);
+    try {
+      const M = Object.entries(s.budgets || {}).filter(([, b]) => b.period === 'monthly'), t = todayStr();
+      const free = M.reduce((a, [k, b]) => a + b.amount - n57bSpent(s, k, b), 0), left = new Date(+t.slice(0, 4), +t.slice(5, 7), 0).getDate() - +t.slice(8, 10) + 1;
+      if (document.body.dataset.msec === 'budgets' && free > 0) D.budgets[4] += ` · ≈ ${PRIV_MASK ? '•••• €' : fmtEur(free / left)} ${C3('на ден', 'pro Tag', 'per day')}`;
+    } catch (e) { console.error(e); }
+    return D;
+  };
+
+  // ---------- трансфер: описанието и повтарянето са прибрани ----------
+  const _tr = window.openTransferModal;
+  window.openTransferModal = (o = {}) => {
+    const r = _tr(o);
+    try {
+      const F = ['tName', 'tRepeat'].map(i => document.getElementById(i)?.closest('.field')).filter(Boolean); if (!F.length) return r;
+      F.forEach(f => f.classList.add('n74-hid'));
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'n74-more'; b.setAttribute('aria-expanded', 'false');
+      b.innerHTML = `<span>${C3('Описание и повтаряне', 'Beschreibung und Wiederholung', 'Description and repeat')}</span>${n60s('chevd', 18)}`;
+      b.onclick = () => { const on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); F.forEach(f => f.classList.toggle('n74-hid', !on)); };
+      F[0].before(b);
+    } catch (e) { console.error(e); }
+    return r;
+  };
+  // горното „Запази“ — само докато клавиатурата закрива долния бутон
+  const typing = e => e?.matches?.('textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=date])');
+  modal.addEventListener('focusin', e => document.body.classList.toggle('n74-kb', !!typing(e.target)));
+  modal.addEventListener('focusout', () => setTimeout(() => { if (!typing(document.activeElement)) document.body.classList.remove('n74-kb'); }, 80));
+  new MutationObserver(() => { if (!modal.classList.contains('show')) document.body.classList.remove('n74-kb'); }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+  try { n59Home(); if (typeof n60Home === 'function') n60Home(); n66HomeBanner(); renderBudgets(loadState()); n73Money(); n74Hero(); } catch (e) { console.error(e); }
+}
+try { NEWS.unshift({ id: '2026-12-22b', items: {
+  bg: ['Календар: натисни месеца и избери направо година и месец — навсякъде', 'Начало: приходи и разходи по ден, седмица, месец и година, с цифри и %', 'Трансфер: всички сметки се виждат, „От“ и „Към“', 'Бюджети по един на ред; прозорците вече не се режат'],
+  de: ['Kalender: Monat antippen und direkt Jahr und Monat wählen — überall', 'Start: Einnahmen und Ausgaben nach Tag, Woche, Monat und Jahr, mit Zahlen und %', 'Umbuchung: alle Konten sichtbar, „Von“ und „Nach“', 'Budgets einzeln pro Zeile; Fenster werden nicht mehr abgeschnitten'],
+  en: ['Calendar: tap the month and jump straight to any year and month — everywhere', 'Home: income and expenses by day, week, month and year, with numbers and %', 'Transfer: all accounts visible, both From and To', 'Budgets one per row; windows are no longer cut off'],
+} }); } catch {}
 </script>
 </body>
 </html>

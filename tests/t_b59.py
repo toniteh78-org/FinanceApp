@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     R['jt']=p.evaluate("[!!document.querySelector('#n59jt .n57-seg'), document.querySelectorAll('#n59jt .n59-fc').length, getComputedStyle(document.getElementById('txFilters')).display]")
     p.screenshot(path='/tmp/t59_journal.png')
     p.evaluate("goView('home')"); p.wait_for_timeout(300)
-    R['home']=p.evaluate("[!!document.querySelector('#n59home .n59-hh'), document.querySelectorAll('#n59home .n59-wc button').length, document.querySelectorAll('#n59home .n59-wb button').length]")
+    R['home']=p.evaluate("[!!document.querySelector('#n59home .n59-hh'), document.querySelectorAll('#n59home .n59-wc button').length, document.querySelectorAll('#n59home .n74-h .n57-seg button').length]")
     p.screenshot(path='/tmp/t59_home.png')
     p.evaluate("goView('invest')"); p.wait_for_timeout(300)
     R['pf']=p.evaluate("[!!document.querySelector('#n59pf'), document.querySelectorAll('#n59pf .n65-alist .n65-at').length]")   # 2.65: активите като плочки
@@ -63,12 +63,12 @@ with sync_playwright() as pw:
 print(json.dumps(R,ensure_ascii=False)); print('ERR',errs)
 assert not errs, errs
 assert R['hdr'][0] and not R['hdr'][1] and R['hdr'][2]!='none', R   # 2.60: настройките са обратно горе, „+“ е само долу
-assert R['plus'][0]==6 and R['plus'][1]>=1 and R['plus'][2], R
+assert R['plus'][0]==4 and R['plus'][1]>=1 and R['plus'][2], R
 assert R['say']==['w1','food'] and R['one']>=7, R
 assert R['notif'][0]>=1 and R['notif'][1]==4, R
 assert R['menu'][0]>=2 and R['menu'][1]==5 and R['menu'][2], R
 assert R['jt'][0] and R['jt'][1]==3 and R['jt'][2]=='none', R
-assert R['home'][0] and R['home'][1]==3 and R['home'][2]==7, R
+assert R['home'][0] and R['home'][1]==3 and R['home'][2]==4, R
 assert R['pf'][0] and R['pf'][1]==1 and R['asset']==3, R
 assert R['cs']=='gas' and R['fam']==4 and R['mem']=='Ани Б' and R['cars']==2 and R['copies']>=3 and R['debts'], R
 assert R['set']=='grid', R

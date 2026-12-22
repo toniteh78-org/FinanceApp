@@ -46,7 +46,7 @@ with sync_playwright() as pw:
     # --- стъкло по картите, стълбчетата, бутоните, месеците
     p.evaluate("closeModal();goView('home')"); p.wait_for_timeout(300)
     G="sel=>[...document.querySelectorAll(sel)].filter(e=>e.offsetParent).map(e=>/inset/.test(getComputedStyle(e).boxShadow)&&getComputedStyle(e,'::before').content!=='none')"
-    R['g_wc']=p.evaluate(G,'.n59-wc button'); R['g_wb']=p.evaluate(G,'.n59-wb button')
+    R['g_wc']=p.evaluate(G,'.n59-wc button')
     p.evaluate("goView('money');n73Open('wallets')"); p.wait_for_timeout(250); R['g_mt']=p.evaluate(G,'.mtile.wallet-card')
     p.evaluate("goView('journal')"); p.wait_for_timeout(250); R['g_add']=p.evaluate(G,'.btn-add')
     p.evaluate("document.querySelectorAll('#n59jt .n57-seg button')[3].click()"); p.wait_for_timeout(300)
@@ -98,7 +98,7 @@ assert abs(A['w']-(R['w0'][1]+30))<0.01 and A['last']==R['w0'][0], A
 assert A['img']>2000 and 'Остават още' in (A['txt'] or ''), A
 assert R['famclick'] and R['delbtn'] and R['noself'], R
 assert R['removed']==[False,True], R['removed']
-for k in ('g_wc','g_wb','g_mt','g_add','g_yr'): assert (R[k] or k=='g_add') and all(R[k]), (k,R[k])
+for k in ('g_wc','g_mt','g_add','g_yr'): assert (R[k] or k=='g_add') and all(R[k]), (k,R[k])
 assert len(R['months'])==12 and all(len(m)<=4 and 'пик' not in m for m in R['months']), R['months']
 assert R['subrows']==2, R['subrows']
 assert R['subtx'] in ('rgb(236, 79, 134)',), R['subtx']
