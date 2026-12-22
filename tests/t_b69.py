@@ -18,30 +18,54 @@ probe = r'''
         pies:[{id:1,name:'Пай <b>1</b>',value:600,invested:500,inst:[{t:'AAPL_US_EQ',q:3,share:1}]}],
         orders:[{id:'o1',side:'BUY',t:'AAPL_US_EQ',name:'Apple',q:1,price:200,cur:'USD',net:180,netCur:'EUR',date:'2026-12-12'}],
         divs:[{id:'d1',t:'AAPL_US_EQ',name:'Apple',amt:3.5,cur:'EUR',date:'2026-11-01'}],
-        tx:[{id:'i1',type:'INTEREST_ON_FREE_CASH',amt:1.25,cur:'EUR',date:'2026-12-01'},{id:'i2',type:'DEPOSIT',amt:100,cur:'EUR',date:'2026-12-01'}]}}]);
+        tx:[{id:'i1',type:'INTEREST_ON_FREE_CASH',amt:1.25,cur:'EUR',date:'2026-12-01'},{id:'i2',type:'DEPOSIT',amt:1000,cur:'EUR',date:'2026-12-01'},{id:'i3',type:'WITHDRAW',amt:-100,cur:'EUR',date:'2026-12-05'}]}}]);
       goView('invest')}""")
     p.wait_for_timeout(1200)
     assert p.evaluate("JSON.stringify(loadState().wallets.map(w=>w.balance))") == bal
     assert p.evaluate("loadState().assetTxs.length") == 2
     assert p.evaluate("loadState().t212.filter(x=>x.k==='i').length") == 1
+    assert p.evaluate("loadState().t212.filter(x=>x.k==='m').length") == 2
     assert p.evaluate("Object.keys(toRecords(loadState())).filter(k=>k.startsWith('t212/')).length") >= 6
     assert p.locator('.n69-tile').count() == 2
     p.evaluate("PF_OPEN='';render()"); p.wait_for_timeout(500)
     p.locator('.n69-tile[data-k="t212"]').click(); p.wait_for_timeout(700)
     body = p.locator('#n69').inner_text()
-    for w in ['Пайове', 'Пай <b>1</b>', 'Отделни покупки', 'Свободни пари', 'Дивиденти', 'Лихви', 'Купил Apple']:
+    for w in ['Пай <b>1</b>', 'печалба', 'Отделни акции', 'извън пайовете', 'Свободни пари', 'още не са инвестирани', 'Сделки']:
         assert w in body, (w, body)
-    if os.environ.get('SHOT'): p.screenshot(path=os.environ['SHOT'], full_page=True)
+    assert p.locator('.n70-pie svg circle').count() == 1
+    assert p.locator('.n69-leg > span').count() == 1
+    assert p.locator('#n59pf .n70-tax').is_hidden() and p.locator('#taxBox').is_hidden()
+    p.locator('.n70-pie').click(); p.wait_for_timeout(300)
+    assert '% от пая' in p.locator('#n69').inner_text()
+    p.locator('[data-s="money"]').click(); p.wait_for_timeout(300)
+    body = p.locator('#n69').inner_text()
+    for w in ['Вложено общо', 'Вноска', 'Теглене', 'Дивиденти', 'Лихви', '900,00']:
+        assert w in body, (w, body)
+    if os.environ.get('SHOT'): p.screenshot(path=os.environ['SHOT'] + '_212.png', full_page=True)
+    p.locator('.n69-tile[data-k="crypto"]').click(); p.wait_for_timeout(500)
+    body = p.locator('#n59pf').inner_text()
+    assert 'Сделки и преводи' in body and 'Apple' not in body, body
+    if os.environ.get('SHOT'): p.screenshot(path=os.environ['SHOT'] + '_crypto.png', full_page=True)
+    p.evaluate("openAssetDetails('b')"); p.wait_for_timeout(500)
+    assert p.locator('.n57-acts button').count() == 3 and p.locator('.n70-dup').count() == 0
+    if os.environ.get('SHOT'): p.screenshot(path=os.environ['SHOT'] + '_asset.png')
+    p.locator('.n57-acts button').nth(2).click(); p.wait_for_timeout(500)
+    assert p.evaluate("document.getElementById('txAssetType').value") == 'move'
+    p.evaluate("closeModal()"); p.wait_for_timeout(300)
+    p.locator('.n69-tile[data-k="crypto"]').click(); p.wait_for_timeout(500)
+    p.locator('.n69-tile[data-k="t212"]').click(); p.wait_for_timeout(500)
     p.locator('.n69-tile[data-k="t212"]').click(); p.wait_for_timeout(700)
-    assert 'Пайове' not in p.locator('#n69').inner_text()
+    assert 'Свободни пари' not in p.locator('#n69').inner_text() and p.locator('#taxBox').count() == 1
     assert p.locator('.n69-leg > span').count() == 2
     p.evaluate("()=>{PF_PER='week';const s=loadState();s.history=[0,1,2,3,4,5].map(i=>({date:arAddDays(todayStr(),i-6),netWorth:1,invest:[2000,2200,2450,2460,2600,2300][i],cash:0,months:0}));localStorage.setItem('finance_dashboard_v16',JSON.stringify(s));closeSheet&&closeSheet();render()}")
     p.wait_for_timeout(900)
     assert p.locator('.n69-ch svg.pf-line').count() == 1
+    assert p.locator('.n69-mm').count() == 2
+    assert p.evaluate("getComputedStyle(document.querySelector('#sec-assets .pf-top')).position") == 'static'
     bb = p.locator('.n69-plot').bounding_box()
     p.mouse.move(bb['x'] + bb['width'] * 0.6, bb['y'] + bb['height'] / 2); p.wait_for_timeout(200)
     assert p.locator('.n69-tip').is_visible()
-    if os.environ.get('SHOT'): p.screenshot(path=os.environ['SHOT'])
+    if os.environ.get('SHOT'): p.screenshot(path=os.environ['SHOT'] + '_top.png')
     # на друг език преводачът не пипа кода на страницата
     p.evaluate("localStorage.setItem(LANG_KEY,'de')"); p.reload(); p.wait_for_timeout(2500)
     assert p.evaluate("[LANG, typeof window.appWatchTake, typeof n69Portfolio]") == ['de', 'function', 'function']

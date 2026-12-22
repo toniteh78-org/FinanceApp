@@ -143,7 +143,7 @@ enum Brokers {
             let r = try await get(t212Host + "/api/v0/equity/account/summary", auth) as? [String: Any] ?? [:]
             let cash = r["cash"] as? [String: Any] ?? [:]
             if !cash.isEmpty {
-                out["sum"] = ["cur": (r["currency"] as? String) ?? "EUR", "free": num(cash["availableToTrade"]) + num(cash["reservedForOrders"]), "inPies": num(cash["inPies"])]
+                out["sum"] = ["cur": (r["currency"] as? String) ?? "EUR", "free": num(cash["availableToTrade"]) + num(cash["reservedForOrders"]), "inPies": num(cash["inPies"]), "total": num(r["totalValue"])]
             }
         } catch { note(error, "account") }
 
@@ -159,7 +159,9 @@ enum Brokers {
                 let set = d["settings"] as? [String: Any] ?? [:]
                 let res = p["result"] as? [String: Any] ?? [:]
                 let inst = (d["instruments"] as? [[String: Any]] ?? []).map { x -> [String: Any] in
-                    ["t": (x["ticker"] as? String) ?? "", "q": num(x["ownedQuantity"]), "share": num(x["currentShare"])]
+                    let xr = x["result"] as? [String: Any] ?? [:]
+                    return ["t": (x["ticker"] as? String) ?? "", "q": num(x["ownedQuantity"]), "share": num(x["currentShare"]),
+                            "value": num(xr["priceAvgValue"]), "invested": num(xr["priceAvgInvestedValue"])]
                 }
                 pies.append(["id": id, "name": (set["name"] as? String) ?? "Pie \(id)", "value": num(res["priceAvgValue"]),
                              "invested": num(res["priceAvgInvestedValue"]), "cash": num(p["cash"]), "inst": inst])

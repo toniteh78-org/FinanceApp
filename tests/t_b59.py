@@ -69,7 +69,7 @@ assert R['notif'][0]>=1 and R['notif'][1]==4, R
 assert R['menu'][0]>=4 and R['menu'][1]==5 and R['menu'][2], R
 assert R['jt'][0] and R['jt'][1]==3 and R['jt'][2]=='none', R
 assert R['home'][0] and R['home'][1]==3 and R['home'][2]==7, R
-assert R['pf'][0] and R['pf'][1]==1 and R['asset']==2, R
+assert R['pf'][0] and R['pf'][1]==1 and R['asset']==3, R
 assert R['cs']=='gas' and R['fam']==4 and R['mem']=='Ани Б' and R['cars']==2 and R['copies']>=3 and R['debts'], R
 assert R['set']=='grid', R
 print('OK t_b59')
