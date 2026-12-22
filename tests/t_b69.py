@@ -42,6 +42,9 @@ probe = r'''
     p.mouse.move(bb['x'] + bb['width'] * 0.6, bb['y'] + bb['height'] / 2); p.wait_for_timeout(200)
     assert p.locator('.n69-tip').is_visible()
     if os.environ.get('SHOT'): p.screenshot(path=os.environ['SHOT'])
+    # на друг език преводачът не пипа кода на страницата
+    p.evaluate("localStorage.setItem(LANG_KEY,'de')"); p.reload(); p.wait_for_timeout(2500)
+    assert p.evaluate("[LANG, typeof window.appWatchTake, typeof n69Portfolio]") == ['de', 'function', 'function']
     assert not errs, errs
     print('OK t_b69')
 '''

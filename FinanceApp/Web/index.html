@@ -2119,6 +2119,7 @@ function trTree(root) {
 function trText(n) {
   const v = n.nodeValue;
   if (!v || !/[А-Яа-яЁё]/.test(v)) return;
+  if (n.parentElement && /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentElement.tagName)) return;   // кодът на страницата не се превежда
   if (n.parentElement && (n.parentElement.isContentEditable || n.parentElement.closest('[data-notr]'))) return;
   const t = tr(v);
   if (t !== v) n.nodeValue = t;
@@ -17133,6 +17134,8 @@ function n69Portfolio() {
   const _pf = n60Portfolio;
   n60Portfolio = function () { const r = _pf.apply(this, arguments); try { n69Portfolio(); } catch (e) { console.error(e); } return r; };
 }
+// първото рисуване е минало преди този скрипт — плочките да са там веднага
+try { n69Portfolio(); } catch (e) { console.error(e); }
 </script>
 </body>
 </html>
