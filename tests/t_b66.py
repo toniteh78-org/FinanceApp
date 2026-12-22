@@ -68,7 +68,7 @@ with sync_playwright() as pw:
     p.evaluate("closeModal()")
     # --- джобове: обща карта
     p.evaluate("render()"); p.wait_for_timeout(300)
-    R['pk']=p.evaluate("""(()=>{const c=document.getElementById('n66Pk');return c?{t:c.querySelector('.n66-pkt').textContent,bar:c.querySelectorAll('.n66-pkbar i').length,rows:c.querySelector('.n66-pkr').textContent}:null})()""")
+    R['pk']=p.evaluate("""(()=>({big:!!document.getElementById('n66Pk'),rings:document.querySelectorAll('#pocketsList .n57-ring').length,rows:document.querySelectorAll('#pocketsList .n73-pk').length}))()""")
     # --- желание
     p.evaluate("openWishDetails('w1')"); p.wait_for_timeout(300)
     R['wish']=p.evaluate("[!!document.querySelector('.n66-whero'), !!document.querySelector('.n66-wch polyline'), document.querySelectorAll('.n66-wst').length, !!document.querySelector('.n66-afford'), !!document.querySelector('.n66-wtab')]")
@@ -91,7 +91,7 @@ assert R['mark']>=1 and R['pick']==2 and R['set']=='tr2' and R['sheetbtn'], R
 assert R['sec'][0]=='money' and R['sec'][1]==2 and R['menu'], R
 assert R['carpage'][0] and R['carpage'][1]>=1, R['carpage']
 K=R['pk']
-assert K and '666,00' in K['t'] and '1.580,00' in K['t'] and '914,00' in K['t'] and K['bar']==2 and '400,00' in K['rows'] and '1.066,00' in K['rows'], K
+assert not K['big'] and K['rings']==0 and K['rows']>=2, K   # 2.73: без кръгове и голямата карта
 assert R['wish']==[True,True,4,True,True], R['wish']
 assert R['help'] and R['help'][0]=='50%', R['help']
 assert not R['errs'], R['errs']

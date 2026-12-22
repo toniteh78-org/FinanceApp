@@ -16,7 +16,7 @@ with sync_playwright() as pw:
     import _route; p.route('**/*',_route.handler(B,STUB))
     p.goto(B); p.wait_for_timeout(300)
     p.evaluate("st=>{localStorage.setItem('finance_lang','bg'); localStorage.setItem('finance_dashboard_v16', JSON.stringify(st))}", st)
-    p.reload(); p.wait_for_timeout(1300); p.evaluate("closeModal();goView('money')"); p.wait_for_timeout(500)
+    p.reload(); p.wait_for_timeout(1300); p.evaluate("closeModal();goView('wallets')"); p.wait_for_timeout(500)
     # 2.42: заглавието → блоковете; съдържанието → елементите
     hb=p.evaluate("(()=>{const r=document.querySelector('#sec-wallets .section-head h2').getBoundingClientRect();return [r.x+10,r.y+r.height/2]})()")
     p.mouse.move(*hb); p.mouse.down(); p.wait_for_timeout(700); p.mouse.up(); p.wait_for_timeout(300)

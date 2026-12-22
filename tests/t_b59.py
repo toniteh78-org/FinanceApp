@@ -63,10 +63,10 @@ with sync_playwright() as pw:
 print(json.dumps(R,ensure_ascii=False)); print('ERR',errs)
 assert not errs, errs
 assert R['hdr'][0] and not R['hdr'][1] and R['hdr'][2]!='none', R   # 2.60: настройките са обратно горе, „+“ е само долу
-assert R['plus'][0]==4 and R['plus'][1]>=1 and R['plus'][2], R
+assert R['plus'][0]==6 and R['plus'][1]>=1 and R['plus'][2], R
 assert R['say']==['w1','food'] and R['one']>=7, R
 assert R['notif'][0]>=1 and R['notif'][1]==4, R
-assert R['menu'][0]>=4 and R['menu'][1]==5 and R['menu'][2], R
+assert R['menu'][0]>=2 and R['menu'][1]==5 and R['menu'][2], R
 assert R['jt'][0] and R['jt'][1]==3 and R['jt'][2]=='none', R
 assert R['home'][0] and R['home'][1]==3 and R['home'][2]==7, R
 assert R['pf'][0] and R['pf'][1]==1 and R['asset']==3, R

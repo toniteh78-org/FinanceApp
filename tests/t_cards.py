@@ -65,7 +65,7 @@ with sync_playwright() as pw:
     p.evaluate("document.querySelector('#sec-stats .mini-line').click()"); p.wait_for_timeout(200)
     R['stats open+gear']=mp('sec-stats')               # Скрий, не mini, редактор
     # --- 3) Карти: скрий бюджети
-    p.evaluate("document.body.dataset.tab='money'"); p.wait_for_timeout(200)
+    p.evaluate("document.body.dataset.tab='money';n73Open('budgets')"); p.wait_for_timeout(200)
     vis=lambda id: p.evaluate("id=>getComputedStyle(document.getElementById(id)).display!=='none'",id)
     R['budgets visible']=vis('sec-budgets')
     p.evaluate("openCards()"); p.wait_for_timeout(200); snap('t57_cards.png')

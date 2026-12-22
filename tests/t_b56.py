@@ -24,8 +24,8 @@ with sync_playwright() as pw:
     p.evaluate("st=>{localStorage.setItem('finance_lang','bg'); localStorage.setItem('finance_dashboard_v16', JSON.stringify(st))}", st)
     p.reload(); p.wait_for_timeout(1300); p.evaluate("closeModal()")
     R['viewport']=p.evaluate("document.querySelector('meta[name=viewport]').content")
-    p.evaluate("goView('money')"); p.wait_for_timeout(400)
-    R['wtiles']=p.evaluate("[document.querySelectorAll('#walletsList .mtile').length, document.querySelectorAll('#budgetsList .mtile[data-id]').length, getComputedStyle(document.querySelector('#walletsList .mt-grid')).display]")
+    p.evaluate("goView('money');n73Open('wallets')"); p.wait_for_timeout(400)
+    R['wtiles']=p.evaluate("[document.querySelectorAll('#walletsList .mtile').length, document.querySelectorAll('#budgetsList .mtile[data-id]').length, getComputedStyle(document.querySelector('#walletsList .n73-list')).display]")
     p.evaluate("arrangeFor('sec-wallets')"); p.wait_for_timeout(300)
     R['jiggle']=p.evaluate("[document.querySelectorAll('#ovBody .ov-tile').length, getComputedStyle(document.querySelector('#ovBody .ov-tile')).animationName]")
     p.evaluate("ovClose()"); p.wait_for_timeout(200)
@@ -61,7 +61,7 @@ with sync_playwright() as pw:
     br.close()
 print(json.dumps(R,ensure_ascii=False))
 assert 'user-scalable=no' in R['viewport'],R
-assert R['wtiles'][0]==2 and R['wtiles'][1]==2 and R['wtiles'][2]=='grid',R
+assert R['wtiles'][0]==2 and R['wtiles'][1]==2 and R['wtiles'][2]=='flex',R
 assert R['jiggle'][0]==2 and R['jiggle'][1]=='sumWiggle',R
 assert R['cal'][0]>=28 and R['cal'][1]>=1 and R['cal'][2],R
 assert R['calday'][0]==d and R['calday'][1]>=4,R

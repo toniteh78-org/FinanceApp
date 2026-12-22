@@ -24,7 +24,7 @@ with sync_playwright() as pw:
     R['oil no default']=p.evaluate("REMIND_PRESETS.car.find(x=>x.kind==='oil').km||0")
     R['tuv']=p.evaluate("REMIND_PRESETS.car.find(x=>x.kind==='tuv').months")
     # ред на договор
-    p.evaluate("render();goView('money')"); p.wait_for_timeout(600)
+    p.evaluate("render();goView('money');n73Open('contracts')"); p.wait_for_timeout(600)
     R['row']=p.evaluate("(()=>{const r=document.querySelector('#contractsBox .ct-row'); const n=r.querySelector('.n').getBoundingClientRect(), rr=r.querySelector('.r').getBoundingClientRect(); return [n.width|0, rr.width|0, !!r.querySelector('.pay-btn')]})()")
     # прозорец „Карти“
     p.evaluate("openCards()"); p.wait_for_timeout(200)

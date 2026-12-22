@@ -47,7 +47,7 @@ with sync_playwright() as pw:
     p.evaluate("closeModal();goView('home')"); p.wait_for_timeout(300)
     G="sel=>[...document.querySelectorAll(sel)].filter(e=>e.offsetParent).map(e=>/inset/.test(getComputedStyle(e).boxShadow)&&getComputedStyle(e,'::before').content!=='none')"
     R['g_wc']=p.evaluate(G,'.n59-wc button'); R['g_wb']=p.evaluate(G,'.n59-wb button')
-    p.evaluate("goView('money')"); p.wait_for_timeout(250); R['g_mt']=p.evaluate(G,'.mtile.wallet-card')
+    p.evaluate("goView('money');n73Open('wallets')"); p.wait_for_timeout(250); R['g_mt']=p.evaluate(G,'.mtile.wallet-card')
     p.evaluate("goView('journal')"); p.wait_for_timeout(250); R['g_add']=p.evaluate(G,'.btn-add')
     p.evaluate("document.querySelectorAll('#n59jt .n57-seg button')[3].click()"); p.wait_for_timeout(300)
     R['g_yr']=p.evaluate(G,'.n57-yr button')
