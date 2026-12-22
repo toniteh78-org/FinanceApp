@@ -56,6 +56,12 @@ final class WidgetSync: NSObject, WCSessionDelegate {
         Task { @MainActor in AppModel.shared.watchAdd(json) }
     }
 
+    /// 2.69: потвърждение към часовника (на опашка — стига и ако сега не е наблизо)
+    func ack(_ wid: String, ok: Bool) {
+        guard WCSession.isSupported(), WCSession.default.activationState == .activated else { return }
+        WCSession.default.transferUserInfo([ok ? "ack" : "nak": wid])
+    }
+
     func sessionDidBecomeInactive(_ session: WCSession) {}
 
     func sessionDidDeactivate(_ session: WCSession) {

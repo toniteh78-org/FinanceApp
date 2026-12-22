@@ -17,6 +17,10 @@ struct FinanceWatchApp: App {
 /// Получава обобщението от iPhone и го дава на complications. 2.56: праща разходи от часовника към iPhone.
 final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
     @Published var data: WidgetData? = WidgetData.load()
+    /// 2.69: пратени записи, които телефонът още не е потвърдил
+    @Published var waiting: [String] = UserDefaults.standard.stringArray(forKey: "waiting") ?? [] {
+        didSet { UserDefaults.standard.set(waiting, forKey: "waiting") }
+    }
 
     override init() {
         super.init()
@@ -38,6 +42,15 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
     }
 
     func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
+        if let wid = (userInfo["ack"] ?? userInfo["nak"]) as? String {
+            let ok = userInfo["ack"] != nil
+            DispatchQueue.main.async {
+                guard self.waiting.contains(wid) else { return }
+                self.waiting.removeAll { $0 == wid }
+                if ok { WKInterfaceDeviceHaptic.success() } else { WKInterfaceDevice.current().play(.failure) }
+            }
+            return
+        }
         apply(userInfo)
     }
 
@@ -53,11 +66,12 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
     }
 
     /// Разход от часовника: стига до iPhone, дори ако сега не е наблизо (опашка на WatchConnectivity)
-    func addExpense(_ amount: Double, cat: String, wallet: String? = nil, name: String? = nil) {
+    @discardableResult
+    func addExpense(_ amount: Double, cat: String, wallet: String? = nil, name: String? = nil) -> String {
         var dict: [String: Any] = ["amount": (amount * 100).rounded() / 100, "cat": cat, "type": "expense"]
         if let wallet { dict["wallet"] = wallet }
         if let name, !name.isEmpty { dict["name"] = name }
-        send(dict)
+        return send(dict)
     }
     /// 2.57: казано с глас — „23,40 Лидл с картата“; телефонът разпознава сумата, мястото и сметката
     func addText(_ text: String) {
@@ -65,9 +79,15 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
         guard !t.isEmpty else { return }
         send(["text": t, "type": "expense"])
     }
-    private func send(_ dict: [String: Any]) {
-        guard let json = try? JSONSerialization.data(withJSONObject: dict), let text = String(data: json, encoding: .utf8) else { return }
+    @discardableResult
+    private func send(_ d: [String: Any]) -> String {
+        var dict = d
+        let wid = UUID().uuidString
+        dict["wid"] = wid
+        waiting = Array((waiting + [wid]).suffix(50))   // винаги се вика от главната нишка
+        guard let json = try? JSONSerialization.data(withJSONObject: dict), let text = String(data: json, encoding: .utf8) else { return wid }
         WCSession.default.transferUserInfo(["add": text])
+        return wid
     }
 }
 
@@ -158,6 +178,10 @@ struct AddPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
                 Text(L10n.t("Добави")).font(.system(size: 17, weight: .heavy)).foregroundStyle(WC.pink)
+                if !store.waiting.isEmpty {
+                    Label(L10n.t("Чака телефона") + ": \(store.waiting.count)", systemImage: "clock")
+                        .font(.system(size: 13, weight: .heavy)).foregroundStyle(WC.orange)
+                }
                 HStack(spacing: 8) {
                     Button { start(AddStart(kind: .pad)) } label: {
                         VStack(spacing: 2) {
@@ -232,6 +256,7 @@ struct AddFlow: View {
     @State private var cat: QuickCat?
     @State private var wallet: WalletItem?
     @State private var left = 5
+    @State private var sent: String? = nil
     @State private var timer: Timer?
     @State private var more = false
     @State private var amountFixed: Double? = nil
@@ -415,16 +440,20 @@ struct AddFlow: View {
     }
 
     private var doneStep: some View {
-        ZStack {
-            RadialGradient(colors: [WC.green.opacity(0.4), .black], center: .top, startRadius: 4, endRadius: 170).ignoresSafeArea()
+        let counting = left > 0 && timer != nil
+        let wait = sent.map { store.waiting.contains($0) } ?? false
+        let tint: Color = counting || wait ? WC.orange : WC.green
+        return ZStack {
+            RadialGradient(colors: [tint.opacity(0.4), .black], center: .top, startRadius: 4, endRadius: 170).ignoresSafeArea()
             VStack(spacing: 6) {
                 ZStack {
-                    Circle().stroke(WC.green, lineWidth: 7)
-                    Image(systemName: "checkmark").font(.system(size: 32, weight: .heavy)).foregroundStyle(WC.green)
-                }.frame(width: 68, height: 68)
+                    Circle().stroke(tint, lineWidth: 7)
+                    Image(systemName: counting || wait ? "clock" : "checkmark").font(.system(size: 32, weight: .heavy)).foregroundStyle(tint)
+                }.frame(width: 62, height: 62)
+                if sent != nil { Text(wait ? L10n.t("Чака телефона") : L10n.t("Записано")).font(.system(size: 15, weight: .heavy)).foregroundStyle(tint) }
                 Text("−" + Fmt.eur(amount)).font(.system(size: 26, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.6)
                 Text([cat?.name, wallet?.name].compactMap { $0 }.joined(separator: " · ")).font(.system(size: 14, weight: .bold)).foregroundStyle(WC.green).lineLimit(1)
-                if left > 0 && timer != nil {
+                if counting {
                     Button { timer?.invalidate(); timer = nil; if start.kind == .preset { close() } else { step = 0 } } label: {
                         Text(L10n.t("Отмени") + " · \(left)").font(.system(size: 16, weight: .heavy)).foregroundStyle(.white)
                             .frame(maxWidth: .infinity, minHeight: 36).finGlassCapsule(Color(white: 0.32))
@@ -446,9 +475,9 @@ struct AddFlow: View {
             left -= 1
             if left <= 0 {
                 t.invalidate(); timer = nil
-                store.addExpense(amount, cat: cat?.key ?? "other", wallet: wallet?.id, name: name)
-                WKInterfaceDeviceHaptic.success()
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { close() }
+                sent = store.addExpense(amount, cat: cat?.key ?? "other", wallet: wallet?.id, name: name)
+                WKInterfaceDevice.current().play(.click)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 4) { close() }
             }
         }
     }

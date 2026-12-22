@@ -78,7 +78,7 @@ enum Brokers {
     }
 
     /// Един Face ID за всички брокери → количествата
-    static func holdings() async throws -> [[String: Any]] {
+    static func holdings(_ opts: [String: Any] = [:]) async throws -> [[String: Any]] {
         let conn = connected()
         let ctx = LAContext()
         do {
@@ -94,7 +94,11 @@ enum Brokers {
                   let k = (try? JSONSerialization.jsonObject(with: d)) as? [String: String] else {
                 out.append(["broker": b, "error": "keychain|"]); continue
             }
-            do { out.append(["broker": b, "holdings": try await fetch(b, k)]) }
+            do {
+                var row: [String: Any] = ["broker": b, "holdings": try await fetch(b, k)]
+                if b == "t212" { row["extra"] = await t212Extra(k, opts) }
+                out.append(row)
+            }
             catch { out.append(["broker": b, "error": code(error)]) }
         }
         return out
@@ -124,6 +128,98 @@ enum Brokers {
         return 0
     }
 
+    // MARK: Trading 212 — пайове, свободни пари, сделки, дивиденти, лихви (само четене)
+
+    private static let t212Host = "https://live.trading212.com"
+
+    /// Всяка част е поотделно: липсва ли право или брокерът откаже, другите пак идват.
+    private static func t212Extra(_ k: [String: String], _ opts: [String: Any]) async -> [String: Any] {
+        let auth = ["Authorization": "Basic " + Data("\(k["key"] ?? ""):\(k["secret"] ?? "")".utf8).base64EncodedString()]
+        var out: [String: Any] = [:]
+        var missing: [String] = []
+        func note(_ e: Error, _ part: String) { if (e as? Fail)?.code == "auth" { missing.append(part) } }
+
+        do {
+            let r = try await get(t212Host + "/api/v0/equity/account/summary", auth) as? [String: Any] ?? [:]
+            let cash = r["cash"] as? [String: Any] ?? [:]
+            if !cash.isEmpty {
+                out["sum"] = ["cur": (r["currency"] as? String) ?? "EUR", "free": num(cash["availableToTrade"]) + num(cash["reservedForOrders"]), "inPies": num(cash["inPies"])]
+            }
+        } catch { note(error, "account") }
+
+        do {
+            let list = try await get(t212Host + "/api/v0/equity/pies", auth) as? [[String: Any]] ?? []
+            var pies: [[String: Any]] = []
+            var complete = true
+            for (i, p) in list.prefix(12).enumerated() {
+                let id = Int(num(p["id"]))
+                // брокерът позволява по един пай на 5 секунди
+                if i > 0 { try? await Task.sleep(nanoseconds: 5_200_000_000) }
+                guard let d = try? await get(t212Host + "/api/v0/equity/pies/\(id)", auth) as? [String: Any] else { complete = false; continue }
+                let set = d["settings"] as? [String: Any] ?? [:]
+                let res = p["result"] as? [String: Any] ?? [:]
+                let inst = (d["instruments"] as? [[String: Any]] ?? []).map { x -> [String: Any] in
+                    ["t": (x["ticker"] as? String) ?? "", "q": num(x["ownedQuantity"]), "share": num(x["currentShare"])]
+                }
+                pies.append(["id": id, "name": (set["name"] as? String) ?? "Pie \(id)", "value": num(res["priceAvgValue"]),
+                             "invested": num(res["priceAvgInvestedValue"]), "cash": num(p["cash"]), "inst": inst])
+            }
+            if complete && list.count <= 12 { out["pies"] = pies }
+        } catch { note(error, "pies") }
+
+        let known = Set((opts["known"] as? [String]) ?? [])
+        func history(_ part: String, _ path: String, _ row: ([String: Any]) -> [String: Any]?) async {
+            var items: [[String: Any]] = []
+            let saved = (opts[part] as? String) ?? ""
+            var backfill = saved.hasPrefix(path + "?") ? saved : ""
+            var next = path + "?limit=50"
+            var newest = true
+            do {
+                for _ in 0..<6 {
+                    let r = try await get(t212Host + next, auth) as? [String: Any] ?? [:]
+                    let page = (r["items"] as? [[String: Any]] ?? []).compactMap(row)
+                    items += page
+                    var follow = (r["nextPagePath"] as? String) ?? ""
+                    if !follow.isEmpty && !follow.hasPrefix("/") { follow = path + "?" + follow }
+                    if !follow.hasPrefix(path + "?") { follow = "" }
+                    if newest && !backfill.isEmpty { next = backfill; newest = false; continue }
+                    if newest && page.contains(where: { known.contains(($0["id"] as? String) ?? "") }) { follow = "" }
+                    if !newest { backfill = follow }
+                    if follow.isEmpty { if newest { backfill = "" }; break }
+                    if newest { backfill = follow; newest = false }
+                    next = follow
+                }
+            } catch { note(error, part) }
+            out[part] = items
+            out[part + "Next"] = backfill
+        }
+
+        await history("orders", "/api/v0/equity/history/orders") { x in
+            let o = x["order"] as? [String: Any] ?? [:], f = x["fill"] as? [String: Any] ?? [:]
+            guard num(f["quantity"]) != 0 else { return nil }
+            let inst = o["instrument"] as? [String: Any] ?? [:], w = f["walletImpact"] as? [String: Any] ?? [:]
+            return ["id": "o\(Int(num(f["id"])))", "side": (o["side"] as? String) ?? (num(f["quantity"]) < 0 ? "SELL" : "BUY"),
+                    "t": (o["ticker"] as? String) ?? (inst["ticker"] as? String) ?? "", "name": (inst["name"] as? String) ?? "",
+                    "q": abs(num(f["quantity"])), "price": num(f["price"]), "cur": (inst["currency"] as? String) ?? "",
+                    "net": abs(num(w["netValue"])), "netCur": (w["currency"] as? String) ?? "",
+                    "date": String(((f["filledAt"] as? String) ?? "").prefix(10))]
+        }
+        await history("divs", "/api/v0/equity/history/dividends") { x in
+            let inst = x["instrument"] as? [String: Any] ?? [:]
+            let ref = (x["reference"] as? String) ?? "\((x["ticker"] as? String) ?? "")-\((x["paidOn"] as? String) ?? "")"
+            return ["id": "d\(ref)", "t": (x["ticker"] as? String) ?? (inst["ticker"] as? String) ?? "", "name": (inst["name"] as? String) ?? "",
+                    "amt": num(x["amount"]), "cur": (x["currency"] as? String) ?? "", "date": String(((x["paidOn"] as? String) ?? "").prefix(10))]
+        }
+        await history("tx", "/api/v0/equity/history/transactions") { x in
+            let type = (x["type"] as? String) ?? ""
+            let ref = (x["reference"] as? String) ?? "\(type)-\((x["dateTime"] as? String) ?? "")"
+            return ["id": "i\(ref)", "type": type, "amt": num(x["amount"]), "cur": (x["currency"] as? String) ?? "",
+                    "date": String(((x["dateTime"] as? String) ?? "").prefix(10))]
+        }
+        if !missing.isEmpty { out["missing"] = missing }
+        return out
+    }
+
     static func fetch(_ b: String, _ k: [String: String]) async throws -> [[String: Any]] {
         switch b {
         case "t212":
@@ -149,6 +245,7 @@ enum Brokers {
                 if let wi = r["walletImpact"] as? [String: Any], let c = wi["currency"] as? String, num(wi["totalCost"]) > 0 {
                     h["accountCurrency"] = c.uppercased()
                     h["avgAccount"] = num(wi["totalCost"]) / q
+                    if num(wi["currentValue"]) > 0 { h["valueAccount"] = num(wi["currentValue"]) }
                 }
                 return h
             }
@@ -199,7 +296,7 @@ final class BrokerBridge: NSObject, WKScriptMessageHandlerWithReply {
                     Brokers.remove(broker)
                     replyHandler(["ok": true], nil)
                 case "holdings":
-                    replyHandler(["results": try await Brokers.holdings()], nil)
+                    replyHandler(["results": try await Brokers.holdings(body["t212"] as? [String: Any] ?? [:])], nil)
                 default:
                     replyHandler(nil, "bad|")
                 }

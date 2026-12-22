@@ -90,8 +90,7 @@ final class AppModel: ObservableObject {
         if let go = pendingGo { pendingGo = nil; openFromNotification(go) }
         for nid in UserDefaults.standard.stringArray(forKey: "notifOffPending") ?? [] { run("window.appNotifOff && appNotifOff('\(nid)')") }
         UserDefaults.standard.removeObject(forKey: "notifOffPending")
-        let w = pendingWatch; pendingWatch = []
-        w.forEach { watchAdd($0) }
+        flushWatch()
     }
 
     /// 2.56: отваряне от джаджата (finansi://add?type=…&cat=…)
@@ -105,11 +104,31 @@ final class AppModel: ObservableObject {
         openFromNotification(go)
     }
 
-    /// 2.56: разход от часовника → запис в таблото (или чака, докато страницата се зареди)
-    private var pendingWatch: [String] = []
+    /// 2.69: записите от часовника се пазят, докато таблото не ги запише; чак тогава часовникът получава „ок“
+    private static let watchKey = "watchQueue"
+    private var watchBusy: Set<String> = []
     func watchAdd(_ json: String) {
-        guard pageReady else { pendingWatch.append(json); return }
-        run("window.appWatchAdd && appWatchAdd(\(json))")
+        var q = UserDefaults.standard.stringArray(forKey: Self.watchKey) ?? []
+        if !q.contains(json) { q.append(json); UserDefaults.standard.set(q, forKey: Self.watchKey) }
+        flushWatch()
+    }
+    func flushWatch() {
+        guard pageReady, let web = webView else { return }
+        for json in UserDefaults.standard.stringArray(forKey: Self.watchKey) ?? [] where !watchBusy.contains(json) {
+            watchBusy.insert(json)
+            let wid = ((try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any])?["wid"] as? String
+            web.evaluateJavaScript("window.appWatchTake ? window.appWatchTake(\(json)) : 'wait'") { [weak self] res, _ in
+                Task { @MainActor in
+                    guard let self else { return }
+                    self.watchBusy.remove(json)
+                    let r = (res as? String) ?? "wait"
+                    guard r != "wait" else { return }
+                    let q = (UserDefaults.standard.stringArray(forKey: Self.watchKey) ?? []).filter { $0 != json }
+                    UserDefaults.standard.set(q, forKey: Self.watchKey)
+                    if let wid { WidgetSync.shared.ack(wid, ok: r == "ok") }
+                }
+            }
+        }
     }
 
     /// 2.55: тап на известие → таблото отваря точно това, за което е (сметка, договор, кола …)
