@@ -8,10 +8,10 @@ import Security
 ///
 /// - Ключовете (само за четене) са в Keychain на ТОЗИ iPhone: не се синхронизират, не влизат в бекъпа в iCloud,
 ///   не се връщат към страницата. Четат се само след Face ID / кода на телефона.
-/// - Телефонът пита директно брокера (Trading 212, Bitget, Strike) и връща на страницата само количествата.
+/// - Телефонът пита директно брокера (Trading 212, Bitget) и връща на страницата само количествата.
 enum Brokers {
-    static let fields: [String: [String]] = ["t212": ["key", "secret"], "bitget": ["key", "secret", "passphrase"], "strike": ["key"]]
-    static let order = ["t212", "bitget", "strike"]
+    static let fields: [String: [String]] = ["t212": ["key", "secret"], "bitget": ["key", "secret", "passphrase"]]
+    static let order = ["t212", "bitget"]
     private static let service = "FinanceApp.brokers"
 
     struct Fail: Error { let code: String; var detail = "" }
@@ -32,7 +32,11 @@ enum Brokers {
         set { UserDefaults.standard.set(Array(newValue).sorted(), forKey: onKey) }
     }
 
+    /// 2.76: Strike е само с CSV — старият ключ се изтрива от Keychain (веднъж на стартиране)
+    private static let dropStrike: Void = remove("strike")
+
     static func connected() -> [String: Bool] {
+        _ = dropStrike
         var out: [String: Bool] = [:]
         let m = marked
         for b in order {
@@ -263,14 +267,6 @@ enum Brokers {
                 let q = num(a["available"]) + num(a["frozen"]) + num(a["locked"])
                 guard q > 0 else { return nil }
                 return ["kind": "crypto", "ticker": ((a["coin"] as? String) ?? "").uppercased(), "qty": q]
-            }
-        case "strike":
-            let rows = try await get("https://api.strike.me/v1/balances", ["Authorization": "Bearer " + (k["key"] ?? "")]) as? [[String: Any]] ?? []
-            return rows.compactMap { x in
-                let q = num(x["total"]) != 0 ? num(x["total"]) : num(x["current"])
-                guard q != 0 else { return nil }
-                let cur = ((x["currency"] as? String) ?? "").uppercased()
-                return ["kind": ["BTC", "USDT"].contains(cur) ? "crypto" : "cash", "ticker": cur, "qty": q]
             }
         default:
             throw Fail(code: "bad")

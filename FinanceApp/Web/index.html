@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.75">
+<meta name="finance-version" content="2.76">
 <meta name="finance-build" content="202612212003">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
@@ -3375,8 +3375,7 @@ document.getElementById('statFilters')?.addEventListener('click', (e) => {
     e.target.classList.add('active');
     currentStatFilter = e.target.dataset.period;
     currentStatMonth = '';
-    document.getElementById('statMonthPicker').value = '';
-    document.getElementById('statMonthPicker').classList.remove('active');
+    const mp = document.getElementById('statMonthPicker'); if (mp) { mp.value = ''; mp.classList.remove('active'); }
     renderStatistics(loadState());
   }
 });
@@ -4958,6 +4957,7 @@ const CSV_FORMATS = {
       });
     }
   },
+  // 2.76: два файла — „Activity“ (22.8.2026 е 8/22/2026) и отчетите (Mar 08 2026 09:15:00). Таксата може да е вътре в сумата.
   strike: {
     name: 'Strike',
     test: h => h.some(x => /amount.*btc/i.test(x)),
@@ -4969,23 +4969,47 @@ const CSV_FORMATS = {
       const cBtc = colOf(h, /amount.*btc/i), cFeeBtc = colOf(h, /fee.*btc/i);
       const cFiat = h.find(x => /amount.*\b(usd|eur|gbp|chf)\b/i.test(x)), cFeeFiat = h.find(x => /fee.*\b(usd|eur|gbp|chf)\b/i.test(x));
       const fiatCur = (cFiat?.match(/\b(usd|eur|gbp|chf)\b/i)?.[1] || 'EUR').toUpperCase();
-      const cPrice = colOf(h, /btc price/i, /^price/i), cId = colOf(h, /transaction id/i, /reference/i, /^id$/i), cNote = colOf(h, /^note/i, /description/i);
-      return d.rows.map(r => {
-        const btc = csvNum(r[cBtc]) || 0, fiat = csvNum(r[cFiat]) || 0, kind = (r[cType] || '').toLowerCase();
-        if (!btc) return { skip: r[cType] || '?' };
+      const cPrice = colOf(h, /btc price/i, /^price/i), cCost = colOf(h, /cost basis/i), cId = colOf(h, /transaction id/i, /reference/i, /^id$/i), cDesc = colOf(h, /^description/i), cNote = colOf(h, /^note/i, /description/i);
+      const dt = r => `${r[cDate] || ''}${cTime && cTime !== cDate && !/\d:\d/.test(r[cDate]) ? ' ' + r[cTime] : ''}`.trim();
+      // месец/ден е правилото; ако някое първо число е над 12, целият файл е ден/месец
+      const dayFirst = d.rows.some(r => +(dt(r).match(/^(\d{1,2})[./]\d{1,2}[./]\d{4}/)?.[1] || 0) > 12);
+      const num = (r, c) => { const v = c ? csvNum(r[c]) : NaN; return isFinite(v) ? v : 0; };
+      const day = r => { const v = dt(r), m = v.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})/); return m ? `${m[3]}-${(dayFirst ? m[2] : m[1]).padStart(2, '0')}-${(dayFirst ? m[1] : m[2]).padStart(2, '0')}` : csvDate(v.replace(/ \(?UTC\)?$/i, '')); };
+      const one = (r, btc, fiat, feeB, feeF, P) => {
+        const kind = (r[cType] || '').toLowerCase(), date = day(r), time = csvTime(dt(r));
+        if (!btc) return { skip: r[cType] || '?', date };
         let type;
-        if (btc > 0 && fiat < 0) type = 'buy';
+        if (/purchase|buy/.test(kind)) type = 'buy';
+        else if (/sale|sell/.test(kind)) type = 'sell';
+        else if (btc > 0 && fiat < 0) type = 'buy';
         else if (btc < 0 && fiat > 0) type = 'sell';
-        else if (/purchase|buy|trade/.test(kind)) type = btc > 0 ? 'buy' : 'sell';
+        else if (/trade/.test(kind)) type = btc > 0 ? 'buy' : 'sell';
         else type = btc > 0 ? 'receive' : 'send';
-        const qty = Math.abs(btc);
-        const price = fiat ? Math.abs(fiat) / qty : (csvNum(r[cPrice]) || 0);
-        const feeQty = type === 'send' ? Math.abs(csvNum(r[cFeeBtc]) || 0) : 0;
-        const fee = (type === 'buy' || type === 'sell') ? Math.abs(csvNum(r[cFeeFiat]) || 0) : 0;
-        const dt = `${r[cDate] || ''}${cTime && !/\d:\d/.test(r[cDate]) ? ' ' + r[cTime] : ''}`;
-        return { date: csvDate(dt), time: csvTime(dt), type, sym: 'BTC', name: 'Bitcoin', kind: 'crypto',
-          qty, price, cur: fiatCur, fee, feeCur: fiatCur, feeQty, ext: r[cId] || '', place: 'Strike', note: type === 'send' || type === 'receive' ? (r[cNote] || r[cType] || '') : '' };
+        const trade = type === 'buy' || type === 'sell', sg = type === 'buy' ? 1 : -1, F = Math.abs(fiat);
+        let qty = Math.abs(btc), price = P, fee = 0, feeQty = 0;
+        if (type === 'send') { feeQty = feeB; qty -= feeQty; }   // сумата в BTC вече включва таксата
+        else if (trade && F) {
+          fee = feeF + feeB * P;
+          const gross = qty * P;   // колко струват бройките без такса
+          if (P > 0 && !fee && sg * (F - gross) >= .01 && Math.abs(F - gross) <= F * .05) fee = sg * (F - gross);   // таксата не е написана, но личи от цената
+          // вътре ли е таксата в сумата: казва го цената; без цена — да, защото сумата е това, което е излязло или влязло
+          const inside = P > 0 ? Math.abs(F - (gross + sg * fee)) <= Math.abs(F - gross) : true;
+          price = (inside ? F - sg * fee : F) / qty;
+        }
+        return { date, time, type, sym: 'BTC', name: 'Bitcoin', kind: 'crypto', qty, price, cur: fiatCur, fee, feeCur: fiatCur, feeQty, ext: r[cId] || '', place: 'Strike', raw: dt(r), note: trade ? '' : (r[cNote] || r[cType] || '') };
+      };
+      const read = (r, x = {}) => one(r, x.btc ?? num(r, cBtc), x.fiat ?? num(r, cFiat), Math.abs(x.feeB ?? num(r, cFeeBtc)), Math.abs(x.feeF ?? num(r, cFeeFiat)), Math.abs(num(r, cPrice)));
+      // поръчка с цел: няколко реда с един номер (създадена → изпълнена или отказана)
+      const isT = r => cId && r[cId] && cDesc && /target|limit order/i.test(r[cDesc] || ''), groups = {}, out = [];
+      d.rows.forEach(r => { if (isT(r)) (groups[r[cId]] ||= []).push(r); else out.push(read(r)); });
+      Object.values(groups).forEach(g => {
+        const is = re => g.filter(r => re.test(r[cDesc])), done = is(/execut|fill|complet/i)[0];
+        if (is(/cancel|expir/i).length) return out.push({ skip: C3('отказана поръчка', 'stornierte Order', 'cancelled order') });
+        if (!done) return out.push({ skip: C3('отворена поръчка', 'offene Order', 'open order') });
+        const sum = c => g.reduce((t, r) => t + num(r, c), 0);
+        out.push(read(done, { btc: sum(cBtc), fiat: is(/initiat/i).some(r => num(r, cFiat)) && num(done, cFiat) ? num(done, cFiat) : sum(cFiat), feeB: sum(cFeeBtc), feeF: sum(cFeeFiat) }));
       });
+      return out;
     }
   },
   bitget: {
@@ -5063,9 +5087,9 @@ window.importTradesCsv = () => {
   });
   const list = Object.entries(groups);
   if (!list.length) return pickCsvFile();
-  const dups = findDuplicates(s);
+  const dups = findDuplicates(s), st = groups.Strike ? `<button class="btn-sm" style="width:100%;margin-bottom:10px" onclick="openStrike()">${C3('Как се сваля файлът от Strike', 'So kommt die Datei aus Strike', 'How to get the file from Strike')}</button>` : '';
   openModal('⬆️ CSV', `
-    <button class="btn-primary" style="width:100%;margin-bottom:10px" onclick="pickCsvFile()">📄 Избери файл</button>
+    <button class="btn-primary" style="width:100%;margin-bottom:10px" onclick="pickCsvFile()">📄 Избери файл</button>${st}
     ${dups.length ? `<button class="btn-sm" style="width:100%;margin-bottom:16px;color:var(--yellow)" onclick="openDuplicates()">🔍 <span>Възможни двойници</span>: ${dups.length}</button>` : '<div style="margin-bottom:6px"></div>'}
     <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Внесено досега</div>
     ${list.map(([k, g]) => `<div class="history-row" style="align-items:center"><span style="cursor:pointer;flex:1" onclick="openImportList('${esc(k).replace(/'/g, '&#39;')}','all')">${esc(k)} <small style="color:var(--muted)">›</small><br><small style="color:var(--muted)">${g.n} <span>сделки</span> · ${esc([...g.assets].join(', '))}</small></span>
@@ -5187,21 +5211,26 @@ window.deleteImported = place => {
   saveState(s); closeModal(); render(); toast(`Изтрити ${del.length} сделки`, 'success');
 };
 window.pickCsvFile = () => {
-  const inp = document.createElement('input');
-  inp.type = 'file'; inp.accept = '.csv,text/csv,text/plain';
+  document.getElementById('csvPickFile')?.remove();
+  const inp = document.createElement('input');   // 2.76: стои в страницата — иначе iPhone понякога го губи и не става нищо
+  inp.id = 'csvPickFile'; inp.type = 'file'; inp.hidden = true; inp.accept = '.csv,.txt,text/csv,text/plain,text/comma-separated-values,application/vnd.ms-excel';
   inp.onchange = async () => {
     const f = inp.files?.[0]; if (!f) return;
-    try {
-      const d = parseCsv(await f.text());
-      if (!d.head.length || !d.rows.length) return toast('Файлът е празен', 'error');
-      const fmt = Object.entries(CSV_FORMATS).find(([, x]) => x.test(d.head));
-      if (!fmt) return openCsvMapping(d);
-      const rows = fmt[1].rows(d);
-      await csvPreview(d, rows, rows.find(r => r.place)?.place || fmt[1].name);
-    } catch (e) { toast('Не можах да прочета файла: ' + e.message, 'error'); }
+    toast(C3('Чета файла…', 'Lese die Datei…', 'Reading the file…'), 'success');
+    try { await csvReadText(await f.text()); }
+    catch (e) { console.error(e); toast('Не можах да прочета файла: ' + e.message, 'error'); }
+    inp.remove();
   };
-  inp.click();
+  document.body.append(inp); inp.click();
 };
+async function csvReadText(text) {
+  const d = parseCsv(text);
+  if (!d.head.length || !d.rows.length) return toast('Файлът е празен', 'error');
+  const fmt = Object.entries(CSV_FORMATS).find(([, x]) => x.test(d.head));
+  if (!fmt) return openCsvMapping(d);
+  const rows = fmt[1].rows(d);
+  await csvPreview(d, rows, rows.find(r => r.place)?.place || fmt[1].name);
+}
 // Непознат формат: избираш колоните сам
 function openCsvMapping(d) {
   CSVI = { raw: d };
@@ -5244,12 +5273,28 @@ function csvAssetFor(s, r) {
   const want = String(r.sym || '').toUpperCase();
   return s.assets.find(a => (r.kind === 'crypto') === (a.type === 'crypto') && (symBase(a.symbol) === want || symBase(a.symbol) === want.split('.')[0] || (r.isin && a.isin === r.isin)));
 }
+const csvDateOk = x => /^\d{4}-\d{2}-\d{2}$/.test(x || '') && localDate(new Date(x + 'T12:00')) === x;
+// вече внесена сделка: какво в нея е грешно спрямо файла (дата, такса, цена)
+function csvFixOf(t, r) {
+  const f = {}, tr = r.type === 'buy' || r.type === 'sell';
+  if (t.date !== r.date) { f.date = r.date; if (r.time) f.time = r.time; }
+  if (tr && t.type === r.type) {
+    if (r.fee > 0 && Math.abs((t.fee || 0) - r.fee) > .004) f.fee = r.fee;
+    if (r.price > 0 && Math.abs((t.price || 0) - r.price) * r.qty > .011) f.price = r.price;
+  }
+  if (r.type === 'send' && t.type === 'send' && r.feeQty && Math.abs(t.qty + (t.feeQty || 0) - r.qty - r.feeQty) > 1e-9) { f.qty = r2x(r.qty); f.feeQty = r2x(r.feeQty); }
+  if (r.type === 'send' && t.type === 'move' && r.feeQty && Math.abs(t.qty - r.qty - r.feeQty) > 1e-9) { f.qty = r2x(r.qty + r.feeQty); f.feeQty = r2x(r.feeQty); }
+  return Object.keys(f).length ? f : null;
+}
+const csvStep = (n, t, x) => `<div class="n76-t"><span class="n76-no">${n}</span><div><b>${t}</b><small>${x}</small></div></div>`;
+const STRIKE_STEPS = () => csvStep(1, C3('Отвори Activity в Strike', 'Öffne Activity in Strike', 'Open Activity in Strike'), C3('В приложението: иконата горе вдясно. На сайта: бутонът отдолу.', 'In der App: Symbol oben rechts. Im Web: Knopf unten.', 'In the app: the icon at the top right. On the web: the button below.'))
+  + csvStep(2, C3('Експортирай като CSV', 'Als CSV exportieren', 'Export as CSV'), C3('Без филтри, за да са всички сделки. Файлът идва на имейла ти.', 'Ohne Filter, damit alles drin ist. Die Datei kommt per E-Mail.', 'No filters, so everything is included. The file arrives by email.'))
+  + csvStep(3, C3('Запази го във „Файлове“ и го избери тук', 'In „Dateien“ sichern und hier wählen', 'Save it to Files and pick it here'), C3('Старите сделки не се дублират.', 'Alte Trades werden nicht doppelt.', 'Old trades are not duplicated.'));
 async function csvPreview(d, parsed, source) {
-  const s = loadState(), fx = await csvFx(parsed.filter(r => !r.skip));
-  const skipped = parsed.filter(r => r.skip), good = parsed.filter(r => !r.skip && r.date && r.qty > 0);
-  const extSeen = new Set(s.assetTxs.filter(t => t.ext).map(t => t.ext));
-  const keySeen = new Set(s.assetTxs.map(t => csvKey(t.assetId, t)));
-  const newAssets = {}, items = [];
+  const s = loadState(), fx = await csvFx(parsed.filter(r => !r.skip && csvDateOk(r.date)));
+  const skipped = parsed.filter(r => r.skip), good = parsed.filter(r => !r.skip && csvDateOk(r.date) && r.qty > 0), bad = parsed.filter(r => !r.skip && !(csvDateOk(r.date) && r.qty > 0));
+  const byExt = new Map(s.assetTxs.filter(t => t.ext).map(t => [t.ext, t])), keySeen = new Set(s.assetTxs.filter(t => !(source === 'Strike' && t.src === 'broker' && t.place === 'Strike')).map(t => csvKey(t.assetId, t)));   // изравняване от API не е сделка
+  const newAssets = {}, items = [], fixes = [], inFile = new Set();
   let noFx = 0;
   for (const r of good) {
     const k = fx(r.cur, r.date), kf = fx(r.feeCur, r.date);
@@ -5257,37 +5302,45 @@ async function csvPreview(d, parsed, source) {
     const price = r.price ? r.price / k : 0, fee = r.fee ? r.fee / (kf || k || 1) : 0;
     let a = csvAssetFor(s, r);
     const symKey = (r.kind === 'crypto' ? 'c:' : 's:') + String(r.sym).toUpperCase();
-    if (!a) newAssets[symKey] ||= { key: symKey, sym: String(r.sym).toUpperCase(), name: ({ BTC: 'Bitcoin', ETH: 'Ethereum' })[String(r.sym).toUpperCase()] || r.name || r.sym, isin: r.isin, kind: r.kind,
+    const ext = r.ext ? `${r.place}:${r.ext}` : '', old = ext && byExt.get(ext), x = { ...r, price: r2x(price), fee: r2(fee) };
+    if (ext && inFile.has(ext)) continue; if (ext) inFile.add(ext);
+    if (old && r.place === 'Strike') { const f = csvFixOf(old, x); if (f) fixes.push([old.id, f]); }
+    const dup = !!old || (a && keySeen.has(csvKey(a.id, { ...r })));
+    if (!a && !dup) newAssets[symKey] ||= { key: symKey, sym: String(r.sym).toUpperCase(), name: ({ BTC: 'Bitcoin', ETH: 'Ethereum' })[String(r.sym).toUpperCase()] || r.name || r.sym, isin: r.isin, kind: r.kind,
       yahoo: r.kind === 'crypto' ? String(r.sym).toUpperCase() : (r.isin && /^US/.test(r.isin) ? r.sym : `${r.sym}.DE`) };
-    const ext = r.ext ? `${r.place}:${r.ext}` : '';
-    const dup = (ext && extSeen.has(ext)) || (a && keySeen.has(csvKey(a.id, { ...r })));
-    items.push({ r: { ...r, price: r2x(price), fee: r2(fee) }, ext, symKey, assetId: a?.id || null, dup });
+    items.push({ r: x, ext, symKey, assetId: a?.id || null, dup });
   }
-  CSVI = { items, newAssets: Object.values(newAssets), source };
-  const fresh = items.filter(x => !x.dup), dups = items.length - fresh.length;
-  const cnt = t => fresh.filter(x => x.r.type === t).length;
-  const sum = Object.keys(TX_KIND).filter(cnt).map(t => `${TX_KIND[t].icon} ${cnt(t)}`).join(' · ');
-  openModal(`⬆️ Импорт · ${esc(source)}`, `
-    <div style="font-size:13px;line-height:1.6;margin-bottom:10px">
-      <b>${fresh.length}</b> <span>нови</span>${sum ? ` (${sum})` : ''}${dups ? ` · <span style="color:var(--muted)">${dups} вече ги има</span>` : ''}${skipped.length ? ` · <span style="color:var(--muted)">${skipped.length} пропуснати (депозити, дивиденти и др.)</span>` : ''}${noFx ? ` · <span style="color:var(--red)">${noFx} без курс</span>` : ''}
-    </div>
-    ${CSVI.newAssets.length ? `<div style="font-size:12px;color:var(--muted);margin-bottom:6px">🆕 Нови активи — провери символа за цените (Yahoo: .DE Xetra, .MI Милано, .L Лондон):</div>
+  items.sort((x, y) => `${y.r.date}${y.r.time || ''}`.localeCompare(`${x.r.date}${x.r.time || ''}`));
+  const fresh = items.filter(x => !x.dup), dups = items.length - fresh.length, cnt = t => fresh.filter(x => x.r.type === t).length;
+  // „➕/➖“ от стария ключ за Strike: истинските сделки идват от файла, затова изравняванията се махат
+  const net = l => l.reduce((t, x) => t + (x.type === 'buy' || x.type === 'receive' ? x.qty : -(x.qty + (x.type === 'send' ? x.feeQty || 0 : 0))), 0);
+  const adj = source === 'Strike' ? s.assetTxs.filter(t => t.src === 'broker' && t.place === 'Strike') : [], adjQ = net(adj), sure = adj.length > 0 && net(fresh.map(x => x.r)) >= adjQ * .98;
+  CSVI = { items, newAssets: Object.values(newAssets), source, fixes, adj: adj.map(t => t.id) };
+  const strike = source === 'Strike', last = items[0]?.r.date, row = (l, v, c = '') => `<div><span>${l}</span><b${c ? ` style="color:${c}"` : ''}>${v}</b></div>`;
+  const info = (ic, c, t, x) => `<div class="n76-i">${nsq(ic, c, 34, 11)}<div><b>${t}</b><small>${x}</small></div></div>`;
+  const K = { buy: ['plus', '#22C55E'], sell: ['minus', '#F43F5E'], send: ['swap', '#0EA5E9'], receive: ['import', '#8B5CF6'], move: ['swap', '#0EA5E9'] };
+  const note = [dups ? `${dups} ${C3('вече ги има', 'schon vorhanden', 'already here')}` : '', skipped.length ? `${skipped.length} ${C3('без покупка или продажба', 'ohne Kauf oder Verkauf', 'not a buy or sell')}` : '', noFx ? `${noFx} ${C3('без курс', 'ohne Kurs', 'without a rate')}` : ''].filter(Boolean).join(' · ');
+  openModal(`${C3('Внос', 'Import', 'Import')} · ${esc(source)}`, `
+    ${fresh.length ? `<div class="n76-as">${row(C3('Нови сделки', 'Neue Trades', 'New trades'), fresh.length)}${cnt('buy') || cnt('sell') ? `<div><span id="csvTotL"></span><b id="csvTot"></b></div><div><span>${C3('От тях такси', 'Davon Gebühren', 'Of which fees')}</span><b id="csvFee" style="color:#F59E0B"></b></div>` : ''}</div>`
+      : `<div class="n76-bk">${nsq('check', '#22C55E', 60, 20)}<b>${items.length ? C3('Всичко от файла вече е тук', 'Alles aus der Datei ist schon da', 'Everything in the file is already here') : C3('Във файла няма сделки', 'Keine Trades in der Datei', 'No trades in the file')}</b><small>${items.length ? `${items.length} ${C3('сделки, последната от', 'Trades, der letzte vom', 'trades, the last from')} ${fmtDate(last)}` : ''}</small></div>`}
+    ${note ? `<p class="n76-p">${note}</p>` : ''}
+    ${bad.length ? info('bell', '#F43F5E', `${bad.length} ${C3('реда не са прочетени', 'Zeilen nicht gelesen', 'rows not read')}`, esc(bad.slice(0, 3).map(x => `${x.raw || x.date || '—'} · ${x.qty || '?'} ${x.sym || ''}`).join('; '))) : ''}
+    ${CSVI.newAssets.length ? `<div class="n76-p" style="margin-bottom:6px">${C3('Нови активи. Провери символа за цените (.DE Xetra, .MI Милано, .L Лондон):', 'Neue Anlagen. Prüfe das Kurssymbol (.DE Xetra, .MI Mailand, .L London):', 'New assets. Check the price symbol (.DE Xetra, .MI Milan, .L London):')}</div>
       ${CSVI.newAssets.map((n, i) => `<div class="field-row" style="align-items:center"><div class="field" style="flex:1.2"><label>${esc(n.name)}</label><input id="csvSym${i}" value="${esc(n.yahoo)}"></div>
-        <div class="field"><label>Вид</label><select id="csvKind${i}">${Object.entries(ASSET_TYPES).map(([k, v]) => `<option value="${k}" ${k === n.kind ? 'selected' : ''}>${v.label}</option>`).join('')}</select></div></div>`).join('')}` : ''}
-    <div style="max-height:280px;overflow-y:auto;margin:6px 0 12px">
-      ${fresh.map(x => { const i = items.indexOf(x), t = x.r, k = TX_KIND[t.type];
-        return `<label class="history-row" style="align-items:center;gap:8px"><input type="checkbox" class="csvPick" data-i="${i}" checked style="width:20px;height:20px;flex:none">
-          <span style="flex:1">${k.icon} <span>${k.label}</span> ${fmtNum(t.qty)} ${esc(t.sym)}<br><small style="color:var(--muted)">${fmtDate(t.date)}${t.price ? ` · ${fmtPrice(t.price)}` : ''}${t.fee ? ` · такса ${fmtEur2(t.fee)}` : ''}${t.feeQty ? ` · такса ${fmtNum(t.feeQty)}` : ''}</small></span></label>`; }).join('') || '<div class="st-empty">Няма нищо ново.</div>'}
-    </div>
-    ${cnt('send') ? `<datalist id="placeList">${allPlaces(s).map(x => `<option value="${esc(x)}">`).join('')}</datalist>
-      <div class="field"><label>📤 ${cnt('send')} <span>изтеглени/изпратени — ако са към твой портфейл, напиши кой</span></label>
-      <input id="csvSendTo" list="placeList" placeholder="напр. Ledger (празно = към друг човек)"></div>` : ''}
-    <div style="font-size:11px;color:var(--muted2);margin-bottom:10px;line-height:1.5">Сделките се записват „без сметка“. Ако избереш „Платено от“, общата сума излиза от тази сметка като един запис в дневника — триенето на сделки после не я връща. Чуждите валути са превърнати в € по курса за деня.</div>
-    ${cnt('buy') || cnt('sell') ? `<div class="field"><label>💳 Платено от</label><select id="csvPay">
-      <option value="">— не пипай сметка (само бройките) —</option>
+        <div class="field"><label>${C3('Вид', 'Art', 'Type')}</label><select id="csvKind${i}">${Object.entries(ASSET_TYPES).map(([k, v]) => `<option value="${k}" ${k === n.kind ? 'selected' : ''}>${v.label}</option>`).join('')}</select></div></div>`).join('')}` : ''}
+    ${fresh.length ? `<div class="n76-tl">${fresh.map(x => { const i = items.indexOf(x), t = x.r, [ic, c] = K[t.type], tr = t.type === 'buy' || t.type === 'sell';
+        return `<label class="n76-t"><input type="checkbox" class="csvPick" data-i="${i}" checked aria-label="${esc(TX_KIND[t.type].label)}">${nsq(ic, c, 34, 11)}<div><b>${esc(TX_KIND[t.type].label)} ${fmtNum(t.qty)} ${esc(t.sym)}</b><small>${fmtDate(t.date)}${t.price ? ` · ${fmtPrice(t.price)}` : ''}</small></div><span class="r">${tr ? `<b>${fmtEur2(t.qty * t.price + (t.type === 'buy' ? t.fee || 0 : -(t.fee || 0)))}</b>` : ''}${t.fee || t.feeQty ? `<small>${C3('такса', 'Gebühr', 'fee')} ${t.feeQty ? `${fmtNum(t.feeQty)} ${esc(t.sym)}` : fmtEur2(t.fee)}</small>` : ''}</span></label>`; }).join('')}</div>` : ''}
+    ${fixes.length ? info('sync', '#8B5CF6', `${fixes.length} ${fixes.length === 1 ? C3('стара сделка се оправя', 'alter Trade wird korrigiert', 'old trade gets fixed') : C3('стари сделки се оправят', 'alte Trades werden korrigiert', 'old trades get fixed')}`, [[C3('грешна дата', 'falsches Datum', 'wrong date'), 'date'], [C3('такса', 'Gebühr', 'fee'), 'fee', 'feeQty'], [C3('цена', 'Preis', 'price'), 'price']].map(([l, ...k]) => [l, fixes.filter(([, f]) => k.some(q => q in f)).length]).filter(x => x[1]).map(([l, n]) => `${l}: ${n}`).join(' · ')) : ''}
+    ${adj.length ? `<label class="n76-i">${nsq('swap', '#F59E0B', 34, 11)}<div><b>${C3('Махни старите изравнявания', 'Alte Abgleiche entfernen', 'Remove the old adjustments')}</b><small>${adj.length} ${C3('от ключа за Strike', 'vom Strike-Schlüssel', 'from the Strike key')} · ${fmtNum(adjQ)} BTC. ${sure ? C3('Истинските сделки са във файла.', 'Die echten Trades sind in der Datei.', 'The real trades are in the file.') : C3('Отметни го само ако тези BTC вече са внесени от файл.', 'Nur ankreuzen, wenn diese BTC schon per Datei drin sind.', 'Tick only if these BTC are already imported from a file.')}</small></div><input type="checkbox" class="sw" id="csvAdj" ${sure ? 'checked' : ''}></label>` : ''}
+    ${strike && (fresh.length || adj.length) ? `<div class="n76-as"><div><span>${C3('В Strike ще имаш', 'In Strike hast du dann', 'In Strike you will have')}</span><b id="csvEnd"></b></div></div><p class="n76-p">${C3('Сравни го с числото в Strike.', 'Vergleiche mit der Zahl in Strike.', 'Compare it with the number in Strike.')}</p>` : ''}
+    ${cnt('send') ? `<div class="field"><label>${cnt('send')} ${C3('изпратени. Ако са към твой портфейл, избери кой:', 'gesendet. An deine eigene Wallet? Wähle sie:', 'sent. To your own wallet? Pick it:')}</label><input id="csvSendTo" placeholder="${C3('празно = към друг човек', 'leer = an jemand anderen', 'empty = to someone else')}"></div>` : ''}
+    ${cnt('buy') || cnt('sell') ? `<div class="field"><label>${C3('Платено от', 'Bezahlt von', 'Paid from')}</label><select id="csvPay">
+      <option value="">${C3('Не пипай сметка', 'Kein Konto', 'No account')}</option>
       ${s.wallets.map(w => `<option value="${w.id}" ${((s.csvPay || {})[source] ?? s.exchWallet) === w.id ? 'selected' : ''}>${esc(w.icon)} ${esc(w.name)} · ${fmtCur(w.balance, curOf(w))}</option>`).join('')}</select>
       <div id="csvPayInfo" style="font-size:12px;line-height:1.6;margin-top:6px"></div></div>` : ''}
-    <div class="modal-actions"><button class="btn-primary" onclick="csvImportNow()" ${fresh.length ? '' : 'disabled'}>Импортирай</button></div>`);
+    ${!fresh.length && strike ? `<p class="n76-p" style="margin:12px 4px 2px"><b style="color:var(--text)">${C3('Имаш по-нови сделки? Свали нов файл:', 'Neuere Trades? Lade eine neue Datei:', 'Newer trades? Get a new file:')}</b></p>${STRIKE_STEPS()}<div class="modal-actions" style="margin:10px 0">${strikeLink()}</div>` : ''}
+    <div class="modal-actions">${fresh.length || fixes.length || adj.length ? `<button class="btn-primary" id="csvGo" onclick="csvImportNow()">${fresh.length ? C3('Внеси', 'Importieren', 'Import') : C3('Оправи', 'Korrigieren', 'Fix')}</button>` : `<button class="btn-primary" onclick="pickCsvFile()">${C3('Избери друг файл', 'Andere Datei wählen', 'Pick another file')}</button>`}</div>`);
+  try { n76Chips(document.getElementById('csvSendTo'), source); document.querySelector('.modal-content').scrollTop = 0; } catch (e) {}
   csvPayUpdate();
 }
 const r2x = n => Math.round(n * 1e8) / 1e8;
@@ -5299,6 +5352,9 @@ window.csvImportNow = () => {
     s.assets.push(a); ids[n.key] = a.id;
   });
   let n = 0;
+  (CSVI.fixes || []).forEach(([id, f]) => { const t = s.assetTxs.find(x => x.id === id); if (t) Object.assign(t, f); });
+  const drop = document.getElementById('csvAdj')?.checked ? new Set(CSVI.adj) : new Set(), nf = (CSVI.fixes || []).length;
+  s.assetTxs = s.assetTxs.filter(t => !drop.has(t.id));
   const sendTo = document.getElementById('csvSendTo')?.value.trim() || '';
   document.querySelectorAll('.csvPick:checked').forEach(cb => {
     const x = CSVI.items[+cb.dataset.i], assetId = x.assetId || ids[x.symKey];
@@ -5313,7 +5369,7 @@ window.csvImportNow = () => {
   });
   const pay = n ? csvPayApply(s, CSVI.source) : null;
   saveState(s); closeModal(); render();
-  toast(`Импортирани ${n} сделки${pay ? ` · ${pay.w.name}: ${pay.tot < 0 ? '−' : '+'}${fmtEur2(Math.abs(pay.tot))}` : ''}${CSVI.newAssets.length ? ' — натисни 🔄 Цени' : ''}`, 'success');
+  toast([n ? `${C3('Внесени', 'Importiert', 'Imported')}: ${n}` : '', nf ? `${C3('оправени', 'korrigiert', 'fixed')}: ${nf}` : '', drop.size ? `${C3('махнати изравнявания', 'Abgleiche entfernt', 'adjustments removed')}: ${drop.size}` : '', pay ? `${pay.w.name}: ${pay.tot < 0 ? '−' : '+'}${fmtEur2(Math.abs(pay.tot))}` : ''].filter(Boolean).join(' · ') || C3('Нищо не е променено', 'Nichts geändert', 'Nothing changed'), 'success');
   if (CSVI.newAssets.length) refreshPrices(true);
 };
 
@@ -5474,29 +5530,51 @@ document.getElementById('importFile').onchange = e => {
   if (/\.xlsx$/i.test(f.name)) { importExcel(f); e.target.value = ''; return; }
   const reader = new FileReader();
   reader.onload = ev => {
-    try {
-      // 2.58: приема и копията на приложението ({saved, state}), файл с BOM и бекъпи без някои списъци
-      let data = JSON.parse(String(ev.target.result || '').replace(/^\uFEFF/, '').trim());
-      if (data && data.state && typeof data.state === 'object' && !data.transactions) data = data.state;
-      if (!data || typeof data !== 'object' || !Array.isArray(data.transactions) || !Array.isArray(data.wallets)) throw new Error('shape');
-      if (!Array.isArray(data.assets)) data.assets = [];
-      if (!confirm(C3(`Да заменя ли данните тук с файла? (${data.wallets.length} сметки, ${data.transactions.length} записа)`, `Daten hier durch die Datei ersetzen? (${data.wallets.length} Konten, ${data.transactions.length} Einträge)`, `Replace the data here with the file? (${data.wallets.length} accounts, ${data.transactions.length} entries)`))) { e.target.value = ''; return; }
-      applyImport(data); toast('Импортирано', 'success');
-    } catch (err) {
-      const raw = String(ev.target.result || '').slice(0, 40);
-      toast(/^\s*[{[]/.test(raw) ? C3('Файлът не е бекъп от Финанси', 'Die Datei ist kein Finanzen-Backup', 'Not a Finance backup') : C3('Файлът е шифрован или не е .json от „Бекъп (експорт)“', 'Datei verschlüsselt oder kein .json aus „Backup (Export)“', 'File is encrypted or not a .json from “Backup (export)”'), 'error');
-    }
     e.target.value = '';
+    let d; try { d = readBackup(String(ev.target.result || '')); } catch (err) { return toast(err.message, 'error'); }
+    openRestore(d, f.name);
   };
+  reader.onerror = () => toast(C3('Файлът не може да се прочете. Ако е в iCloud, първо го изтегли.', 'Datei nicht lesbar. Liegt sie in iCloud, lade sie zuerst.', 'Cannot read the file. If it is in iCloud, download it first.'), 'error');
   reader.readAsText(f);
 };
-
-function applyImport(data) {
-  storageBroken = false;
-  saveState({ ...defaultState(), ...data });
-  document.getElementById('serverNote').hidden = true;
-  render();
+// 2.76: чете копието и казва точно какво не е наред. Приема {saved, state}, {data}, BOM и липсващи списъци
+function readBackup(raw) {
+  raw = raw.replace(/^\uFEFF/, '').trim();
+  if (!raw) throw new Error(C3('Файлът е празен', 'Die Datei ist leer', 'The file is empty'));
+  let d; try { d = JSON.parse(raw); if (typeof d === 'string') d = JSON.parse(d); }
+  catch { throw new Error(/^[{[]/.test(raw) ? C3('Файлът е прекъснат — липсва краят му', 'Die Datei ist unvollständig', 'The file is cut off') : C3('Файлът е шифрован или не е .json от „Бекъп (експорт)“', 'Datei verschlüsselt oder kein .json aus „Backup (Export)“', 'File is encrypted or not a .json from “Backup (export)”')); }
+  for (let i = 0; i < 3 && d && !Array.isArray(d.transactions); i++) d = d.state || d.data || d;
+  if (!d || typeof d !== 'object' || !Array.isArray(d.transactions) || !Array.isArray(d.wallets)) throw new Error(C3('Във файла няма сметки и записи от Финанси', 'In der Datei sind keine Konten und Einträge aus Finanzen', 'The file has no accounts and entries from Finance'));
+  const D = defaultState(), out = {};
+  for (const [k, v] of Object.entries(d)) if (v != null && !(k in D && Array.isArray(D[k]) !== Array.isArray(v))) out[k] = v;
+  return { ...D, ...out };
 }
+const BEFORE_KEY = 'finance_before_restore';
+window.openRestore = (d, name = '') => {
+  const n = d.transactions.map(t => t.date || '').filter(x => x <= todayStr()).sort().pop(), row = (l, v) => `<div><span>${l}</span><b>${v}</b></div>`;
+  openModal(C3('Възстанови копие', 'Kopie einlesen', 'Restore a copy'), `<div class="n76-bk">${nsq('check', '#22C55E', 60, 20)}<b>${C3('Копието е наред', 'Die Kopie ist in Ordnung', 'The copy is fine')}</b><small>${esc(name)}</small></div>
+    <div class="n76-as">${row(C3('Сметки', 'Konten', 'Accounts'), d.wallets.length)}${row(C3('Записи', 'Einträge', 'Entries'), d.transactions.length)}${row(C3('Активи', 'Anlagen', 'Assets'), d.assets.length)}${n ? row(C3('Последен запис', 'Letzter Eintrag', 'Last entry'), fmtDate(n)) : ''}</div>
+    <p class="n76-p">${C3('Данните в телефона ще се заменят с тези. Сегашните се пазят и можеш да ги върнеш от „Копия и синхрон“.', 'Die Daten auf dem Handy werden ersetzt. Die jetzigen bleiben gesichert; zurück geht es unter „Sicherungen und Sync“.', 'The data on the phone will be replaced. The current data is kept and can be brought back from “Backups and sync”.')}</p>
+    <div class="modal-actions"><button class="btn-primary" id="rsGo">${C3('Възстанови', 'Einlesen', 'Restore')}</button></div>`);
+  document.getElementById('rsGo').onclick = () => applyImport(d);
+};
+function applyImport(data) {
+  const cur = localStorage.getItem(STORAGE_KEY);
+  if (cur) try { localStorage.setItem(BEFORE_KEY, JSON.stringify({ at: Date.now(), raw: cur })); }
+    catch { if (!confirm(C3('Няма място да запазя сегашните данни. Да продължа ли без тях?', 'Kein Platz, um die jetzigen Daten zu sichern. Trotzdem fortfahren?', 'No room to keep the current data. Continue anyway?'))) return false; }
+  storageBroken = false;
+  const st = { ...defaultState(), ...data };
+  try { saveState(st); if (loadState().transactions.length !== st.transactions.length) throw new Error(C3('няма място в паметта', 'kein Speicherplatz', 'no storage space')); }
+  catch (err) { console.error(err); if (cur) localStorage.setItem(STORAGE_KEY, cur); toast(C3('Не се записа, данните ти са както преди: ', 'Nicht gespeichert, deine Daten sind unverändert: ', 'Not saved, your data is unchanged: ') + err.message, 'error'); return false; }
+  try { closeModal(); render(); toast(`${C3('Възстановено', 'Eingelesen', 'Restored')}: ${st.wallets.length} ${C3('сметки', 'Konten', 'accounts')}, ${st.transactions.length} ${C3('записа', 'Einträge', 'entries')}`, 'success'); }
+  catch (err) { console.error(err); toast(C3('Данните са върнати. Затвори приложението и го отвори пак.', 'Daten sind zurück. App schließen und neu öffnen.', 'Data restored. Close the app and open it again.'), 'success'); }
+  return true;
+}
+window.undoRestore = () => {
+  let b; try { b = JSON.parse(localStorage.getItem(BEFORE_KEY)); } catch {}
+  if (!b?.raw) return;
+  try { openRestore(readBackup(b.raw), C3('отпреди', 'von', 'from') + ' ' + new Date(b.at).toLocaleString(LOC(), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })); } catch (e) { toast(e.message, 'error'); }
+};
 
 
 document.getElementById('resetBtn').onclick = () => {
@@ -5763,7 +5841,7 @@ function anTilesRender() {
   const click = id => `if(OV||Date.now()<SUM_SUPPRESS)return;anOpen('${id}')`;
   anItems(s).forEach(({ id }) => {
     if (id === 'x:cats') {
-      const [f, e] = stRange({ ...ST, period: 'month', anchor: new Date() }).map(localDate), rows = catRows(shareView(s, 'mine'), 'expense', f, e);
+      const [f, e] = stRange({ ...ST, period: 'month', anchor: new Date() }).map(localDate), rows = catRows(toDate(shareView(s, 'mine'), stRange({ period: 'month', anchor: new Date() })), 'expense', f, e);
       out.push(`<div class="sum-card an-cats" data-id="x:cats" role="button" tabindex="0" onclick="${click(id)}"><div class="l">🗂 ${esc(C3('Категории', 'Kategorien', 'Categories'))}</div><div class="an-dots">${rows.slice(0, 5).map(r => `<span class="st-ico" style="background:${r.info.color}">${cicoInner(r.info.icon)}</span>`).join('')}</div><div class="s">${rows[0] ? esc(rows[0].info.label + ' · ' + fmtEur(rows[0].sum)) : esc(C3('няма разходи този месец', 'keine Ausgaben', 'no spending'))}</div><div class="v an-tot">${fmtEur(rows.reduce((a, r) => a + r.sum, 0))}</div></div>`);
       return;
     }
@@ -5951,6 +6029,16 @@ function catRows(s, type, f, e) {
   const m = {}; s.transactions.forEach(t => { if (t.type === type && !isSettle(t) && t.date >= f && t.date <= e) (m[t.category] ||= []).push(t); });
   return Object.entries(m).map(([k, l]) => ({ k, l, sum: sumAmt(l), info: catInfo(s, type, k) })).sort((a, b) => b.sum - a.sum);
 }
+// Текущият период → само записите до днес
+function toDate(s, range) { return cmpCut(range) ? { ...s, transactions: s.transactions.filter(t => t.date <= todayStr()) } : s; }
+// „Предстоят до 31 декември −250,49 €“ — записите с бъдеща дата в периода
+function soonRow(s, range, type, cat) {
+  if (!cmpCut(range)) return '';
+  const t = todayStr(), e = localDate(range[1]), L = s.transactions.filter(x => !isSettle(x) && x.date > t && x.date <= e && (type ? x.type === type : x.type === 'income' || x.type === 'expense') && (!cat || x.category === cat));
+  const q = k => sumAmt(L.filter(x => x.type === k)), I = q('income'), E = q('expense'); if (!I && !E) return '';
+  let ic = ''; try { ic = nsq('cal', '#6D4DF2', 26, 9); } catch (x) {}   // първото рисуване е преди иконите
+  return `<div class="n76-ft">${ic}<span>${C3('Предстоят до', 'Kommt noch bis', 'Still to come until')} ${new Date(e + 'T12:00').toLocaleDateString(LOC(), { day: 'numeric', month: 'long' })}</span><b>${[I ? '+' + fmtEur(I) : '', E ? '−' + fmtEur(E) : ''].filter(Boolean).join('<br>')}</b></div>`;
+}
 const spanVs = (range, [pf, pe]) => cmpCut(range) ? `${C3('спрямо', 'zu', 'vs')} ${spanLabel(pf, pe)}` : C3('спрямо преди', 'zum Vorher', 'vs before');
 function catTilesHtml(s, type, f, e, pick) {
   const rows = catRows(s, type, f, e), tot = rows.reduce((a, r) => a + r.sum, 0);
@@ -5963,17 +6051,17 @@ function catTilesHtml(s, type, f, e, pick) {
         <span class="ct-p"><span>${pct}% · ${r.l.length}</span>${d == null ? '' : `<span style="color:${(d > 0) === (type === 'expense') ? 'var(--red)' : 'var(--green)'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)}%</span>`}</span></button>`; }).join('')}</div>`;
 }
 function catsScreen() {
-  const s = shareView(viewOf(loadState()), 'mine'), [f, e] = stRange().map(localDate);
+  const sA = shareView(viewOf(loadState()), 'mine'), s = toDate(sA, stRange()), [f, e] = stRange().map(localDate);
   const per = [['week', C3('Седмица', 'Woche', 'Week')], ['month', C3('Месец', 'Monat', 'Month')], ['year', C3('Година', 'Jahr', 'Year')]];
   return `<div class="seg" style="margin-bottom:10px">${[['expense', C3('Разходи', 'Ausgaben', 'Expenses')], ['income', C3('Приходи', 'Einnahmen', 'Income')]].map(([k, l]) => `<button class="${ST.type === k ? 'on' : ''}" onclick="ST.type='${k}';anRefresh()">${l}</button>`).join('')}</div>
     <div class="filters" style="justify-content:center">${per.map(([k, l]) => `<button class="filter-btn ${ST.period === k ? 'active' : ''}" onclick="ST.period='${k}';ST.anchor=new Date();anRefresh()">${l}</button>`).join('')}</div>
     <div class="st-nav"><button onclick="Object.assign(ST,stShifted(-1));anRefresh()" aria-label="‹">‹</button><div class="st-label">${stLabel(stRange())}</div><button onclick="Object.assign(ST,stShifted(1));anRefresh()" aria-label="›">›</button></div>
     ${(() => { const rows = catRows(s, ST.type, f, e), tot = rows.reduce((x, r) => x + r.sum, 0), [pf, pe] = stCmpRange(stRange()).map(localDate), prev = catRows(s, ST.type, pf, pe).reduce((x, r) => x + r.sum, 0), days = Math.max(1, Math.round((Math.min(new Date(e + 'T12:00'), new Date()) - new Date(f + 'T12:00')) / 864e5) + 1), d = prev ? Math.round((catRows(s, ST.type, f, cmpCut(stRange()) ? todayStr() : e).reduce((x, r) => x + r.sum, 0) - prev) / prev * 100) : null, vs = spanVs(stRange(), [pf, pe]), ex = ST.type === 'expense';
-      return `<div class="cats-total"><b style="color:${ex ? 'var(--red)' : 'var(--green)'}">${ex ? '−' : '+'}${fmtEur2(tot)}</b><small>${d == null ? '' : `${d >= 0 ? '▲' : '▼'} ${Math.abs(d)}% ${vs} · `}Ø ${fmtEur2(tot / days)} ${C3('на ден', 'pro Tag', 'per day')}</small></div>`; })()}
+      return `<div class="cats-total"><b style="color:${ex ? 'var(--red)' : 'var(--green)'}">${ex ? '−' : '+'}${fmtEur2(tot)}</b><small>${d == null ? '' : `${d >= 0 ? '▲' : '▼'} ${Math.abs(d)}% ${vs} (${fmtEur(prev)}) · `}Ø ${fmtEur2(tot / days)} ${C3('на ден', 'pro Tag', 'per day')}</small></div>${soonRow(sA, stRange(), ST.type)}`; })()}
     ${catTilesHtml(s, ST.type, f, e, k => `anOpen('x:cat:${ST.type}:'+decodeURIComponent('${encodeURIComponent(k)}'))`)}`;
 }
 function catScreen(type, key) {
-  const s0 = viewOf(loadState()), s = shareView(s0, 'mine'), [f, e] = stRange().map(localDate), info = catInfo(s, type, key), sg = type === 'expense' ? '−' : '+';
+  const s0 = viewOf(loadState()), sA = shareView(s0, 'mine'), s = toDate(sA, stRange()), [f, e] = stRange().map(localDate), info = catInfo(s, type, key), sg = type === 'expense' ? '−' : '+';
   const list = s.transactions.filter(t => t.type === type && t.category === key && !isSettle(t) && t.date >= f && t.date <= e).sort((a, b) => b.date.localeCompare(a.date)), tot = sumAmt(list);
   const [pf, pe] = stCmpRange(stRange()).map(localDate), prev = sumAmt(s.transactions.filter(t => t.type === type && t.category === key && !isSettle(t) && t.date >= pf && t.date <= pe));
   const totC = cmpCut(stRange()) ? sumAmt(list.filter(t => t.date <= todayStr())) : tot;
@@ -5984,7 +6072,7 @@ function catScreen(type, key) {
   const subs = by(t => [t.sub]), tags = by(t => t.tags || []), enc = encodeURIComponent;
   const go = extra => `goJournal({from:'${f}',to:'${e}',cat:'${type}:'+decodeURIComponent('${enc(key)}')${extra || ''}})`;
   return `<div class="cat-hero" style="--cc:${info.color}"><span class="st-ico" style="background:${info.color}">${cicoInner(info.icon)}</span>
-      <div><small>${esc(stLabel(stRange()))}</small><b>${sg}${fmtEur2(tot)}</b><small>${prev ? `${totC >= prev ? '▲' : '▼'} ${Math.abs(Math.round((totC - prev) / prev * 100))}% ${spanVs(stRange(), [pf, pe])}` : `${list.length} ${C3('записа', 'Einträge', 'entries')}`}</small></div></div>
+      <div><small>${esc(stLabel(stRange()))}</small><b>${sg}${fmtEur2(tot)}</b><small>${prev ? `${totC >= prev ? '▲' : '▼'} ${Math.abs(Math.round((totC - prev) / prev * 100))}% ${spanVs(stRange(), [pf, pe])} (${fmtEur(prev)})` : `${list.length} ${C3('записа', 'Einträge', 'entries')}`}</small></div></div>${soonRow(sA, stRange(), type, key)}
     <div class="g2"><div class="mini-k"><small>Ø ${C3('на месец', 'pro Monat', 'per month')}</small><b>${fmtEur2(avg)}</b></div>
       <div class="mini-k" ${b ? '' : `onclick="anClose();anClose();goTo('money','sec-budgets')" role="button"`}><small>${C3('Бюджет', 'Budget', 'Budget')}</small><b>${b ? `${fmtEur(spent)} / ${fmtEur(b.amount)}` : '＋'}</b></div></div>
     <div class="mini-k"><small>${C3('Последните 12 месеца', 'Letzte 12 Monate', 'Last 12 months')}</small><div class="cat-bars">${mv.map((v, i) => `<i title="${months[i]}" style="height:${Math.max(3, v / mx * 100)}%;background:${info.color};opacity:${i === 11 ? 1 : .55}" onclick="goJournal({from:'${months[i]}-01',to:'${months[i]}-31',cat:'${type}:'+decodeURIComponent('${enc(key)}')})"></i>`).join('')}</div></div>
@@ -6049,9 +6137,9 @@ function renderStats(s0) {
   const el = document.getElementById('statsBox');
   if (!el) return;
   const splits = hasSplits(s0);
-  const s = shareView(s0, splits ? (ST.share || 'mine') : 'all');
+  const sAll = shareView(s0, splits ? (ST.share || 'mine') : 'all');
   const today = todayStr();
-  const range = stRange(), prevRange = stCmpRange(range);
+  const range = stRange(), prevRange = stCmpRange(range), s = toDate(sAll, range);   // 2.76: сумите и процентите броят едни и същи дни
   const [from, to] = range.map(localDate), [pf, pt] = prevRange.map(localDate);
   const nextDisabled = localDate(stRange(stShifted(1))[0]) > today;
   const isExp = ST.type === 'expense';
@@ -6101,7 +6189,7 @@ function renderStats(s0) {
   const budgetLine = key => {
     const b = isExp && s.budgets[key];
     if (!b) return '';
-    const spent = sumAmt(s.transactions.filter(t => t.type === 'expense' && t.category === key && t.date >= getPeriodStart(b.period)));
+    const spent = sumAmt(sAll.transactions.filter(t => t.type === 'expense' && t.category === key && t.date >= getPeriodStart(b.period)));
     const pct = spent / b.amount * 100, cls = pct >= 100 ? 'bg-red' : pct >= 80 ? 'bg-yellow' : 'bg-green';
     const lbl = b.period === 'weekly' ? 'седмица' : b.period === 'monthly' ? 'месец' : 'година';
     return `<div class="st-meta"><span>🎯 Бюджет (${lbl}): ${fmtEur(spent)} / ${fmtEur(b.amount)}</span><span>${pct.toFixed(0)}%</span></div>
@@ -6125,7 +6213,7 @@ function renderStats(s0) {
   ${prevTotal ? `<span>${delta(sumAmt(upTo(list)), prevTotal)} ${cut ? spanVs(range, [pf, pt]) : histCfg('stats').cmp === 'yoy' ? 'спрямо миналата година' : 'спрямо предишния период'} (${fmtEur(prevTotal)})</span>` : `<span>${histCfg('stats').cmp === 'yoy' ? 'Няма данни за миналата година' : 'Няма данни за предишния период'}</span>`}
   <span>Ø ${fmtEur2(total / days)} на ден</span>
   ${ST.period === 'year' || ST.period === 'custom' ? `<span>Ø ${fmtEur(total / monthsIn)} на месец</span>` : ''}
-</div>`;
+</div>${soonRow(sAll, range, ST.type)}`;
   const anCats = `    <div class="st-list">
   ${rows.length ? groups.map(([gid, gic, glbl, gl]) => { const gt = sumAmt(gl), gr = mkRows(gl), gkk = `stg:${ST.type}:${gid}`;
     return `<details class="grp" data-k="${gkk}" ${openAttr(gkk, true)}>
@@ -7098,7 +7186,7 @@ window.openSettings = async () => {
     ${item('⬆️', 'Импорт', 'бекъп (.json) или Excel (.xlsx)', "closeModal();document.getElementById('importFile').click()")}
     ${item('⬇️', 'Експорт', 'бекъп на всичко (.json)', "closeModal();document.getElementById('exportBtn').click()")}
     ${item('🧾', 'Крипто данък', 'продажби по години, CSV за декларацията', 'openTaxReport()')}
-    ${BROKERS_LOCAL ? item('🔑', 'Брокери', 'Trading 212, Bitget, Strike — само четене', 'openBrokers()') : ''}
+    ${BROKERS_LOCAL ? item('🔑', 'Брокери', C3('Trading 212 и Bitget с ключ, Strike с CSV', 'Trading 212 und Bitget per Schlüssel, Strike per CSV', 'Trading 212 and Bitget with a key, Strike with CSV'), 'openBrokers()') : ''}
     ${IN_APP ? item('🧩', 'Версия на таблото', `${document.querySelector('meta[name="finance-version"]') ? 'Табло ' + document.querySelector('meta[name="finance-version"]').content + ' · ' : ''}${FINANCE_BUILD.replace(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/, '$3.$2.$1 $4:$5')}`, '') : ''}
     ${!IN_APP ? item('🔀', 'Подредба на секциите', 'нагоре / надолу', "closeModal();document.getElementById('layoutBtn').click()") : ''}
     <div class="set-sep">Опасна зона</div>
@@ -10351,7 +10439,7 @@ function renderMiniCards(s) {
       head.insertAdjacentHTML('beforeend', `<button type="button" class="btn-sm mini-gear" aria-label="⚙️" onclick="event.stopPropagation();miniOf('${id}').edit=!miniOf('${id}').edit;miniSave();renderMiniCards(loadState())">⚙️</button>`);
       head.insertAdjacentHTML('afterend', `<div class="mini-edit"></div><div class="mini-line" role="button" onclick="miniOf('${id}').open=!miniOf('${id}').open;miniSave();renderMiniCards(loadState())"></div>`);
     }
-    let vals = {}; try { vals = D.calc(id === 'sec-stats' ? shareView(s, 'mine') : s); } catch (e) { console.error(e); }
+    let vals = {}; try { vals = D.calc(id === 'sec-stats' ? toDate(shareView(s, 'mine'), stRange({ period: 'month', anchor: new Date() })) : s); } catch (e) { console.error(e); }
     const line = M.metrics.map(k => { try { return vals[k]?.(); } catch { return null; } }).filter(Boolean).join(' · ') || '—';
     const ml = sec.querySelector('.mini-line'), me = sec.querySelector('.mini-edit');
     ml.innerHTML = `<span>${esc(line)}</span>${detPill(M.open)}`;
@@ -10371,7 +10459,7 @@ function renderAreaCards(s) { Object.values(AREAS).forEach(A => { try { renderAr
 const renderCarStats = renderAreaCards;
 try { renderAreaCards(loadState()); } catch (e) {}
 
-// ========== 🔑 БРОКЕРИ: каталог, ключове само за четене (Trading 212, Bitget, Strike) ==========
+// ========== 🔑 БРОКЕРИ: каталог, ключове само за четене (Trading 212, Bitget) ==========
 // 📱 Само телефон: ключовете са в Keychain на iPhone-а (зад Face ID), заявките ги прави приложението.
 // Страницата вижда само количествата.
 const BROKERS_LOCAL = !!(window.FINANCE_LOCAL && window.webkit?.messageHandlers?.brokers);
@@ -10453,30 +10541,15 @@ const BROKER_INFO = {
            'Copy the API Key and Secret Key – the secret is shown only once.',
            'Paste all three below → “Check and save”.']
     }
-  },
-  strike: {
-    name: 'Strike', mark: 'S', color: '#7c3aed', site: 'https://dashboard.strike.me',
-    fields: [['key', { bg: 'API Key', de: 'API Key', en: 'API Key' }]],
-    steps: {
-      bg: ['Влез в dashboard.strike.me (бутона отдолу) със Strike акаунта си.',
-           'API Keys → Create API key → име „Финанси“.',
-           'Права: САМО „Read account balances“ (partner.balances.read). Нищо друго.',
-           'Копирай ключа. Strike ключовете не изтичат — изтрий го, ако спреш да го ползваш.',
-           'Постави го отдолу → „Провери и запази“.'],
-      de: ['Bei dashboard.strike.me anmelden (Knopf unten) mit deinem Strike-Konto.',
-           'API Keys → Create API key → Name „Finanzen“.',
-           'Rechte: NUR „Read account balances“ (partner.balances.read). Sonst nichts.',
-           'Schlüssel kopieren. Strike-Schlüssel laufen nicht ab – lösche ihn, wenn du ihn nicht mehr brauchst.',
-           'Unten einfügen → „Prüfen und speichern“.'],
-      en: ['Sign in to dashboard.strike.me (button below) with your Strike account.',
-           'API Keys → Create API key → name it “Finance”.',
-           'Permissions: ONLY “Read account balances” (partner.balances.read). Nothing else.',
-           'Copy the key. Strike keys never expire – delete it when you stop using it.',
-           'Paste it below → “Check and save”.']
-    }
   }
 };
-const brokerLogo = (b, size = 44) => { const i = BROKER_INFO[b]; return `<span class="bk-logo" style="background:${i.color};width:${size}px;height:${size}px;font-size:${Math.round(size * .32)}px">${esc(i.mark)}</span>`; };
+// 2.76: Strike е само с CSV — техният API дава наличността, но не и покупките и таксите
+const CSV_ONLY = { strike: { name: 'Strike', mark: 'S', color: '#7c3aed', site: 'https://dashboard.strike.me' } };
+const strikeLink = () => `<a class="btn-secondary" href="${CSV_ONLY.strike.site}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">${C3('Отвори Strike', 'Strike öffnen', 'Open Strike')}</a>`;
+window.openStrike = () => openModal('Strike', `<div class="n76-bk">${nsq('file', '#7c3aed', 60, 20)}<b>${C3('Внос с файл', 'Import per Datei', 'Import from a file')}</b><small>${C3('сделки и такси', 'Trades und Gebühren', 'trades and fees')}</small></div>
+  ${STRIKE_STEPS()}<p class="n76-p" style="margin-top:10px">${C3('Стават и годишните отчети: Documents › Account statements › CSV.', 'Auch Jahresauszüge gehen: Documents › Account statements › CSV.', 'Yearly statements work too: Documents › Account statements › CSV.')}</p>
+  <div class="modal-actions" style="margin-bottom:10px">${strikeLink()}</div><div class="modal-actions"><button class="btn-primary" onclick="pickCsvFile()">${C3('Избери CSV файла', 'CSV-Datei wählen', 'Pick the CSV file')}</button></div>`);
+const brokerLogo = (b, size = 44) => { const i = BROKER_INFO[b] || CSV_ONLY[b]; return `<span class="bk-logo" style="background:${i.color};width:${size}px;height:${size}px;font-size:${Math.round(size * .32)}px">${esc(i.mark)}</span>`; };
 let BROKER_CONN = {};
 const BROKER_AUTO_KEY = 'finance_broker_auto', BROKER_AT_KEY = 'finance_broker_at', BROKER_LAST_KEY = 'finance_broker_last', BROKER_SEEN_KEY = 'finance_broker_seen';
 const brokerAutoOn = () => localStorage.getItem(BROKER_AUTO_KEY) !== '0';
@@ -10490,6 +10563,7 @@ window.openBrokers = async () => {
       <div class="bk-grid">
         ${Object.entries(BROKER_INFO).map(([b, i]) => `<button class="bk-tile" onclick="openBrokerForm('${b}')">
           ${brokerLogo(b)}<b>${esc(i.name)}</b><small>${BROKER_CONN[b] ? '✅ ' + BK3('свързан') : BK3('свържи')}</small></button>`).join('')}
+        <button class="bk-tile" onclick="openStrike()">${brokerLogo('strike')}<b>Strike</b><small>${BK3('с CSV файл')}</small></button>
         <button class="bk-tile" onclick="closeModal();importTradesCsv()"><span class="bk-logo" style="background:var(--surface);color:var(--text);width:44px;height:44px;font-size:20px">⬆️</span>
           <b>${BK3('Други брокери')}</b><small>${BK3('с CSV файл')}</small></button>
       </div>
@@ -10633,7 +10707,7 @@ function brokerGuessType(x) {
   return 'stock';
 }
 // 📅 Веднъж на ден при отваряне: един Face ID, после лента „Брокерите имат промени“
-const brokerLast = () => { try { return JSON.parse(localStorage.getItem(BROKER_LAST_KEY) || 'null'); } catch { return null; } };
+const brokerLast = () => { try { const d = JSON.parse(localStorage.getItem(BROKER_LAST_KEY) || 'null'); if (d?.results) d.results = d.results.filter(x => BROKER_INFO[x.broker]); return d; } catch { return null; } };
 function renderBrokerBanner() {
   const el = document.getElementById('brokerBanner');
   if (!el) return;
@@ -12474,7 +12548,19 @@ function csvPayTotal() {
   });
   return { tot: Math.round(tot * 100) / 100, nb, ns };
 }
+// отгоре: колко е платено и колко са таксите; отдолу: колко BTC ще има в Strike — проверката на ръка
+function csvSums() {
+  const { tot } = csvPayTotal(), L = [...document.querySelectorAll('.csvPick:checked')].map(c => CSVI.items[+c.dataset.i]), $ = id => document.getElementById(id);
+  if ($('csvTot')) { $('csvTotL').textContent = tot <= 0 ? C3('Платено общо', 'Insgesamt bezahlt', 'Paid in total') : C3('Получено общо', 'Insgesamt erhalten', 'Received in total'); $('csvTot').textContent = fmtEur2(Math.abs(tot)); $('csvFee').textContent = fmtEur2(L.reduce((t, x) => t + (x.r.fee || 0), 0)); }
+  if ($('csvEnd')) {
+    const s = loadState(), drop = $('csvAdj')?.checked ? new Set(CSVI.adj) : new Set(), a = CSVI.items.find(x => x.assetId)?.assetId || s.assets.find(x => x.type === 'crypto' && symBase(x.symbol) === 'BTC')?.id || '__n';
+    CSVI.fixes.forEach(([id, f]) => { const t = s.assetTxs.find(x => x.id === id); if (t) Object.assign(t, f); });
+    s.assetTxs = s.assetTxs.filter(t => !drop.has(t.id)).concat(L.map((x, i) => ({ ...x.r, id: '__' + i, assetId: a, ...(x.r.type === 'send' ? {} : { feeQty: 0 }) })));
+    $('csvEnd').textContent = `${PRIV_MASK ? '••••' : ((placesOf(s, a).find(([k]) => k === 'Strike') || [0, 0])[1]).toLocaleString(NUMLOC, { maximumFractionDigits: 8 })} BTC`;
+  }
+}
 window.csvPayUpdate = () => {
+  try { csvSums(); } catch (e) { console.error(e); }
   const el = document.getElementById('csvPayInfo'), sel = document.getElementById('csvPay'); if (!el || !sel) return;
   const s = loadState(), w = s.wallets.find(x => x.id === sel.value), { tot, nb, ns } = csvPayTotal();
   if (!w) { el.innerHTML = '<span>Сметките не се пипат — внасят се само бройките.</span>'; return; }
@@ -12496,7 +12582,7 @@ function csvPayApply(s, source) {
   return { w, tot };
 }
 
-document.addEventListener('change', e => { if (e.target.matches?.('.csvPick, #csvPay')) csvPayUpdate(); });
+document.addEventListener('change', e => { if (e.target.matches?.('.csvPick, #csvPay, #csvAdj')) csvPayUpdate(); });
 
 // ========== 🔢 ЧИСЛА НАД СТЪЛБОВЕТЕ + 📋 КАТО ТАБЛИЦА ==========
 const HTAB = {};
@@ -14006,8 +14092,8 @@ function n59Portfolio() {
       const s = loadState(), a = s.assets.find(x => x.id === id); if (!a) return;
       const d = calcPortfolio(s).details[id] || {}, v = (d.qty || 0) * (a.currentPrice || 0), cost = d.totalCost || 0, pnl = v - cost;
       modalBody.insertAdjacentHTML('afterbegin', `<div style="display:flex;align-items:center;gap:12px;margin:2px 0 12px"><span class="n59-ab" style="width:52px;height:52px;font-size:22px;background:#F59E0B">${esc((a.symbol || a.name || '?')[0])}</span><div><b style="font-size:28px;letter-spacing:-.03em">${fmtEur(v)}</b>${cost > 0 ? `<div style="font-size:13px;font-weight:800;color:${pnl >= 0 ? 'var(--green)' : 'var(--red)'}">${pnl >= 0 ? '▲ +' : '▼ '}${fmtEur(pnl)} · ${(pnl / cost * 100).toFixed(1)}%</div>` : ''}</div></div>
-        <div class="n57-stats">${n57stat(C3('Имаш', 'Bestand', 'Holding'), (d.qty || 0).toLocaleString(NUMLOC, { maximumFractionDigits: 8 }), esc(a.symbol || ''))}${n57stat(C3('Средна цена', 'Ø Preis', 'Avg price'), d.qty ? fmtEur(cost / d.qty) : '—', '')}${n57stat(C3('Сега', 'Jetzt', 'Now'), fmtEur(a.currentPrice || 0), '')}</div>
-        <div class="n57-acts" style="margin-bottom:12px"><button type="button" style="background:linear-gradient(150deg,#22c55e,#15803d)" onclick="closeModal();openAssetTxModal('${id}')">${n57svg('plus', 18).replace('<svg', '<svg style="fill:none;stroke:#fff;stroke-width:2.4"')}${C3('Купи', 'Kaufen', 'Buy')}</button><button type="button" style="background:linear-gradient(150deg,#f43f5e,#be123c)" onclick="closeModal();openAssetTxModal('${id}')">${n57svg('minus', 18).replace('<svg', '<svg style="fill:none;stroke:#fff;stroke-width:2.4"')}${C3('Продай', 'Verkaufen', 'Sell')}</button></div>`);
+        <div class="n76-as">${[[C3('Имаш', 'Bestand', 'Holding'), PRIV_MASK ? '••••' : `${(d.qty || 0).toLocaleString(NUMLOC, { maximumFractionDigits: 8 })} ${esc(a.symbol || '')}`], [C3('Купено за', 'Gekauft für', 'Bought for'), cost > 0 ? fmtEur(cost) : '—'], [C3('Средна цена', 'Ø Preis', 'Avg price'), d.qty > 0 && cost > 0 ? PRIV_MASK ? '•••• €' : fmtPrice(cost / d.qty) : '—'], [C3('В момента', 'Aktuell', 'Right now'), PRIV_MASK ? '•••• €' : fmtPrice(a.currentPrice || 0)]].map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>
+        <div class="n57-acts" style="margin-bottom:12px"><button type="button" style="background:linear-gradient(150deg,#22c55e,#15803d)" onclick="closeModal();openAssetTxModal('${id}')">${n57svg('plus', 18).replace('<svg', '<svg style="fill:none;stroke:#fff;stroke-width:2.4"')}${C3('Купи', 'Kaufen', 'Buy')}</button><button type="button" style="background:linear-gradient(150deg,#f43f5e,#be123c)" onclick="n76Sell('${id}')">${n57svg('minus', 18).replace('<svg', '<svg style="fill:none;stroke:#fff;stroke-width:2.4"')}${C3('Продай', 'Verkaufen', 'Sell')}</button></div>`);
     } catch (e) { console.error(e); }
   };
 }
@@ -14192,6 +14278,7 @@ window.openCopies = () => {
   openModal('🗂 ' + C3('Копия и синхрон', 'Sicherungen und Sync', 'Backups and sync'), `<div class="n59-cp">${nring(100, '#34D399', 64, 8, n57svg('check', 26).replace('<svg', '<svg style="fill:none;stroke:#34d399;stroke-width:2.8"'))}<div><b>${window.FINANCE_LOCAL ? C3('Данните са във файл на телефона', 'Daten liegen in einer Datei auf dem Handy', 'Data is in a file on the phone') : C3('Данните са в приложението', 'Daten sind in der App', 'Data is in the app')}</b><small>${last ? C3('последен експорт', 'letzter Export', 'last export') + ': ' + new Date(last).toLocaleDateString(LOC()) : C3('още няма експорт', 'noch kein Export', 'no export yet')}</small></div></div>
     <div class="n57-card">${row('db', '#14B8A6', C3('Експорт сега', 'Jetzt exportieren', 'Export now'), C3('файл .json за Файлове/iCloud', '.json-Datei für Dateien/iCloud', '.json file for Files/iCloud'), '', "closeModal();document.getElementById('exportBtn').click()")}
       ${row('import', '#8B5CF6', C3('Внеси копие', 'Kopie einlesen', 'Restore a copy'), C3('от файл .json', 'aus .json-Datei', 'from a .json file'), '', "closeModal();document.getElementById('importFile').click()")}
+      ${localStorage.getItem(BEFORE_KEY) ? row('back', '#F43F5E', C3('Върни предишните данни', 'Vorherige Daten zurückholen', 'Bring back previous data'), C3('отпреди последното възстановяване', 'von vor dem letzten Einlesen', 'from before the last restore'), '', 'undoRestore()') : ''}
       ${window.FINANCE_ICLOUD ? row('sync', '#0EA5E9', C3('Копия в iCloud', 'Kopien in iCloud', 'Copies in iCloud'), C3('автоматично, връщане по дата', 'automatisch, Rückkehr nach Datum', 'automatic, restore by date'), '', 'closeModal();openICloud()') : ''}
       ${UB_APP || UB_WEB ? row('users', '#22C55E', 'Umbrel', C3('синхрон с QR код', 'Sync per QR-Code', 'sync with QR code'), '', 'closeModal();openUmbrel()') : ''}
       ${FSYNC ? row('users', '#D946EF', C3('Синхрон и семейство', 'Sync und Familie', 'Sync and family'), C3('шифрован файл в твоя папка', 'verschlüsselte Datei in deinem Ordner', 'encrypted file in your folder'), '', 'closeModal();openFsync()') : ''}
@@ -17219,7 +17306,7 @@ function n69Portfolio() {
   n60Portfolio = function () { const r = _pf.apply(this, arguments); try { n69Portfolio(); } catch (e) { console.error(e); } return r; };
 }
 // 2.70: „Премести“ на екрана на актива; без повторената стара цена отдолу
-window.n70Move = id => { closeModal(); openAssetTxModal(id); setTimeout(() => { const t = document.getElementById('txAssetType'); if (t) { t.value = 'move'; t.dispatchEvent(new Event('change')); txKindUi(); } }, 60); };
+window.n70Move = id => n76Move(id);
 {
   const _ad = window.openAssetDetails;
   window.openAssetDetails = id => {
@@ -17567,8 +17654,9 @@ function n74Range(k, o) {
   const label = k === 'day' ? (o ? cap(f(a, { weekday: 'short', day: 'numeric', month: 'long' })) : C3('Днес', 'Heute', 'Today'))
     : k === 'week' ? `${f(a, a.slice(5, 7) === b.slice(5, 7) ? { day: 'numeric' } : { day: 'numeric', month: 'short' })} – ${f(b, { day: 'numeric', month: 'short' })}`
       : k === 'year' ? a.slice(0, 4) : n74MonY(+a.slice(0, 4), +a.slice(5, 7));
+  const short = k === 'day' ? (o ? C3('ден преди', 'Vortag', 'day before') : C3('вчера', 'gestern', 'yesterday')) : k === 'week' ? C3('преди', 'vorher', 'before') : k === 'year' ? pa.slice(0, 4) : f(pa, { month: 'long' });
   const prev = k === 'day' ? (o ? C3('предния ден', 'Vortag', 'day before') : C3('вчера', 'gestern', 'yesterday')) : cut ? spanLabel(pa, pb) : k === 'week' ? C3('предната седмица', 'Vorwoche', 'week before') : k === 'year' ? pa.slice(0, 4) : f(pa, { month: 'long' });
-  return { a, b, pa, pb, label, prev, cut };
+  return { a, b, pa, pb, label, prev, cut, short };
 }
 window.n74HomeSet = (k, v) => {
   if (k === 'k') { N74H.k = v; N74H.o = 0; N74H.all = false; try { localStorage.setItem('finance_home_per', v); } catch (e) {} }
@@ -17587,18 +17675,19 @@ window.n74HomePick = () => {
 };
 function n74HomeCard() {
   const h = document.getElementById('n59home'); if (!h) return;
-  const s = loadState(), { k, o, all } = N74H, R = n74Range(k, o), X = shareView(s, 'mine').transactions.filter(t => !isSettle(t)), T = R.cut ? todayStr() : R.b;   // 2.75: само твоят дял; бъдещите записи не влизат в сравнението
+  const s = loadState(), { k, o, all } = N74H, R = n74Range(k, o), X = shareView(s, 'mine').transactions.filter(t => !isSettle(t)), T = R.cut ? todayStr() : R.b;   // само твоят дял; 2.76: сумите, процентите и категориите са до днес
   const sum = (ty, a, b) => sumAmt(X.filter(t => t.type === ty && t.date >= a && t.date <= b));
-  const inc = sum('income', R.a, R.b), out = sum('expense', R.a, R.b), left = inc - out;
-  const dif = (v, p) => { if (!(p > 0)) return ''; const n = Math.round((v / p - 1) * 100); return `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)} % ${C3('спрямо', 'zu', 'vs')} ${esc(R.prev)}`; };
-  const by = {}; X.forEach(t => { if (t.type === 'expense' && t.date >= R.a && t.date <= R.b) by[t.category] = (by[t.category] || 0) + t.amount; });
+  const inc = sum('income', R.a, T), out = sum('expense', R.a, T), pI = sum('income', R.pa, R.pb), pE = sum('expense', R.pa, R.pb), left = inc - out;
+  const dif = (v, p) => { if (!(p > 0)) return ''; const n = Math.round((v / p - 1) * 100); return `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)} %<em>${esc(R.short)}: ${fmtEur(p)}</em>`; };
+  const cmp = !(pI > 0 || pE > 0) ? '' : `<div class="n76-cmp">${k === 'day' ? '' : esc(R.cut ? spanLabel(R.a, T) : R.label) + ' '}${C3('спрямо', 'zu', 'vs')} ${esc(R.prev)}</div>`;
+  const by = {}; X.forEach(t => { if (t.type === 'expense' && t.date >= R.a && t.date <= T) by[t.category] = (by[t.category] || 0) + t.amount; });
   const cats = Object.entries(by).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]), show = all ? cats : cats.slice(0, 3);
   const go = (c = '') => `goJournal({from:'${R.a}',to:'${R.b}'${c}})`, seg = (v, l) => `<button type="button" class="${k === v ? 'on' : ''}" onclick="n74HomeSet('k','${v}')">${l}</button>`;
   let el = h.querySelector('.n74-h'); if (!el) { el = document.createElement('div'); el.className = 'n74-h'; h.append(el); }
   el.innerHTML = `<div class="n57-seg">${seg('day', C3('Ден', 'Tag', 'Day'))}${seg('week', C3('Седмица', 'Woche', 'Week'))}${seg('month', C3('Месец', 'Monat', 'Month'))}${seg('year', C3('Година', 'Jahr', 'Year'))}</div>
     <div class="n74-nav"><button type="button" aria-label="${C3('Назад', 'Zurück', 'Back')}" onclick="n74HomeSet('step',-1)">${n60s('back', 20)}</button><button type="button" class="t" onclick="n74HomePick()">${esc(R.label)}${n60s('chevd', 16)}</button><button type="button" aria-label="${C3('Напред', 'Weiter', 'Next')}" ${o >= 0 ? 'disabled' : ''} onclick="n74HomeSet('step',1)">${n60s('chev', 20)}</button></div>
-    <div class="n74-two"><button type="button" class="n74-io" style="--c:var(--green)" onclick="${go()}"><small>${C3('Приходи', 'Einnahmen', 'Income')}</small><b>${inc ? '+' : ''}${fmtEur(inc)}</b><i>${dif(sum('income', R.a, T), sum('income', R.pa, R.pb))}</i></button><button type="button" class="n74-io" style="--c:var(--red)" onclick="${go()}"><small>${C3('Разходи', 'Ausgaben', 'Expenses')}</small><b>${out ? '−' : ''}${fmtEur(out)}</b><i>${dif(sum('expense', R.a, T), sum('expense', R.pa, R.pb))}</i></button></div>
-    <div class="n74-l"><span><small>${left < 0 ? C3('Повече от приходите', 'Mehr als eingenommen', 'More than income') : C3('Остават', 'Übrig', 'Left')}</small><b style="${left < 0 ? 'color:var(--red)' : ''}">${left < 0 ? '−' : ''}${fmtEur(Math.abs(left))}</b></span>${inc > 0 ? `<em style="${left < 0 ? 'color:var(--red)' : ''}">${left < 0 ? '−' : ''}${Math.abs(Math.round(left / inc * 100))} %</em>` : ''}</div>
+    ${cmp}<div class="n74-two"><button type="button" class="n74-io" style="--c:var(--green)" onclick="${go()}"><small>${C3('Приходи', 'Einnahmen', 'Income')}</small><b>${inc ? '+' : ''}${fmtEur(inc)}</b><i>${dif(inc, pI)}</i></button><button type="button" class="n74-io" style="--c:var(--red)" onclick="${go()}"><small>${C3('Разходи', 'Ausgaben', 'Expenses')}</small><b>${out ? '−' : ''}${fmtEur(out)}</b><i>${dif(out, pE)}</i></button></div>
+    <div class="n74-l"><span><small>${left < 0 ? C3('Повече от приходите', 'Mehr als eingenommen', 'More than income') : C3('Остават', 'Übrig', 'Left')}</small><b style="${left < 0 ? 'color:var(--red)' : ''}">${left < 0 ? '−' : ''}${fmtEur(Math.abs(left))}</b></span>${inc > 0 ? `<em style="${left < 0 ? 'color:var(--red)' : ''}">${left < 0 ? '−' : ''}${Math.abs(Math.round(left / inc * 100))} %<small>${C3('от приходите', 'der Einnahmen', 'of income')}</small></em>` : ''}</div>${soonRow({ transactions: X }, [new Date(R.a + 'T12:00'), new Date(R.b + 'T12:00')])}
     ${show.map(([c, v]) => { const ci = catInfo(s, 'expense', c); return `<button type="button" class="n74-r" data-c="${esc(c)}"><span class="st-ico" style="background:${ci.color};--sc:${ci.color}">${cicoInner(ci.icon)}</span><span class="n">${esc(ci.label)}</span><b>${fmtEur(v)}</b><em>${Math.round(v / out * 100)} %</em></button>`; }).join('') || `<div class="n74-0">${C3('Няма разходи за този период', 'Keine Ausgaben in diesem Zeitraum', 'No expenses in this period')}</div>`}
     ${cats.length > 3 ? `<button type="button" class="n74-r m" onclick="n74HomeSet('all')">${all ? C3('По-малко', 'Weniger', 'Less') : C3('Всички', 'Alle', 'All') + ` (${cats.length})`}</button>` : ''}`;
   el.querySelectorAll('[data-c]').forEach(b => { b.onclick = () => goJournal({ from: R.a, to: R.b, cat: 'expense:' + b.dataset.c }); });
@@ -17779,10 +17868,16 @@ const N75L = {
   bud: ['target', '#84CC16', () => C3('Бюджети', 'Budgets', 'Budgets'), () => C3('Редове', 'Zeilen', 'Rows'), () => C3('Карти', 'Karten', 'Cards')]
 };
 const n75Btn = k => `<button type="button" class="n75-vb" data-n75v="${k}" aria-label="${C3('Избери изглед', 'Ansicht wählen', 'Choose view')}" onclick="event.stopPropagation();event.preventDefault();n75Pick('${k}')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="7" height="14" rx="2"/><rect x="13.5" y="5" width="7" height="14" rx="2"/></svg></button>`;
-function n75Fit(el, min = el?.matches('.n,.nm') ? 11 : 9) {   // по-дълга сума → по-малки цифри, никога отрязана
-  if (!el || !el.clientWidth) return; el.style.removeProperty('font-size'); el.style.overflowWrap = '';
-  let f = parseFloat(getComputedStyle(el).fontSize), n = 0; while (el.scrollWidth > el.clientWidth + .5 && f > min && n++ < 40) { f -= .5; el.style.setProperty('font-size', f + 'px', 'important'); }
-  if (el.matches('.n,.nm') && el.scrollWidth > el.clientWidth + .5) el.style.overflowWrap = 'anywhere';
+function n75Fit(el) {   // по-дълга сума → по-малки цифри, никога отрязана и никога дребна
+  if (!el || !el.offsetWidth) return; el.style.removeProperty('font-size'); el.style.overflowWrap = '';
+  const net = el.matches('.n59-hh>div:not(.n57-ring)>b'), hh = net ? el.closest('.n59-hh') : null, word = el.matches('.n,.nm'); hh?.classList.remove('n76-nr');
+  const box = el.offsetWidth, f0 = parseFloat(getComputedStyle(el).fontSize), min = net ? 24 : word ? 11 : Math.max(9, f0 * .6);
+  // 2.76: колко място иска самият текст (при имена — най-дългата дума). scrollWidth в Safari се закръгля и цифрите ставаха миниатюрни
+  const need = () => { const c = el.style, o = [c.width, c.maxWidth, c.flex]; c.width = word ? 'min-content' : 'max-content'; c.maxWidth = 'none'; c.flex = 'none'; const w = el.offsetWidth; [c.width, c.maxWidth, c.flex] = o; return w; };
+  let f = f0, w = need();
+  for (let i = 0; i < 5 && w > box + 1 && f > min; i++) { f = Math.max(min, Math.min(f - .5, Math.floor(f * box / w * 2) / 2)); el.style.setProperty('font-size', f + 'px', 'important'); w = need(); }
+  if (w > box + 1 && net) hh.classList.add('n76-nr');   // Нето е по-важно от кръгчето
+  if (w > box + 1 && word) el.style.overflowWrap = 'anywhere';
 }
 const n75FitIn = (root, sel) => root?.querySelectorAll(sel).forEach(e => n75Fit(e));
 window.n75Set = (k, v) => {
@@ -17825,7 +17920,7 @@ function n75Week(s, list, from, v) {
   const C = Object.entries(by).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]), pct = q => tot > 0 ? Math.round(q / tot * 100) : 0;
   const pa = arAddDays(from, -7), pb = cut ? arAddDays(pa, Math.round((new Date(T + 'T12:00') - new Date(from + 'T12:00')) / 864e5)) : arAddDays(from, -1);
   const flt = TXF.cat || TXF.wallet || TXF.q || TXF.cs, prev = flt ? 0 : sumAmt(s.transactions.filter(t => t.type === 'expense' && !isSettle(t) && t.date >= pa && t.date <= pb));
-  const hd = `<div class="n75-h"><b>${tot ? '−' : ''}${fmtEur(tot)}</b>${n75Pct(sumAmt(X.filter(t => !cut || t.date <= T)), prev, false, cut ? spanLabel(pa, pb) : C3('предишната седмица', 'Vorwoche', 'the week before'))}</div>`;
+  const totC = sumAmt(X.filter(t => !cut || t.date <= T)), hd = `<div class="n75-h"><b>${tot ? '−' : ''}${fmtEur(tot)}</b>${prev > 0 && tot - totC > .004 ? `<small style="display:block;color:var(--muted)">${C3('до днес', 'bis heute', 'to date')} −${fmtEur(totC)}</small>` : ''}${n75Pct(totC, prev, false, cut ? spanLabel(pa, pb) : C3('предишната седмица', 'Vorwoche', 'the week before'))}</div>`;
   const small = q => !q ? '' : PRIV_MASK ? '•••' : q >= 1000 ? numFmt('e0n', { maximumFractionDigits: 0 }).format(q) : fmtEur0(q);
   if (v === 'b') return hd + D.filter(x => x.v).reverse().map(x => `<button type="button" class="n75-d ${x.d === T ? 't' : ''}" onclick="txCalDay('${x.d}')"><span class="d"><small>${esc(x.w)}</small>${x.n}</span><span class="m">${[...new Set(x.L.map(t => t.category))].slice(0, 4).map(k => n75Ic(catInfo(s, 'expense', k))).join('')}</span><span class="r">−${fmtEur(x.v)}<small>${pct(x.v)} %</small></span></button>`).join('')
     + (D.some(x => !x.v) ? `<div class="n75-em">${D.filter(x => !x.v).map(x => `<button type="button" onclick="txCalDay('${x.d}')">${W[D.indexOf(x)]} ${x.n}</button>`).join('')}</div>` : '');
@@ -18070,6 +18165,126 @@ try { NEWS.unshift({ id: '2026-12-22c', items: {
   bg: ['Избираш как да изглежда екранът: лилавото бутонче горе вдясно или Настройки › Изглед', 'Коли и любимци: табло или карти, за месец, 3 месеца, година или всичко', 'Анализ: картите отварят прозорец, който върви с пръста', 'Суми със стотинки навсякъде; процентите броят само твоя дял и еднакви дни', 'Трансфер: всички сметки на един екран, сумата се пише горе'],
   de: ['Du wählst, wie ein Bildschirm aussieht: lila Knopf oben rechts oder Einstellungen › Ansicht', 'Autos und Haustiere: Tacho oder Karten, für Monat, 3 Monate, Jahr oder gesamt', 'Analyse: Karten öffnen ein Fenster, das dem Finger folgt', 'Beträge überall mit Cent; Prozente zählen nur deinen Anteil und gleiche Tage', 'Umbuchung: alle Konten auf einem Bildschirm, Betrag oben eintippen'],
   en: ['Choose how a screen looks: purple button at the top right or Settings › View', 'Cars and pets: dashboard or cards, by month, 3 months, year or all time', 'Analysis: cards open a window that follows your finger', 'Amounts with cents everywhere; percentages use your share and equal days', 'Transfer: all accounts on one screen, type the amount at the top'],
+} }); } catch {}
+</script>
+<style>
+/* ===== 2.76 ===== */
+.n76-t{display:flex;align-items:center;gap:11px;padding:10px 2px;border-top:1px solid color-mix(in srgb,var(--text) 8%,transparent)}.n76-t:first-child,p+.n76-t,.n76-bk+.n76-t{border-top:0}.n76-t>.n57-sq,.n76-no{flex:none}.n76-t>div{flex:1;min-width:0}.n76-t b{display:block;font-size:14px;line-height:1.25}.n76-t small{display:block;font-size:12px;line-height:1.35;color:var(--muted);font-weight:600}.n76-t .r{flex:none;text-align:right}.n76-t .r b{white-space:nowrap}.n76-t .r small{color:#F59E0B;font-weight:800;white-space:nowrap}
+.n76-t input[type=checkbox]{width:20px;height:20px;flex:none;margin:0;accent-color:#6D4DF2}.n76-tl{max-height:300px;overflow-y:auto;margin-bottom:12px}
+.n76-no{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(150deg,#A594FF,#6D4DF2);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5)}
+.n76-i{display:flex;gap:11px;align-items:center;border-radius:18px;padding:11px 13px;margin:0 0 10px;background:color-mix(in srgb,var(--text) 5%,transparent);border:1px solid color-mix(in srgb,var(--text) 9%,transparent)}.n76-i>.n57-sq{flex:none}.n76-i>div{flex:1;min-width:0}.n76-i b{display:block;font-size:14px}.n76-i small{display:block;font-size:12.5px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}.n76-i input{flex:none}
+.n59-hh>div:not(.n57-ring)>b,.n60-pin .n59-hh>div:not(.n57-ring)>b{font-size:34px;white-space:nowrap}.n59-hh.n76-nr .n57-ring{display:none}
+.n76-cmp{text-align:center;font-size:12px;font-weight:700;color:var(--muted);margin:-2px 0 8px}
+.n74-io i{font-size:13px;font-weight:800}.n74-io i em{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:var(--muted);margin-top:2px;line-height:1.3}
+.n74-l em{line-height:1;text-align:right}.n74-l em small{display:block;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0;margin-top:3px}
+.n76-ft{display:flex;align-items:center;gap:10px;border-radius:16px;padding:9px 12px;margin:8px 0 6px;font-size:13px;text-align:left;background:color-mix(in srgb,var(--text) 5%,transparent);border:1px solid color-mix(in srgb,var(--text) 9%,transparent)}.n76-ft>span:not(.n57-sq){flex:1;min-width:0;font-weight:700}.n76-ft>.n57-sq{flex:none}.n76-ft b{font-size:15px;white-space:nowrap;text-align:right}
+.n76-as{border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--text) 5%,transparent);border:1px solid color-mix(in srgb,var(--text) 9%,transparent);margin-bottom:12px}.n76-as div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:11px 14px;border-top:1px solid color-mix(in srgb,var(--text) 8%,transparent)}.n76-as div:first-child{border-top:0}.n76-as span{flex:none;font-size:13.5px;font-weight:700;color:var(--muted)}.n76-as b{flex:1;min-width:0;text-align:right;font-size:19px;letter-spacing:-.02em;white-space:nowrap}
+.n76-a3 button{flex-direction:column;gap:4px!important;padding:10px 2px!important;font-size:13.5px!important;min-height:60px}.n76-a3 svg{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.n76-bk{text-align:center;padding:4px 0 14px}.n76-bk .n57-sq{margin:0 auto 10px}.n76-bk b{display:block;font-size:19px}.n76-bk small{font-size:13px;color:var(--muted);font-weight:700;overflow-wrap:anywhere}.n76-p{font-size:13px;line-height:1.45;color:var(--muted);margin:0 4px 14px}
+.n76-l{margin:12px 2px 6px;font-size:11.5px;font-weight:800;letter-spacing:.04em;color:var(--muted)}
+.n76-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:2px}.n76-g button{min-width:0;min-height:52px;border:0;border-radius:15px;padding:7px 10px;text-align:left;color:#fff;font-family:inherit;opacity:.55;cursor:pointer;background:linear-gradient(140deg,var(--c),color-mix(in srgb,var(--c) 55%,#1e1b4b));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4)}.n76-g .on{opacity:1;box-shadow:0 0 0 2.5px #fff}html[data-mode="light"] .n76-g .on{box-shadow:0 0 0 2.5px #6D4DF2}.n76-g small{display:block;font-size:12.5px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.n76-g b{display:block;font-size:12.5px;white-space:nowrap}.n76-g .nw{background:none;opacity:1;border:1.5px dashed color-mix(in srgb,var(--text) 35%,transparent);box-shadow:none;color:var(--text);text-align:center;font-weight:800;font-size:13px}.n76-g .nw.on{border-color:#A594FF;box-shadow:none}
+.n76-q{margin-top:14px;border-radius:20px;padding:12px 14px;text-align:center;cursor:text;background:linear-gradient(140deg,rgba(109,77,242,.36),color-mix(in srgb,var(--text) 6%,transparent));border:1px solid rgba(139,124,255,.5)}.n76-q .a{display:flex;align-items:baseline;justify-content:center;gap:6px;font-size:27px;font-weight:800;letter-spacing:-.02em}.n76-q small{display:block;font-size:12.5px;font-weight:700;color:var(--muted);overflow-wrap:anywhere}
+#modalBody .n76-q input{border:0!important;background:none!important;box-shadow:none!important;outline:0;padding:0!important;margin:0;min-height:0!important;height:auto!important;font:inherit;font-size:inherit!important;letter-spacing:inherit;color:var(--text);text-align:right;min-width:0;max-width:78%}
+.n76-qa{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:9px 0}.n76-qa button{border-radius:12px;padding:9px 0;font-family:inherit;font-weight:800;font-size:13px;color:var(--text);cursor:pointer;border:1px solid color-mix(in srgb,var(--text) 12%,transparent);background:color-mix(in srgb,var(--text) 6%,transparent)}.n76-qa .on{color:#fff;background:linear-gradient(150deg,#A594FF,#6D4DF2)}
+.n76-m>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;padding:10px 4px;cursor:pointer}.n76-m>summary::-webkit-details-marker{display:none}.n76-m[open]>summary svg{transform:rotate(180deg)}
+.n76-ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.n76-ch button{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:12px;padding:7px 11px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.n76-ch .on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 35%,transparent)}
+</style>
+<script>
+// ---------- 2.76: преместване — „От“ и „Към“ се избират с пръст ----------
+window.n76Sell = id => { closeModal(); openAssetTxModal(id); setTimeout(() => { const t = document.getElementById('txAssetType'); if (t) { t.value = 'sell'; t.dispatchEvent(new Event('change')); txKindUi(); } }, 60); };
+// местата, които вече имаш: от сделките и сметките за крипто и инвестиции
+function n76Places(s) {
+  const low = new Set(), out = [], add = p => { p = String(p || '').trim(); if (p && !low.has(p.toLowerCase())) { low.add(p.toLowerCase()); out.push(p); } };
+  (s.assetTxs || []).forEach(t => { add(t.place); if (t.type === 'move') add(t.toPlace); });
+  s.wallets.forEach(w => { if (w.currency === 'BTC' || walletGroup(w) === 'crypto') add(w.name); });
+  return out;
+}
+const N76C = ['#0EA5E9', '#F97316', '#8B5CF6', '#14B8A6', '#EC4899', '#EAB308', '#22C55E', '#64748B'];
+let N76M = null;
+const n76Dec = x => /^en/.test(NUMLOC) ? x : x.replace('.', ',');
+const n76Num = q => n76Dec(n76Raw(q)), n76Raw = q => q ? String(+(+q).toFixed(10)).includes('e') ? (+q).toFixed(10).replace(/0+$/, '') : String(+(+q).toFixed(10)) : '';
+window.n76Move = (id, place, qty) => {
+  const s = loadState(), a = s.assets.find(x => x.id === id); if (!a) return;
+  const m = {}; lotEngine(s, id).lots.forEach(l => { m[l.place || ''] = (m[l.place || ''] || 0) + l.qty; });
+  const from = Object.entries(m).filter(x => x[1] > 1e-10).sort((x, y) => y[1] - x[1]);
+  if (!from.length) return toast(C3('Още нямаш бройки от този актив', 'Du hast noch keinen Bestand', 'You do not hold this asset yet'), 'error');
+  const all = n76Places(s), f = place != null && m[place] ? place : from[0][0];
+  N76M = { id, m, from, all, f, to: null, nw: false };
+  openModal(`${C3('Премести', 'Übertragen', 'Move')} ${esc(a.name || a.symbol)}`, `<div class="n76-l">${C3('ОТ', 'VON', 'FROM')}</div><div class="n76-g" id="n76f"></div><div class="n76-l">${C3('КЪМ', 'NACH', 'TO')}</div><div class="n76-g" id="n76t"></div><div id="n76n" hidden style="margin-top:9px"></div>
+    <div class="n76-q"><div class="a"><input id="txAssetQty" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="${C3('Количество', 'Menge', 'Quantity')}" value="${n76Num(qty || m[f])}"><span>${esc(a.symbol || '')}</span></div><small id="n76s"></small></div>
+    <div class="n76-qa">${[25, 50, 75, 100].map(p => `<button type="button" data-p="${p}">${p === 100 ? C3('Всичко', 'Alles', 'All') : p + ' %'}</button>`).join('')}</div>
+    <details class="n76-m"><summary><span>${C3('Такса, дата и бележка', 'Gebühr, Datum und Notiz', 'Fee, date and note')}</span>${n60s('chevd', 18)}</summary>
+      <div class="field-row"><div class="field"><label>${C3('Такса в бройки', 'Gebühr in Stück', 'Fee in units')}</label><input type="number" step="any" inputmode="decimal" id="txFeeQty" placeholder="0"></div><div class="field"><label>${C3('Дата', 'Datum', 'Date')}</label><input type="date" id="txAssetDate" value="${todayStr()}"></div></div>
+      <div class="field"><label>${C3('Бележка', 'Notiz', 'Note')}</label><input id="txNote"></div></details>
+    <input type="hidden" id="txAssetType" value="move"><input type="hidden" id="txPlace"><input type="hidden" id="txToPlace">
+    <p class="n76-p" style="margin-top:2px">${C3('Не е продажба. Данъчният срок продължава.', 'Kein Verkauf. Die Steuerfrist läuft weiter.', 'Not a sale. The tax holding period continues.')}</p>
+    <div class="modal-actions"><button class="btn-primary" onclick="n76Save()">${C3('Премести', 'Übertragen', 'Move')}</button></div>`);
+  TXLOTS = { assetId: id, skip: null, manual: false, pre: null };
+  const Q = document.getElementById('txAssetQty'); Q.oninput = () => n76Draw(true); document.querySelector('.n76-q').onclick = () => Q.focus();
+  document.querySelector('.n76-qa').onclick = e => { const p = +e.target.closest('button')?.dataset.p; if (!p) return; Q.value = n76Num((N76M.m[N76M.f] || 0) * p / 100); n76Draw(true); };
+  document.getElementById('n76f').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const old = N76M.f, all = Math.abs(n76Q() - (N76M.m[old] || 0)) < 1e-9; N76M.f = N76M.from[+b.dataset.i][0]; if (N76M.to === N76M.f) N76M.to = null; if (all || n76Q() > N76M.m[N76M.f]) Q.value = n76Num(N76M.m[N76M.f]); try { sfx('tap'); } catch (x) {} n76Draw(); };
+  document.getElementById('n76t').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('nw')) { N76M.nw = true; N76M.to = ''; } else { N76M.nw = false; N76M.to = N76M.all[+b.dataset.i]; } try { sfx('tap'); } catch (x) {} n76Draw(); if (N76M.nw) document.getElementById('n76i')?.focus(); };
+  n76Draw();
+};
+const n76Q = () => parseFloat((document.getElementById('txAssetQty')?.value || '').replace(',', '.')) || 0;
+window.n76Draw = lite => {
+  const M = N76M, s = loadState(), a = s.assets.find(x => x.id === M.id), Q = document.getElementById('txAssetQty'); if (!M || !a || !Q) return;
+  const col = p => N76C[Math.max(0, M.all.indexOf(p)) % N76C.length], nm = p => p || C3('Без място', 'Ohne Ort', 'No place'), card = (p, i, on) => `<button type="button" data-i="${i}" class="${on ? 'on' : ''}" aria-pressed="${on}" style="--c:${p ? col(p) : '#64748B'}"><small>${esc(nm(p))}</small><b>${fmtNum(M.m[p] || 0)}</b></button>`;
+  if (!lite) {
+    document.getElementById('n76f').innerHTML = M.from.map(([p], i) => card(p, i, p === M.f)).join('');
+    document.getElementById('n76t').innerHTML = M.all.map((p, i) => p === M.f ? '' : card(p, i, !M.nw && p === M.to)).join('') + `<button type="button" class="nw ${M.nw ? 'on' : ''}">+ ${C3('Ново', 'Neu', 'New')}</button>`;
+    const n = document.getElementById('n76n'); n.hidden = !M.nw;
+    if (M.nw && !n.firstChild) { const have = M.all.map(x => x.toLowerCase()); n.innerHTML = `<div class="field" style="margin:0"><input id="n76i" placeholder="${C3('Име на борса или портфейл', 'Name der Börse oder Wallet', 'Exchange or wallet name')}" autocomplete="off"></div><div class="n76-ch">${PLACE_DEFAULTS.filter(p => !have.includes(p.toLowerCase())).map(p => `<button type="button">${esc(p)}</button>`).join('')}</div>`; const I = n.querySelector('input'); I.oninput = () => { M.to = I.value.trim(); n76Draw(true); }; n.querySelector('.n76-ch').onclick = e => { const b = e.target.closest('button'); if (b) { I.value = M.to = b.textContent; n76Draw(true); } }; }
+    if (M.nw) M.to = document.getElementById('n76i').value.trim();
+  }
+  const q = n76Q(), h = M.m[M.f] || 0;
+  document.getElementById('txPlace').value = M.f; document.getElementById('txToPlace').value = M.to || '';
+  { const m = document.createElement('span'); m.style.cssText = 'position:absolute;visibility:hidden;white-space:pre'; m.textContent = Q.value || '0'; Q.parentNode.append(m); Q.style.width = m.offsetWidth + 3 + 'px'; m.remove(); }
+  document.getElementById('n76s').innerHTML = `${esc(nm(M.f))} → ${esc(M.to || '…')} · ${fmtEur(q * (a.currentPrice || 0))}${q > h + 1e-9 ? `<br><span style="color:var(--red)">${C3('Тук имаш само', 'Hier hast du nur', 'You only have')} ${fmtNum(h)}</span>` : ''}`;
+  document.querySelectorAll('.n76-qa button').forEach(b => b.classList.toggle('on', q > 0 && Math.abs(q - h * b.dataset.p / 100) < 1e-9));
+};
+window.n76Save = () => {
+  const M = N76M, q = n76Q(), h = M.m[M.f] || 0;
+  if (!M.to) return toast(C3('Избери към къде', 'Wähle das Ziel', 'Choose where to'), 'error');
+  if (M.to.toLowerCase() === (M.f || '').toLowerCase()) return toast(C3('Избери друго място', 'Wähle einen anderen Ort', 'Choose another place'), 'error');
+  if (!(q > 0)) return toast(C3('Въведи количество', 'Menge eingeben', 'Enter a quantity'), 'error');
+  if (q > h + 1e-9) return toast(`${C3('Тук имаш само', 'Hier hast du nur', 'You only have')} ${fmtNum(h)}`, 'error');
+  const same = M.all.find(p => p.toLowerCase() === M.to.toLowerCase()); if (same) document.getElementById('txToPlace').value = same;   // „ledger“ → вече съществуващото „Ledger“
+  saveAssetTx(M.id, '');
+};
+window.placeMove = (id, place, qty) => n76Move(id, place, qty);
+{
+  // в „Нова сделка“: типът „Преместване“ отваря същия прозорец; при останалите местата са бутони под полето
+  const chips = window.n76Chips = (inp, not) => {
+    if (!inp || inp.parentNode.querySelector('.n76-ch')) return; const L = n76Places(loadState()).filter(p => p !== not); if (!L.length) return;
+    const c = document.createElement('div'); c.className = 'n76-ch'; c.innerHTML = L.map(p => `<button type="button">${esc(p)}</button>`).join('');
+    const on = () => c.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.textContent === inp.value.trim()));
+    c.onclick = e => { const b = e.target.closest('button'); if (!b) return; inp.value = b.textContent; inp.dispatchEvent(new Event('input', { bubbles: true })); on(); }; inp.addEventListener('input', on); inp.after(c); on();
+  };
+  const _k = window.txKindUi;
+  window.txKindUi = () => {
+    const t = document.getElementById('txAssetType'); if (!t || t.type === 'hidden') return;
+    if (t.value === 'move' && TXLOTS && !TXLOTS.skip && document.getElementById('txFromBox')) return n76Move(TXLOTS.assetId);
+    const x = _k(); try { const p = document.getElementById('txPlace'); chips(p); chips(document.getElementById('txToPlace')); const c = p?.parentNode.querySelector('.n76-ch'); if (c) c.style.display = OUT_KINDS.includes(t.value) ? 'none' : ''; } catch (e) { console.error(e); }
+    return x;
+  };
+  const _ad = window.openAssetDetails;
+  window.openAssetDetails = id => {
+    const r = _ad(id);
+    try { const A = modalBody.querySelector('.n57-acts'); if (A && A.children.length === 3) { A.classList.add('n76-a3'); A.children[2].innerHTML = n60s('swap', 18) + C3('Премести', 'Übertragen', 'Move'); } n75FitIn(modalBody, '.n76-as b'); } catch (e) { console.error(e); }
+    return r;
+  };
+}
+if (n74Phone) {
+  // шрифтът се зарежда малко по-късно → мери пак
+  const again = () => { try { n75FitIn(document, '.n59-hh>div>b,.n59-hh .n57-ring b,.n59-wc b,.n74-io b,.n74-l b'); } catch (e) {} };
+  document.fonts?.ready?.then(again); addEventListener('resize', again); setTimeout(again, 600);
+}
+try { render(); } catch (e) { console.error(e); }
+try { NEWS.unshift({ id: '2026-12-23a', items: {
+  bg: ['Начало и Статистика: сумите и процентите са до днес, бъдещите записи са на отделен ред', 'Нето отново е с големи цифри', 'Актив: имаш, купено за, средна цена и в момента — всяко на цял ред', 'Преместване: избираш „От“ и „Към“ с пръст', 'Възстановяването от копие работи и първо показва какво има във файла', 'Strike е само с CSV: верни дати, таксите се виждат, старите сделки се оправят'],
+  de: ['Start und Statistik: Beträge und Prozente bis heute, künftige Einträge in eigener Zeile', 'Netto wieder in großen Ziffern', 'Anlage: Bestand, gekauft für, Ø Preis und aktuell — jeweils ganze Zeile', 'Übertragen: „Von“ und „Nach“ antippen', 'Kopie einlesen funktioniert und zeigt zuerst den Inhalt', 'Strike nur noch per CSV: richtige Daten, Gebühren sichtbar, alte Trades werden korrigiert'],
+  en: ['Home and statistics: amounts and percentages up to today, future entries on their own line', 'Net worth in large digits again', 'Asset: holding, bought for, average price and right now, one per line', 'Move: tap “From” and “To”', 'Restoring a copy works and shows its contents first', 'Strike is CSV only: correct dates, visible fees, old trades get fixed'],
 } }); } catch {}
 </script>
 </body>
