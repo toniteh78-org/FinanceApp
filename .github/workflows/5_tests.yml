@@ -1,7 +1,7 @@
 name: 5. Tests
 on:
   workflow_dispatch:
-  # Тестове при всяка промяна по таблото, езиците или самите тестове (таблото не пуска билд, но трябва да е здраво)
+  # Тестове при всяко качване по страницата. Минат ли в main → качва се и тестовата страница. Билд за TestFlight не пуска.
   push:
     branches: [main, dev]
     paths:
@@ -9,6 +9,8 @@ on:
       - "lang/**"
       - "tests/**"
       - "tools/**"
+      - "web-test/**"
+      - ".github/workflows/5_tests.yml"
   pull_request:
 
 permissions:
@@ -30,3 +32,34 @@ jobs:
       - run: python tests/run.py
       - name: Страж — хешът на външните файлове съвпада
         run: python tools/guard.py --online
+
+  # Тестовата страница (GitHub Pages): само от main и само след минали тестове
+  page:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.go.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Сглобяване (само таблото, иконата и измислените данни)
+        run: python tools/test_page.py _site
+      - name: Chart.js и Excel вътре в страницата (проверен хеш)
+        run: python tools/guard.py --embed _site
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+      - id: go
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

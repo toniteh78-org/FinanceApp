@@ -1,5 +1,10 @@
 # Никога не качвай финансови данни тук
 finance-*.json
+TEST-*.json
+*.fbk
+*.csv
+*.xlsx
+_site/
 *.json.bak
 
 # Генерирани

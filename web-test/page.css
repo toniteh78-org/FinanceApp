@@ -1,0 +1,22 @@
+/* Тестова страница: тънка лента „ТЕСТ“ отгоре; всичко друго слиза под нея */
+:root{--tst:22px}
+#tstBar{position:fixed;top:0;left:0;right:0;height:var(--tst);z-index:5000;border:0;margin:0;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:6px;background:#f59e0b;color:#1a1000;font:700 11px/1 Inter,-apple-system,sans-serif;white-space:nowrap;overflow:hidden;cursor:pointer}
+#tstBar b{font-weight:900;letter-spacing:.06em}#tstBar.new{background:#22c55e;color:#04210f}
+body{padding-top:calc(20px + var(--tst))!important}
+#backupNote{display:none!important}   /* подсещането за копие е за приложението */
+.modal,#ovEdit,#drawer,#sheetRoot,.n60-ov{top:var(--tst)!important}
+body #anFull,body.n74 #anFull.on{top:calc(var(--tst) + 10px)!important}
+#tstTip{position:fixed;top:calc(var(--tst) + 10px);left:50%;transform:translate(-50%,-90px);z-index:4999;max-width:calc(100vw - 32px);box-sizing:border-box;padding:11px 16px;border-radius:16px;background:var(--surface);color:var(--text);border:1px solid #f59e0b;font:700 13.5px/1.35 Inter,-apple-system,sans-serif;text-align:center;opacity:0;transition:transform .25s,opacity .25s;pointer-events:none;box-shadow:0 8px 26px rgba(0,0,0,.4)}
+#tstTip.on{transform:translate(-50%,0);opacity:1}
+/* долната лента, която в приложението рисува iPhone */
+#tstNav{position:fixed;left:12px;right:12px;bottom:max(10px,calc(env(safe-area-inset-bottom,0px) - 16px));z-index:1250;transition:transform .2s,opacity .2s;-webkit-user-select:none;user-select:none}
+#tstNav.hide{transform:translateY(160%);opacity:0;pointer-events:none}
+#tstNav button{border:0;background:none;padding:0;margin:0;font:600 9.5px/1.2 -apple-system,Inter,sans-serif;color:var(--text);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#tstNav .bar{display:flex;align-items:center;padding:4px 6px;border-radius:99px;background:color-mix(in srgb,var(--surface) 72%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:.6px solid color-mix(in srgb,var(--text) 16%,transparent);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+#tstNav .bar button{flex:1;min-width:0;height:42px;border-radius:99px;opacity:.72;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;overflow:hidden}
+#tstNav .bar button.on{color:var(--accent);opacity:1;background:rgba(var(--accent-rgb),.16)}
+#tstNav .gap{width:74px;flex:none}#tstNav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#tstNav .home{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;color:#fff;font-weight:700;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:linear-gradient(rgba(var(--accent-rgb),.52),rgba(var(--accent-rgb),.52)),var(--bg);border:1.2px solid rgba(255,255,255,.2);box-shadow:0 0 0 4px var(--bg)}
+#tstNav .home.on{background:linear-gradient(rgba(var(--accent-rgb),.68),rgba(var(--accent-rgb),.68)),var(--bg);border-color:rgba(255,255,255,.34)}#tstNav .home svg{width:26px;height:26px;stroke-width:2}
+#tstNav .plus{position:absolute;right:8px;bottom:calc(100% + 8px);width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(var(--accent-rgb),.45)}#tstNav .plus svg{width:18px;height:18px;stroke-width:2.4}
+.tst-l{margin:0 0 14px;padding:0;list-style:none}.tst-l li{padding:9px 2px;border-bottom:1px solid var(--border);font-size:14px;line-height:1.4}.tst-l li b{display:block}

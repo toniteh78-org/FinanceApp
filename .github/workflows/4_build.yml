@@ -1,18 +1,7 @@
 name: 4. Build FinanceApp
 on:
+  # Само ръчно (Run workflow). Промените се гледат първо на тестовата страница (виж „5. Tests“).
   workflow_dispatch:
-  # Сам билд при промяна по приложението. Без Umbrel таблото е вградено → и промяна по таблото/езиците пуска билд.
-  push:
-    branches: [main, dev]
-    paths:
-      - "FinanceApp/**"
-      - "Shared/**"
-      - "FinanceWidget/**"
-      - "FinanceWatch/**"
-      - "lang/**"
-      - "project.yml"
-      - "fastlane/**"
-      - "Gemfile*"
   # Всеки месец нов билд, за да не изтече в TestFlight (90 дни)
   schedule:
     - cron: "17 4 1 * *"
