@@ -5,6 +5,8 @@ import LocalAuthentication
 @MainActor
 final class AppLock: ObservableObject {
     @Published var locked = true
+    /// Face ID отказа → чак тогава се показва бутонът „Отключи“ (докато чете, картата не се променя)
+    @Published var failed = false
     private var backgroundAt: Date?
     private var authenticating = false
     // Питаме сами само при отваряне / връщане от фона; при отказ остава бутонът „Отключи“
@@ -38,10 +40,11 @@ final class AppLock: ObservableObject {
             return
         }
         authenticating = true
+        failed = false
         context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: L10n.t("Отключи финансите")) { ok, _ in
             DispatchQueue.main.async {
                 self.authenticating = false
-                if ok { withAnimation(.easeOut(duration: 0.2)) { self.locked = false } }
+                if ok { self.locked = false } else { self.failed = true }
             }
         }
     }

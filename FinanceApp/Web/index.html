@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.76">
+<meta name="finance-version" content="2.77">
 <meta name="finance-build" content="202612212003">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
@@ -234,7 +234,8 @@ body.in-app .modal-body>.modal-actions:last-child{padding-bottom:18px}
 .btn-secondary:disabled,.btn-primary:disabled{opacity:.5}
 .btn-danger{background:var(--red-bg);border:1px solid rgba(239,68,68,.3);color:var(--red);padding:12px 20px;border-radius:10px;font-size:14px;cursor:pointer}
 
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface);border:1px solid var(--border);padding:12px 20px;border-radius:12px;font-size:14px;font-weight:500;opacity:0;transition:all .3s;z-index:2000}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface);border:1px solid var(--border);padding:12px 20px;border-radius:12px;font-size:14px;font-weight:500;opacity:0;transition:all .3s;z-index:2000;pointer-events:none}
+.n77-more{display:flex!important;justify-content:center;align-items:center;gap:7px;width:100%;margin:10px 0 4px;padding:11px!important}.n77-more small{vertical-align:baseline;color:var(--muted)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.success{border-color:var(--green);color:var(--green)}
 .toast.error{border-color:var(--red);color:var(--red)}
@@ -2041,6 +2042,7 @@ const fmtEur0 = n => PRIV_MASK ? '••••' : numFmt('e0', { style:'currency
 const fmtEur2 = n => PRIV_MASK ? '•••• €' : numFmt('e2', { style:'currency', currency:'EUR' }).format(n);
 // Цена за 1 бр.: при монети за стотинки (LUNC, SHIB, PEPE) показваме значещите цифри
 const fmtPrice = n => {
+  if (PRIV_MASK) return '•••• €';   // 2.77: и цените под 1 € се скриват
   const a = Math.abs(n || 0);
   if (!a || a >= 1) return fmtEur2(n || 0);
   return new Intl.NumberFormat(NUMLOC, { style: 'currency', currency: 'EUR', maximumSignificantDigits: 4, minimumSignificantDigits: 2 }).format(n);
@@ -4270,7 +4272,7 @@ function taxLotsHtml(c, inModal = false) {
     ${c.freeQty > 1e-12 ? `<div class="tax-lot"><span style="color:var(--green)">✅ Свободни от данък</span><b>${fmtNum(c.freeQty)} · ${fmtEur(c.freeValue)}</b></div>` : ''}
     ${shown.map(lotRow).join('')}
     ${rest.length ? `<details class="grp soft" data-k="s:lots:${c.asset.id}" ${openAttr('s:lots:' + c.asset.id)} style="margin:4px 0 0">
-      <summary><span><span class="chev">▶</span>+ още ${rest.length} партиди</span></summary>${rest.map(lotRow).join('')}</details>` : ''}
+      <summary><span><span class="chev">▶</span>+ още ${rest.length} партиди</span></summary>${n77List((inModal ? 'lotsM:' : 'lots:') + c.asset.id, rest, lotRow)}</details>` : ''}
   </div>`;
 }
 
@@ -4454,6 +4456,20 @@ window.saveAsset = (editId) => {
 };
 
 let ASSET_TXF = { id: null, f: 'all' };
+// 2.77: дълъг списък → първите редове + „Покажи още“ (стотици сделки не се рисуват наведнъж)
+const N77L = {};
+function n77List(key, items, row, n = 20) {
+  const more = items.length - n; N77L[key] = more > 0 ? { items, row, at: n } : null;
+  return items.slice(0, n).map(row).join('') + (more > 0 ? n77Btn(key, more) : '');
+}
+const n77Btn = (key, more) => `<button type="button" class="btn-sm n77-more" onclick="n77More(this,'${key}')">${C3('Покажи още', 'Mehr zeigen', 'Show more')} <small>${more}</small></button>`;
+window.n77More = (btn, key) => {
+  const L = N77L[key]; if (!L) return btn.remove();
+  const box = document.createElement('div'), to = L.at + 50; box.innerHTML = L.items.slice(L.at, to).map(L.row).join('');
+  try { n59Deemoji(box); } catch (e) {}
+  L.at = to; const left = L.items.length - to; btn.before(...box.childNodes);
+  if (left > 0) btn.querySelector('small').textContent = left; else btn.remove();
+};
 window.assetTxFilter = (assetId, f) => { ASSET_TXF = { id: assetId, f }; openAssetDetails(assetId); };
 window.openAssetDetails = (assetId) => {
   const s = loadState();
@@ -4463,7 +4479,7 @@ window.openAssetDetails = (assetId) => {
   const txs = ASSET_TXF.f === 'all' ? allTxs : allTxs.filter(t => t.type === ASSET_TXF.f);
   const p = calcPortfolio(s).details[assetId];
 
-  const txHtml = txs.map(tx => {
+  const txHtml = n77List('tx', txs, tx => {
     const w = s.wallets.find(x => x.id === tx.walletId), L = txLine(tx, a);
     const money = tx.type === 'buy' || tx.type === 'sell' ? (w ? esc(w.icon + ' ' + w.name) : '📦 без сметка') : '';
     return `
@@ -4478,7 +4494,7 @@ window.openAssetDetails = (assetId) => {
         <button class="icon-btn" onclick="delAssetTx('${tx.id}', '${assetId}')">×</button>
       </div>
     </div>
-  `}).join('') || '<div style="color:var(--muted);font-size:13px;">Няма сделки.</div>';
+  `}) || '<div style="color:var(--muted);font-size:13px;">Няма сделки.</div>';
 
   openModal(a.name, `
     <div class="n70-dup" style="margin-bottom:20px; text-align:center;">
@@ -4615,7 +4631,7 @@ function placeLotsHtml(s, assetId, place) {
   const a = s.assets.find(x => x.id === assetId), lots = lotEngine(s, assetId).lots.filter(l => (l.place || '') === (place || ''));
   if (!lots.length) return '';
   return `<div style="font-size:12px;color:var(--muted);margin:4px 0 6px">🧱 Партиди тук (${lots.length})</div>
-    <div style="max-height:220px;overflow-y:auto;margin-bottom:14px">${lots.map(l => lotRowHtml(l, a?.currentPrice || 0)).join('')}</div>`;
+    <div style="max-height:220px;overflow-y:auto;margin-bottom:14px">${n77List('plots', lots, l => lotRowHtml(l, a?.currentPrice || 0))}</div>`;
 }
 
 // В прозореца за сделка: откъде (с наличното) и кои партиди ще излязат
@@ -4696,12 +4712,12 @@ function placeHistoryHtml(s, assetId, place) {
     .sort((x, y) => txOrder(y, x));
   if (!list.length) return '';
   return `<details style="margin-bottom:14px"><summary style="font-size:12px;color:var(--muted);cursor:pointer">📜 <span>Влезли и излезли оттук</span> (${list.length})</summary>
-    <div style="max-height:240px;overflow-y:auto;margin-top:6px">${list.map(t => {
+    <div style="max-height:240px;overflow-y:auto;margin-top:6px">${n77List('phist', list, t => {
       const into = isInflow(t) || (t.type === 'move' && (t.toPlace || '') === P);
       const q = t.type === 'move' && into ? t.qty - (t.feeQty || 0) : t.qty + (t.type === 'send' ? (t.feeQty || 0) : 0);
       const L = txLine(t, a);
       return `<div class="history-row"><span><span style="color:${L.k.color}">${L.k.icon} <span>${L.k.label}</span></span>${L.sub ? ` <small style="color:var(--muted)">${L.sub}</small>` : ''}<br><small style="color:var(--muted)">${fmtDate(t.date)}${t.note ? ' · 📝 ' + esc(t.note) : ''}</small></span>
-        <b style="color:${into ? 'var(--green)' : 'var(--red)'}">${into ? '+' : '−'}${fmtNum(q)}</b></div>`; }).join('')}</div></details>`;
+        <b style="color:${into ? 'var(--green)' : 'var(--red)'}">${into ? '+' : '−'}${fmtNum(q)}</b></div>`; })}</div></details>`;
 }
 window.placeAction = (assetId, place, qty) => {
   const s = loadState(), a = s.assets.find(x => x.id === assetId);
@@ -6893,7 +6909,14 @@ function ovOpen(o) {
   ovNative(true); OV_SWITCH = false;
 }
 // долната лента е нативна и стои над страницата: докато режимът е включен я скриваме
-function ovNative(on) { try { window.webkit?.messageHandlers?.finance?.postMessage({ type: 'overlay', on }); } catch (e) {} }
+// 2.77: чак след като прозорецът е нарисуван (или махнат) — лентата и прозорецът се сменят заедно
+let ovWant = false, ovWait = 0;
+function ovNative(on) {
+  ovWant = on; if (ovWait) return;
+  const send = () => { if (!ovWait) return; clearTimeout(ovWait); ovWait = 0; try { window.webkit?.messageHandlers?.finance?.postMessage({ type: 'overlay', on: ovWant }); } catch (e) {} };
+  ovWait = setTimeout(send, 1500);   // ако страницата не рисува (на заден план)
+  requestAnimationFrame(() => setTimeout(send, 0));
+}
 function ovClose() {
   const o = OV; if (!o) return; OV = null;
   const el = document.getElementById('ovEdit'); el.classList.remove('on');
@@ -18285,6 +18308,11 @@ try { NEWS.unshift({ id: '2026-12-23a', items: {
   bg: ['Начало и Статистика: сумите и процентите са до днес, бъдещите записи са на отделен ред', 'Нето отново е с големи цифри', 'Актив: имаш, купено за, средна цена и в момента — всяко на цял ред', 'Преместване: избираш „От“ и „Към“ с пръст', 'Възстановяването от копие работи и първо показва какво има във файла', 'Strike е само с CSV: верни дати, таксите се виждат, старите сделки се оправят'],
   de: ['Start und Statistik: Beträge und Prozente bis heute, künftige Einträge in eigener Zeile', 'Netto wieder in großen Ziffern', 'Anlage: Bestand, gekauft für, Ø Preis und aktuell — jeweils ganze Zeile', 'Übertragen: „Von“ und „Nach“ antippen', 'Kopie einlesen funktioniert und zeigt zuerst den Inhalt', 'Strike nur noch per CSV: richtige Daten, Gebühren sichtbar, alte Trades werden korrigiert'],
   en: ['Home and statistics: amounts and percentages up to today, future entries on their own line', 'Net worth in large digits again', 'Asset: holding, bought for, average price and right now, one per line', 'Move: tap “From” and “To”', 'Restoring a copy works and shows its contents first', 'Strike is CSV only: correct dates, visible fees, old trades get fixed'],
+} }); } catch {}
+try { NEWS.unshift({ id: '2026-12-23b', items: {
+  bg: ['Биткойн и всеки актив с много сделки се отварят веднага: първите 20, после „Покажи още“', 'Долната лента се сменя заедно с прозореца', '„Запази“ хваща навсякъде', 'При скрити суми се скриват и малките цени', 'Face ID отключва без притрепване'],
+  de: ['Bitcoin und Anlagen mit vielen Käufen öffnen sofort: die ersten 20, dann „Mehr zeigen“', 'Die untere Leiste wechselt zusammen mit dem Fenster', '„Speichern“ reagiert überall', 'Bei verborgenen Beträgen sind auch kleine Preise verborgen', 'Face ID entsperrt ohne Flackern'],
+  en: ['Bitcoin and assets with many trades open at once: the first 20, then “Show more”', 'The bottom bar changes together with the window', '“Save” responds everywhere', 'Hidden amounts also hide small prices', 'Face ID unlocks without flicker']
 } }); } catch {}
 </script>
 </body>

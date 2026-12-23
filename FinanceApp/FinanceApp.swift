@@ -10,6 +10,9 @@ struct FinanceApp: App {
     @StateObject private var lock = AppLock()
     @StateObject private var model = AppModel.shared
 
+    /// Екранът е скрит: заключено или приложението не е отпред
+    private var covered: Bool { lock.locked || phase != .active }
+
     var body: some Scene {
         WindowGroup {
             ZStack(alignment: .bottom) {
@@ -21,14 +24,16 @@ struct FinanceApp: App {
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
                 // Скрива сумите в превключвателя на приложения и при заключване
-                if lock.locked || phase != .active {
-                    LockView(lock: lock, showButton: lock.locked && phase == .active)
-                        .transition(.opacity)
+                if covered {
+                    LockView(lock: lock, showButton: lock.locked && lock.failed)
+                        // покрива веднага, открива с едно плавно избледняване
+                        .transition(.asymmetric(insertion: .identity, removal: .opacity))
                 }
             }
             .preferredColorScheme(model.scheme)
             .tint(model.accent)
             .animation(.easeInOut(duration: 0.25), value: model.background)
+            .animation(.easeOut(duration: 0.25), value: covered)
             .onChange(of: phase) { _, newPhase in lock.handle(newPhase) }
             .task { lock.handle(.active) }
             // 2.56: джаджа → finansi://add?type=expense&cat=food → бърз запис

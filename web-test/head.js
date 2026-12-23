@@ -84,7 +84,8 @@
         { id: 'k2', name: 'Телефон', amount: 14.99, day: 27, period: 'monthly', category: 'subscriptions', walletId: 'w1', start: ago(400), active: true }],
       assets: [{ id: 'a1', name: 'Bitcoin', symbol: 'BTC', type: 'crypto', currentPrice: 60000 }, { id: 'a2', name: 'Ethereum', symbol: 'ETH', type: 'crypto', currentPrice: 2500 },
         { id: 'a3', name: 'Примерен ETF', symbol: 'TEST.ETF', type: 'etf', currentPrice: 120 }],
-      assetTxs: [buy('b1', 'a1', 500, .02, 52000, 'Strike'), buy('b2', 'a1', 90, .01, 58000, 'Bitget'), buy('b3', 'a2', 200, .5, 2300, 'Bitget'), buy('b4', 'a3', 420, 8, 98, 'Trading 212'), buy('b5', 'a3', 60, 4, 112, 'Trading 212')],
+      assetTxs: [buy('b1', 'a1', 500, .02, 52000, 'Strike'), buy('b2', 'a1', 90, .01, 58000, 'Bitget'), buy('b3', 'a2', 200, .5, 2300, 'Bitget'), buy('b4', 'a3', 420, 8, 98, 'Trading 212'), buy('b5', 'a3', 60, 4, 112, 'Trading 212'),
+        ...Array.from({ length: 200 }, (_, i) => buy('s' + i, 'a1', 3 + i * 3, .0001, 48000 + (i * 37) % 9000, 'Strike'))],
       cars: [{ id: 'c1', make: '', model: '', name: 'Пробна кола', color: '#4C3BB8', fuel: 'petrol' }], carDefault: 'c1',
       pets: [{ id: 'p1', name: 'Рекс', kind: 'dog' }], contacts: [{ id: 'x:1', name: 'Приятел' }]
     };
