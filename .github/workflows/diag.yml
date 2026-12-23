@@ -1,0 +1,13 @@
+name: diag
+on:
+  push:
+    branches: [diag-iphone]
+permissions:
+  contents: read
+jobs:
+  sim:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - run: python3 diag/run.py
