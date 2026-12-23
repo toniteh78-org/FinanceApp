@@ -31,19 +31,26 @@ class S(http.server.BaseHTTPRequestHandler):
     def do_POST(s):
         d = json.loads(s.rfile.read(int(s.headers['Content-Length']))); GOT[s.path.split('v=')[1]] = d; s.send_response(204); s.end_headers()
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8765), S); threading.Thread(target=srv.serve_forever, daemon=True).start()
-L = json.loads(subprocess.check_output(['xcrun', 'simctl', 'list', 'devices', 'available', '-j']))['devices']
-dev = [(rt, d) for rt, ds in L.items() if 'iOS' in rt for d in ds if 'iPhone' in d['name']]; rt, d = dev[-1]
-for a, b in dev:
-    if re.search(r'mini|SE|16e|iPhone 1[67]$', b['name']): rt, d = a, b
-print('СИМУЛАТОР', rt, d['name'], flush=True); u = d['udid']
-subprocess.run(['xcrun', 'simctl', 'boot', u]); subprocess.run(['xcrun', 'simctl', 'bootstatus', u, '-b'], stdout=subprocess.DEVNULL, timeout=600)
+PW = '--pw' in sys.argv
+if not PW:
+    L = json.loads(subprocess.check_output(['xcrun', 'simctl', 'list', 'devices', 'available', '-j']))['devices']
+    dev = [(rt, d) for rt, ds in L.items() if 'iOS' in rt for d in ds if 'iPhone' in d['name']]; rt, d = dev[-1]
+    for a, b in dev:
+        if re.search(r'mini|SE|16e|iPhone 1[67]$', b['name']): rt, d = a, b
+    print('СИМУЛАТОР', rt, d['name'], flush=True); u = d['udid']
+    subprocess.run(['xcrun', 'simctl', 'boot', u]); subprocess.run(['xcrun', 'simctl', 'bootstatus', u, '-b'], stdout=subprocess.DEVNULL, timeout=600)
+else:
+    from playwright.sync_api import sync_playwright
+    pw = sync_playwright().start(); br = pw.webkit.launch(); print('WEBKIT', br.version)
 os.makedirs('/tmp/shots', exist_ok=True)
 for n in ('z100', 'now', 'early'):
-    subprocess.run(['xcrun', 'simctl', 'openurl', u, f'http://127.0.0.1:8765/{n}'])
+    if PW:
+        pg = br.new_context(viewport={'width': 375, 'height': 762}, device_scale_factor=3, is_mobile=True, has_touch=True, locale='bg-BG').new_page(); pg.goto(f'http://127.0.0.1:8765/{n}'); pg.wait_for_timeout(9000)
+    else: subprocess.run(['xcrun', 'simctl', 'openurl', u, f'http://127.0.0.1:8765/{n}'])
     for i in range(90):
         time.sleep(1)
         if n in GOT: break
-    subprocess.run(['xcrun', 'simctl', 'io', u, 'screenshot', f'/tmp/shots/{n}.png'])
+    if not PW: subprocess.run(['xcrun', 'simctl', 'io', u, 'screenshot', f'/tmp/shots/{n}.png'])
     g = GOT.get(n); print('=====', n, (g or {}).get('ua', 'НЯМА ОТГОВОР'))
     for x in (g or {}).get('D', []): print(json.dumps(x, ensure_ascii=False))
     print('извън екрана:', (g or {}).get('wide')); sys.stdout.flush()
