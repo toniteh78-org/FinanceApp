@@ -13,13 +13,19 @@ final class AppLock: ObservableObject {
     private var autoPrompt = true
     private let relockAfter: TimeInterval = 60
 
+    /// 2.79: върнахме се след повече от минута, а още не е заключено → екранът остава покрит (без миг „отворено“)
+    var mustRelock: Bool {
+        guard let t = backgroundAt else { return false }
+        return Date().timeIntervalSince(t) > relockAfter
+    }
+
     func handle(_ phase: ScenePhase) {
         switch phase {
         case .background:
             backgroundAt = Date()
             autoPrompt = true
         case .active:
-            if let t = backgroundAt, Date().timeIntervalSince(t) > relockAfter { locked = true }
+            if mustRelock { locked = true }
             backgroundAt = nil
             if locked && autoPrompt {
                 autoPrompt = false
@@ -57,10 +63,11 @@ struct LockView: View {
 
     var body: some View {
         ZStack {
-            model.background.ignoresSafeArea()
-            // Цветни петна зад стъклото
-            Circle().fill(model.accent.opacity(0.55)).frame(width: 420).blur(radius: 90).offset(x: -120, y: -260)
-            Circle().fill(Color.green.opacity(0.25)).frame(width: 360).blur(radius: 90).offset(x: 140, y: 260)
+            // 2.79: петната са overlay → само украса; широки са 420 pt и иначе разтягат целия екран на по-тесен iPhone
+            model.background
+                .overlay { Circle().fill(model.accent.opacity(0.55)).frame(width: 420).blur(radius: 90).offset(x: -120, y: -260) }
+                .overlay { Circle().fill(Color.green.opacity(0.25)).frame(width: 360).blur(radius: 90).offset(x: 140, y: 260) }
+                .ignoresSafeArea()
 
             VStack(spacing: 16) {
                 Image(systemName: "creditcard.fill").font(.system(size: 54, weight: .bold)).foregroundStyle(model.accent)

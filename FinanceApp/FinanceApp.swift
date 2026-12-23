@@ -11,7 +11,7 @@ struct FinanceApp: App {
     @StateObject private var model = AppModel.shared
 
     /// Екранът е скрит: заключено, приложението не е отпред или страницата още се рисува
-    private var covered: Bool { lock.locked || phase != .active || !model.pageShown }
+    private var covered: Bool { lock.locked || lock.mustRelock || phase != .active || !model.pageShown }
 
     var body: some Scene {
         WindowGroup {
@@ -23,7 +23,10 @@ struct FinanceApp: App {
                     BottomBar(model: model)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
-                // Скрива сумите в превключвателя на приложения и при заключване
+            }
+            // Скрива сумите в превключвателя на приложения и при заключване.
+            // overlay: картата взема размера на екрана и никога не го променя
+            .overlay {
                 if covered {
                     LockView(lock: lock, showButton: lock.locked && lock.failed)
                         // покрива веднага, открива с едно плавно избледняване

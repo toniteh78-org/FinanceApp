@@ -29,4 +29,7 @@ with sync_playwright() as pw:
     # обикновен браузър/Umbrel: нищо не се крие
     q = br.new_page(); q.route('**/*', _route.handler(B, STUB)); q.goto(B); q.wait_for_timeout(300); assert not q.evaluate("document.documentElement.classList.contains('n78-boot')||BOOT78")
 sw = open(os.path.join(ROOT, 'FinanceApp', 'FinanceApp.swift'), encoding='utf-8').read(); assert '!model.pageShown' in sw
+# 2.79: картата не разтяга екрана (петната и самата карта са overlay) и няма миг „отключено“ преди Face ID
+lk = open(os.path.join(ROOT, 'FinanceApp', 'AppLock.swift'), encoding='utf-8').read()
+assert all('.overlay {' in l for l in lk.splitlines() if 'Circle()' in l) and 'lock.mustRelock' in sw and re.search(r'\.overlay \{\s*if covered', sw)
 print('OK')
