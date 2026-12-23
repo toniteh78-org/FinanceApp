@@ -8,6 +8,7 @@ body{padding-top:calc(20px + var(--tst))!important}
 body #anFull,body.n74 #anFull.on{top:calc(var(--tst) + 10px)!important}
 #tstTip{position:fixed;top:calc(var(--tst) + 10px);left:50%;transform:translate(-50%,-90px);z-index:4999;max-width:calc(100vw - 32px);box-sizing:border-box;padding:11px 16px;border-radius:16px;background:var(--surface);color:var(--text);border:1px solid #f59e0b;font:700 13.5px/1.35 Inter,-apple-system,sans-serif;text-align:center;opacity:0;transition:transform .25s,opacity .25s;pointer-events:none;box-shadow:0 8px 26px rgba(0,0,0,.4)}
 #tstTip.on{transform:translate(-50%,0);opacity:1}
+html:not(.n78-boot) body{transition:opacity .2s ease-out}
 /* долната лента, която в приложението рисува iPhone */
 #tstNav{position:fixed;left:12px;right:12px;bottom:max(10px,calc(env(safe-area-inset-bottom,0px) - 16px));z-index:1250;-webkit-user-select:none;user-select:none}
 #tstNav.hide{transform:translateY(160%);opacity:0;pointer-events:none}

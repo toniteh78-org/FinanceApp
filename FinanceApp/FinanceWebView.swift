@@ -119,6 +119,8 @@ struct FinanceWebView: UIViewRepresentable {
                 AppModel.shared.setLang(body["value"] as? String)
             case "readonly":
                 AppModel.shared.readonly = (body["value"] as? Bool) ?? false
+            case "shown":     // 2.78: страницата е нарисувана докрай
+                AppModel.shared.pageDidShow()
             case "overlay":
                 let on = (body["on"] as? Bool) ?? false
                 withAnimation(.easeInOut(duration: 0.2)) { AppModel.shared.hideBar = on }
@@ -287,6 +289,11 @@ struct FinanceWebView: UIViewRepresentable {
             webView.scrollView.pinchGestureRecognizer?.isEnabled = false
             webView.scrollView.setZoomScale(1, animated: false)
             AppModel.shared.pageLoaded()
+            // ако страницата не се обади — пак се показва
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 3_000_000_000)
+                AppModel.shared.pageDidShow()
+            }
         }
 
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {

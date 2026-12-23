@@ -81,6 +81,9 @@ final class AppModel: ObservableObject {
 
     weak var webView: WKWebView?
     private var pageReady = false
+    /// 2.78: страницата е готова за гледане → чак тогава картата „Финанси“ се маха
+    @Published private(set) var pageShown = false
+    func pageDidShow() { if !pageShown { pageShown = true } }
     /// Презарежда таблото (след одобрено ново табло)
     var reloadPage: (() -> Void)?
 

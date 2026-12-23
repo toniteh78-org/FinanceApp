@@ -10,8 +10,8 @@ struct FinanceApp: App {
     @StateObject private var lock = AppLock()
     @StateObject private var model = AppModel.shared
 
-    /// Екранът е скрит: заключено или приложението не е отпред
-    private var covered: Bool { lock.locked || phase != .active }
+    /// Екранът е скрит: заключено, приложението не е отпред или страницата още се рисува
+    private var covered: Bool { lock.locked || phase != .active || !model.pageShown }
 
     var body: some Scene {
         WindowGroup {
@@ -36,6 +36,11 @@ struct FinanceApp: App {
             .animation(.easeOut(duration: 0.25), value: covered)
             .onChange(of: phase) { _, newPhase in lock.handle(newPhase) }
             .task { lock.handle(.active) }
+            // за всеки случай: картата никога не остава завинаги
+            .task {
+                try? await Task.sleep(nanoseconds: 10_000_000_000)
+                model.pageDidShow()
+            }
             // 2.56: джаджа → finansi://add?type=expense&cat=food → бърз запис
             .onOpenURL { url in model.openURL(url) }
         }

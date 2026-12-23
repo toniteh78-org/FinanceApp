@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.77">
+<meta name="finance-version" content="2.78">
 <meta name="finance-build" content="202612212003">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
@@ -1662,7 +1662,16 @@ body.in-app #sec-assets.n59-pfon #allocBox{padding:10px 12px}
 .n66-wtbl>div{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px solid color-mix(in srgb,var(--text) 7%,transparent)}
 </style>
 <meta name="theme-color" content="#0a0e14">
+<style>html.n78-boot body{opacity:0!important}</style>
 <script>
+// 2.78: в телефона страницата се показва чак когато е готова (без междинни екрани); най-късно след 6 сек.
+window.BOOT78 = !!(window.FINANCE_APP && !window.FINANCE_UMBREL && window.webkit?.messageHandlers?.net);
+if (window.BOOT78) { document.documentElement.classList.add('n78-boot'); setTimeout(() => window.n78Show?.(), 6000); }
+window.n78Show = () => {
+  const h = document.documentElement; if (!h.classList.contains('n78-boot')) return;
+  h.classList.remove('n78-boot');
+  try { window.webkit.messageHandlers.finance.postMessage({ type: 'shown' }); } catch (e) {}
+};
 // ========== ТЕМА (зарежда се преди страницата, за да няма премигване) ==========
 const THEME_KEY = 'finance_theme';
 const ACCENTS = {
@@ -6745,12 +6754,16 @@ window.openNextDue = () => {
   }).join('')}</div>`);
 };
 function renderSummary(s) {
-  if (!s.sumRen1) {   // 2.42: „Фиксирани“ → „Договори“, „Похарчено“ → „Разходи“ (ключовете на картите са имената им)
+  if (!s.sumRen1) {
+    // 2.78: s е ИЗГЛЕДЪТ („моят дял“, без изравняванията) — записва се само истинското състояние, иначе споделените суми се презаписват наполовина
+    const view = s, real = loadState();
+    s = real;   // 2.42: „Фиксирани“ → „Договори“, „Похарчено“ → „Разходи“ (ключовете на картите са имената им)
     const M = { '📑 Фиксирани': '📑 Договори', '💸 Похарчено': '💸 Разходи' }, fx = a => (a || []).map(i => M[i] || i);
     if (s.order?.summary) s.order.summary = fx(s.order.summary);
     if (s.summaryHidden) s.summaryHidden = fx(s.summaryHidden);
     if (s.summarySize) Object.entries(M).forEach(([o, n]) => { if (o in s.summarySize) { s.summarySize[n] = s.summarySize[o]; delete s.summarySize[o]; } });
     s.sumRen1 = 1; saveState(s);
+    s = { ...view, order: real.order, summaryHidden: real.summaryHidden, summarySize: real.summarySize, sumRen1: 1 };
   }
   const el = document.getElementById('summaryBox');
   if (!el) return;
@@ -11186,7 +11199,7 @@ const notifyKeys = {};
 function postNotify(group, items) {
   const fin = window.webkit?.messageHandlers?.finance;
   if (!fin || PREVIEW) return;
-  const hide = privEnabled(), off = new Set(loadState().notifOff || []);
+  const hide = privEnabled(), off = new Set(peekState().notifOff || []);
   items = items.filter(it => !off.has(`${group}-${it.id}`)).map(it => ({ ...it, title: hide ? maskText(tr.msg(it.title)) : tr.msg(it.title), body: hide ? maskText(tr.msg(it.body)) : tr.msg(it.body) }));
   const key = JSON.stringify(items);
   if (notifyKeys[group] === key) return;
@@ -11350,7 +11363,15 @@ window.appQuickAdd = kind => {
 
 // ========== 🙈 СКРИТИ СУМИ ==========
 // По подразбиране при всяко отваряне сумите са „••••“. Едно задържане (0,6 сек) ги показва, докато не излезеш от приложението.
-const privEnabled = s => (s || loadState()).privacyOnOpen !== false;
+// само за четене: същото състояние, без да се разчита наново при всяко питане
+let PEEK_RAW = null, PEEK = null;
+function peekState() {
+  if (PREVIEW) return loadState();
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!PEEK || raw !== PEEK_RAW) { PEEK = loadState(); PEEK_RAW = raw; }
+  return PEEK;
+}
+const privEnabled = s => (s || peekState()).privacyOnOpen !== false;
 function privUpdate(s) {
   PRIV_MASK = !PREVIEW && privEnabled(s) && !PRIV_SHOW;
   document.body.classList.toggle('priv-mask', PRIV_MASK);
@@ -12929,7 +12950,7 @@ migrateTags();
   const s0 = loadState();
   if (!storageBroken && (s0.wallets.length || s0.assets.length) && !s0.history.some(h => h.date === todayStr())) saveState(s0);
 }
-render();
+if (!window.BOOT78) render();   // в телефона се рисува веднъж, най-накрая
 setTimeout(maybeHelpIntro, 800);
 checkTaxFreed();
 const FINANCE_BUILD = document.querySelector('meta[name="finance-build"]')?.content || '';
@@ -13835,7 +13856,7 @@ window.openPrivacy = () => {
   };
 }
 
-try { render(); } catch (e) { console.error(e); }
+if (!window.BOOT78) try { render(); } catch (e) { console.error(e); }
 // ---------- 12) часовник: сметка, глас и чести разходи ----------
 {
   const _wa = window.appWatchAdd;
@@ -14351,7 +14372,7 @@ try { NEWS.unshift({ id: '2026-12-21', items: {
   bg: ['Нов облик навсякъде: икони вместо емоджита, подредено меню по групи', '„+“ с 4 големи бутона, запис с един клик и с глас', 'Център за известия, член на семейството със снимка, уреждане с красива карта', 'Портфолио с разпределение, активи като плочки и крипто без данък'],
   de: ['Neuer Look überall: Symbole statt Emojis, Menü nach Gruppen', '„+“ mit 4 großen Knöpfen, Eintrag mit einem Tipp und per Sprache', 'Mitteilungszentrale, Familienmitglied mit Foto, Abrechnung als schöne Karte', 'Portfolio mit Verteilung, Anlagen als Kacheln und Krypto steuerfrei'],
   en: ['New look everywhere: icons instead of emoji, menu in groups', '“+” with 4 big buttons, one-tap and voice entries', 'Notification centre, family member with photo, settle-up as a nice card', 'Portfolio with allocation, assets as tiles and tax-free crypto'] } }); } catch {}
-try { render(); } catch (e) { console.error(e); }
+if (!window.BOOT78) try { render(); } catch (e) { console.error(e); }
 
 
 // ======================= 2.60: всичко старо — наново =======================
@@ -14873,7 +14894,7 @@ window.n60CropDone = () => {
   } catch (e) { console.error(e); toast(C3('Снимката не се запази', 'Foto nicht gespeichert', 'Photo not saved'), 'error'); }
 };
 // при пускане: заредим кориците; старите големи снимки от данните отиват в хранилището
-async function n60PhotoBoot() {
+async function n60PhotoBoot(boot) {
   try {
     const db = await n60Db();
     await new Promise(res => { const rq = db.transaction('p').objectStore('p').openCursor(); rq.onsuccess = () => { const cu = rq.result; if (cu) { PHC.set(cu.key, cu.value); cu.continue(); } else res(); }; rq.onerror = () => res(); });
@@ -14887,9 +14908,10 @@ async function n60PhotoBoot() {
     }
     if (L.length) saveState(s);
   } catch (e) { console.error(e); }
+  if (boot === true && !PHC.size) return;   // няма снимки → няма какво да се прерисува
   try { render(); } catch {}
 }
-setTimeout(n60PhotoBoot, 400);
+if (!window.BOOT78) setTimeout(n60PhotoBoot, 400);
 // кола/любимец: камерата на страницата отваря новия избор
 window.n57EntPhoto = (type, id) => n60PickPhoto(r => { const s = loadState(), e = entsOf(s, AREAS[type]).find(x => x.id === id); if (!e) return; n60SetPhoto(e, r); saveState(s); render(); openEntPage(type, id); });
 
@@ -18303,7 +18325,19 @@ if (n74Phone) {
   const again = () => { try { n75FitIn(document, '.n59-hh>div>b,.n59-hh .n57-ring b,.n59-wc b,.n74-io b,.n74-l b'); } catch (e) {} };
   document.fonts?.ready?.then(again); addEventListener('resize', again); setTimeout(again, 600);
 }
-try { render(); } catch (e) { console.error(e); }
+{
+  const boot = window.BOOT78; window.BOOT78 = false;
+  try { render(); } catch (e) { console.error(e); }
+  if (boot) (async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    try { await Promise.race([n60PhotoBoot(true), wait(700)]); } catch (e) {}   // снимките — преди показването
+    await wait(60);                                                              // чакащите автоматични записи
+    try { n68(); } catch (e) {}
+    try { n75FitIn(document, '.n59-hh>div>b,.n59-hh .n57-ring b,.n59-wc b,.n74-io b,.n74-l b'); } catch (e) {}
+    await Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), wait(400)]);
+    window.n78Show();
+  })();
+}
 try { NEWS.unshift({ id: '2026-12-23a', items: {
   bg: ['Начало и Статистика: сумите и процентите са до днес, бъдещите записи са на отделен ред', 'Нето отново е с големи цифри', 'Актив: имаш, купено за, средна цена и в момента — всяко на цял ред', 'Преместване: избираш „От“ и „Към“ с пръст', 'Възстановяването от копие работи и първо показва какво има във файла', 'Strike е само с CSV: верни дати, таксите се виждат, старите сделки се оправят'],
   de: ['Start und Statistik: Beträge und Prozente bis heute, künftige Einträge in eigener Zeile', 'Netto wieder in großen Ziffern', 'Anlage: Bestand, gekauft für, Ø Preis und aktuell — jeweils ganze Zeile', 'Übertragen: „Von“ und „Nach“ antippen', 'Kopie einlesen funktioniert und zeigt zuerst den Inhalt', 'Strike nur noch per CSV: richtige Daten, Gebühren sichtbar, alte Trades werden korrigiert'],
@@ -18313,6 +18347,11 @@ try { NEWS.unshift({ id: '2026-12-23b', items: {
   bg: ['Биткойн и всеки актив с много сделки се отварят веднага: първите 20, после „Покажи още“', 'Долната лента се сменя заедно с прозореца', '„Запази“ хваща навсякъде', 'При скрити суми се скриват и малките цени', 'Face ID отключва без притрепване'],
   de: ['Bitcoin und Anlagen mit vielen Käufen öffnen sofort: die ersten 20, dann „Mehr zeigen“', 'Die untere Leiste wechselt zusammen mit dem Fenster', '„Speichern“ reagiert überall', 'Bei verborgenen Beträgen sind auch kleine Preise verborgen', 'Face ID entsperrt ohne Flackern'],
   en: ['Bitcoin and assets with many trades open at once: the first 20, then “Show more”', 'The bottom bar changes together with the window', '“Save” responds everywhere', 'Hidden amounts also hide small prices', 'Face ID unlocks without flicker']
+} }); } catch {}
+try { NEWS.unshift({ id: '2026-12-23c', items: {
+  bg: ['Приложението се отваря наведнъж и по-бързо, без междинни екрани след Face ID'],
+  de: ['Die App öffnet in einem Zug und schneller, ohne Zwischenbilder nach Face ID'],
+  en: ['The app opens in one go and faster, with no in-between screens after Face ID']
 } }); } catch {}
 </script>
 </body>

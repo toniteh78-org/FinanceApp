@@ -31,7 +31,7 @@
         if (m.action !== 'status') T.only('iCloud');
         return setTimeout(() => window.icloudReply?.('status', { on: false, icloud: false, files: [] }), 0);
       // известия, уиджет, часовник, вибрация, копие във файл: тихо — таблото ги праща само при всяка промяна
-      case 'notify': case 'widget': case 'persist': case 'haptic': case 'lang': case 'ready': return;
+      case 'notify': case 'widget': case 'persist': case 'haptic': case 'lang': case 'ready': case 'shown': return;
       default: tell(m);   // тема, долна лента, раздел, цял екран
     }
   };
