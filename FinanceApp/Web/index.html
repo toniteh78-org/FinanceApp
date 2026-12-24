@@ -18768,7 +18768,7 @@ if (n74Phone) {
   txCalHtml = function () { return String(_tc.apply(this, arguments) || '').replace(/<div class="tc-wk[\s\S]*?<\/div>/g, '').replace(/class="tc-f" style="height:(\d+)%"/g, (m, h) => `class="tc-f" style="--o:${(.24 + .7 * Math.sqrt(Math.max(0, h - 14) / 72)).toFixed(2)}"`); };
   const _tm = txCalHtml; txCalHtml = function (s, list) { try { return n81Cal(_tm, s, list); } catch (e) { console.error(e); return _tm.apply(this, arguments); } };
   const _rt = renderTransactions;
-  renderTransactions = function (s) { const x = _rt.apply(this, arguments), L = n80el('transactionsList'); try { if (L && !L.children[1] && !L.querySelector('.tx-cal') && !(TXF.q || TXF.cat || TXF.wallet || TXF.cs)) { L.insertAdjacentHTML('afterbegin', txCalHtml(s || loadState(), [])); n75FitIn(L, '.tc-sum b'); } if (L) n80Fit(L.querySelectorAll('.n81-i>span'), 8); n80JBar(); n80JRows(); } catch (e) { console.error(e); } return x; };
+  renderTransactions = function (s) { const x = _rt.apply(this, arguments), L = n80el('transactionsList'); try { if (L && !L.children[1] && !L.querySelector('.tx-cal') && !(TXF.q || TXF.cat || TXF.wallet || TXF.cs)) { L.insertAdjacentHTML('afterbegin', txCalHtml(s || loadState(), [])); n75FitIn(L, '.tc-sum b'); } if (L) n80Fit(L.querySelectorAll('.n81-i>span'), 8); n80JBar(); n80JRows(); n66TxMarks(); } catch (e) { console.error(e); } return x; };
   const _js = window.appShowTab; window.appShowTab = function (t) { const x = _js.apply(this, arguments); if (t === 'journal') requestAnimationFrame(n80JFit); return x; };
   const _nj = n59Journal; n59Journal = function () { const x = _nj.apply(this, arguments); try { n80JBar(); } catch (e) { console.error(e); } return x; };
   const _ot = window.openTxModal, _dl = window.delAssetTx;
