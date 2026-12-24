@@ -377,7 +377,7 @@ struct StepFrame<Content: View>: View {
                             .frame(maxHeight: .infinity)
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain).disabled(back == nil)
+                        .buttonStyle(.plain).allowsHitTesting(back != nil)
                         .accessibilityIdentifier("back")
                         Spacer(minLength: 0)
                     }
@@ -552,7 +552,7 @@ struct PortfolioPage: View {
                     Button { open() } label: {
                         HStack(spacing: 8) {
                             HStack(spacing: -s.width * 0.04) { ForEach(list.prefix(3)) { Coin(a: $0, s: s.width * 0.135) } }
-                            Text("\(list.count) " + L10n.t(list.count == 1 ? "актив" : "актива")).font(.system(size: s.width * 0.078, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.6)
+                            Text("\(list.count) " + L10n.t(list.count == 1 ? "актив" : "актива")).font(.system(size: s.width * 0.078, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.6).layoutPriority(1)
                             Spacer(minLength: 0)
                             Image(systemName: "chevron.right").font(.system(size: s.width * 0.07, weight: .bold))
                         }
