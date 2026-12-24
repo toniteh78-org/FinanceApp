@@ -49,11 +49,11 @@ with sync_playwright() as pw:
     R['g_wc']=p.evaluate(G,'.n59-wc button')
     p.evaluate("goView('money');n73Open('wallets')"); p.wait_for_timeout(250); R['g_mt']=p.evaluate(G,'.mtile.wallet-card')
     p.evaluate("goView('journal')"); p.wait_for_timeout(250); R['g_add']=p.evaluate(G,'.btn-add')
-    p.evaluate("document.querySelectorAll('#n59jt .n57-seg button')[3].click()"); p.wait_for_timeout(300)
+    p.evaluate("n57TxGo('year')"); p.wait_for_timeout(300)
     R['g_yr']=p.evaluate(G,'.n57-yr button')
     R['months']=p.evaluate("[...document.querySelectorAll('.n57-yr button small')].map(x=>x.textContent.trim())")
     # --- подкатегории: иконка и цвят, в Дневник
-    p.evaluate("document.querySelectorAll('#n59jt .n57-seg button')[2].click();openSubManager('expense','food')"); p.wait_for_timeout(250)
+    p.evaluate("n57TxGo('month');openSubManager('expense','food')"); p.wait_for_timeout(250)
     R['subrows']=p.evaluate("document.querySelectorAll('#modalBody .cm-row .n63-sic').length")
     p.evaluate("n63SubIcon('expense','food',0)"); p.wait_for_timeout(200)
     p.evaluate("N63SI.icon='☕';N63SI.color='#ec4f86';n63SubIconSave()"); p.wait_for_timeout(250)
@@ -63,8 +63,8 @@ with sync_playwright() as pw:
     # --- часовник: ред и „Без категория“ стигат до часовника
     p.evaluate("window.__m=[];window.webkit={messageHandlers:{finance:{postMessage:m=>window.__m.push(m)}}}")
     p.evaluate("openWatchCfg()"); p.wait_for_timeout(250)
-    R['wcrows']=p.evaluate("document.querySelectorAll('#n63Wl .n63-row').length")
-    p.evaluate("N63WC.order=['transport','food',...N63WC.order.filter(k=>k!=='transport'&&k!=='food')];N63WC.on=new Set(['transport','food']);N63WC.noCat=false;n63WcSave()"); p.wait_for_timeout(200)
+    R['wcrows']=p.evaluate("document.querySelectorAll('.n80-wl button').length")
+    p.evaluate("const s=loadState();s.watchQuick={on:['transport','food'],noCat:true};saveState(s)"); p.wait_for_timeout(200)
     p.evaluate("lastWidgetKey='';syncWidget(loadState(), computeBase ? computeBase(loadState()) : undefined)") if p.evaluate("typeof computeBase==='function'") else p.evaluate("lastWidgetKey='';render()")
     p.wait_for_timeout(300)
     R['wq']=p.evaluate("(()=>{const m=[...window.__m].reverse().find(x=>x.type==='widget');return m?[m.data.quick.map(q=>q.key),m.data.quickNoCat]:null})()")
@@ -103,7 +103,7 @@ assert len(R['months'])==12 and all(len(m)<=4 and 'пик' not in m for m in R['
 assert R['subrows']==2, R['subrows']
 assert R['subtx'] in ('rgb(236, 79, 134)',), R['subtx']
 assert R['wcrows']>=4 and R['wset'], R
-assert R['wq'] and R['wq'][0][:2]==['transport','food'] and len(R['wq'][0])==2 and R['wq'][1] is False, R['wq']
+assert R['wq'] and R['wq'][0][:2]==['transport','food'] and len(R['wq'][0])<=3, R['wq']
 assert R['watchtx'][0]==1 and R['watchtx'][1]=='watch' and R['watchtx'][2] is True, R['watchtx']
 assert R['attn'] and R['mark']==[True,True] and R['filled'], R
 assert not R['errs'], R['errs']

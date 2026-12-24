@@ -37,7 +37,10 @@ struct FinanceApp: App {
             .tint(model.accent)
             .animation(.easeInOut(duration: 0.25), value: model.background)
             .animation(.easeOut(duration: 0.25), value: covered)
-            .onChange(of: phase) { _, newPhase in lock.handle(newPhase) }
+            .onChange(of: phase) { _, newPhase in
+                lock.handle(newPhase)
+                if newPhase == .active { model.flushWatch() }
+            }
             .task { lock.handle(.active) }
             // за всеки случай: картата никога не остава завинаги
             .task {
@@ -52,19 +55,23 @@ struct FinanceApp: App {
 
 /// Показва известията и докато приложението е отворено.
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
-    func application(_ application: UIApplication,
-                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
-        UNUserNotificationCenter.current().delegate = self
-        // 2.55: бутони в известията — Отложи 1 / 3 / 7 дни и Изключи
+    /// Бутони в известията — Отложи 1 / 3 / 7 дни и Изключи; на езика от таблото (вика се пак, когато той се смени)
+    static func noticeButtons() {
         let acts = [
-            UNNotificationAction(identifier: "snooze1", title: "1 ден", options: []),
-            UNNotificationAction(identifier: "snooze3", title: "3 дни", options: []),
-            UNNotificationAction(identifier: "snooze7", title: "7 дни", options: []),
-            UNNotificationAction(identifier: "off", title: "Изключи", options: [.destructive])
+            UNNotificationAction(identifier: "snooze1", title: L10n.t("1 ден"), options: []),
+            UNNotificationAction(identifier: "snooze3", title: L10n.t("3 дни"), options: []),
+            UNNotificationAction(identifier: "snooze7", title: L10n.t("7 дни"), options: []),
+            UNNotificationAction(identifier: "off", title: L10n.t("Изключи"), options: [.destructive])
         ]
         UNUserNotificationCenter.current().setNotificationCategories([
             UNNotificationCategory(identifier: "FIN", actions: acts, intentIdentifiers: [], options: [])
         ])
+    }
+
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        UNUserNotificationCenter.current().delegate = self
+        Self.noticeButtons()
         WidgetSync.shared.start()
         return true
     }

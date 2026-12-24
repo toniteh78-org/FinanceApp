@@ -22,3 +22,7 @@ schemes:
         WatchUITests: [test]
     test:
       targets: [WatchUITests]
+  PhoneCheck:
+    build:
+      targets:
+        FinanceApp: all

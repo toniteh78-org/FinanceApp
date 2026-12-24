@@ -31,9 +31,9 @@ with sync_playwright() as pw:
     R['val']=p.evaluate("[...document.querySelectorAll('#anTiles .sum-card')].find(e=>e.textContent.includes('Детето')).querySelector('.v').textContent")
     # подреждане: Детето първо
     p.evaluate("anEdit()"); p.wait_for_timeout(300)
-    R['ov']=p.evaluate("[!!OV, document.querySelectorAll('#ovBody .sum-card[data-id]').length]")
-    p.evaluate("(()=>{const ids=[...document.querySelectorAll('#ovBody .sum-card[data-id]')].map(c=>c.dataset.id).reverse(); OV.onSave(ids)})()")
-    p.evaluate("ovClose()"); p.wait_for_timeout(400)
+    R['ov']=p.evaluate("[!!N80A, document.querySelectorAll('#anTiles .sum-card[data-id]').length]")
+    p.evaluate("(()=>{const b=document.querySelector('#anTiles');[...b.querySelectorAll('.sum-card[data-id]')].reverse().forEach(c=>c.parentElement.appendChild(c))})()")
+    p.evaluate("n80AEnd()"); p.wait_for_timeout(700)
     R['order']=p.evaluate("[...document.querySelectorAll('#anTiles .sum-card[data-id]')].map(e=>e.dataset.id)")
     # цял екран на собствената
     p.evaluate("document.querySelector('#anTiles .sum-card[data-id^=\"cs:\"]').click()"); p.wait_for_timeout(300)

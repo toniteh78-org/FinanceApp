@@ -21,3 +21,4 @@ html:not(.n78-boot) body{transition:opacity .2s ease-out}
 #tstNav .home.on{background:linear-gradient(rgba(var(--accent-rgb),.68),rgba(var(--accent-rgb),.68)),var(--bg);border-color:rgba(255,255,255,.34)}#tstNav .home svg{width:26px;height:26px;stroke-width:2}
 #tstNav .plus{position:absolute;right:8px;bottom:calc(100% + 8px);width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(var(--accent-rgb),.45)}#tstNav .plus svg{width:18px;height:18px;stroke-width:2.4}
 .tst-l{margin:0 0 14px;padding:0;list-style:none}.tst-l li{padding:9px 2px;border-bottom:1px solid var(--border);font-size:14px;line-height:1.4}.tst-l li b{display:block}
+#tstNav.nofab .plus{display:none}

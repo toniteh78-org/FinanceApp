@@ -1,0 +1,4 @@
+"NSFaceIDUsageDescription" = "Face ID keeps your finances private.";
+"NSCameraUsageDescription" = "To photograph a receipt for an entry and to scan the QR code when connecting the family.";
+"NSLocalNetworkUsageDescription" = "To sync with your Umbrel on the home network.";
+"NSPhotoLibraryUsageDescription" = "To choose a photo of a receipt.";

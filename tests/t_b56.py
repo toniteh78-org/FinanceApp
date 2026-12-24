@@ -57,7 +57,7 @@ with sync_playwright() as pw:
     p.evaluate("appPinch(1.3,'start');appPinch(1.3,'end')"); p.wait_for_timeout(200)
     R['pinch']=p.evaluate("[getComputedStyle(document.documentElement).getPropertyValue('--uiz').trim(), JSON.parse(localStorage.getItem('finance_a11y')).zoom]")
     p.evaluate("appNotifGo('add:expense:food')"); p.wait_for_timeout(800)
-    R['wadd']=p.evaluate("[!!document.getElementById('qaBox'), QA.cat, document.getElementById('sheetRoot')?.className]")
+    R['wadd']=p.evaluate("[!!document.getElementById('n80'), document.getElementById('txCategory').value, document.getElementById('sheetRoot')?.className]")
     br.close()
 print(json.dumps(R,ensure_ascii=False))
 assert 'user-scalable=no' in R['viewport'],R

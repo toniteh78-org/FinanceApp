@@ -60,7 +60,7 @@ struct BottomBar: View {
         let tabs = model.barTabs.filter { $0.id != "home" }
         let left = Array(tabs.prefix(2)), right = Array(tabs.dropFirst(2))
         VStack(spacing: 0) {
-            if !model.readonly {
+            if !model.readonly && model.showPlus {
                 HStack {
                     Spacer()
                     Button { model.quickAdd("plus") } label: {

@@ -57,8 +57,8 @@ with sync_playwright() as pw:
     R['set']=p.evaluate("loadState().transactions.find(t=>t.id==='t0').trip")
     # детайлите на запис имат бутон
     p.evaluate("document.querySelector('#transactionsList .tx-row[data-txid] .tx-desc').click()"); p.wait_for_timeout(300)
-    R['sheetbtn']=p.evaluate("!!document.querySelector('.n66-sheetbtn')")
-    p.evaluate("closeSheet()")
+    R['sheetbtn']=p.evaluate("!!document.querySelector('#n80Area #n66TxTrip')")
+    p.evaluate("closeModal()")
     # --- Пари: карта „Пътувания“; меню
     R['sec']=p.evaluate("[document.getElementById('sec-trips')?.dataset.tab, document.querySelectorAll('#sec-trips .n66-tt').length]")
     R['menu']=p.evaluate("drEntries().top.some(e=>/Пътувания/.test(e.l))")

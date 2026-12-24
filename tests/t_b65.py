@@ -60,7 +60,7 @@ with sync_playwright() as pw:
     R['ctsub']=p.evaluate("document.getElementById('ctSub').value")
     p.evaluate("closeModal()")
     # --- 6) километраж: меню с три избора
-    p.evaluate("openTxModal();const c=document.getElementById('txCategory');c.value='car';c.dispatchEvent(new Event('change',{bubbles:true}))"); p.wait_for_timeout(300)
+    p.evaluate("openTxModal();n80Cat('car');n80PadShow(false)"); p.wait_for_timeout(300)
     p.evaluate("n64KmShot()"); p.wait_for_timeout(200)
     R['km']=p.evaluate("[document.getElementById('n65km').classList.contains('on'),[...document.querySelectorAll('.n65-kmm [data-k]')].map(b=>b.dataset.k)]")
     p.evaluate("document.querySelector('.n65-kmm [data-k=type]').click()"); p.wait_for_timeout(200)

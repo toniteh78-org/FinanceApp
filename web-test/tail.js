@@ -29,6 +29,7 @@
   T.on = m => {
     if (m.type === '_only') return only(m.what);
     if (m.type === 'overlay') nav.classList.toggle('hide', !!m.on);
+    if (m.type === 'fab') nav.classList.toggle('nofab', !m.on);
     if (m.type === 'tabs' && Array.isArray(m.slots) && m.slots.length === 4 && m.slots.every(x => NAMES[x])) { slots = m.slots; if (tab !== 'home' && !slots.includes(tab)) go('home'); else draw(); }
     if (m.type === 'tab' && m.tab !== tab && (m.tab === 'home' || NAMES[m.tab])) go(m.tab);
   };

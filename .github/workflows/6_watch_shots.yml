@@ -20,7 +20,10 @@ jobs:
           brew install xcodegen
       - name: Проект
         run: TEAMID=SIMTEST xcodegen generate --spec ci/watch-ui.yml --project . --project-root .
+      - name: Компилира ли се и приложението за телефона
+        run: xcodebuild build -project FinanceApp.xcodeproj -scheme PhoneCheck -destination 'generic/platform=iOS Simulator' CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO -quiet
       - name: Малък и голям часовник
+        if: always()
         run: |
           set -o pipefail
           python3 - <<'PY'

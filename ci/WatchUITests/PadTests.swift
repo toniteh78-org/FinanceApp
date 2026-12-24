@@ -20,16 +20,38 @@ final class PadTests: XCTestCase {
         for k in ["k1", "k2", "k3", "k4", "k5", "k6", "k7", "k8", "k9", "k,", "k0", "kdel"] {
             XCTAssertTrue(app.buttons[k].isHittable, "не се натиска: \(k)")
         }
+        // хиксчето изчиства сумата
+        app.buttons["k7"].tap()
+        XCTAssertTrue(app.buttons["padClose"].waitForExistence(timeout: 10))
+        app.buttons["padClose"].tap()
+        XCTAssertTrue(app.buttons["padClose"].waitForNonExistence(timeout: 10), "хиксчето не изчиства")
         for k in ["k2", "k2", "k,", "k5"] { app.buttons[k].tap() }
         try shot("2-sum")
         XCTAssertTrue(app.buttons["padNext"].isHittable, "сумата не се натиска")
         app.buttons["padNext"].tap()
-        XCTAssertTrue(app.buttons["k1"].waitForNonExistence(timeout: 10), "сумата не води напред")
-        try shot("3-next")
-        // хиксчето затваря
-        app.terminate(); app.launch()
-        XCTAssertTrue(app.buttons["padClose"].waitForExistence(timeout: 30))
-        app.buttons["padClose"].tap()
-        XCTAssertTrue(app.buttons["k1"].waitForNonExistence(timeout: 10), "хиксчето не затваря")
+        XCTAssertTrue(app.buttons["cat0"].waitForExistence(timeout: 10), "сумата не води към категориите")
+        XCTAssertTrue(app.buttons["catNone"].isHittable, "„Без“ не се вижда")
+        try shot("3-cats")
+        app.buttons["cat0"].tap()
+        XCTAssertTrue(app.buttons["wallet0"].waitForExistence(timeout: 10), "няма избор на сметка")
+        try shot("4-wallets")
+        app.buttons["wallet0"].tap()
+        XCTAssertTrue(app.buttons["undo"].waitForExistence(timeout: 10), "няма „Отмени“")
+        try shot("5-done")
+        XCTAssertTrue(app.buttons["k1"].waitForExistence(timeout: 15), "не се връща само")
+    }
+
+    func testPortfolio() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-padshot", "YES", "-page", "portfolio", "-accent", "20,184,166"]
+        app.launch()
+        XCTAssertTrue(app.buttons["assets"].waitForExistence(timeout: 30))
+        try shot("6-portfolio")
+        app.buttons["assets"].tap()
+        XCTAssertTrue(app.buttons["asset0"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["asset8"].isHittable, "деветте не се събират")
+        try shot("7-grid")
+        app.buttons["asset0"].tap()
+        try shot("8-asset")
     }
 }

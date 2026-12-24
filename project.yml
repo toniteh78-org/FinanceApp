@@ -18,7 +18,7 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: ${TEAMID}
-    MARKETING_VERSION: "2.79"
+    MARKETING_VERSION: "2.80"
     CURRENT_PROJECT_VERSION: "1"
     CODE_SIGN_STYLE: Manual
     ENABLE_USER_SCRIPT_SANDBOXING: NO
@@ -51,6 +51,8 @@ targets:
         AppGroup: group.com.${TEAMID}.finance
         # 2.57: и основното приложение пази данните във файл в телефона (+ синхрон, семейство, бележки)
         FinanceLocal: true
+        # 2.80: менютата на самия iPhone (камера, галерия, файлове) излизат на езика на телефона
+        CFBundleLocalizations: [bg, de, en]
         LSRequiresIPhoneOS: true
         UILaunchScreen:
           UIColorName: LaunchBackground
@@ -134,6 +136,7 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         AppGroup: group.com.${TEAMID}.finance
+        CFBundleLocalizations: [bg, de, en]
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.${TEAMID}.finance
         WKRunsIndependentlyOfCompanionApp: false

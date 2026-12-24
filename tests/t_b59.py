@@ -17,10 +17,10 @@ with sync_playwright() as pw:
     p.reload(); p.wait_for_timeout(1300); p.evaluate("MODAL_LOCK=false;closeModal()")
     R['hdr']=p.evaluate("[!!document.getElementById('bellBtn'), !!document.getElementById('plusBtn'), getComputedStyle(document.getElementById('settingsBtn')).display]")
     p.evaluate("openPlus()"); p.wait_for_timeout(200)
-    R['plus']=p.evaluate("[document.querySelectorAll('#shBody .n59-pt').length, document.querySelectorAll('#shBody .n59-fr button').length, !!document.getElementById('sayQ')]")
-    p.fill('#sayQ','12,50 netto кеш'); p.evaluate("n59Say()"); p.wait_for_timeout(300)
+    R['plus']=p.evaluate("[document.querySelectorAll('.n80-seg button').length, document.querySelectorAll('#n80Cam').length, !!document.getElementById('n80Mic')]")
+    p.evaluate("n80Mic()"); p.fill('#n80SayQ','12,50 netto кеш'); p.evaluate("n80Say()"); p.wait_for_timeout(300); p.evaluate("n80Save()"); p.wait_for_timeout(300)
     R['say']=p.evaluate("(()=>{const t=loadState().transactions.find(x=>x.amount===12.5);return t?[t.walletId,t.category]:null})()")
-    p.evaluate("closeSheet();openPlus()"); p.wait_for_timeout(150); p.evaluate("document.querySelector('#shBody .n59-fr button').click()"); p.wait_for_timeout(300)
+    p.evaluate("closeModal()"); p.wait_for_timeout(300)
     R['one']=p.evaluate("loadState().transactions.length")
     p.evaluate("closeSheet();openNotifs()"); p.wait_for_timeout(200)
     R['notif']=p.evaluate("[document.querySelectorAll('#modalBody .n59-nt').length, document.querySelectorAll('#modalBody .n57-chip').length]")
@@ -29,7 +29,7 @@ with sync_playwright() as pw:
     R['menu']=p.evaluate("[document.querySelectorAll('#drBody .dr-grid4').length, document.querySelectorAll('#drBody .dr-mini').length, [...document.querySelectorAll('#drBody .dr-item')].some(b=>b.innerText.includes('Настройки'))]")
     p.screenshot(path='/tmp/t59_menu.png')
     p.evaluate("closeDrawer();goView('journal')"); p.wait_for_timeout(300)
-    R['jt']=p.evaluate("[!!document.querySelector('#n59jt .n57-seg'), document.querySelectorAll('#n59jt .n59-fc').length, getComputedStyle(document.getElementById('txFilters')).display]")
+    R['jt']=p.evaluate("[!!document.querySelector('#n59jt .n80-jq') && !!document.querySelector('#n59jt .n80-jp'), [document.querySelectorAll('#transactionsList .n80-sw').length,document.querySelectorAll('#transactionsList .tx-row').length,document.querySelectorAll('.tc-d').length,n57TxMode()], getComputedStyle(document.getElementById('txFilters')).display]")
     p.screenshot(path='/tmp/t59_journal.png')
     p.evaluate("goView('home')"); p.wait_for_timeout(300)
     R['home']=p.evaluate("[!!document.querySelector('#n59home .n59-hh'), document.querySelectorAll('#n59home .n59-wc button').length, document.querySelectorAll('#n59home .n74-h .n57-seg button').length]")
@@ -63,11 +63,11 @@ with sync_playwright() as pw:
 print(json.dumps(R,ensure_ascii=False)); print('ERR',errs)
 assert not errs, errs
 assert R['hdr'][0] and not R['hdr'][1] and R['hdr'][2]!='none', R   # 2.60: настройките са обратно горе, „+“ е само долу
-assert R['plus'][0]==4 and R['plus'][1]>=1 and R['plus'][2], R
-assert R['say']==['w1','food'] and R['one']>=7, R
+assert R['plus']==[3,1,True], R
+assert R['say']==['w1','food'] and R['one']>=6, R
 assert R['notif'][0]>=1 and R['notif'][1]==4, R
 assert R['menu'][0]>=2 and R['menu'][1]==5 and R['menu'][2], R
-assert R['jt'][0] and R['jt'][1]==3 and R['jt'][2]=='none', R
+assert R['jt'][0] and R['jt'][1][0]>=3 and R['jt'][2]=='none', R
 assert R['home'][0] and R['home'][1]==3 and R['home'][2]==4, R
 assert R['pf'][0] and R['pf'][1]==1 and R['asset']==3, R
 assert R['cs']=='gas' and R['fam']==4 and R['mem']=='Ани Б' and R['cars']==2 and R['copies']>=3 and R['debts'], R

@@ -32,7 +32,9 @@ with sync_playwright() as pw:
         p.locator(f'#tstNav [data-t={t}]').click(); p.wait_for_timeout(200)
         assert p.evaluate("document.body.dataset.tab") == t and p.locator('#tstNav .on').get_attribute('data-t') == t, t
         assert p.evaluate("document.querySelector('header').getBoundingClientRect().top") >= 22
-    p.locator('#tstNav .plus').click(); p.wait_for_timeout(300); assert p.evaluate("document.getElementById('sheetRoot').classList.contains('show')"); p.evaluate("closeSheet()")
+    p.locator('#tstNav .plus').click(); p.wait_for_timeout(300); assert p.evaluate("!!document.getElementById('n80')"); p.evaluate("closeModal()"); p.wait_for_timeout(300)
+    p.locator('#tstNav [data-t=journal]').click(); p.wait_for_timeout(300); assert not p.locator('#tstNav .plus').is_visible()   # 2.80: в Дневник „+“ е горе
+    p.locator('#tstNav [data-t=home]').click(); p.wait_for_timeout(300); assert p.locator('#tstNav .plus').is_visible()
     # всяка функция на телефона: ясно съобщение, без грешка
     tip = lambda: p.locator('#tstTip.on').inner_text() if p.locator('#tstTip.on').count() else ''
     p.evaluate("openBrokers()"); p.wait_for_timeout(400); assert p.locator('.bk-tile').count() >= 3; p.locator('.bk-tile').first.click(); p.wait_for_timeout(200)

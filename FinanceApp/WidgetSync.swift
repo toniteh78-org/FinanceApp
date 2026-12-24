@@ -56,10 +56,11 @@ final class WidgetSync: NSObject, WCSessionDelegate {
         Task { @MainActor in AppModel.shared.watchAdd(json) }
     }
 
-    /// 2.69: потвърждение към часовника (на опашка — стига и ако сега не е наблизо)
-    func ack(_ wid: String, ok: Bool) {
-        guard WCSession.isSupported(), WCSession.default.activationState == .activated else { return }
-        WCSession.default.transferUserInfo([ok ? "ack" : "nak": wid])
+    /// 2.80: бързият път, когато часовникът е наблизо. Същият запис идва и по опашката —
+    /// таблото помни номера му и го взима само веднъж.
+    func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+        guard let json = message["add"] as? String else { return }
+        Task { @MainActor in AppModel.shared.watchAdd(json) }
     }
 
     func sessionDidBecomeInactive(_ session: WCSession) {}

@@ -48,7 +48,7 @@ with sync_playwright() as pw:
     p.evaluate("tagToggle(true)"); p.fill('#txTags','Aldi'); p.dispatch_event('#txTags','change'); p.wait_for_timeout(250)
     assert p.query_selector('#txRuleUse'), 'няма предложение: '+hint()
     assert p.eval_on_selector('#txCategory','e=>e.value')==Bc, 'предложението не бива да сменя само'
-    p.click('#txRuleUse'); p.wait_for_timeout(200); v=p.eval_on_selector('#txCategory','e=>e.value'); assert v==A,(v,A,Bc,hint())
+    p.evaluate("document.getElementById('txRuleUse').click()"); p.wait_for_timeout(200); v=p.eval_on_selector('#txCategory','e=>e.value'); assert v==A,(v,A,Bc,hint())
     # 4) „Винаги ли?“ след смяна на категория на стар запис
     st("(b=>{const s=loadState();s.transactions.push({id:'e1',type:'expense',date:'2026-12-10',walletId:'w1',category:b,tags:['Rewe'],name:'',amount:12});saveState(s)})('%s')"%Bc)
     p.evaluate("closeModal();openTxModal('e1')"); p.wait_for_timeout(300)

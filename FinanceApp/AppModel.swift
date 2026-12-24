@@ -69,6 +69,8 @@ final class AppModel: ObservableObject {
     @Published var readonly = false
     /// Режим „подреждане“ на цял екран: долната лента се скрива
     @Published var hideBar = false
+    /// 2.80: „+“ над лентата: скрит в Дневник (там е горе), докато подреждаш и под отворен прозорец
+    @Published var showPlus = true
     /// Език от таблото: "bg" / "de" / "en"
     @Published var lang = L10n.current
 
@@ -76,6 +78,7 @@ final class AppModel: ObservableObject {
         guard let value, ["bg", "de", "en"].contains(value), value != lang else { return }
         L10n.current = value
         UserDefaults.standard.set(value, forKey: L10n.key)
+        AppDelegate.noticeButtons()
         lang = value
     }
 
@@ -107,9 +110,11 @@ final class AppModel: ObservableObject {
         openFromNotification(go)
     }
 
-    /// 2.69: записите от часовника се пазят, докато таблото не ги запише; чак тогава часовникът получава „ок“
+    /// Записите от часовника се пазят тук, докато таблото не ги запише. 2.80: ако сега не може (отворен е прозорец),
+    /// опитва пак сам — и след малко, и всеки път, щом приложението дойде отпред.
     private static let watchKey = "watchQueue"
-    private var watchBusy: Set<String> = []
+    private var watchBusy: [String: Date] = [:]
+    private var watchRetry: Task<Void, Never>?
     func watchAdd(_ json: String) {
         var q = UserDefaults.standard.stringArray(forKey: Self.watchKey) ?? []
         if !q.contains(json) { q.append(json); UserDefaults.standard.set(q, forKey: Self.watchKey) }
@@ -117,20 +122,26 @@ final class AppModel: ObservableObject {
     }
     func flushWatch() {
         guard pageReady, let web = webView else { return }
-        for json in UserDefaults.standard.stringArray(forKey: Self.watchKey) ?? [] where !watchBusy.contains(json) {
-            watchBusy.insert(json)
-            let wid = ((try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any])?["wid"] as? String
+        for json in UserDefaults.standard.stringArray(forKey: Self.watchKey) ?? [] where Date().timeIntervalSince(watchBusy[json] ?? .distantPast) > 15 {
+            watchBusy[json] = Date()
             web.evaluateJavaScript("window.appWatchTake ? window.appWatchTake(\(json)) : 'wait'") { [weak self] res, _ in
                 Task { @MainActor in
                     guard let self else { return }
-                    self.watchBusy.remove(json)
+                    self.watchBusy[json] = nil
                     let r = (res as? String) ?? "wait"
-                    guard r != "wait" else { return }
+                    guard r != "wait" else { self.watchLater(); return }
                     let q = (UserDefaults.standard.stringArray(forKey: Self.watchKey) ?? []).filter { $0 != json }
                     UserDefaults.standard.set(q, forKey: Self.watchKey)
-                    if let wid { WidgetSync.shared.ack(wid, ok: r == "ok") }
                 }
             }
+        }
+    }
+
+    private func watchLater() {
+        watchRetry?.cancel()
+        watchRetry = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            if !Task.isCancelled { self?.flushWatch() }
         }
     }
 

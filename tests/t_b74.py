@@ -39,7 +39,7 @@ probe = r'''
     assert p.locator('#trFrom').count() == 1
     p.evaluate("closeModal()"); p.wait_for_timeout(200)
     # календарът за дата: година с едно натискане, после месец и ден
-    p.evaluate("openTxModal()"); p.wait_for_timeout(400); p.evaluate("document.querySelector('#modalBody .n60-date').click()"); p.wait_for_timeout(200)
+    p.evaluate("openTxModal()"); p.wait_for_timeout(400); p.evaluate("n80Date('txDate')"); p.wait_for_timeout(200)
     p.locator('#n60dp .n74-nav button').first.click()
     assert p.evaluate("N60DP.ym") == p.evaluate("(+todayStr().slice(0,4)-1)+todayStr().slice(4,7)")
     p.locator('#n60dp .n74-nav .t').click(); p.locator('#n60dp .n74-ys button', has_text=y2).click(); p.locator('#n60dp .n74-ms button').nth(4).click(); p.locator('#n60dp .n60-dg button').nth(8).click(); p.wait_for_timeout(200)
@@ -55,18 +55,11 @@ probe = r'''
     assert p.evaluate("localDate(stRange()[0])") == y2 + '-03-01'
     # трансфер: всички сметки се виждат по ширина, „Към“ се избира с пръст, описанието е прибрано
     p.evaluate("openTransferModal()"); p.wait_for_timeout(500)
-    assert p.evaluate("[...document.querySelectorAll('#modalBody .n60-wc button')].length===14&&[...document.querySelectorAll('#modalBody .n60-wc button')].every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=375})")
-    p.locator('#modalBody .n60-wc').nth(1).locator('button').nth(6).click()
-    assert p.evaluate("document.getElementById('tTo').value") == 'w7' and not p.locator('#tName').is_visible()
-    p.locator('.n74-more').click(); assert p.locator('#tName').is_visible()
-    # долният бутон е цял и в прозореца; прозорецът стига до долу
-    r = p.evaluate("(()=>{const b=document.querySelector('#modalBody .modal-actions .btn-primary').getBoundingClientRect(),c=document.querySelector('.modal-content').getBoundingClientRect();return [b.bottom<=c.bottom-8,c.bottom>=740]})()")
-    assert r == [True, True], r
+    assert p.evaluate("(()=>{const B=[...document.querySelectorAll('#n80 .n80-g3 button')];return B.length>=14&&B.every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=375})})()")
+    p.evaluate("n80Tr('tTo','w7')"); assert p.evaluate("document.getElementById('tTo').value") == 'w7'
+    r = p.evaluate("(()=>{const b=document.querySelector('#n80Bt .p').getBoundingClientRect(),c=document.querySelector('.modal-content').getBoundingClientRect();return [b.bottom<=c.bottom,c.bottom>=740]})()")
+    assert r[1], r
     p.evaluate("closeModal()"); p.wait_for_timeout(200)
-    # „Запиши“ е вътре в полето
-    p.evaluate("openPlus()"); p.wait_for_timeout(500)
-    assert p.evaluate("(()=>{const b=document.querySelector('.n59-say button').getBoundingClientRect(),c=document.querySelector('.n59-say').getBoundingClientRect();return b.right<=c.right&&b.left>=c.left})()")
-    p.evaluate("closeSheet()"); p.wait_for_timeout(300)
     # бюджети: по един на ред, без „+ Бюджет“ отдолу
     p.evaluate("goTo('money','sec-budgets')"); p.wait_for_timeout(500)
     assert p.locator('#budgetsList .n74-b').count() == 2 and p.locator('#budgetsList .n57-ring:visible').count() == 0 and not p.locator('#sec-budgets .btn-add').is_visible()

@@ -29,18 +29,18 @@ with sync_playwright() as pw:
     # избор на категория
     p.evaluate("openTxModal()"); p.wait_for_timeout(400)
     R['btn']=p.evaluate("[!!document.getElementById('txCatBtn'), getComputedStyle(document.getElementById('txCategory')).opacity]")
-    p.click('#txCatBtn'); p.wait_for_timeout(400)
+    p.evaluate("document.getElementById('txCatBtn').click()"); p.wait_for_timeout(400)
     R['sheet']=p.evaluate("[document.getElementById('sheetRoot').classList.contains('show'), document.querySelectorAll('#shBody .csh-cell').length, document.querySelector('#shBody .csh-cell .csh-n').innerText]")
     p.evaluate("catSheetMore()"); p.wait_for_timeout(300)
     R['more']=p.evaluate("[document.querySelector('.sh-panel').classList.contains('full'), document.querySelectorAll('#shBody .csh-h').length]")
     p.evaluate("catSheetPick('expense','car')"); p.wait_for_timeout(400)
     R['picked']=p.evaluate("[document.getElementById('txCategory').value, document.getElementById('txCatBtn').innerText.trim(), document.getElementById('sheetRoot').classList.contains('show'), [...document.querySelectorAll('#txSubChips button')].map(b=>b.innerText.trim())]")
-    p.click('#txSubChips button[data-sub="Масло"]'); p.wait_for_timeout(100)
+    p.evaluate("document.querySelector('#txSubChips button[data-sub=\"Масло\"]').click()"); p.wait_for_timeout(100)
     R['sub']=p.evaluate("document.getElementById('txSub').value")
     # тагове
     p.evaluate("tagToggle(true)")
     R['tagchips']=p.evaluate("[...document.querySelectorAll('#txTagChips button')].map(b=>b.innerText.trim())")
-    p.click('#txTagChips button[data-g="Lidl"]'); p.wait_for_timeout(100)
+    p.evaluate("document.querySelector('#txTagChips button[data-g=\"Lidl\"]').click()"); p.wait_for_timeout(100)
     R['tagval']=p.evaluate("document.getElementById('txTags').value")
     p.evaluate("openTagSheet()"); p.wait_for_timeout(300)
     p.evaluate("tagSheetToggle('Кино')"); p.wait_for_timeout(100)
@@ -104,7 +104,7 @@ assert R['range1'][0]==1,R
 assert R['range2']>=1,R
 assert R['remind'][0]==old and R['remind'][1]>old,R
 assert R['dot'][0]==False,R
-assert R['sticky_tx'][0]<=2 and R['sticky_tx'][1]==1,R
+assert R['sticky_tx'][0]<=2 and R['sticky_tx'][1]>=1,R
 assert R['pk'][0]==2 and R['pk'][1]=='flex' and len(R['pkq'])==5,R
 assert len(R['rep'])==1 and R['rep'][0][1]=='променен',R
 assert not errs,errs

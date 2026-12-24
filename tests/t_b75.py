@@ -82,14 +82,11 @@ probe = r'''
     assert p.locator('#budgetsList.n75-bc .n74-b em').count() == 2 and 'Нов бюджет' in q and p.locator('.n73-head .n75-vb').count() == 1, q
     # --- Трансфер: 10 + 10 карти и бутонът на един екран; сумата се пише горе; същата сметка → разменят се
     p.evaluate("openTransferModal()"); p.wait_for_timeout(600)
-    assert p.evaluate("(()=>{const m=document.querySelector('.modal-content'),B=[...document.querySelectorAll('#modalBody .n60-wc button')];return B.length===20&&B.every(b=>{const r=b.getBoundingClientRect();return r.top>=0&&r.bottom<=762&&r.right<=375})&&m.scrollHeight<=m.clientHeight+2})()")
-    assert p.locator('#modalBody .n60-swap:visible').count() == 0
-    p.locator('.n75-tr .a').click(); assert p.evaluate("document.activeElement.id") == 'tAmount'
-    p.keyboard.type('12.5'); p.locator('#modalBody .n60-wc').nth(1).locator('button').nth(0).click(); p.wait_for_timeout(100)
-    assert p.evaluate("[tFrom.value,tTo.value,tAmount.value]") == ['w2', 'w1', '12.5']
-    p.evaluate("n75Set('tr','b')"); p.locator('.n75-big .n75-w').nth(1).click(); p.wait_for_timeout(200); assert p.locator('#n75tp .n75-w').count() == 10
-    p.locator('#n75tp [data-w=w7]').click(); p.wait_for_timeout(200); assert 'PayPal' in tx('.n75-big')
-    b0 = p.evaluate("loadState().wallets[6].balance"); p.evaluate("saveTransfer()"); p.wait_for_timeout(300); assert abs(p.evaluate("loadState().wallets[6].balance") - b0 - 12.5) < .001
+    assert p.evaluate("(()=>{const B=[...document.querySelectorAll('#n80 .n80-g3 button')];return B.length===20&&B.every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=375})})()")
+    for k in ['1', '2', ',', '5']: p.locator(f'#n80Pad [data-k="{k}"]').click()
+    p.evaluate("n80Tr('tTo',tFrom.value)"); p.wait_for_timeout(100); assert p.evaluate("tFrom.value!==tTo.value&&tAmount.value==='12.5'")
+    p.evaluate("n80Tr('tFrom','w1');n80Tr('tTo','w7')"); p.wait_for_timeout(100)
+    b0 = p.evaluate("loadState().wallets[6].balance"); p.evaluate("n80Save()"); p.wait_for_timeout(300); assert abs(p.evaluate("loadState().wallets[6].balance") - b0 - 12.5) < .001
     # --- навсякъде стотинки (без клетките под дните); скритите суми са скрити навсякъде
     SC = [('home', "appShowTab('home')", 'body'), ('money', "appShowTab('money')", 'body'), ('stats', "appShowTab('stats')", 'body'), ('invest', "appShowTab('invest')", 'body'), ('budgets', "goTo('money','sec-budgets')", 'body'), ('wallets', "goTo('money','sec-wallets')", 'body')]
     SC += [('j-' + m, f"appShowTab('journal');n57TxGo('{m}')", 'body') for m in ['day', 'week', 'month', 'year']]

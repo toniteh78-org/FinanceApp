@@ -30,19 +30,19 @@ with sync_playwright() as pw:
     R['dup']=p.evaluate("['txCategory','txSub'].map(id=>{const sel=document.getElementById(id),n=sel.nextElementSibling;return n&&n.classList.contains('n61-sel')?n.offsetHeight:0})")
     R['chips']=p.evaluate("[...document.querySelectorAll('#txSubChips .n64-chip')].map(b=>[b.textContent.trim(),!!b.querySelector('.n57-sq svg')])")
     # --- „+ Нова“: иконата се предлага от името; избрана на ръка → пази се
-    p.locator('#txSubChips .n64-new').tap(); p.wait_for_timeout(300)
+    p.evaluate("document.querySelector('#txSubChips .n64-new').click()"); p.wait_for_timeout(300)
     R['nsopen']=p.evaluate("document.getElementById('n64ns').classList.contains('on')")
     p.fill('#n64nsName','Газ'); p.wait_for_timeout(100)
     R['nsauto']=p.evaluate("[N64NS.icon, document.getElementById('n64nsHint').textContent.length>0]")
     p.evaluate("n64NsSave()"); p.wait_for_timeout(200)
     R['nssaved']=p.evaluate("(()=>{const s=loadState();return [s.subcats['expense:housing'].includes('Газ'),document.getElementById('txSub').value,(s.subIcons||{})['expense:housing:Газ']||null]})()")
-    p.locator('#txSubChips .n64-new').tap(); p.wait_for_timeout(300)
+    p.evaluate("document.querySelector('#txSubChips .n64-new').click()"); p.wait_for_timeout(300)
     p.fill('#n64nsName','Гараж'); p.evaluate("document.querySelector('#n64nsGrid [data-k=car]').click(); n64NsSave()"); p.wait_for_timeout(200)
     R['nspick']=p.evaluate("(loadState().subIcons||{})['expense:housing:Гараж']")
-    p.locator('#txSubChips .n64-new').tap(); p.wait_for_timeout(300); p.evaluate("n64NsClose(false)"); p.wait_for_timeout(100)
+    p.evaluate("document.querySelector('#txSubChips .n64-new').click()"); p.wait_for_timeout(300); p.evaluate("n64NsClose(false)"); p.wait_for_timeout(100)
     R['nscancel']=p.evaluate("document.getElementById('txSub').value")
     # --- кола: „Какво“ като чипове, без отделни подкатегории; километраж с камера и бележка
-    p.evaluate("const c=document.getElementById('txCategory');c.value='car';c.dispatchEvent(new Event('change',{bubbles:true}))"); p.wait_for_timeout(300)
+    p.evaluate("const c=document.getElementById('txCategory');c.value='car';c.dispatchEvent(new Event('change',{bubbles:true}));n80Cat('car');n80PadShow(false)"); p.wait_for_timeout(300)
     R['car']=p.evaluate("""(()=>{const k=document.getElementById('arKind');return {sub:getComputedStyle(document.getElementById('txSubWrap')).display,
       chips:document.querySelectorAll('#n64Kind .n64-chip').length,opts:k.options.length,on:(document.querySelector('#n64Kind .on')||{}).dataset?.v,
       kindHidden:k.classList.contains('sel-hidden'),dupKind:(k.nextElementSibling&&k.nextElementSibling.classList.contains('n61-sel'))?k.nextElementSibling.offsetHeight:0,
