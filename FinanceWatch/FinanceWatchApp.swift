@@ -67,9 +67,10 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
     /// Отговорът на въпрос от часовника минава и когато iOS отказва на телефона да праща сам.
     /// Ако не стане веднага (телефонът тъкмо буди „Финанси“), пита пак на няколко секунди.
     private func want(_ left: Int) {
+        NSLog("LINK watch want left=%d reach=%d have=%f", left, WCSession.default.isReachable ? 1 : 0, have)
         let again = { [weak self] (why: String) in
             DispatchQueue.main.async {
-                self?.why = why
+                self?.why = why; NSLog("LINK watch want failed %@", why)
                 if left > 1 { DispatchQueue.main.asyncAfter(deadline: .now() + 4) { self?.want(left - 1) } } else { self?.tell() }
             }
         }
@@ -98,6 +99,7 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
     }
 
     private func apply(_ payload: [String: Any]) {
+        NSLog("LINK watch apply keys=%@ bytes=%d", payload.keys.sorted().joined(separator: ","), (payload["data"] as? Data)?.count ?? 0)
         guard let raw = payload["data"] as? Data,
               let value = try? JSONDecoder().decode(WidgetData.self, from: raw) else { return }
         if let current = WidgetData.load(), let a = current.updated, let b = value.updated, a > b, a < Date().addingTimeInterval(120) { return }

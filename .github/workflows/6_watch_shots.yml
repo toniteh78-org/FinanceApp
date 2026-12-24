@@ -9,7 +9,11 @@ permissions:
 
 jobs:
   shots:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -21,36 +25,6 @@ jobs:
       - name: Проект
         run: TEAMID=SIMTEST xcodegen generate --spec ci/watch-ui.yml --project . --project-root .
       - name: Компилира ли се и приложението за телефона
-        run: xcodebuild build -project FinanceApp.xcodeproj -scheme PhoneCheck -destination 'generic/platform=iOS Simulator' CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO -quiet
-      - name: Малък и голям часовник
-        if: always()
-        run: |
-          set -o pipefail
-          python3 - <<'PY'
-          import json,subprocess,re,os,sys
-          def j(*a): return json.loads(subprocess.check_output(['xcrun','simctl','list',*a,'-j']))
-          rt=sorted([r for r in j('runtimes')['runtimes'] if r['isAvailable'] and r['platform']=='watchOS'],key=lambda r:[int(x) for x in r['version'].split('.')])[-1]
-          types=[t for t in rt['supportedDeviceTypes'] if 'Watch' in t['name']]
-          def mm(t):
-              m=re.search(r'(\d\d)\s*mm',t['name']); return int(m.group(1)) if m else 49
-          types.sort(key=mm)
-          fail=0
-          for t in (types[0],types[-1]):
-              name=str(mm(t))+'mm'; print('==',t['name'],rt['version'],flush=True)
-              u=subprocess.check_output(['xcrun','simctl','create','shot-'+name,t['identifier'],rt['identifier']]).decode().strip()
-              env=dict(os.environ,TEST_RUNNER_SHOT_DEVICE=name)
-              subprocess.run(['xcrun','simctl','boot',u]); subprocess.run(['xcrun','simctl','bootstatus',u,'-b'])
-              r=subprocess.run(['xcodebuild','test','-project','FinanceApp.xcodeproj','-scheme','WatchShots','-destination','id='+u,'-resultBundlePath','/tmp/res-'+name,'CODE_SIGN_IDENTITY=-','CODE_SIGNING_REQUIRED=NO','-quiet'],env=env)
-              fail|=r.returncode
-          sys.exit(fail)
-          PY
-      - name: Резултати и снимки в дневника
-        if: always()
-        run: |
-          for r in /tmp/res-*; do echo "#### $r"; xcrun xcresulttool get test-results summary --path "$r" | grep -E '"(failureText|result|testName)"' || true; done
-          for f in /tmp/shots/*.png; do [ -f "$f" ] || continue; sips -Z 300 "$f" --out /tmp/small.png >/dev/null; echo "IMG $(basename "$f") $(base64 -i /tmp/small.png | tr -d '\n')"; done
-      - if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: watch-shots
-          path: /tmp/shots
+        run: xcodebuild build -project FinanceApp.xcodeproj -scheme PhoneCheck -destination 'generic/platform=iOS Simulator' CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO -derivedDataPath /tmp/dd -quiet
+      - name: Връзка телефон-часовник
+        run: python3 ci/link.py

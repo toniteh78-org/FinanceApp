@@ -60,12 +60,13 @@ final class WidgetSync: NSObject, WCSessionDelegate {
             lastComplicationPush = Date()
             session.transferCurrentComplicationUserInfo(["data": payload])
         }
+        NSLog("LINK phone send paired=%d inst=%d reach=%d bytes=%d queue=%d", session.isPaired ? 1 : 0, session.isWatchAppInstalled ? 1 : 0, session.isReachable ? 1 : 0, payload.count, queue ? 1 : 0)
         var failed = false
         do {
             try session.updateApplicationContext(["data": payload])
             defaults.set(session.isWatchAppInstalled ? "" : "app", forKey: Self.errKey)
         } catch {
-            failed = true
+            failed = true; NSLog("LINK phone ctx error %d", (error as NSError).code)
             defaults.set(session.isWatchAppInstalled ? "send" : "app", forKey: Self.errKey)
         }
         if session.isReachable { session.sendMessage(["data": payload], replyHandler: nil, errorHandler: { _ in }) }
@@ -85,6 +86,7 @@ final class WidgetSync: NSObject, WCSessionDelegate {
 
     /// Часовникът казва до кога има данни: ако са стари, получава новите; ако са същите — помним, че са взети
     private func watchHas(_ at: Double) {
+        NSLog("LINK phone watchHas %f", at)
         if at > defaults.double(forKey: Self.gotKey) { defaults.set(at, forKey: Self.gotKey) }
         guard let value = WidgetData.load(), let mine = value.updated?.timeIntervalSince1970, mine > at + 0.5,
               let payload = try? JSONEncoder().encode(value) else { return }
@@ -129,6 +131,7 @@ final class WidgetSync: NSObject, WCSessionDelegate {
     /// 2.81: часовникът се отвори и иска последните суми
     func session(_ session: WCSession, didReceiveMessage message: [String: Any], replyHandler: @escaping ([String: Any]) -> Void) {
         if let json = message["add"] as? String { Task { @MainActor in AppModel.shared.watchAdd(json) } }
+        NSLog("LINK phone asked keys=%@ stored=%d inst=%d", message.keys.sorted().joined(separator: ","), WidgetData.load() == nil ? 0 : 1, session.isWatchAppInstalled ? 1 : 0)
         guard message["want"] != nil, let payload = WidgetData.load().flatMap({ try? JSONEncoder().encode($0) }) else { replyHandler([:]); return }
         replyHandler(["data": payload])
     }
