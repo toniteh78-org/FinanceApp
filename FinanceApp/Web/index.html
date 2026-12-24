@@ -18294,7 +18294,7 @@ body.n80j .tc-sum{padding:0 4px;margin-bottom:12px}body.n80j .tc-sum small{font-
 body.n80j .tx-cal .tc-grid{gap:5px}body.n80j .tx-cal .tc-d{height:36px;background:none;border-color:color-mix(in srgb,var(--text) 8%,transparent)}body.n80j .tc-h{font-size:12px;padding-bottom:2px}body.n80j .tx-cal .tc-d .tc-f{background:var(--accent);opacity:var(--o,.5)!important;border-radius:0}body.n80j .tx-cal .tc-d.tc-max .tc-f{background:linear-gradient(160deg,#fb7185,#e11d48);opacity:1!important}body.n80j .tx-cal .tc-n{font-size:14.5px;font-weight:700}body.n80j .tc-d.tc-today{border:2px solid color-mix(in srgb,var(--accent) 45%,#fff)}
 header h1 .ico{--c:color-mix(in srgb,var(--accent) 80%,#fff)!important}body.n80j .n81+div:last-child{margin-top:14px}
 body.n80j .tx-cal.n81{position:relative;padding-top:12px!important}body.n80j .n81 .tc-sum{margin-bottom:0}body.n80j .n81.wk .tc-sum{padding-right:46px}body.n80j .n81>.n75-vb{position:absolute;top:18px;right:2px}
-.n81-i{height:22px;padding:2px 4px 0;font-size:12.5px;line-height:18px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden}
+.n81-i{height:22px;padding-top:1px;font-size:12px;line-height:18px;white-space:nowrap;overflow:hidden}.n81-i i{font-style:normal;font-weight:800}.n81 .tc-sum small{white-space:nowrap;line-height:17px;height:17px}
 .n81-g{height:284px;box-sizing:border-box;border-radius:26px;padding:13px;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(155deg,color-mix(in srgb,var(--text) 15%,transparent),color-mix(in srgb,var(--text) 5%,transparent) 42%,color-mix(in srgb,var(--text) 3%,transparent) 66%,color-mix(in srgb,var(--text) 9%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 15%,transparent),inset 0 1.5px 0 rgba(255,255,255,.4),0 12px 28px -8px rgba(0,0,0,.35)}
 body.n80j .n81-g .tc-grid{flex:1;min-height:0;margin:0;grid-template-rows:17px;grid-auto-rows:minmax(0,1fr);align-items:stretch}body.n80j .n81-g .tc-grid .tc-d{height:auto;min-height:0}body.n80j .n81-g .tc-h{padding:0;line-height:15px}body.n80j .n81-g .tc-d.tc-sel{outline:2.5px solid var(--text);outline-offset:-1px}
 .n81-g .n57-yr{flex:1;min-height:0;grid-template-rows:repeat(4,minmax(0,1fr));gap:7px}.n81-g .n57-yr button{border-radius:15px;padding:0 10px;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;min-height:0}.n81-g .n57-yr button b{margin:0;font-size:14.5px}.n81-g .n57-yr button.hot{background:linear-gradient(160deg,#fb7185,#be123c)!important;color:#fff;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5)!important}
@@ -18682,7 +18682,19 @@ if (n74Phone) {
 // ---------- Дневник: един ред отгоре, целият месец, един запис = един ред ----------
 if (!N57I.chevu) N57I.chevu = 'M6 15l6-6 6 6';
 const n80Sq = '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16.5 16.5L21 21"/></svg>';
+// 2.81: процентите се събират под сумата, а датата в списъка не се реже (ако е тясно: „Вт“ вместо „Вторник“)
+function n81Fit() {
+  const L = n80el('transactionsList'); if (!L?.clientWidth) return;
+  L.querySelectorAll('.n81 .tc-sum small,.n81-i>i').forEach(e => { e.style.fontSize = ''; const box = e.closest('.tc-sum>div').clientWidth - 4, f = parseFloat(getComputedStyle(e).fontSize), r = document.createRange(); r.selectNodeContents(e); const z = e.closest('.tc-sum').getBoundingClientRect().width / e.closest('.tc-sum').offsetWidth || 1, px = e.querySelector('.px'); let w = r.getBoundingClientRect().width / z; if (px && w > box * 1.2) { px.remove(); w = r.getBoundingClientRect().width / z; } if (w > box) e.style.fontSize = Math.max(8, Math.floor(f * box / w * 10) / 10) + 'px'; });
+  L.querySelectorAll('details.grp>summary').forEach(x => {
+    const a = x.firstElementChild, em = a?.querySelector('em'), d = (x.parentElement.dataset.k || '').slice(4); if (!em || !/^\d{4}-/.test(d) || a.scrollWidth <= a.clientWidth + 1) return;
+    const w = new Date(d + 'T12:00').toLocaleDateString(LOC(), { weekday: 'long' }), k = new Date(d + 'T12:00').toLocaleDateString(LOC(), { weekday: 'short' }), t = a.firstChild;
+    if (t.nodeType === 3 && t.nodeValue.toLowerCase().startsWith(w.toLowerCase())) t.nodeValue = k[0].toUpperCase() + k.slice(1) + t.nodeValue.slice(w.length);
+    if (a.scrollWidth > a.clientWidth + 1) a.style.fontSize = Math.max(10, Math.floor(parseFloat(getComputedStyle(a).fontSize) * a.clientWidth / a.scrollWidth * 10) / 10) + 'px';
+  });
+}
 function n80JFit() {
+  n81Fit();
   const ml = document.querySelector('#n59jt .n62-navl span'); if (ml) { n80Fit([ml], 38); if (parseFloat(ml.style.fontSize) < 13 && /^\S{5,} \d{4}$/.test(ml.textContent.trim())) { const [m, y] = ml.textContent.trim().split(' '); ml.textContent = m.slice(0, 3) + '. ' + y; n80Fit([ml], 38); } }
 }
 function n80JBar() {
@@ -18754,13 +18766,18 @@ function n81Cal(base, s, list) {
   }
   const C = box.content, old = C.querySelector('.tx-cal'); if (!old) return box.innerHTML;
   const P = X.filter(t => t.date >= from && t.date <= to), out = sumAmt(P.filter(t => t.type === 'expense')), inc = sumAmt(P.filter(t => t.type === 'income'));
-  const g = document.createElement('div'); g.className = 'n81-g'; let info = '', btn = '';
+  const g = document.createElement('div'); g.className = 'n81-g'; let cmp = '', part = '', btn = '';
   if (m === 'week') {
-    btn = old.querySelector('.n75-vb')?.outerHTML || ''; info = [...old.querySelectorAll('.n75-h small')].map(x => `<b style="${x.getAttribute('style').replace('display:block;', '')}">${x.innerHTML}</b>`).join(' · ');
+    btn = old.querySelector('.n75-vb')?.outerHTML || ''; const S = [...old.querySelectorAll('.n75-h small')], q = S.find(x => / % /.test(x.textContent)), u = S.find(x => x !== q);
+    if (u) part = u.innerHTML;
+    if (q) {   // кратки дати, за да се събере под сумата: 14–17.12
+      const a = arAddDays(from, -7), b = from <= T && to > T ? arAddDays(T, -7) : arAddDays(from, -1), f = (d, m) => LANG === 'en' ? new Date(d + 'T12:00').toLocaleDateString('en-GB', m ? { day: 'numeric', month: 'short' } : { day: 'numeric' }) : +d.slice(8) + (m ? '.' + +d.slice(5, 7) : '');
+      cmp = `<i style="${q.getAttribute('style')}">${q.innerHTML.match(/^.*? % /)[0]}${C3('спрямо', 'zu', 'vs')} ${a === b ? f(b, 1) : f(a, a.slice(5, 7) !== b.slice(5, 7)) + '–' + f(b, 1)}</i>`;
+    }
     const l = document.createElement('div'); l.className = 'n81-l'; g.append(...old.querySelectorAll('.n75-7,.n75-bar'), l, ...old.querySelectorAll('.n75-em')); l.append(...old.querySelectorAll('.n74-r,.n75-d'));
   } else g.append(old.querySelector('.tc-grid,.n57-yr'));
-  if (inc > out && inc > 0 && out > 0) info += `${info ? ' · ' : ''}${C3('спестени', 'gespart', 'saved')} ${Math.round((1 - out / inc) * 100)}%`;
-  return `<div class="tx-cal n81${m === 'week' ? ' wk' : ''}"><div class="tc-sum"><div><small>${C3('Разходи', 'Ausgaben', 'Expenses')}</small><b>${out ? '−' : ''}${fmtEur2(out)}</b></div><div><small>${C3('Приходи', 'Einnahmen', 'Income')}</small><b style="color:var(--green)">${inc ? '+' : ''}${fmtEur2(inc)}</b></div></div>${btn}<div class="n81-i"><span>${info}</span></div>${g.outerHTML}</div>`;
+  const save = inc > out && inc > 0 && out > 0 ? `<i style="color:var(--green)">${C3('спестени', 'gespart', 'saved')} ${Math.round((1 - out / inc) * 100)}%</i>` : '';
+  return `<div class="tx-cal n81${m === 'week' ? ' wk' : ''}"><div class="tc-sum"><div><small>${part ? `<span class="px">${C3('Разходи', 'Ausgaben', 'Expenses')} · </span>${part}` : C3('Разходи', 'Ausgaben', 'Expenses')}</small><b>${out ? '−' : ''}${fmtEur2(out)}</b><div class="n81-i">${cmp}</div></div><div><small>${C3('Приходи', 'Einnahmen', 'Income')}</small><b style="color:var(--green)">${inc ? '+' : ''}${fmtEur2(inc)}</b><div class="n81-i">${save}</div></div></div>${btn}${g.outerHTML}</div>`;
 }
 if (n74Phone) {
   document.body.classList.add('n80j');
@@ -18768,7 +18785,7 @@ if (n74Phone) {
   txCalHtml = function () { return String(_tc.apply(this, arguments) || '').replace(/<div class="tc-wk[\s\S]*?<\/div>/g, '').replace(/class="tc-f" style="height:(\d+)%"/g, (m, h) => `class="tc-f" style="--o:${(.24 + .7 * Math.sqrt(Math.max(0, h - 14) / 72)).toFixed(2)}"`); };
   const _tm = txCalHtml; txCalHtml = function (s, list) { try { return n81Cal(_tm, s, list); } catch (e) { console.error(e); return _tm.apply(this, arguments); } };
   const _rt = renderTransactions;
-  renderTransactions = function (s) { const x = _rt.apply(this, arguments), L = n80el('transactionsList'); try { if (L && !L.children[1] && !L.querySelector('.tx-cal') && !(TXF.q || TXF.cat || TXF.wallet || TXF.cs)) { L.insertAdjacentHTML('afterbegin', txCalHtml(s || loadState(), [])); n75FitIn(L, '.tc-sum b'); } if (L) n80Fit(L.querySelectorAll('.n81-i>span'), 8); n80JBar(); n80JRows(); n66TxMarks(); } catch (e) { console.error(e); } return x; };
+  renderTransactions = function (s) { const x = _rt.apply(this, arguments), L = n80el('transactionsList'); try { if (L && !L.children[1] && !L.querySelector('.tx-cal') && !(TXF.q || TXF.cat || TXF.wallet || TXF.cs)) { L.insertAdjacentHTML('afterbegin', txCalHtml(s || loadState(), [])); n75FitIn(L, '.tc-sum b'); } n80JBar(); n80JRows(); n66TxMarks(); n81Fit(); } catch (e) { console.error(e); } return x; };
   const _js = window.appShowTab; window.appShowTab = function (t) { const x = _js.apply(this, arguments); if (t === 'journal') requestAnimationFrame(n80JFit); return x; };
   const _nj = n59Journal; n59Journal = function () { const x = _nj.apply(this, arguments); try { n80JBar(); } catch (e) { console.error(e); } return x; };
   const _ot = window.openTxModal, _dl = window.delAssetTx;
