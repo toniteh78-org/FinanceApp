@@ -111,6 +111,8 @@ struct FinanceWebView: UIViewRepresentable {
                 icloud(body)
             case "widget":
                 if let data = body["data"] as? [String: Any] { WidgetSync.update(data) }
+            case "watchStatus":   // 2.82: Настройки › Часовник
+                webView?.evaluateJavaScript("window.appWatchStatus && appWatchStatus(\(WidgetSync.status()))", completionHandler: nil)
             case "theme":
                 AppModel.shared.applyTheme(body)
             case "reloadPage":
