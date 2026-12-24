@@ -54,7 +54,7 @@ probe = r'''
     m = p.locator('#drBody').inner_text()
     assert 'Сметки' not in m and 'Договори' not in m and 'Коли' in m and 'Внос' in m, m
     p.evaluate("closeDrawer()"); p.wait_for_timeout(300)
-    assert p.evaluate("document.querySelector('meta[name=finance-version]').content") == '2.80'
+    assert p.evaluate("document.querySelector('meta[name=finance-version]').content") == '2.81'
     # скрит екран не се рисува веднага, а при отваряне е свеж
     p.evaluate("appShowTab('home')"); p.wait_for_timeout(1500)
     p.evaluate("(()=>{const s=loadState();s.transactions.push({id:'t2',type:'expense',amount:77.77,category:'food',date:todayStr(),walletId:'w1'});saveState(s);render();appShowTab('journal')})()")

@@ -32,6 +32,15 @@ final class PadTests: XCTestCase {
         XCTAssertTrue(app.buttons["cat0"].waitForExistence(timeout: 10), "сумата не води към категориите")
         XCTAssertTrue(app.buttons["catNone"].isHittable, "„Без“ не се вижда")
         try shot("3-cats")
+        // 2.81: стрелката връща — от категориите и от сметките
+        app.buttons["back"].tap()
+        XCTAssertTrue(app.buttons["k1"].waitForExistence(timeout: 10), "назад от категориите не работи")
+        app.buttons["padNext"].tap()
+        XCTAssertTrue(app.buttons["cat0"].waitForExistence(timeout: 10))
+        app.buttons["cat0"].tap()
+        XCTAssertTrue(app.buttons["wallet0"].waitForExistence(timeout: 10))
+        app.buttons["back"].tap()
+        XCTAssertTrue(app.buttons["catNone"].waitForExistence(timeout: 10), "назад от сметките не работи")
         app.buttons["cat0"].tap()
         XCTAssertTrue(app.buttons["wallet0"].waitForExistence(timeout: 10), "няма избор на сметка")
         try shot("4-wallets")
@@ -53,5 +62,9 @@ final class PadTests: XCTestCase {
         try shot("7-grid")
         app.buttons["asset0"].tap()
         try shot("8-asset")
+        app.buttons["back"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["asset0"].waitForExistence(timeout: 10), "назад от актива не работи")
+        app.buttons["back"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["assets"].waitForExistence(timeout: 10), "„‹ Активи“ не връща")
     }
 }

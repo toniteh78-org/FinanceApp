@@ -37,7 +37,34 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
 
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
         apply(session.receivedApplicationContext)
-        DispatchQueue.main.async { self.flush() }
+        DispatchQueue.main.async { self.flush(); self.ask() }
+    }
+
+    func sessionReachabilityDidChange(_ session: WCSession) {
+        DispatchQueue.main.async { self.ask() }
+    }
+
+    func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+        apply(message)
+        guard let rgb = message["accent"] as? String else { return }
+        DispatchQueue.main.async {   // темата в телефона е сменена → същият цвят и тук
+            guard var value = self.data ?? WidgetData.load(), value.accent != rgb else { return }
+            value.accent = rgb
+            WidgetData.save(value)
+            self.data = value
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+    }
+
+    /// 2.81: при всяко отваряне часовникът сам иска последните суми, цвета и активите от телефона
+    private var asked = Date.distantPast
+    func ask() {
+        guard WCSession.isSupported(), WCSession.default.activationState == .activated, WCSession.default.isReachable,
+              Date().timeIntervalSince(asked) > 3 else { return }
+        asked = Date()
+        WCSession.default.sendMessage(["want": 1], replyHandler: { [weak self] in self?.apply($0) }, errorHandler: { [weak self] _ in
+            DispatchQueue.main.async { self?.asked = .distantPast }
+        })
     }
 
     func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
@@ -209,6 +236,7 @@ struct WatchHome: View {
         #endif
         .onChange(of: phase) { _, now in   // китката надолу → записът тръгва веднага, не се губи
             if now != .active, step == .done { store.commit(); reset() }
+            if now == .active { store.ask() }
         }
         .onOpenURL { url in
             if step == .done { store.commit(); reset() }
@@ -384,8 +412,10 @@ struct StepFrame<Content: View>: View {
                     .frame(width: w * 0.6, height: top)
                     .padding(.leading, w * 0.075)
                     .frame(width: w, alignment: .leading)
+                    .zIndex(1)   // 2.81: списъкът отдолу се простира и под заглавието и взимаше натискането на стрелката
                     content(CGSize(width: w, height: h - top))
                         .frame(width: w, height: h - top, alignment: .top)
+                        .contentShape(Rectangle())
                 }
             }
             .ignoresSafeArea()
@@ -604,9 +634,9 @@ struct GridStep: View {
                         ForEach(Array((d.pfAssets ?? []).enumerated()), id: \.offset) { i, a in
                             Button { one = a } label: {
                                 VStack(spacing: hh * 0.045) {
-                                    Coin(a: a, s: hh * 0.4)
-                                    Text(a.sym.isEmpty ? a.name : a.sym).font(.system(size: hh * 0.2, weight: .bold)).foregroundStyle(.white)
-                                    Text(a.pnl.map { WC.pct($0) } ?? "—").font(.system(size: hh * 0.18, weight: .heavy)).foregroundStyle(WC.col(a.pnl ?? 0))
+                                    Coin(a: a, s: hh * 0.33)
+                                    Text(a.sym.isEmpty ? a.name : a.sym).font(.system(size: hh * 0.19, weight: .bold)).foregroundStyle(.white)
+                                    Text(a.pnl.map { WC.pct($0) } ?? "—").font(.system(size: hh * 0.17, weight: .heavy)).foregroundStyle(WC.col(a.pnl ?? 0))
                                 }
                                 .lineLimit(1).minimumScaleFactor(0.55).padding(.horizontal, 2)
                                 .frame(maxWidth: .infinity).frame(height: hh)

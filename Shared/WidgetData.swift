@@ -133,6 +133,70 @@ struct WidgetData: Codable, Equatable {
     }
 }
 
+// MARK: 2.81: една празна или грешна стойност вече не спира всичко
+// Дотук един null в бюджет или актив отхвърляше цялото обобщение и часовникът оставаше със стари суми.
+private struct Lax<T: Decodable>: Decodable {
+    let value: T?
+    init(from decoder: Decoder) throws { value = try? T(from: decoder) }
+}
+private extension KeyedDecodingContainer {
+    func lax<T: Decodable>(_ key: Key) -> T? { try? decode(T.self, forKey: key) }
+    /// редовете, които се четат, остават; само счупеният се пропуска
+    func list<T: Decodable>(_ key: Key) -> [T]? { (try? decode([Lax<T>].self, forKey: key))?.compactMap(\.value) }
+}
+extension WidgetData {
+    init(from decoder: Decoder) throws {
+        self.init()
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        holdings = c.list(.holdings)
+        accent = c.lax(.accent)
+        pricesUpdated = c.lax(.pricesUpdated)
+        netWorth = c.lax(.netWorth) ?? 0
+        cash = c.lax(.cash) ?? 0
+        invest = c.lax(.invest) ?? 0
+        months = c.lax(.months) ?? 0
+        cashMonths = c.lax(.cashMonths) ?? 0
+        expense = c.lax(.expense) ?? 0
+        taxFreeValue = c.lax(.taxFreeValue) ?? 0
+        taxLockedValue = c.lax(.taxLockedValue) ?? 0
+        nextFreeQty = c.lax(.nextFreeQty)
+        nextFreeSymbol = c.lax(.nextFreeSymbol)
+        nextFreeDate = c.lax(.nextFreeDate)
+        updated = c.lax(.updated)
+        lang = c.lax(.lang)
+        privacy = c.lax(.privacy)
+        watchPrivacy = c.lax(.watchPrivacy)
+        monthSpend = c.lax(.monthSpend)
+        monthIncome = c.lax(.monthIncome)
+        monthLimit = c.lax(.monthLimit)
+        todayLeft = c.lax(.todayLeft)
+        budgets = c.list(.budgets)
+        nextName = c.lax(.nextName)
+        nextAmount = c.lax(.nextAmount)
+        nextDays = c.lax(.nextDays)
+        nextWallet = c.lax(.nextWallet)
+        shortWallet = c.lax(.shortWallet)
+        shortAmount = c.lax(.shortAmount)
+        shortFor = c.lax(.shortFor)
+        sats = c.lax(.sats)
+        btcEur = c.lax(.btcEur)
+        owed = c.lax(.owed)
+        heat = c.lax(.heat)
+        heatStart = c.lax(.heatStart)
+        quick = c.list(.quick)
+        quickNoCat = c.lax(.quickNoCat)
+        family = c.lax(.family)
+        wallets = c.list(.wallets)
+        frequent = c.list(.frequent)
+        week = c.lax(.week)
+        pfAssets = c.list(.pfAssets)
+        investDay = c.lax(.investDay)
+        investPnl = c.lax(.investPnl)
+        investPnlP = c.lax(.investPnlP)
+        pfSpark = c.lax(.pfSpark)
+    }
+}
+
 extension WidgetData {
     /// дни до дата „YYYY-MM-DD“
     static func days(to text: String, from now: Date = Date()) -> Int? {

@@ -26,6 +26,19 @@ final class WidgetSync: NSObject, WCSessionDelegate {
         }
     }
 
+    /// 2.81: цветът на темата тръгва веднага, без да чака сумите
+    static func accent(_ rgb: String) {
+        guard var value = WidgetData.load(), value.accent != rgb else { return }
+        value.accent = rgb
+        value.updated = Date()
+        WidgetData.save(value)
+        WidgetCenter.shared.reloadAllTimelines()
+        if let payload = try? JSONEncoder().encode(value) { shared.send(payload) }
+        if WCSession.isSupported(), WCSession.default.activationState == .activated, WCSession.default.isReachable {
+            WCSession.default.sendMessage(["accent": rgb], replyHandler: nil, errorHandler: { _ in })
+        }
+    }
+
     private func send(_ payload: Data) {
         pending = payload
         guard WCSession.isSupported() else { return }
@@ -39,7 +52,7 @@ final class WidgetSync: NSObject, WCSessionDelegate {
             lastComplicationPush = Date()
             session.transferCurrentComplicationUserInfo(["data": payload])
         }
-        try? session.updateApplicationContext(["data": payload])
+        do { try session.updateApplicationContext(["data": payload]) } catch { session.transferUserInfo(["data": payload]) }
     }
 
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
@@ -61,6 +74,12 @@ final class WidgetSync: NSObject, WCSessionDelegate {
     func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
         guard let json = message["add"] as? String else { return }
         Task { @MainActor in AppModel.shared.watchAdd(json) }
+    }
+
+    /// 2.81: часовникът се отвори и иска последните суми
+    func session(_ session: WCSession, didReceiveMessage message: [String: Any], replyHandler: @escaping ([String: Any]) -> Void) {
+        guard message["want"] != nil, let payload = WidgetData.load().flatMap({ try? JSONEncoder().encode($0) }) else { replyHandler([:]); return }
+        replyHandler(["data": payload])
     }
 
     func sessionDidBecomeInactive(_ session: WCSession) {}

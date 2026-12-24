@@ -69,7 +69,7 @@ probe = r'''
     # --- Дневник · Седмица: двата изгледа, без втори стрелки
     p.evaluate("appShowTab('journal');n57TxGo('week')"); p.wait_for_timeout(400)
     assert p.locator('#transactionsList .n75-7 button').count() == 7 and p.locator('#transactionsList .n57-calhead').count() == 0
-    assert '−60,25 €' in tx('#transactionsList .n75-h') and '60 €' in tx('#transactionsList .n75-7 .hot')
+    assert '−60,25 €' in tx('#transactionsList .tc-sum') and '60 €' in tx('#transactionsList .n75-7 .hot')
     assert p.evaluate("new Set([...document.querySelectorAll('#transactionsList .n75-7 b')].map(b=>Math.round(b.getBoundingClientRect().top))).size") == 1
     p.locator('#transactionsList .n75-vb').click(); p.wait_for_timeout(200); p.locator('#n75pk [data-v=b]').click(); p.wait_for_timeout(300)
     assert p.locator('#transactionsList .n75-d').count() == 1 and p.locator('#transactionsList .n75-em button').count() == 6

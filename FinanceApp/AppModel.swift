@@ -182,7 +182,7 @@ final class AppModel: ObservableObject {
 
     /// Съобщение 'theme' от таблото
     func applyTheme(_ body: [String: Any]) {
-        if let rgb = body["accent"] as? String, let color = Color(rgbString: rgb) { accent = color }
+        if let rgb = body["accent"] as? String, let color = Color(rgbString: rgb) { accent = color; WidgetSync.accent(rgb) }
         if let hex = body["bg"] as? String, let color = Color(hex: hex) { background = color }
         scheme = (body["scheme"] as? String) == "light" ? .light : .dark
     }
