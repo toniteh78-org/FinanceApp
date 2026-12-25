@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.85">
+<meta name="finance-version" content="2.86">
 <meta name="finance-build" content="202612212003">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
@@ -18282,6 +18282,11 @@ try { NEWS.unshift({ id: '2026-12-22c', items: {
 .n80.pad .n80-pad{display:grid}.n80.pad #n80Det,.n80.pad #n80Misc{display:none}.n80:not(.det) #n80Det,.n80:not(.det) #n80Misc,.n80:not(.det) #n80Bt{display:none}.n80.pad .n80-bt{position:static;margin-top:0;padding:12px 0}
 #n80Area .n66-txw,#n80Area>div{margin-top:9px}#n80Area .field{margin-bottom:9px}#n80WhoX #txSplitHint{font-size:12.5px;margin:6px 4px 0!important}
 #n80Undo{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 104px);transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:900;display:flex;align-items:center;gap:14px;padding:7px 7px 7px 18px;border-radius:18px;background:color-mix(in srgb,var(--text) 14%,var(--surface));box-shadow:0 14px 40px rgba(0,0,0,.5),inset 0 0 0 1px color-mix(in srgb,var(--text) 14%,transparent);font-weight:700;font-size:15px;transition:.22s}#n80Undo.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}#n80Undo button{height:40px;border:0;border-radius:13px;padding:0 18px;font:800 15px Inter,sans-serif;color:#fff;background:var(--accent)}
+/* 2.86: джоб */
+.n86 .n86-t{font-size:19px;font-weight:800;letter-spacing:-.02em;height:42px;display:flex;align-items:center;padding-left:4px}.n86-n{text-align:center;font-size:12.5px;font-weight:700;color:var(--muted);margin:-7px 0 9px}.n80.pad .n86-n{margin:-13px 0 13px}
+.n80-c.ic{display:inline-flex;align-items:center;gap:7px;padding:0 12px 0 6px}
+.n86-nm{display:flex;align-items:center;gap:9px;height:48px;border-radius:15px;padding:0 12px 0 7px;background:color-mix(in srgb,var(--text) 8%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 16%,transparent)}.n86-nm button{background:none;padding:0;display:flex;flex:none}.n86-nm input{flex:1;min-width:0;height:100%;border:0!important;background:none!important;box-shadow:none!important;outline:0;color:var(--text)!important;font:700 16px Inter,sans-serif;padding:0!important;margin:0!important}
+.n86.pad #n86Wal{margin-bottom:8px}#n86Auto{margin-top:10px}#n86Auto .field{margin-bottom:10px}.n86-g{max-height:44vh;overflow-y:auto;padding:4px 4px 8px;margin:0 -4px}.n60-bar button:last-child:not(:first-child){justify-self:end}.n60-bar .n86-ok{color:color-mix(in srgb,var(--accent) 60%,var(--text));font-weight:800}.n86-w{font-size:13px;font-weight:700;color:var(--muted);margin:-6px 0 12px}.set-item.n86-buy{border-color:color-mix(in srgb,var(--green) 45%,transparent)!important}.set-item.n86-buy .ic{color:var(--green)}
 /* Дневник */
 body.n80j #sec-transactions{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;display:flex;flex-direction:column;overflow:visible!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.n80j[data-tab]:not([data-tab=journal]) #sec-transactions{display:none!important}
@@ -18994,10 +18999,153 @@ try { NEWS.unshift({ id: '2026-12-24b', items: {
   de: ['Journal: Der Kalender hat ein eigenes Glasfeld, gleich groß in Tag, Woche, Monat und Jahr', 'Neuer Eintrag: Bei Ausgabe und Einnahme stehen nur Konten zur Wahl, keine Töpfe', 'Das Design gilt überall: Auch gewählte Knöpfe und die Uhr haben seine Farbe', 'Uhr: frische Beträge bei jedem Öffnen, alle Anlagen, jede Münze in ihrer Farbe, der Zurück-Pfeil funktioniert'],
   en: ['Journal: the calendar has its own glass panel, the same size in Day, Week, Month and Year', 'New entry: only accounts to choose from for expenses and income, no pockets', 'The theme applies everywhere: selected buttons and the watch use its colour too', 'Watch: fresh amounts every time you open it, all assets, each coin in its own colour, the back arrow works']
 } }); } catch {}
+// ================= 2.86: джобът е като новия запис — категория, подкатегория, за какво, таг =================
+if (!CICO['🛁']) CICO['🛁'] = 'M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM6 12V6a2 2 0 0 1 4 0M7 19l-1 2M17 19l1 2';
+if (!N57I.bath) N57I.bath = CICO['🛁'];
+N65CAUTO.unshift(['🛁', /баня|\bbad\b|badezimmer|bathroom|\bbath\b/], ['📺', /(^|[^а-я])тв($|[^а-я])/], ['🛠️', /ремонт/]);   // \b не работи с кирилица N64AUTO.unshift(['bath', /баня|\bbad\b|badezimmer|bathroom|\bbath\b/]);
+if (!N60EMO.includes('🛁')) N60EMO.push('🛁'); if (!N64ICONS.includes('bath')) N64ICONS.push('bath');
+let N86 = null;   // отвореният джоб: { id, amt, txt, pad, cat, sub, tags, wal, icon, own, dl, mon, pane }
+function n86Icon(s) {
+  const p = N86, nm = n80el('n86Nm')?.value || '';
+  return p.own ? p.icon : n65CatAuto(nm) || (nm.trim() ? '' : n65CatAuto(p.sub)) || (p.cat ? catInfo(s, 'expense', p.cat).icon : '') || p.icon || '🎯';
+}
+const n86Col = s => { const p = N86; return p.col || (p.cat ? catInfo(s, 'expense', p.cat).color : '#F59E0B'); };
+function n86Open(id) {
+  const s = loadState(), o = id ? s.pockets.find(x => x.id === id) : null; if (id && !o) return;
+  if (!s.wallets.length) return toast(C3('Първо си добави сметка!', 'Lege zuerst ein Konto an!', 'Add an account first!'), 'error');
+  const last = [...s.pockets].reverse().find(p => s.wallets.some(w => w.id === p.walletId));
+  const st = { id: id || '', amt: o ? o.target : 0, txt: o ? null : '', pad: !o, cat: o?.category || '', sub: o?.sub || '', tags: [...(o?.tags || [])], wal: o?.walletId || last?.walletId || walletsInOrder(s)[0].id,
+    icon: o?.icon || '', own: !!o && !!o.icon && (o.iconOwn ?? (o.icon !== '🎯' && n65CatAuto(o.name) !== o.icon)), col: o?.color || '', dl: o?.deadline || '', mon: o?.monthly || '', pane: '', all: false, seen: !!o, s0: o?.sub || '' };
+  if (o && !catKeysOf(s, 'expense').includes(st.cat)) { st.cat = ''; st.sub = ''; }
+  const title = o ? C3('Промени джоб', 'Topf bearbeiten', 'Edit pocket') : C3('Нов джоб', 'Neuer Topf', 'New pocket');
+  openModal(title, `<div class="n80 n86" id="n80"><button type="button" class="n80-x" aria-label="${C3('Затвори', 'Schließen', 'Close')}" onclick="n80X()">×</button><div class="n80-top"><b class="n86-t">${title}</b></div>
+    <button type="button" class="n80-am" id="n80Am" onclick="n86Pad(true)"></button><div class="n86-n" id="n86Note"></div><div class="n80-cg" id="n80Cats"></div>
+    <div id="n80Det"><div id="n86Sub"></div>${n80Lb(C3('За какво', 'Wofür', 'What for'))}<div class="n86-nm"><button type="button" id="n86Ico" aria-label="${C3('Смени иконата', 'Symbol ändern', 'Change icon')}" onclick="n86Icons()"></button><input id="n86Nm" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" value="${esc(o?.name || '')}" placeholder="${C3('напр. ТВ', 'z. B. TV', 'e.g. TV')}"></div><div id="n86Tags"></div></div>
+    <div id="n86Wal"></div><div id="n80Misc"><div class="n80-f3" id="n86F3"></div><div id="n86Dl" hidden></div>
+      <div id="n86Mon" class="n80-say" hidden><input id="n86MonI" type="text" inputmode="decimal" autocomplete="off" value="${o?.monthly ? n80Raw(o.monthly) : ''}" placeholder="${C3('€ на месец, напр. 100', '€ pro Monat, z. B. 100', '€ per month, e.g. 100')}"></div><div id="n86Auto" hidden>${autoFields(o)}</div></div>
+    <div class="n80-bt" id="n80Bt"></div>${n80Pad()}</div>`);
+  N86 = st; modal.classList.add('n80m');
+  n80el('n80Pad').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) n86Key(b.dataset.k); });
+  n80el('n86Nm').addEventListener('input', () => n86Draw()); n80el('n86Nm').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+  n80el('n86MonI').addEventListener('input', e => { N86.mon = n80Num(e.target.value) || ''; n86Draw(); });
+  n80el('paOn').addEventListener('change', () => n86Draw());
+  n86Draw();
+}
+window.n86Pad = on => { if (!N86) return; N86.pad = !!on; if (on) { document.activeElement?.blur?.(); N86.txt = null; modal.querySelector('.modal-content').scrollTop = 0; } n86Draw(); };
+window.n86Key = k => {
+  const p = N86; let v = p.txt ?? '';
+  if (k === 'del') v = v.slice(0, -1);
+  else if (k === ',') { if (v.includes(',')) return; v = (v || '0') + ','; }
+  else { if (v.includes(',') ? v.split(',')[1].length > 1 : v.replace(/\D/g, '').length > 6) return; v = v === '0' ? k : v + k; }
+  p.txt = v; p.amt = n80Num(v); try { sfx('tap'); } catch {} n86Draw();
+};
+function n86Plan(bal) {
+  const p = N86, left = p.amt - bal; if (!(left > 0)) return '';
+  if (p.mon > 0) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + Math.ceil(left / p.mon)); return C3('готово през', 'fertig im', 'done in') + ' ' + d.toLocaleDateString(LOC(), { month: 'long', year: 'numeric' }); }
+  if (p.dl) { const m = Math.max(1, Math.round((new Date(p.dl) - new Date()) / 2.63e9)); return C3('трябват', 'nötig', 'needs') + ' ' + fmtEur(Math.ceil(left / m)) + ' ' + C3('на месец', 'pro Monat', 'per month'); }
+  return '';
+}
+function n86Draw() {
+  const p = N86, box = n80el('n80'); if (!p || !box?.classList.contains('n86')) return;
+  const s = loadState(), o = p.id ? s.pockets.find(x => x.id === p.id) : null, bal = o?.balance || 0;
+  box.classList.toggle('pad', p.pad); box.classList.toggle('det', p.seen || !!p.cat);
+  // сумата
+  let t = p.pad ? (p.txt ?? '') : p.amt ? p.amt.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : ''; const empty = !t; if (empty) t = '0,00';
+  const am = n80el('n80Am'); am.className = `n80-am${empty ? ' off' : ''}${t.length > 8 ? ' s' : ''}`; am.innerHTML = `${t}${p.pad ? '<i></i>' : ' '}€`; am.setAttribute('aria-label', `${C3('Цел', 'Ziel', 'Goal')} ${t} €`);
+  n80el('n86Note').textContent = [bal ? C3('вътре има', 'drin sind', 'inside') + ' ' + fmtEur2(bal) : '', n86Plan(bal)].filter(Boolean).join(' · ') || C3('колко трябва да събера', 'so viel will ich sparen', 'how much I want to save');
+  // категориите: най-ползваните първи
+  const keys = catKeysOf(s, 'expense'), cnt = {}; s.transactions.forEach(x => { if (x.type === 'expense') cnt[x.category] = (cnt[x.category] || 0) + 1; });
+  const top = [...keys].sort((a, b) => (cnt[b] || 0) - (cnt[a] || 0)), few = keys.length <= 10, L = p.all || few ? top : top.slice(0, 9); if (p.cat && !L.includes(p.cat)) L[8] = p.cat;
+  const T = (ico, l, on, js) => `<button type="button" class="${on ? 'on' : ''}" onclick="${js}">${ico}<span>${esc(tr(l))}</span></button>`;
+  n80Put('n80Cats', L.map(k => { const i = catInfo(s, 'expense', k); return T(nsq(i.icon, i.color, 42, 14), i.label, k === p.cat, `n86Cat(${n80q(k)})`); }).join('')
+    + (few || p.all ? T(nsq('plus', '#475569', 42, 14), C3('Нова', 'Neu', 'New'), false, 'n86NewCat()') : '') + (few ? '' : T(nsq(p.all ? 'chevu' : 'chevd', '#475569', 42, 14), p.all ? C3('По-малко', 'Weniger', 'Fewer') : C3('Всички', 'Alle', 'All'), false, 'N86.all=!N86.all;N86.pad=false;n86Draw()')));
+  n80Fit(document.querySelectorAll('#n80Cats button>span:last-child'), 3, true);
+  // подкатегории — с икони
+  if (p.cat) {
+    const S = subsOf(s, 'expense', p.cat).slice(), use = {}; s.transactions.forEach(x => { if (x.type === 'expense' && x.category === p.cat && x.sub) use[x.sub] = (use[x.sub] || 0) + 1; });
+    S.sort((a, b) => (b === p.s0) - (a === p.s0) || (use[b] || 0) - (use[a] || 0)); if (p.sub && !S.includes(p.sub)) S.unshift(p.sub);
+    n80Put('n86Sub', n80Lb(C3('Подкатегория', 'Unterkategorie', 'Subcategory')) + `<div class="n80-r">${S.map(n => { const i = n63SubInfo(s, 'expense', p.cat, n); return n80Chip(`${nsq(i.icon, i.color, 24, 8)}${esc(n)}`, n === p.sub, `n86SubPick(${n80q(n)})`, 'ic'); }).join('')}${n80Chip('+ ' + C3('Нова', 'Neu', 'New'), false, 'n86NewSub()', 'nw')}</div>`);
+  } else n80Put('n86Sub', '');
+  const ico = n86Icon(s), col = n86Col(s); n80Put('n86Ico', nsq(ico, col, 34, 11));
+  // тагове — само текст
+  const A = p.cat ? n80What(s, 'expense', p.cat).filter(x => x.k === 'tag').map(x => x.n) : [], G = [...new Set([...p.tags, ...A, ...Object.entries(s.transactions.reduce((a, x) => { (x.tags || []).forEach(g => a[g] = (a[g] || 0) + 1); return a; }, {})).sort((a, b) => b[1] - a[1]).map(x => x[0]), ...(s.customTags || [])])].slice(0, 12);
+  if (p.pane !== 'tag') n80Put('n86Tags', n80Lb(C3('Таг', 'Tag', 'Tag')) + `<div class="n80-r">${G.map(g => n80Chip(esc(g), p.tags.includes(g), `n86Tag(${n80q(g)})`)).join('')}${n80Chip('+ ' + C3('Нов', 'Neu', 'New'), false, 'n86NewTag()', 'nw')}</div>`);
+  const W = walletsInOrder(s).map(w => ({ v: w.id, n: w.name, b: wEur(w, s) })), i0 = p.w0 ??= p.wal, ix = W.findIndex(w => w.v === i0); if (ix > 0) W.unshift(W.splice(ix, 1)[0]);
+  n80Put('n86Wal', n80Lb(C3('От коя сметка се пълни', 'Von welchem Konto', 'Filled from account')) + `<div class="n80-r w">${W.map(w => n80WTile(w, w.v === p.wal, `n86WalPick('${w.v}')`)).join('')}</div>`);
+  const au = n80el('paOn')?.checked;
+  n80Put('n86F3', n80F(['cal', p.dl ? fmtDate(p.dl) : C3('Срок', 'Bis wann', 'Deadline'), "n86Pane('dl')", !!p.dl], ['plus', p.mon ? `${fmtEur(p.mon)}/${C3('мес', 'Mon.', 'mo')}` : C3('На месец', 'Pro Monat', 'Per month'), "n86Pane('mon')", !!p.mon], ['sync', C3('Сама вноска', 'Automatisch', 'Automatic'), "n86Pane('auto')", !!au]));
+  n80el('n86Dl').hidden = p.pane !== 'dl'; n80el('n86Mon').hidden = p.pane !== 'mon'; n80el('n86Auto').hidden = p.pane !== 'auto';
+  if (p.pane === 'dl') { const M = m => { const d = new Date(); d.setMonth(d.getMonth() + m); return localDate(d); };
+    n80Put('n86Dl', `<div class="n80-r" style="margin-top:8px">${[[6, C3('6 месеца', '6 Monate', '6 months')], [12, C3('1 година', '1 Jahr', '1 year')], [24, C3('2 години', '2 Jahre', '2 years')]].map(([m, l]) => n80Chip(l, p.dl === M(m), `n86DlSet('${M(m)}')`)).join('')}${n80Chip(C3('Дата', 'Datum', 'Date'), false, 'n86DlPick()')}${p.dl ? n80Chip(C3('Без срок', 'Ohne', 'None'), false, "n86DlSet('')") : ''}</div>`); }
+  n80Put('n80Bt', p.pad ? (p.cat || p.seen ? `<button type="button" class="p" onclick="n86Pad(false)">${C3('Готово', 'Fertig', 'Done')}</button>` : '') : (p.id ? `<button type="button" class="d" onclick="delPocket('${p.id}')">${C3('Изтрий', 'Löschen', 'Delete')}</button>` : '') + `<button type="button" class="p" id="n86Go" onclick="n86Save()">${C3('Запази', 'Speichern', 'Save')}</button>`);
+}
+window.n86Cat = k => { const p = N86; if (k !== p.cat) { p.sub = ''; p.col = ''; } Object.assign(p, { cat: k, pad: false, all: false }); try { sfx('tap'); } catch {} n86Draw(); };
+window.n86NewCat = () => n65NewCat('expense', k => { if (k && N86) n86Cat(k); });
+window.n86SubPick = n => { N86.sub = N86.sub === n ? '' : n; try { sfx('tap'); } catch {} n86Draw(); };
+window.n86NewSub = () => n64NewSub('expense', N86.cat, n => { if (n && N86) { N86.sub = n; n86Draw(); } });
+window.n86Tag = g => { const p = N86; p.tags = p.tags.includes(g) ? p.tags.filter(x => x !== g) : [...p.tags, g]; try { sfx('tap'); } catch {} n86Draw(); };
+window.n86NewTag = () => { N86.pane = 'tag'; const e = n80el('n86Tags'); e._h = null; e.innerHTML = n80Lb(C3('Таг', 'Tag', 'Tag')) + `<div class="n80-say"><input id="n86TagQ" type="text" maxlength="40" enterkeyhint="done" autocomplete="off" placeholder="${C3('напр. хол', 'z. B. Wohnzimmer', 'e.g. living room')}"><button type="button" onclick="n86TagOk()">${C3('Добави', 'Hinzufügen', 'Add')}</button></div>`; const i = n80el('n86TagQ'); i.addEventListener('keydown', ev => { if (ev.key === 'Enter') n86TagOk(); }); i.focus(); };
+window.n86TagOk = () => { const p = N86, L = parseTags(n80el('n86TagQ')?.value); p.pane = ''; p.tags = [...new Set([...p.tags, ...L])]; n86Draw(); };
+window.n86WalPick = v => { N86.wal = v; try { sfx('tap'); } catch {} n86Draw(); };
+window.n86Pane = k => { const p = N86; p.pane = p.pane === k ? '' : k; if (k === 'auto' && p.pane && !n80el('paOn').checked) { n80el('paOn').checked = true; n80el('paBox').style.display = ''; } else if (k === 'auto' && !p.pane && n80el('paMode').value === 'fixed' && !(n80Num(n80el('paAmt').value) > 0)) { n80el('paOn').checked = false; n80el('paBox').style.display = 'none'; } n86Draw(); const e = n80el({ dl: 'n86Dl', mon: 'n86Mon', auto: 'n86Auto' }[k]); if (p.pane) { e.scrollIntoView({ block: 'center' }); if (k === 'mon') n80el('n86MonI').focus(); } };
+window.n86DlSet = d => { N86.dl = d; N86.pane = ''; n86Draw(); };
+window.n86DlPick = () => n74Pick('day', N86.dl || todayStr(), d => { if (N86) n86DlSet(d); });
+// икона и цвят: решетката се отваря само ако я поискаш
+window.n86Icons = () => {
+  const el = n60Ov('n86ic'), draw = () => { const s = loadState(), ic = n86Icon(s), c = n86Col(s);
+    el.innerHTML = `<div class="n60-sheet"><div class="n60-grab"></div><div class="n60-bar"><button type="button" data-auto>${C3('Сама', 'Automatisch', 'Automatic')}</button><b>${C3('Икона', 'Symbol', 'Icon')}</b><button type="button" class="n86-ok" data-ok>${C3('Готово', 'Fertig', 'Done')}</button></div>
+      <div class="n64-grid n86-g">${N60EMO.map(e => `<button type="button" class="${e === ic ? 'on' : ''}" data-e="${e}">${nsq(e, e === ic ? c : '#3A3656', 38, 12)}</button>`).join('')}</div><div class="n60-lbl">${C3('Цвят', 'Farbe', 'Colour')}</div><div class="n60-cog">${CAT_PALETTE.map(x => `<button type="button" data-c="${x}" class="${x === c ? 'on' : ''}" style="--c:${x};background:${x}" aria-label="${x}"></button>`).join('')}</div></div>`; };
+  el.onclick = e => { const b = e.target.closest('button'), p = N86; if (!b || !p) return; const top = el.querySelector('.n86-g')?.scrollTop || 0;
+    if ('ok' in b.dataset) return el.classList.remove('on');
+    if ('auto' in b.dataset) { p.own = false; p.icon = ''; p.col = ''; } else if (b.dataset.e) { p.icon = b.dataset.e; p.own = true; } else if (b.dataset.c) p.col = b.dataset.c;
+    try { sfx('tap'); } catch {} draw(); el.querySelector('.n86-g').scrollTop = top; n86Draw(); };
+  draw(); el.classList.add('on');
+};
+window.n86Save = () => {
+  const p = N86; if (!p) return; const s = loadState();
+  if (!(p.amt > 0)) { n86Pad(true); return toast(C3('Въведи колко трябва да събереш', 'Gib das Sparziel ein', 'Enter how much to save'), 'error'); }
+  if (!p.id && !p.cat) return toast(C3('Избери категория', 'Kategorie wählen', 'Pick a category'), 'error');
+  const name = n80el('n86Nm').value.trim() || p.sub || (p.cat ? tr(catInfo(s, 'expense', p.cat).label) : ''); if (!name) { n80el('n86Nm').focus(); return toast(C3('Напиши за какво е', 'Schreib, wofür er ist', 'Say what it is for'), 'error'); }
+  const i = p.id ? s.pockets.findIndex(x => x.id === p.id) : -1, old = i > -1 ? s.pockets[i] : null;
+  let auto; try { auto = readAuto(old?.auto); } catch (e) { p.pane = 'auto'; n86Draw(); return toast(e.message, 'error'); }
+  if (auto && !auto.off && auto.amount === 'need' && !p.dl && !p.mon) return toast('За „колкото трябва“ сложи краен срок или сума на месец', 'error');
+  const d = { ...(old || { id: uid(), balance: 0 }), name, icon: n86Icon(s), ...(p.col || p.cat ? { color: n86Col(s) } : {}), target: p.amt, walletId: p.wal };
+  const put = (k, v) => { if (v && (!Array.isArray(v) || v.length)) d[k] = v; else delete d[k]; };
+  put('category', p.cat); put('sub', p.sub); put('tags', p.tags); put('deadline', p.dl); put('monthly', p.mon); put('auto', auto); put('iconOwn', p.own);
+  if (old) s.pockets[i] = d; else s.pockets.push(d);
+  saveState(s); closeModal(); N86 = null; render(); toast(C3('Джоб запазен', 'Topf gespeichert', 'Pocket saved'), 'success'); try { sfx('save'); } catch {}
+};
+// „Купих го“: готов разход от джоба, с неговите категория, подкатегория, име и таг — остава само „Запиши“
+window.n86Buy = id => {
+  const s = loadState(), o = s.pockets.find(x => x.id === id); if (!o) return;
+  openTxModal(); if (!N80) return; const has = o.category && catKeysOf(s, 'expense').includes(o.category);
+  if (has) { n80Set('txCategory', o.category); if (o.sub) { const e = n80el('txSub'); if (e && ![...e.options].some(x => x.value === o.sub)) e.add(new Option(o.sub, o.sub)); n80Set('txSub', o.sub); } }
+  if (o.tags?.length) tagSet([...o.tags]); n80el('txName').value = o.name;
+  n80Set('txAmount', r2(Math.min(o.balance, o.target || o.balance)), 'input'); n80Set('txWalletPocket', 'p_' + id);
+  Object.assign(N80, { W: n80Wallets(s, 'p_' + id), walTouched: true, picked: !!has, pad: false, txt: null }); n80Draw();
+};
+if (n74Phone) {
+  window.openPocketModal = (id = null) => n86Open(id);
+  const _om = openModal; openModal = function () { N86 = null; return _om.apply(this, arguments); }; window.openModal = openModal;
+  const _pq = window.openPocketQuick;
+  window.openPocketQuick = id => {
+    const r = _pq(id); if (!id) return r; const s = loadState(), o = s.pockets.find(x => x.id === id), l = modalBody.querySelector('.set-list'); if (!o || !l) return r;
+    const w = [o.category && catKeysOf(s, 'expense').includes(o.category) ? tr(catInfo(s, 'expense', o.category).label) : '', o.sub, ...(o.tags || [])].filter(Boolean);
+    if (w.length) l.insertAdjacentHTML('beforebegin', `<div class="n86-w">${esc(w.join(' · '))}</div>`);
+    if (o.balance > 0) l.insertAdjacentHTML('afterbegin', `<button class="set-item n86-buy" onclick="n86Buy('${id}')"><span class="ic">${n80s('check', 20)}</span><span>${C3('Купих го', 'Gekauft', 'Bought it')}<small>${C3('записва разхода и вади парите от джоба', 'bucht die Ausgabe aus dem Topf', 'books the expense from the pocket')}</small></span></button>`);
+    return r;
+  };
+}
+
 try { NEWS.unshift({ id: '2026-12-24c', items: {
   bg: ['Часовник: сумите, активите и цветът се пращат, докато часовникът не потвърди, че ги е взел', 'Настройки › Часовник: виждаш кога часовникът е взел последните суми'],
   de: ['Uhr: Beträge, Anlagen und Farbe werden gesendet, bis die Uhr den Empfang bestätigt', 'Einstellungen › Uhr: Du siehst, wann die Uhr die neuesten Beträge erhalten hat'],
   en: ['Watch: amounts, assets and colour are sent until the watch confirms it has them', 'Settings › Watch: see when the watch last received the amounts']
+} }); } catch {}
+try { NEWS.unshift({ id: '2026-12-25a', items: {
+  bg: ['Джобове: категория, подкатегория, за какво и таг, както при новия запис; старите се редактират в същия прозорец', 'Джоб › „Купих го“: разходът се записва от джоба, вече попълнен'],
+  de: ['Töpfe: Kategorie, Unterkategorie, Wofür und Tag wie beim neuen Eintrag; bestehende Töpfe bearbeitest du im selben Fenster', 'Topf › „Gekauft“: Die Ausgabe wird fertig ausgefüllt aus dem Topf gebucht'],
+  en: ['Pockets: category, subcategory, what for and tag, like a new entry; edit existing ones in the same window', 'Pocket › “Bought it”: the expense is booked from the pocket, already filled in']
 } }); } catch {}
 </script>
 </body>

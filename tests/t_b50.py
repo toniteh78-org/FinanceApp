@@ -105,7 +105,7 @@ assert R['range2']>=1,R
 assert R['remind'][0]==old and R['remind'][1]>old,R
 assert R['dot'][0]==False,R
 assert R['sticky_tx'][0]<=2 and R['sticky_tx'][1]>=1,R
-assert R['pk'][0]==2 and R['pk'][1]=='flex' and len(R['pkq'])==5,R
+assert R['pk'][0]==2 and R['pk'][1]=='flex' and len(R['pkq'])==6,R
 assert len(R['rep'])==1 and R['rep'][0][1]=='променен',R
 assert not errs,errs
 print('OK t_b50')

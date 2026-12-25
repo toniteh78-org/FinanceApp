@@ -48,8 +48,8 @@ with sync_playwright() as pw:
     p.evaluate("document.querySelector('#modalBody .n60-qa button').click()"); R['trf amt']=p.evaluate("document.getElementById('tAmount').value")
     # джоб: превю и срок
     p.evaluate("closeModal();openPocketModal()"); p.wait_for_timeout(200)
-    p.fill('#pName','Нова кола'); p.fill('#pTarget','1200'); p.fill('#pMonthly','100'); p.dispatch_event('#pMonthly','input')
-    R['pk plan']=p.evaluate("document.querySelector('#modalBody .n60-pkp').innerText.replace(/\\s+/g,' ')")
+    p.evaluate("[...'1200'].forEach(k=>n86Key(k));n86Cat('housing')"); p.fill('#n86Nm','Нова кола'); p.evaluate("n86Pane('mon')"); p.fill('#n86MonI','100')
+    R['pk plan']=p.evaluate("document.querySelector('#n86Note').innerText.replace(/\\s+/g,' ')")
     # договор: ден като лента, категории като икони
     p.evaluate("closeModal();openContractModal()"); p.wait_for_timeout(200)
     p.evaluate("document.querySelector('#modalBody .n60-days button[data-d=\"5\"]').click()")
@@ -108,7 +108,7 @@ assert R['colors'].get('💸 Разходи')=='r' and R['colors'].get('💰 П�
 assert R['date btn'][0] and R['date btn'][1]=='Днес' and R['date pick']==[True,'Вчера'] and R['wallet cards']>=3, R
 assert 'Revolut' in R['wcard'] and R['wallet saved']==['🏦','#EC4899'], R
 assert R['trf'][0] and R['trf'][1]==4 and R['trf amt']=='50', R
-assert 'по план' in R['pk plan'], R
+assert 'готово през' in R['pk plan'], R
 assert R['ct']==['5',True] and 'Netto' in R['rule'] and 'намира' in R['rule'], R
 assert R['catpage'][0] and R['catpage'][1]>=4 and R['next']>=2 and R['stats']==2 and R['tab']=='budgets', R
 assert R['crop open'] and R['photo']==[True,True,True] and R['member'][0] and R['member'][2], R
