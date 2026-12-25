@@ -56,7 +56,7 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
     }
 
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
-        apply(session.receivedApplicationContext)
+        take(session.receivedApplicationContext)
         DispatchQueue.main.async { if let error { self.why = "act\((error as NSError).code)" }; self.flush(); self.ask() }
     }
 
@@ -66,15 +66,7 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
     }
 
     func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
-        apply(message)
-        guard let rgb = message["accent"] as? String else { return }
-        DispatchQueue.main.async {   // темата в телефона е сменена → същият цвят и тук
-            guard var value = self.data ?? WidgetData.load(), value.accent != rgb else { return }
-            value.accent = rgb
-            WidgetData.save(value)
-            self.data = value
-            WidgetCenter.shared.reloadAllTimelines()
-        }
+        take(message)
     }
 
     /// 2.81: при всяко отваряне часовникът сам иска последните суми, цвета и активите от телефона
@@ -86,33 +78,47 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
         round += 1
         want(60, round)
     }
-    /// Както в Trio: часовникът пита, телефонът отговаря. Отговорът минава и когато iOS не дава на телефона да праща сам.
-    /// Не чака отказ (iOS понякога мълчи с минути) — пита пак на 6 секунди, докато сумите дойдат.
+    /// 2.85: първо „hi“ (стига ли връзката), после сумите. Веднъж с чакане на отговор, веднъж без — който път мине.
+    /// Пита пак на 4 секунди, докато сумите дойдат.
     private var round = 0
     private func want(_ left: Int, _ r: Int) {
-        guard r == round else { return }   // вече е отговорено или има по-нов въпрос
+        guard r == round else { return }   // сумите дойдоха или има по-нов въпрос
         if left < 1 { tell(); return }
-        if WCSession.default.isReachable {
-            WCSession.default.sendMessage(["want": 1, "have": have], replyHandler: { [weak self] answer in
-                DispatchQueue.main.async {
-                    guard let self else { return }
-                    if answer["data"] == nil { self.why = "empty"; return }
-                    self.why = ""
-                    if r == self.round { self.round += 1 }
-                    self.apply(answer)
-                }
-            }, errorHandler: { [weak self] e in DispatchQueue.main.async { self?.why = "\((e as NSError).code)" } })
-        } else { why = "far" }
+        let s = WCSession.default
+        if s.isReachable {
+            let body: [String: Any] = hello == 0 ? ["hi": 1] : ["want": 1, "have": have]
+            if left % 2 == 0 {
+                s.sendMessage(body, replyHandler: { [weak self] in self?.take($0) }, errorHandler: { [weak self] e in self?.fail(e) })
+            } else {
+                s.sendMessage(body, replyHandler: nil, errorHandler: { [weak self] e in self?.fail(e) })
+            }
+            asksSent += 1
+        }
         note()
-        DispatchQueue.main.asyncAfter(deadline: .now() + (WCSession.default.isReachable ? 6 : 2)) { [weak self] in self?.want(left - 1, r) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + (s.isReachable ? 4 : 2)) { [weak self] in self?.want(left - 1, r) }
     }
+    private func fail(_ e: Error) { DispatchQueue.main.async { self.why = "\((e as NSError).code)"; self.note() } }
+    private var hello = 0, asksSent = 0
+
+    /// Всичко, което идва от телефона, минава оттук
+    private func take(_ payload: [String: Any]) {
+        guard !payload.isEmpty else { return }
+        DispatchQueue.main.async {
+            self.got += 1
+            if let h = payload["hi"] as? Int, self.hello == 0 { self.hello = h; self.asked = .distantPast; self.ask() }   // чуват се → веднага сумите
+            if payload["none"] != nil { self.why = "none" }
+            self.note()
+        }
+        apply(payload)
+    }
+
     /// Буден на заден план: чака, докато има нещо за получаване (най-много 5 секунди), и го взима
     @MainActor func settle() async {
         guard WCSession.isSupported() else { return }
         let session = WCSession.default, end = Date().addingTimeInterval(5)
         repeat { try? await Task.sleep(nanoseconds: 250_000_000) }
         while (session.activationState != .activated || session.hasContentPending) && Date() < end
-        apply(session.receivedApplicationContext)
+        take(session.receivedApplicationContext)
         flush()
     }
     /// Само на празния екран и в Настройки › Часовник: как стои връзката, видяна от часовника
@@ -121,7 +127,7 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
     private var got = 0
     private func note() {
         let s = WCSession.default
-        let t = "\(why.isEmpty ? "-" : why) a\(s.activationState.rawValue) r\(s.isReachable ? 1 : 0) c\(s.isCompanionAppInstalled ? 1 : 0) p\(s.hasContentPending ? 1 : 0) w\(wakes) g\(got)"
+        let t = "e\(why.isEmpty ? "0" : why) a\(s.activationState.rawValue) r\(s.isReachable ? 1 : 0) c\(s.isCompanionAppInstalled ? 1 : 0) p\(s.hasContentPending ? 1 : 0) w\(wakes) s\(asksSent) h\(hello) g\(got)"
         if link != t { link = t }
     }
     private var why = ""   // защо последният въпрос не е минал — вижда се в Настройки › Часовник
@@ -137,20 +143,21 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
     }
 
     func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
-        apply(applicationContext)
+        take(applicationContext)
     }
 
     func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
-        apply(userInfo)
+        take(userInfo)
     }
 
     private func apply(_ payload: [String: Any]) {
-        if payload["data"] != nil { DispatchQueue.main.async { self.got += 1 } }
-        guard let raw = payload["data"] as? Data,
+        guard let sums = payload["sums"] as? [String: Any] else { return }
+        guard JSONSerialization.isValidJSONObject(sums), let raw = try? JSONSerialization.data(withJSONObject: sums),
               let value = try? JSONDecoder().decode(WidgetData.self, from: raw) else {
-            if payload["data"] != nil { DispatchQueue.main.async { self.why = "bad"; self.note() } }
+            DispatchQueue.main.async { self.why = "bad"; self.note() }
             return
         }
+        DispatchQueue.main.async { self.round += 1; self.why = "" }   // сумите са тук → спира да пита
         if let current = WidgetData.load(), let a = current.updated, let b = value.updated, a > b, a < Date().addingTimeInterval(120) { return }
         let fresh = WidgetData.load()?.updated != value.updated
         WidgetData.save(value)
@@ -187,7 +194,7 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
         defaults.removeObject(forKey: Self.outKey)
         for text in list {
             session.transferUserInfo(["add": text, "have": have])
-            if session.isReachable { session.sendMessage(["add": text, "want": 1], replyHandler: { [weak self] in self?.apply($0) }, errorHandler: { _ in }) }
+            if session.isReachable { session.sendMessage(["add": text, "want": 1], replyHandler: { [weak self] in self?.take($0) }, errorHandler: { _ in }) }
         }
     }
 
