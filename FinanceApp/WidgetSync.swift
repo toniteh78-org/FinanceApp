@@ -53,6 +53,7 @@ final class WidgetSync: NSObject, WCSessionDelegate {
         guard session.isPaired else { defaults.set("paired", forKey: Self.errKey); return }
         pending = nil
         defaults.set(Date().timeIntervalSince1970, forKey: Self.sentKey)
+        clear(session)   // чака само най-новото
         // Ако complication е на циферблата, това събужда часовника веднага.
         // Apple дава ~50 такива на ден, затова най-много веднъж на 20 минути (цените идват всяка минута).
         if session.isComplicationEnabled && session.remainingComplicationUserInfoTransfers > 0
@@ -69,12 +70,19 @@ final class WidgetSync: NSObject, WCSessionDelegate {
             defaults.set(session.isWatchAppInstalled ? "send" : "app", forKey: Self.errKey)
         }
         defaults.set(code, forKey: Self.codeKey)
-        if session.isReachable { session.sendMessage(["data": payload], replyHandler: nil, errorHandler: { _ in }) }
+        if session.isReachable { session.sendMessage(["data": payload], replyHandler: nil, errorHandler: { UserDefaults.standard.set(($0 as NSError).code, forKey: Self.codeKey) }) }
         // вторият път — опашката, по която идват и записите; в нея стои само най-новото
         if failed || queue || !session.isWatchAppInstalled {
-            session.outstandingUserInfoTransfers.filter { $0.userInfo["data"] != nil && !$0.isCurrentComplicationInfo }.forEach { $0.cancel() }
             session.transferUserInfo(["data": payload])
         }
+    }
+
+    /// 2.84: дотук при всяко пращане към циферблата се добавяше нова пратка, а старите не се махаха (Trio ги маха),
+    /// плюс потвържденията от 2.69–2.79. Натрупаха се десетки и остават в iOS дори след смяна на версията.
+    /// Всички са остарели: сумите са в най-новата. Записите от часовника вървят в другата посока и не се пипат.
+    private func clear(_ session: WCSession) {
+        session.outstandingUserInfoTransfers.forEach { $0.cancel() }
+        session.outstandingFileTransfers.forEach { $0.cancel() }
     }
 
     /// „Финанси“ дойде отпред, а часовникът още не е потвърдил последните суми → пак, и по двата пътя
@@ -105,6 +113,7 @@ final class WidgetSync: NSObject, WCSessionDelegate {
 
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
         DispatchQueue.main.async {
+            if activationState == .activated { self.clear(session) }
             if let payload = self.pending ?? (WidgetData.load().flatMap { try? JSONEncoder().encode($0) }) {
                 self.send(payload)
             }
