@@ -6,6 +6,7 @@ import WatchConnectivity
 final class WidgetSync: NSObject, WCSessionDelegate {
     static let shared = WidgetSync()
     private var pending: Data?
+    private var lastComplicationPush = Date.distantPast
 
     func start() {
         guard WCSession.isSupported() else { return }
@@ -60,6 +61,13 @@ final class WidgetSync: NSObject, WCSessionDelegate {
         do { try session.updateApplicationContext(body) } catch { code = (error as NSError).code }
         defaults.set(code, forKey: Self.codeKey)
         if session.isReachable { say(body) }
+        // 2.87, върнато от 2.84: има ли поле „Финанси“ на циферблата, това буди часовника и числата там се сменят.
+        // Apple дава ~50 такива на ден, затова най-много веднъж на 20 минути (цените идват всяка минута).
+        if session.isComplicationEnabled && session.remainingComplicationUserInfoTransfers > 0
+            && Date().timeIntervalSince(lastComplicationPush) > 20 * 60 {
+            lastComplicationPush = Date()
+            session.transferCurrentComplicationUserInfo(body)
+        }
     }
     private func say(_ body: [String: Any]) {
         WCSession.default.sendMessage(body, replyHandler: nil, errorHandler: { UserDefaults.standard.set(($0 as NSError).code, forKey: Self.codeKey) })

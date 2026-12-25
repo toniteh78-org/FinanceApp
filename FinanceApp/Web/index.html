@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.86">
+<meta name="finance-version" content="2.87">
 <meta name="finance-build" content="202612212003">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
@@ -10813,7 +10813,7 @@ function autoDues(a, until) {
   }
   return out;
 }
-function autoNextDue(a) { return autoDues({ ...a, last: addDays(todayStr(), -1) }, addDays(todayStr(), 40))[0]; }
+function autoNextDue(a) { const t = a.from > todayStr() ? a.from : todayStr(); return autoDues({ ...a, last: addDays(t, -1) }, addDays(t, 40))[0]; }   // 2.87: и когато започва по-късно
 // Колко да сложи: фиксирано или „колкото трябва“ до срока (иначе планираната месечна сума)
 function autoAmount(p, onDate) {
   const a = p.auto, rem = r2(p.target - p.balance);
@@ -18286,7 +18286,7 @@ try { NEWS.unshift({ id: '2026-12-22c', items: {
 .n86 .n86-t{font-size:19px;font-weight:800;letter-spacing:-.02em;height:42px;display:flex;align-items:center;padding-left:4px}.n86-n{text-align:center;font-size:12.5px;font-weight:700;color:var(--muted);margin:-7px 0 9px}.n80.pad .n86-n{margin:-13px 0 13px}
 .n80-c.ic{display:inline-flex;align-items:center;gap:7px;padding:0 12px 0 6px}
 .n86-nm{display:flex;align-items:center;gap:9px;height:48px;border-radius:15px;padding:0 12px 0 7px;background:color-mix(in srgb,var(--text) 8%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 16%,transparent)}.n86-nm button{background:none;padding:0;display:flex;flex:none}.n86-nm input{flex:1;min-width:0;height:100%;border:0!important;background:none!important;box-shadow:none!important;outline:0;color:var(--text)!important;font:700 16px Inter,sans-serif;padding:0!important;margin:0!important}
-.n86.pad #n86Wal{margin-bottom:8px}#n86Auto{margin-top:10px}#n86Auto .field{margin-bottom:10px}.n86-g{max-height:44vh;overflow-y:auto;padding:4px 4px 8px;margin:0 -4px}.n60-bar button:last-child:not(:first-child){justify-self:end}.n60-bar .n86-ok{color:color-mix(in srgb,var(--accent) 60%,var(--text));font-weight:800}.n86-w{font-size:13px;font-weight:700;color:var(--muted);margin:-6px 0 12px}.set-item.n86-buy{border-color:color-mix(in srgb,var(--green) 45%,transparent)!important}.set-item.n86-buy .ic{color:var(--green)}
+.n86.pad #n86Wal{margin-bottom:8px}.n86-fr{display:flex;align-items:center;gap:8px;width:100%;height:46px;border-radius:14px;font-size:15px}#n86Auto{margin-top:10px}#n86Auto .field{margin-bottom:10px}.n86-g{max-height:44vh;overflow-y:auto;padding:4px 4px 8px;margin:0 -4px}.n60-bar button:last-child:not(:first-child){justify-self:end}.n60-bar .n86-ok{color:color-mix(in srgb,var(--accent) 60%,var(--text));font-weight:800}.n86-w{font-size:13px;font-weight:700;color:var(--muted);margin:-6px 0 12px}
 /* Дневник */
 body.n80j #sec-transactions{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;display:flex;flex-direction:column;overflow:visible!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.n80j[data-tab]:not([data-tab=journal]) #sec-transactions{display:none!important}
@@ -19010,12 +19010,29 @@ function n86Icon(s) {
   return p.own ? p.icon : n65CatAuto(nm) || (nm.trim() ? '' : n65CatAuto(p.sub)) || (p.cat ? catInfo(s, 'expense', p.cat).icon : '') || p.icon || '🎯';
 }
 const n86Col = s => { const p = N86; return p.col || (p.cat ? catInfo(s, 'expense', p.cat).color : '#F59E0B'); };
+// 2.87: „Сама вноска“ започва от избраната дата; денят от месеца или седмицата идва от нея
+function n86From0(a) {
+  if (a && !a.off) return autoNextDue(a) || todayStr();
+  const d = new Date(); return localDate(new Date(d.getFullYear(), d.getMonth() + 1, 1));
+}
+function n86FromSync() {
+  const p = N86, w = n80el('paEvery').value === 'weekly'; let d = new Date(p.from + 'T12:00');
+  if (!w && d.getDate() > 28) { d.setDate(28); p.from = localDate(d); toast(C3('Най-късно на 28-о, за да го има всеки месец', 'Spätestens am 28., den gibt es jeden Monat', 'No later than the 28th, so every month has it')); }
+  n80el('paDay').value = w ? d.getDay() : d.getDate();
+}
+// минала дата → слага се само последната вноска, а не всички от тогава насам
+function n86AutoFrom(a, from) {
+  a.from = from; delete a.last; const m = addDays(todayStr(), -31), D = autoDues({ ...a, from: from < m ? m : from }, todayStr());
+  if (D.length) a.last = addDays(D.at(-1), -1);
+}
+window.n86FromPick = () => n74Pick('day', N86.from, d => { if (N86) { N86.from = d; N86.fromT = true; n86FromSync(); n86Draw(); } });
 function n86Open(id) {
   const s = loadState(), o = id ? s.pockets.find(x => x.id === id) : null; if (id && !o) return;
   if (!s.wallets.length) return toast(C3('Първо си добави сметка!', 'Lege zuerst ein Konto an!', 'Add an account first!'), 'error');
   const last = [...s.pockets].reverse().find(p => s.wallets.some(w => w.id === p.walletId));
   const st = { id: id || '', amt: o ? o.target : 0, txt: o ? null : '', pad: !o, cat: o?.category || '', sub: o?.sub || '', tags: [...(o?.tags || [])], wal: o?.walletId || last?.walletId || walletsInOrder(s)[0].id,
-    icon: o?.icon || '', own: !!o && !!o.icon && (o.iconOwn ?? (o.icon !== '🎯' && n65CatAuto(o.name) !== o.icon)), col: o?.color || '', dl: o?.deadline || '', mon: o?.monthly || '', pane: '', all: false, seen: !!o, s0: o?.sub || '' };
+    icon: o?.icon || '', own: !!o && !!o.icon && (o.iconOwn ?? (o.icon !== '🎯' && n65CatAuto(o.name) !== o.icon)), col: o?.color || '', dl: o?.deadline || '', mon: o?.monthly || '', pane: '', all: false, seen: !!o, s0: o?.sub || '',
+    from: n86From0(o?.auto), fromT: !(o?.auto && !o.auto.off) };   // fromT: датата е избрана сега; иначе графикът на стария джоб остава недокоснат
   if (o && !catKeysOf(s, 'expense').includes(st.cat)) { st.cat = ''; st.sub = ''; }
   const title = o ? C3('Промени джоб', 'Topf bearbeiten', 'Edit pocket') : C3('Нов джоб', 'Neuer Topf', 'New pocket');
   openModal(title, `<div class="n80 n86" id="n80"><button type="button" class="n80-x" aria-label="${C3('Затвори', 'Schließen', 'Close')}" onclick="n80X()">×</button><div class="n80-top"><b class="n86-t">${title}</b></div>
@@ -19029,6 +19046,8 @@ function n86Open(id) {
   n80el('n86Nm').addEventListener('input', () => n86Draw()); n80el('n86Nm').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
   n80el('n86MonI').addEventListener('input', e => { N86.mon = n80Num(e.target.value) || ''; n86Draw(); });
   n80el('paOn').addEventListener('change', () => n86Draw());
+  { const f = n80el('paDay').closest('.field'); f.style.display = 'none'; f.insertAdjacentHTML('afterend', `<div class="field"><label>${C3('Започва от', 'Beginnt am', 'Starts on')}</label><button type="button" class="n80-c n86-fr" id="n86Fr" onclick="n86FromPick()"></button></div>`); }
+  n80el('paEvery').addEventListener('change', () => { N86.fromT = true; n86FromSync(); n86Draw(); });
   n86Draw();
 }
 window.n86Pad = on => { if (!N86) return; N86.pad = !!on; if (on) { document.activeElement?.blur?.(); N86.txt = null; modal.querySelector('.modal-content').scrollTop = 0; } n86Draw(); };
@@ -19073,7 +19092,8 @@ function n86Draw() {
   const W = walletsInOrder(s).map(w => ({ v: w.id, n: w.name, b: wEur(w, s) })), i0 = p.w0 ??= p.wal, ix = W.findIndex(w => w.v === i0); if (ix > 0) W.unshift(W.splice(ix, 1)[0]);
   n80Put('n86Wal', n80Lb(C3('От коя сметка се пълни', 'Von welchem Konto', 'Filled from account')) + `<div class="n80-r w">${W.map(w => n80WTile(w, w.v === p.wal, `n86WalPick('${w.v}')`)).join('')}</div>`);
   const au = n80el('paOn')?.checked;
-  n80Put('n86F3', n80F(['cal', p.dl ? fmtDate(p.dl) : C3('Срок', 'Bis wann', 'Deadline'), "n86Pane('dl')", !!p.dl], ['plus', p.mon ? `${fmtEur(p.mon)}/${C3('мес', 'Mon.', 'mo')}` : C3('На месец', 'Pro Monat', 'Per month'), "n86Pane('mon')", !!p.mon], ['sync', C3('Сама вноска', 'Automatisch', 'Automatic'), "n86Pane('auto')", !!au]));
+  n80Put('n86F3', n80F(['cal', p.dl ? fmtDate(p.dl) : C3('До кога', 'Bis wann', 'By when'), "n86Pane('dl')", !!p.dl], ['plus', p.mon ? `${fmtEur(p.mon)}/${C3('мес', 'Mon.', 'mo')}` : C3('На месец', 'Pro Monat', 'Per month'), "n86Pane('mon')", !!p.mon], ['sync', C3('Сама вноска', 'Automatisch', 'Automatic'), "n86Pane('auto')", !!au]));
+  n80Put('n86Fr', n80s('cal', 16) + `<span>${fmtDate(p.from)}</span>`);
   n80el('n86Dl').hidden = p.pane !== 'dl'; n80el('n86Mon').hidden = p.pane !== 'mon'; n80el('n86Auto').hidden = p.pane !== 'auto';
   if (p.pane === 'dl') { const M = m => { const d = new Date(); d.setMonth(d.getMonth() + m); return localDate(d); };
     n80Put('n86Dl', `<div class="n80-r" style="margin-top:8px">${[[6, C3('6 месеца', '6 Monate', '6 months')], [12, C3('1 година', '1 Jahr', '1 year')], [24, C3('2 години', '2 Jahre', '2 years')]].map(([m, l]) => n80Chip(l, p.dl === M(m), `n86DlSet('${M(m)}')`)).join('')}${n80Chip(C3('Дата', 'Datum', 'Date'), false, 'n86DlPick()')}${p.dl ? n80Chip(C3('Без срок', 'Ohne', 'None'), false, "n86DlSet('')") : ''}</div>`); }
@@ -19107,32 +19127,25 @@ window.n86Save = () => {
   if (!p.id && !p.cat) return toast(C3('Избери категория', 'Kategorie wählen', 'Pick a category'), 'error');
   const name = n80el('n86Nm').value.trim() || p.sub || (p.cat ? tr(catInfo(s, 'expense', p.cat).label) : ''); if (!name) { n80el('n86Nm').focus(); return toast(C3('Напиши за какво е', 'Schreib, wofür er ist', 'Say what it is for'), 'error'); }
   const i = p.id ? s.pockets.findIndex(x => x.id === p.id) : -1, old = i > -1 ? s.pockets[i] : null;
-  let auto; try { auto = readAuto(old?.auto); } catch (e) { p.pane = 'auto'; n86Draw(); return toast(e.message, 'error'); }
+  if (p.fromT) n86FromSync();
+  let auto; try { auto = readAuto(old?.auto); if (p.fromT && auto && !auto.off) n86AutoFrom(auto, p.from); } catch (e) { p.pane = 'auto'; n86Draw(); return toast(e.message, 'error'); }
   if (auto && !auto.off && auto.amount === 'need' && !p.dl && !p.mon) return toast('За „колкото трябва“ сложи краен срок или сума на месец', 'error');
   const d = { ...(old || { id: uid(), balance: 0 }), name, icon: n86Icon(s), ...(p.col || p.cat ? { color: n86Col(s) } : {}), target: p.amt, walletId: p.wal };
   const put = (k, v) => { if (v && (!Array.isArray(v) || v.length)) d[k] = v; else delete d[k]; };
   put('category', p.cat); put('sub', p.sub); put('tags', p.tags); put('deadline', p.dl); put('monthly', p.mon); put('auto', auto); put('iconOwn', p.own);
   if (old) s.pockets[i] = d; else s.pockets.push(d);
-  saveState(s); closeModal(); N86 = null; render(); toast(C3('Джоб запазен', 'Topf gespeichert', 'Pocket saved'), 'success'); try { sfx('save'); } catch {}
-};
-// „Купих го“: готов разход от джоба, с неговите категория, подкатегория, име и таг — остава само „Запиши“
-window.n86Buy = id => {
-  const s = loadState(), o = s.pockets.find(x => x.id === id); if (!o) return;
-  openTxModal(); if (!N80) return; const has = o.category && catKeysOf(s, 'expense').includes(o.category);
-  if (has) { n80Set('txCategory', o.category); if (o.sub) { const e = n80el('txSub'); if (e && ![...e.options].some(x => x.value === o.sub)) e.add(new Option(o.sub, o.sub)); n80Set('txSub', o.sub); } }
-  if (o.tags?.length) tagSet([...o.tags]); n80el('txName').value = o.name;
-  n80Set('txAmount', r2(Math.min(o.balance, o.target || o.balance)), 'input'); n80Set('txWalletPocket', 'p_' + id);
-  Object.assign(N80, { W: n80Wallets(s, 'p_' + id), walTouched: true, picked: !!has, pad: false, txt: null }); n80Draw();
+  saveState(s); closeModal(); N86 = null; render(); if (auto && !auto.off && p.fromT && p.from <= todayStr()) runAutoPockets(); toast(C3('Джоб запазен', 'Topf gespeichert', 'Pocket saved'), 'success'); try { sfx('save'); } catch {}
 };
 if (n74Phone) {
   window.openPocketModal = (id = null) => n86Open(id);
+  // 2.87: отворени ли са „Джобове“, „+“ над лентата прави джоб; навсякъде другаде — нов запис
+  const _pl = window.openPlus; window.openPlus = () => document.body.dataset.tab === 'money' && document.body.dataset.msec === 'pockets' ? n86Open('') : _pl();
   const _om = openModal; openModal = function () { N86 = null; return _om.apply(this, arguments); }; window.openModal = openModal;
   const _pq = window.openPocketQuick;
   window.openPocketQuick = id => {
     const r = _pq(id); if (!id) return r; const s = loadState(), o = s.pockets.find(x => x.id === id), l = modalBody.querySelector('.set-list'); if (!o || !l) return r;
     const w = [o.category && catKeysOf(s, 'expense').includes(o.category) ? tr(catInfo(s, 'expense', o.category).label) : '', o.sub, ...(o.tags || [])].filter(Boolean);
     if (w.length) l.insertAdjacentHTML('beforebegin', `<div class="n86-w">${esc(w.join(' · '))}</div>`);
-    if (o.balance > 0) l.insertAdjacentHTML('afterbegin', `<button class="set-item n86-buy" onclick="n86Buy('${id}')"><span class="ic">${n80s('check', 20)}</span><span>${C3('Купих го', 'Gekauft', 'Bought it')}<small>${C3('записва разхода и вади парите от джоба', 'bucht die Ausgabe aus dem Topf', 'books the expense from the pocket')}</small></span></button>`);
     return r;
   };
 }
@@ -19143,9 +19156,14 @@ try { NEWS.unshift({ id: '2026-12-24c', items: {
   en: ['Watch: amounts, assets and colour are sent until the watch confirms it has them', 'Settings › Watch: see when the watch last received the amounts']
 } }); } catch {}
 try { NEWS.unshift({ id: '2026-12-25a', items: {
-  bg: ['Джобове: категория, подкатегория, за какво и таг, както при новия запис; старите се редактират в същия прозорец', 'Джоб › „Купих го“: разходът се записва от джоба, вече попълнен'],
-  de: ['Töpfe: Kategorie, Unterkategorie, Wofür und Tag wie beim neuen Eintrag; bestehende Töpfe bearbeitest du im selben Fenster', 'Topf › „Gekauft“: Die Ausgabe wird fertig ausgefüllt aus dem Topf gebucht'],
-  en: ['Pockets: category, subcategory, what for and tag, like a new entry; edit existing ones in the same window', 'Pocket › “Bought it”: the expense is booked from the pocket, already filled in']
+  bg: ['Джобове: категория, подкатегория, за какво и таг, както при новия запис; старите се редактират в същия прозорец'],
+  de: ['Töpfe: Kategorie, Unterkategorie, Wofür und Tag wie beim neuen Eintrag; bestehende Töpfe bearbeitest du im selben Fenster'],
+  en: ['Pockets: category, subcategory, what for and tag, like a new entry; edit existing ones in the same window']
+} }); } catch {}
+try { NEWS.unshift({ id: '2026-12-25b', items: {
+  bg: ['Отворени ли са „Джобове“, „+“ долу прави нов джоб', 'Джоб › „Сама вноска“: избираш от коя дата започва'],
+  de: ['Sind die Töpfe geöffnet, legt das „+“ unten einen Topf an', 'Topf › „Automatisch“: Du wählst, ab welchem Datum es beginnt'],
+  en: ['With Pockets open, the “+” below creates a pocket', 'Pocket › “Automatic”: choose the date it starts']
 } }); } catch {}
 </script>
 </body>

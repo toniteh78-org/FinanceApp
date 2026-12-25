@@ -1,4 +1,4 @@
-# 2.86: джоб с категория, подкатегория, за какво и таг; редакция на стар; „Купих го“
+# 2.86: джоб с категория, подкатегория, за какво и таг; редакция на стар. 2.87: „+“ в Джобове, „Започва от“, без „Купих го“
 import os
 T = os.path.dirname(os.path.abspath(__file__))
 pre = open(os.path.join(T, 't_b63.py'), encoding='utf-8').read().split("    # --- уреждане")[0]
@@ -16,15 +16,37 @@ probe = r'''
     d = p.evaluate("loadState().pockets[1]")
     assert (d['name'], d['target'], d['category'], d['sub'], d['tags'], d['icon'], d['deadline'], d['balance']) == ('ТВ', 800.5, 'housing', 'Ремонт', ['хол'], '📺', '2028-01-05', 0) and 'auto' not in d, d
     # стар джоб: всичко си остава, само се допълва
-    p.evaluate("openPocketQuick('st')"); p.wait_for_timeout(150); assert p.locator('.n86-buy').count() == 1
+    p.evaluate("openPocketQuick('st')"); p.wait_for_timeout(150); assert p.evaluate("[...document.querySelectorAll('#modalBody .set-list>*')].map(e=>e.innerText.trim())") == ['Сложи', 'Извади', 'Трансфер', 'Промени', 'Изтрий']   # 2.87: без „Купих го“
     p.evaluate("openPocketModal('st')"); p.wait_for_timeout(200); assert p.input_value('#n86Nm') == 'Почивка' and '1.500,00' in p.locator('#n80Am').inner_text()
     p.evaluate("n86Save()"); d = p.evaluate("loadState().pockets[0]"); assert d['target'] == 1500 and d['balance'] == 20 and d['monthly'] == 100 and len(d['log']) == 1 and d['color'] == '#EC4899' and 'category' not in d, d
     p.evaluate("openPocketModal('st');n86Cat('fun');n86Save()"); d = p.evaluate("loadState().pockets[0]"); assert d['category'] == 'fun' and d['balance'] == 20, d
-    # „Купих го“
-    p.evaluate("(()=>{const s=loadState();s.pockets[1].balance=300;saveState(s)})()"); n = p.evaluate("loadState().transactions.length"); id = p.evaluate("loadState().pockets[1].id")
-    p.evaluate(f"n86Buy('{id}')"); p.wait_for_timeout(300); p.evaluate("n80Save()"); p.wait_for_timeout(300)
-    t = p.evaluate("loadState().transactions.at(-1)"); assert p.evaluate("loadState().transactions.length") == n + 1 and (t['amount'], t['category'], t['sub'], t['tags'], t['name'], t['pocketId']) == (300, 'housing', 'Ремонт', ['хол'], 'ТВ', id), t
-    assert p.evaluate("loadState().pockets[1].balance") == 0 and p.evaluate(f"openPocketQuick('{id}');document.querySelectorAll('.n86-buy').length") == 0
+    # 2.87: „+“ прави джоб само в отворените Джобове; навсякъде другаде — запис
+    plus = lambda js: (p.evaluate("closeModal();" + js + ";appQuickAdd('plus')"), p.wait_for_timeout(250), p.evaluate("document.querySelector('#n86Nm')?'джоб':document.querySelector('#n80Cats')?'запис':'?'"))[2]
+    assert plus("appShowTab('money');n73Open('pockets')") == 'джоб'
+    for js in ("n73Open('')", "n73Open('wallets')", "n73Open('budgets')", "n73Open('contracts')", "n73Open('pockets');appShowTab('home')", "appShowTab('journal')", "appShowTab('stats')", "appShowTab('invest')"): assert plus(js) == 'запис', js
+    p.evaluate("closeModal();appShowTab('money');n73Open('pockets')")
+    # „Започва от“
+    D = lambda n: p.evaluate(f"arAddDays(todayStr(),{n})")
+    G = lambda n: p.evaluate("n=>loadState().pockets.find(x=>x.name===n)", n)
+    def new(name, frm, every='monthly'):
+        p.evaluate("openPocketModal();[...'300'].forEach(k=>n86Key(k));n86Cat('housing');n86Pane('auto')"); p.fill('#n86Nm', name); p.fill('#paAmt', '10')
+        assert p.evaluate("N86.from.slice(8)") == '01' and p.evaluate("N86.from>todayStr()") and not p.locator('#paDay').is_visible() and p.locator('#n86Fr').is_visible()   # начало: 1-во число
+        p.evaluate("([d,e])=>{const s=n80el('paEvery');s.value=e;s.dispatchEvent(new Event('change',{bubbles:true}));window.n74Pick=(k,c,cb)=>cb(d);n86FromPick()}", [frm, every]); shown = p.locator('#n86Fr').inner_text(); p.evaluate("n86Save()"); p.wait_for_timeout(250)
+        return shown
+    d28 = lambda s: s[:8] + min(s[8:], '28')
+    f = d28(D(70)); sh = new('Напред', f); g = G('Напред'); assert g['auto']['from'] == f and g['balance'] == 0 and g['auto']['day'] == int(f[8:]) and 'last' not in g['auto'], g
+    assert sh.strip() == p.evaluate("d=>fmtDate(d)", f) and p.evaluate("autoNextDue(loadState().pockets.find(x=>x.name==='Напред').auto)") == f   # след 70 дни: пише точно тази дата
+    assert p.evaluate("(()=>{const a=loadState().pockets.find(x=>x.name==='Напред').auto;return autoDues(a,arAddDays(a.from,-1)).length+'/'+autoDues(a,a.from).length})()") == '0/1'
+    new('Седмица', D(9), 'weekly'); g = G('Седмица'); assert g['auto']['every'] == 'weekly' and p.evaluate("autoNextDue(loadState().pockets.find(x=>x.name==='Седмица').auto)") == D(9), g
+    new('Назад', d28(D(-400))); g = G('Назад'); assert g['balance'] == 10 and len(g['log']) == 1, g   # минала дата: една вноска, не всички
+    new('Днес', d28(D(0))); assert G('Днес')['balance'] == 10
+    new('Трийсет и първи', '2031-01-31'); assert G('Трийсет и първи')['auto']['from'] == '2031-01-28'
+    # стар джоб със сама вноска: запазване и смяна само на сумата не пипат графика
+    p.evaluate("(()=>{const s=loadState();s.pockets[0].auto={amount:25,every:'monthly',day:15,onShort:'skip',from:'2026-01-02',last:arAddDays(todayStr(),-1)};s.pockets[0].balance=20;saveState(s)})()"); old = p.evaluate("loadState().pockets[0]")
+    p.evaluate("openPocketModal('st');n86Save()"); assert p.evaluate("loadState().pockets[0]") == old
+    p.evaluate("openPocketModal('st');n86Pane('auto')"); assert p.evaluate("N86.from.slice(8)") == '15'; p.fill('#paAmt', '30'); p.evaluate("n86Save()"); g = p.evaluate("loadState().pockets[0]"); assert g['auto'] == {**old['auto'], 'amount': 30} and g['balance'] == 20, g
+    p.evaluate("openPocketModal('st');n86Pane('auto');n80el('paOn').click();n86Save()"); g = p.evaluate("loadState().pockets[0]"); assert g['auto']['off'] and g['balance'] == 20
+    p.evaluate("openPocketModal('st')"); assert 'До кога' in p.locator('#n86F3').inner_text() and 'Срок' not in p.locator('#n86F3').inner_text(); p.evaluate("closeModal()")
     # нищо не излиза отстрани
     p.evaluate("openPocketModal('st')"); p.wait_for_timeout(200); assert p.evaluate("document.querySelector('.n86').scrollWidth<=document.querySelector('.n86').clientWidth+33 && document.documentElement.scrollWidth<=innerWidth")
     assert not errs, errs
