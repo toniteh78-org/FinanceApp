@@ -29,7 +29,7 @@ probe = r'''
     D = lambda n: p.evaluate(f"arAddDays(todayStr(),{n})")
     G = lambda n: p.evaluate("n=>loadState().pockets.find(x=>x.name===n)", n)
     def new(name, frm, every='monthly'):
-        p.evaluate("openPocketModal();[...'300'].forEach(k=>n86Key(k));n86Cat('housing');n86Pane('auto')"); p.fill('#n86Nm', name); p.fill('#paAmt', '10')
+        p.evaluate("openPocketModal();[...'300'].forEach(k=>n86Key(k));n86Cat('housing');n86Pane('auto')"); p.fill('#n86Nm', name); p.fill('#n88Am', '10')
         assert p.evaluate("N86.from.slice(8)") == '01' and p.evaluate("N86.from>todayStr()") and not p.locator('#paDay').is_visible() and p.locator('#n86Fr').is_visible()   # начало: 1-во число
         p.evaluate("([d,e])=>{const s=n80el('paEvery');s.value=e;s.dispatchEvent(new Event('change',{bubbles:true}));window.n74Pick=(k,c,cb)=>cb(d);n86FromPick()}", [frm, every]); shown = p.locator('#n86Fr').inner_text(); p.evaluate("n86Save()"); p.wait_for_timeout(250)
         return shown
@@ -44,7 +44,7 @@ probe = r'''
     # стар джоб със сама вноска: запазване и смяна само на сумата не пипат графика
     p.evaluate("(()=>{const s=loadState();s.pockets[0].auto={amount:25,every:'monthly',day:15,onShort:'skip',from:'2026-01-02',last:arAddDays(todayStr(),-1)};s.pockets[0].balance=20;saveState(s)})()"); old = p.evaluate("loadState().pockets[0]")
     p.evaluate("openPocketModal('st');n86Save()"); assert p.evaluate("loadState().pockets[0]") == old
-    p.evaluate("openPocketModal('st');n86Pane('auto')"); assert p.evaluate("N86.from.slice(8)") == '15'; p.fill('#paAmt', '30'); p.evaluate("n86Save()"); g = p.evaluate("loadState().pockets[0]"); assert g['auto'] == {**old['auto'], 'amount': 30} and g['balance'] == 20, g
+    p.evaluate("openPocketModal('st');n86Pane('auto')"); assert p.evaluate("N86.from.slice(8)") == '15'; p.fill('#n88Am', '30'); p.evaluate("n86Save()"); g = p.evaluate("loadState().pockets[0]"); assert g['auto'] == {**old['auto'], 'amount': 30} and g['balance'] == 20, g
     p.evaluate("openPocketModal('st');n86Pane('auto');n80el('paOn').click();n86Save()"); g = p.evaluate("loadState().pockets[0]"); assert g['auto']['off'] and g['balance'] == 20
     p.evaluate("openPocketModal('st')"); assert 'До кога' in p.locator('#n86F3').inner_text() and 'Срок' not in p.locator('#n86F3').inner_text(); p.evaluate("closeModal()")
     # нищо не излиза отстрани

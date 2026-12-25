@@ -48,7 +48,7 @@ with sync_playwright() as pw:
     p.evaluate("document.querySelector('#modalBody .n60-qa button').click()"); R['trf amt']=p.evaluate("document.getElementById('tAmount').value")
     # джоб: превю и срок
     p.evaluate("closeModal();openPocketModal()"); p.wait_for_timeout(200)
-    p.evaluate("[...'1200'].forEach(k=>n86Key(k));n86Cat('housing')"); p.fill('#n86Nm','Нова кола'); p.evaluate("n86Pane('mon')"); p.fill('#n86MonI','100')
+    p.evaluate("[...'1200'].forEach(k=>n86Key(k));n86Cat('housing')"); p.fill('#n86Nm','Нова кола'); p.evaluate("n86Pane('auto')"); p.click('#paOn'); p.fill('#n88Am','100')
     R['pk plan']=p.evaluate("document.querySelector('#n86Note').innerText.replace(/\\s+/g,' ')")
     # договор: ден като лента, категории като икони
     p.evaluate("closeModal();openContractModal()"); p.wait_for_timeout(200)
