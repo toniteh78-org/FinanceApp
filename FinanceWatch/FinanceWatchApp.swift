@@ -5,7 +5,11 @@ import WatchKit
 
 @main
 struct FinanceWatchApp: App {
-    @StateObject private var store = WatchStore()
+    @WKApplicationDelegateAdaptor private var delegate: WatchDelegate
+    @ObservedObject private var store = WatchStore.shared
+
+    // 2.83, както в Trio: връзката тръгва при самото пускане, и на заден план — не чак когато екранът се нарисува
+    init() { _ = WatchStore.shared }
 
     var body: some Scene {
         WindowGroup {
@@ -14,10 +18,27 @@ struct FinanceWatchApp: App {
     }
 }
 
+/// 2.83, както в Trio: когато телефонът прати нещо, watchOS буди приложението на заден план.
+/// То трябва да остане будно, докато данните дойдат, и чак тогава да каже „готово“. Без това данните се губеха.
+final class WatchDelegate: NSObject, WKApplicationDelegate {
+    func handle(_ backgroundTasks: Set<WKRefreshBackgroundTask>) {
+        for task in backgroundTasks {
+            guard task is WKWatchConnectivityRefreshBackgroundTask else { task.setTaskCompletedWithSnapshot(false); continue }
+            Task { @MainActor in
+                WatchStore.shared.wakes += 1
+                NSLog("LINK watch WAKE pending=%d", WCSession.default.hasContentPending ? 1 : 0)
+                await WatchStore.shared.settle()
+                task.setTaskCompletedWithSnapshot(false)
+            }
+        }
+    }
+}
+
 /// Получава обобщението от iPhone и праща записите към него.
 /// 2.80: „Записано“ и край — изпращането е невидимо. Записът се пази тук, докато системата го поеме,
 /// а телефонът помни кои е приел, затова нищо не се губи и нищо не се записва два пъти.
 final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
+    static let shared = WatchStore()
     @Published var data: WidgetData? = WidgetData.load()
     private static let heldKey = "held", outKey = "outbox"
     private var defaults: UserDefaults { .standard }
@@ -37,11 +58,12 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
 
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
         apply(session.receivedApplicationContext)
-        DispatchQueue.main.async { self.flush(); self.ask() }
+        DispatchQueue.main.async { if let error { self.why = "act\((error as NSError).code)" }; self.flush(); self.ask() }
     }
 
     func sessionReachabilityDidChange(_ session: WCSession) {
-        DispatchQueue.main.async { self.ask() }
+        guard session.isReachable else { return }
+        DispatchQueue.main.async { self.asked = .distantPast; self.flush(); self.ask() }   // току-що се свързаха → пита веднага
     }
 
     func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
@@ -63,7 +85,7 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
         asked = Date()
         tell()
         round += 1
-        want(30, round)
+        want(60, round)
     }
     /// Както в Trio: часовникът пита, телефонът отговаря. Отговорът минава и когато iOS не дава на телефона да праща сам.
     /// Не чака отказ (iOS понякога мълчи с минути) — пита пак на 6 секунди, докато сумите дойдат.
@@ -83,7 +105,26 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
                 }
             }, errorHandler: { [weak self] e in DispatchQueue.main.async { self?.why = "\((e as NSError).code)" } })
         } else { why = "far" }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in self?.want(left - 1, r) }
+        note()
+        DispatchQueue.main.asyncAfter(deadline: .now() + (WCSession.default.isReachable ? 6 : 2)) { [weak self] in self?.want(left - 1, r) }
+    }
+    /// Буден на заден план: чака, докато има нещо за получаване (най-много 5 секунди), и го взима
+    @MainActor func settle() async {
+        guard WCSession.isSupported() else { return }
+        let session = WCSession.default, end = Date().addingTimeInterval(5)
+        repeat { try? await Task.sleep(nanoseconds: 250_000_000) }
+        while (session.activationState != .activated || session.hasContentPending) && Date() < end
+        apply(session.receivedApplicationContext)
+        flush()
+    }
+    /// Само на празния екран и в Настройки › Часовник: как стои връзката, видяна от часовника
+    @Published var link = ""
+    var wakes = 0
+    private var got = 0
+    private func note() {
+        let s = WCSession.default
+        let t = "\(why.isEmpty ? "-" : why) a\(s.activationState.rawValue) r\(s.isReachable ? 1 : 0) c\(s.isCompanionAppInstalled ? 1 : 0) p\(s.hasContentPending ? 1 : 0) w\(wakes) g\(got)"
+        if link != t { link = t }
     }
     private var why = ""   // защо последният въпрос не е минал — вижда се в Настройки › Часовник
 
@@ -93,7 +134,8 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
         let session = WCSession.default
         guard session.activationState == .activated else { return }
         session.outstandingUserInfoTransfers.filter { $0.userInfo["add"] == nil && $0.userInfo["have"] != nil }.forEach { $0.cancel() }
-        session.transferUserInfo(["have": have, "why": why])
+        note()
+        session.transferUserInfo(["have": have, "why": link])
     }
 
     func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
@@ -106,8 +148,12 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
 
     private func apply(_ payload: [String: Any]) {
         NSLog("LINK watch apply keys=%@ bytes=%d", payload.keys.sorted().joined(separator: ","), (payload["data"] as? Data)?.count ?? 0)
+        if payload["data"] != nil { DispatchQueue.main.async { self.got += 1 } }
         guard let raw = payload["data"] as? Data,
-              let value = try? JSONDecoder().decode(WidgetData.self, from: raw) else { return }
+              let value = try? JSONDecoder().decode(WidgetData.self, from: raw) else {
+            if payload["data"] != nil { DispatchQueue.main.async { self.why = "bad"; self.note() } }
+            return
+        }
         if let current = WidgetData.load(), let a = current.updated, let b = value.updated, a > b, a < Date().addingTimeInterval(120) { return }
         let fresh = WidgetData.load()?.updated != value.updated
         WidgetData.save(value)
@@ -260,6 +306,7 @@ struct WatchHome: View {
                     Text(L10n.t("Отвори Финанси на iPhone, за да дойдат данните."))
                         .font(.footnote)
                         .multilineTextAlignment(.center)
+                    Text(store.link).font(.system(size: 9)).foregroundStyle(.secondary)
                 }
             }
         }

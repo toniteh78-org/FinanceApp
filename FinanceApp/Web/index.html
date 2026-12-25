@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.82">
+<meta name="finance-version" content="2.83">
 <meta name="finance-build" content="202612212003">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
@@ -18911,7 +18911,7 @@ function n82Html() {
   const at = x => { const d = new Date(x * 1000), h = d.toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit' }); return localDate(d) === todayStr() ? h : `${d.getDate()}.${d.getMonth() + 1}. ${h}`; };
   const ok = o.got && o.got >= o.now - 1, c = ok ? 'var(--green)' : 'var(--yellow)';
   const t = !o.paired ? C3('Няма свързан часовник', 'Keine Uhr gekoppelt', 'No watch paired') : ok ? C3('Часовникът има последните суми', 'Die Uhr hat die neuesten Beträge', 'The watch has the latest amounts') : C3('Часовникът още не е взел новите суми', 'Die Uhr hat die neuen Beträge noch nicht', 'The watch does not have the new amounts yet');
-  const d = !o.paired ? '' : [o.got ? `${C3('взети', 'erhalten', 'received')} ${at(o.got)}` : C3('още нищо не е взето', 'noch nichts erhalten', 'nothing received yet'), o.sent ? `${C3('пратени', 'gesendet', 'sent')} ${at(o.sent)}` : ''].filter(Boolean).join(' · ') + (ok || o.app ? '' : `<br>${C3('Телефонът не вижда „Финанси“ на часовника', 'Das iPhone sieht „Финанси“ nicht auf der Uhr', 'The iPhone does not see “Финанси” on the watch')}`) + (!ok && o.why ? ` · ${esc(o.why)}` : '');
+  const d = !o.paired ? '' : [o.got ? `${C3('взети', 'erhalten', 'received')} ${at(o.got)}` : C3('още нищо не е взето', 'noch nichts erhalten', 'nothing received yet'), o.sent ? `${C3('пратени', 'gesendet', 'sent')} ${at(o.sent)}` : ''].filter(Boolean).join(' · ') + (ok || o.app ? '' : `<br>${C3('Телефонът не вижда „Финанси“ на часовника', 'Das iPhone sieht „Финанси“ nicht auf der Uhr', 'The iPhone does not see “Финанси” on the watch')}`) + (!ok ? `<br>${esc([o.tel, o.why].filter(Boolean).join(' · '))}` : '');
   return `<i style="background:${c}"></i><span><b>${t}</b><small>${d}</small></span>`;
 }
 const n80WSave = f => { const s = loadState(); f(s); saveState(s); render(); try { sfx('tap'); } catch {} n80WDraw(); };
