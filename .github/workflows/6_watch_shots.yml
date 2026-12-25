@@ -14,7 +14,7 @@ jobs:
       matrix:
         os: [macos-15, macos-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - name: Xcode 26
@@ -26,5 +26,9 @@ jobs:
         run: TEAMID=SIMTEST xcodegen generate --spec ci/watch-ui.yml --project . --project-root .
       - name: Компилира ли се и приложението за телефона
         run: xcodebuild build -project FinanceApp.xcodeproj -scheme PhoneCheck -destination 'generic/platform=iOS Simulator' CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO -derivedDataPath /tmp/dd -quiet
+      - name: Двойки за сравнение
+        run: |
+          xcodegen generate --spec ci/pair/project.json --project . --project-root .
+          for s in Ptrio Pfin Pnoind; do xcodebuild build -project Pairs.xcodeproj -scheme $s -destination 'generic/platform=iOS Simulator' CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO -derivedDataPath /tmp/pp -quiet; done
       - name: Връзка телефон-часовник
         run: python3 ci/link.py
