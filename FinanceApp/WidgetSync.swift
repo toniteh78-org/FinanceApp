@@ -42,7 +42,7 @@ final class WidgetSync: NSObject, WCSessionDelegate {
     // 2.82: сумите стигат сигурно до часовника.
     // Дотук телефонът се отказваше мълчаливо, ако iOS твърдеше, че на часовника няма „Финанси“, и пропускаше грешките.
     // Сега праща винаги, помни до кога е взел часовникът и повтаря, докато не потвърди.
-    private static let gotKey = "watchGot", errKey = "watchErr", sentKey = "watchSent", whyKey = "watchWhy"
+    private static let gotKey = "watchGot", errKey = "watchErr", sentKey = "watchSent", whyKey = "watchWhy", codeKey = "watchCode"
     private var defaults: UserDefaults { .standard }
 
     private func send(_ payload: Data, queue: Bool = false) {
@@ -60,14 +60,15 @@ final class WidgetSync: NSObject, WCSessionDelegate {
             lastComplicationPush = Date()
             session.transferCurrentComplicationUserInfo(["data": payload])
         }
-        var failed = false
+        var failed = false, code = 0
         do {
             try session.updateApplicationContext(["data": payload, "at": Date().timeIntervalSince1970])   // „at“: еднакво съдържание iOS не праща втори път
             defaults.set(session.isWatchAppInstalled ? "" : "app", forKey: Self.errKey)
         } catch {
-            failed = true
+            failed = true; code = (error as NSError).code
             defaults.set(session.isWatchAppInstalled ? "send" : "app", forKey: Self.errKey)
         }
+        defaults.set(code, forKey: Self.codeKey)
         if session.isReachable { session.sendMessage(["data": payload], replyHandler: nil, errorHandler: { _ in }) }
         // вторият път — опашката, по която идват и записите; в нея стои само най-новото
         if failed || queue || !session.isWatchAppInstalled {
@@ -97,6 +98,7 @@ final class WidgetSync: NSObject, WCSessionDelegate {
         let on = WCSession.isSupported() && s.activationState == .activated
         let v: [String: Any] = ["paired": on && s.isPaired, "app": on && s.isWatchAppInstalled, "near": on && s.isReachable,
                                 "sent": d.double(forKey: sentKey), "got": d.double(forKey: gotKey), "err": d.string(forKey: errKey) ?? "", "why": d.string(forKey: whyKey) ?? "",
+                                "tel": "t\(d.integer(forKey: codeKey)) q\(on ? s.outstandingUserInfoTransfers.count : -1) r\(on && s.isReachable ? 1 : 0)",
                                 "now": WidgetData.load()?.updated?.timeIntervalSince1970 ?? 0]
         return (try? JSONSerialization.data(withJSONObject: v)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
     }
@@ -132,6 +134,11 @@ final class WidgetSync: NSObject, WCSessionDelegate {
         guard message["want"] != nil, let payload = WidgetData.load().flatMap({ try? JSONEncoder().encode($0) }) else { replyHandler([:]); return }
         replyHandler(["data": payload])
         DispatchQueue.main.async { self.send(payload) }
+    }
+
+    /// опашката не е минала → помни защо
+    func session(_ session: WCSession, didFinish userInfoTransfer: WCSessionUserInfoTransfer, error: Error?) {
+        if let error { defaults.set((error as NSError).code, forKey: Self.codeKey) }
     }
 
     func sessionDidBecomeInactive(_ session: WCSession) {}
