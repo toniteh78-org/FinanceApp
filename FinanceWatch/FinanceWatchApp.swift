@@ -59,12 +59,40 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
     /// 2.81: при всяко отваряне часовникът сам иска последните суми, цвета и активите от телефона
     private var asked = Date.distantPast
     func ask() {
-        guard WCSession.isSupported(), WCSession.default.activationState == .activated, WCSession.default.isReachable,
-              Date().timeIntervalSince(asked) > 3 else { return }
+        guard WCSession.isSupported(), WCSession.default.activationState == .activated, Date().timeIntervalSince(asked) > 3 else { return }
         asked = Date()
-        WCSession.default.sendMessage(["want": 1], replyHandler: { [weak self] in self?.apply($0) }, errorHandler: { [weak self] _ in
-            DispatchQueue.main.async { self?.asked = .distantPast }
-        })
+        tell()
+        round += 1
+        want(30, round)
+    }
+    /// Както в Trio: часовникът пита, телефонът отговаря. Отговорът минава и когато iOS не дава на телефона да праща сам.
+    /// Не чака отказ (iOS понякога мълчи с минути) — пита пак на 6 секунди, докато сумите дойдат.
+    private var round = 0
+    private func want(_ left: Int, _ r: Int) {
+        guard r == round else { return }   // вече е отговорено или има по-нов въпрос
+        if left < 1 { tell(); return }
+        if WCSession.default.isReachable {
+            WCSession.default.sendMessage(["want": 1, "have": have], replyHandler: { [weak self] answer in
+                DispatchQueue.main.async {
+                    guard let self else { return }
+                    if answer["data"] == nil { self.why = "empty"; return }
+                    self.why = ""
+                    if r == self.round { self.round += 1 }
+                    self.apply(answer)
+                }
+            }, errorHandler: { [weak self] e in DispatchQueue.main.async { self?.why = "\((e as NSError).code)" } })
+        } else { why = "far" }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in self?.want(left - 1, r) }
+    }
+    private var why = ""   // защо последният въпрос не е минал — вижда се в Настройки › Часовник
+
+    /// 2.82: по пътя на записите (той работи винаги) казва до кога има данни; ако са стари, телефонът праща новите
+    private var have: Double { WidgetData.load()?.updated?.timeIntervalSince1970 ?? 0 }
+    private func tell() {
+        let session = WCSession.default
+        guard session.activationState == .activated else { return }
+        session.outstandingUserInfoTransfers.filter { $0.userInfo["add"] == nil && $0.userInfo["have"] != nil }.forEach { $0.cancel() }
+        session.transferUserInfo(["have": have, "why": why])
     }
 
     func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
@@ -78,8 +106,10 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
     private func apply(_ payload: [String: Any]) {
         guard let raw = payload["data"] as? Data,
               let value = try? JSONDecoder().decode(WidgetData.self, from: raw) else { return }
-        if let current = WidgetData.load(), let a = current.updated, let b = value.updated, a > b { return }
+        if let current = WidgetData.load(), let a = current.updated, let b = value.updated, a > b, a < Date().addingTimeInterval(120) { return }
+        let fresh = WidgetData.load()?.updated != value.updated
         WidgetData.save(value)
+        if fresh { DispatchQueue.main.async { self.tell() } }   // „взех ги“
         if let l = value.lang { L10n.current = l }
         Fmt.hidden = value.hideFlag   // 2.65: собствената настройка на часовника
         WidgetCenter.shared.reloadAllTimelines()
@@ -111,8 +141,8 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
         guard !list.isEmpty else { return }
         defaults.removeObject(forKey: Self.outKey)
         for text in list {
-            session.transferUserInfo(["add": text])
-            if session.isReachable { session.sendMessage(["add": text], replyHandler: nil, errorHandler: { _ in }) }
+            session.transferUserInfo(["add": text, "have": have])
+            if session.isReachable { session.sendMessage(["add": text, "want": 1], replyHandler: { [weak self] in self?.apply($0) }, errorHandler: { _ in }) }
         }
     }
 

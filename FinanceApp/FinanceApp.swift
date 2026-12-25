@@ -39,7 +39,7 @@ struct FinanceApp: App {
             .animation(.easeOut(duration: 0.25), value: covered)
             .onChange(of: phase) { _, newPhase in
                 lock.handle(newPhase)
-                if newPhase == .active { model.flushWatch() }
+                if newPhase == .active { model.flushWatch(); WidgetSync.shared.resend() }
             }
             .task { lock.handle(.active) }
             // за всеки случай: картата никога не остава завинаги

@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.81">
+<meta name="finance-version" content="2.82">
 <meta name="finance-build" content="202612212003">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
@@ -18294,6 +18294,7 @@ body.n80j .tc-sum{padding:0 4px;margin-bottom:12px}body.n80j .tc-sum small{font-
 body.n80j .tx-cal .tc-grid{gap:5px}body.n80j .tx-cal .tc-d{height:36px;background:none;border-color:color-mix(in srgb,var(--text) 8%,transparent)}body.n80j .tc-h{font-size:12px;padding-bottom:2px}body.n80j .tx-cal .tc-d .tc-f{background:var(--accent);opacity:var(--o,.5)!important;border-radius:0}body.n80j .tx-cal .tc-d.tc-max .tc-f{background:linear-gradient(160deg,#fb7185,#e11d48);opacity:1!important}body.n80j .tx-cal .tc-n{font-size:14.5px;font-weight:700}body.n80j .tc-d.tc-today{border:2px solid color-mix(in srgb,var(--accent) 45%,#fff)}
 header h1 .ico{--c:color-mix(in srgb,var(--accent) 80%,#fff)!important}body.n80j .n81+div:last-child{margin-top:14px}
 body.n80j .tx-cal.n81{position:relative;padding-top:12px!important}body.n80j .n81 .tc-sum{margin-bottom:0}body.n80j .n81.wk .tc-sum{padding-right:46px}body.n80j .n81>.n75-vb{position:absolute;top:18px;right:2px}
+.n82-st{display:flex;gap:10px;align-items:center;margin:0 0 14px}.n82-st:empty{display:none}.n82-st i{flex:none;width:9px;height:9px;border-radius:50%}.n82-st b{display:block;font-size:14px;line-height:1.3}.n82-st small{display:block;color:var(--muted);font-size:12px;line-height:1.35}
 .n81-i{height:22px;padding-top:1px;font-size:12px;line-height:18px;white-space:nowrap;overflow:hidden}.n81-i i{font-style:normal;font-weight:800}.n81 .tc-sum small{white-space:nowrap;line-height:17px;height:17px}
 .n81-g{height:284px;box-sizing:border-box;border-radius:26px;padding:13px;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(155deg,color-mix(in srgb,var(--text) 15%,transparent),color-mix(in srgb,var(--text) 5%,transparent) 42%,color-mix(in srgb,var(--text) 3%,transparent) 66%,color-mix(in srgb,var(--text) 9%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 15%,transparent),inset 0 1.5px 0 rgba(255,255,255,.4),0 12px 28px -8px rgba(0,0,0,.35)}
 body.n80j .n81-g .tc-grid{flex:1;min-height:0;margin:0;grid-template-rows:17px;grid-auto-rows:minmax(0,1fr);align-items:stretch}body.n80j .n81-g .tc-grid .tc-d{height:auto;min-height:0}body.n80j .n81-g .tc-h{padding:0;line-height:15px}body.n80j .n81-g .tc-d.tc-sel{outline:2.5px solid var(--text);outline-offset:-1px}
@@ -18899,7 +18900,19 @@ if (n74Phone) {
     if (o && o.cat === '_auto') { const p = n59Parse(`${o.amount} ${o.name || ''}`), s = loadState(), k = catKeysOf(s, 'expense').find(x => o.name && catInfo(s, 'expense', x).label.toLowerCase().startsWith(String(o.name).toLowerCase().slice(0, 5))); o = { ...o, cat: p && p.cat !== 'other' ? p.cat : k || '_none' }; }
     return _wa(o);
   };
-  window.openWatchCfg = () => { N80W = 'cats'; openModal(C3('Часовник', 'Uhr', 'Watch'), '<div class="n80 n80-wc" id="n80Wc"></div>'); n80WDraw(); };
+  window.openWatchCfg = () => { N80W = 'cats'; openModal(C3('Часовник', 'Uhr', 'Watch'), '<div class="n80 n80-wc" id="n80Wc"></div>'); n80WDraw(); n82Ask(); };
+}
+// 2.82: взел ли е часовникът последните суми
+let N82 = null, N82T = 0;
+function n82Ask() { window.webkit?.messageHandlers?.finance?.postMessage({ type: 'watchStatus' }); clearTimeout(N82T); N82T = setTimeout(() => { if (n80el('n80Wc')) n82Ask(); }, 3000); }
+window.appWatchStatus = o => { N82 = o; const e = n80el('n82St'); if (e) e.innerHTML = n82Html(); };
+function n82Html() {
+  const o = N82; if (!o) return '';
+  const at = x => { const d = new Date(x * 1000), h = d.toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit' }); return localDate(d) === todayStr() ? h : `${d.getDate()}.${d.getMonth() + 1}. ${h}`; };
+  const ok = o.got && o.got >= o.now - 1, c = ok ? 'var(--green)' : 'var(--yellow)';
+  const t = !o.paired ? C3('Няма свързан часовник', 'Keine Uhr gekoppelt', 'No watch paired') : ok ? C3('Часовникът има последните суми', 'Die Uhr hat die neuesten Beträge', 'The watch has the latest amounts') : C3('Часовникът още не е взел новите суми', 'Die Uhr hat die neuen Beträge noch nicht', 'The watch does not have the new amounts yet');
+  const d = !o.paired ? '' : [o.got ? `${C3('взети', 'erhalten', 'received')} ${at(o.got)}` : C3('още нищо не е взето', 'noch nichts erhalten', 'nothing received yet'), o.sent ? `${C3('пратени', 'gesendet', 'sent')} ${at(o.sent)}` : ''].filter(Boolean).join(' · ') + (ok || o.app ? '' : `<br>${C3('Телефонът не вижда „Финанси“ на часовника', 'Das iPhone sieht „Финанси“ nicht auf der Uhr', 'The iPhone does not see “Финанси” on the watch')}`) + (!ok && o.why ? ` · ${esc(o.why)}` : '');
+  return `<i style="background:${c}"></i><span><b>${t}</b><small>${d}</small></span>`;
 }
 const n80WSave = f => { const s = loadState(); f(s); saveState(s); render(); try { sfx('tap'); } catch {} n80WDraw(); };
 window.n80WTab = k => { N80W = k; n80WDraw(); };
@@ -18918,7 +18931,7 @@ function n80WDraw() {
     h = L.length ? n80Lb(C3('Дръпни реда нагоре или надолу', 'Zeile nach oben oder unten ziehen', 'Drag a row up or down')) + `<div class="n80-wl" id="n80Wo">${L.map((x, i) => `<div class="r" data-id="${esc(x.id)}"><em>${i + 1}</em>${x.ic}<b>${esc(x.n)}<small>${fmtEur2(x.v)}</small></b><span class="g n80-i"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg></span></div>`).join('')}</div><button type="button" class="n80-c w ${s.watchOrder?.[k] ? '' : 'on'}" onclick="n80WAuto()">${C3('Най-много пари отгоре', 'Meistes Geld oben', 'Most money on top')}</button>`
       : `<div class="n80-note">${C3('Още няма нищо за подреждане.', 'Noch nichts zu ordnen.', 'Nothing to arrange yet.')}</div>`;
   }
-  b.innerHTML = tabs + h + `<label class="n80-wh"><span>${C3('Скривай сумите на часовника', 'Beträge auf der Uhr verbergen', 'Hide amounts on the watch')}</span><input type="checkbox" class="n63-sw" id="n65Wh" ${s.watchHide ? 'checked' : ''} onchange="n65WatchHide(this.checked)"></label>`;
+  b.innerHTML = `<div class="n82-st" id="n82St">${n82Html()}</div>` + tabs + h + `<label class="n80-wh"><span>${C3('Скривай сумите на часовника', 'Beträge auf der Uhr verbergen', 'Hide amounts on the watch')}</span><input type="checkbox" class="n63-sw" id="n65Wh" ${s.watchHide ? 'checked' : ''} onchange="n65WatchHide(this.checked)"></label>`;
 }
 if (n74Phone) {   // дърпане: от дръжката веднага, от реда — след кратко задържане
   let D = null; const end = () => { if (!D) return; clearTimeout(D.t); const d = D; D = null; if (!d.on) return; d.r.classList.remove('drag'); d.r.style.transform = ''; const ids = [...d.l.children].map(x => x.dataset.id); if (ids.join('|') !== d.ids) n80WSave(s => { s.watchOrder = { ...(s.watchOrder || {}), [N80W]: ids }; }); };
@@ -18980,6 +18993,11 @@ try { NEWS.unshift({ id: '2026-12-24b', items: {
   bg: ['Дневник: календарът е в собствен стъклен блок, еднакво голям в Ден, Седмица, Месец и Година', 'Нов запис: при разход и приход излизат само сметките, без джобовете', 'Темата важи навсякъде: и избраните бутони, и часовникът са в нейния цвят', 'Часовник: пресни суми при всяко отваряне, всички активи, всяка монета със своя цвят, стрелката за назад работи'],
   de: ['Journal: Der Kalender hat ein eigenes Glasfeld, gleich groß in Tag, Woche, Monat und Jahr', 'Neuer Eintrag: Bei Ausgabe und Einnahme stehen nur Konten zur Wahl, keine Töpfe', 'Das Design gilt überall: Auch gewählte Knöpfe und die Uhr haben seine Farbe', 'Uhr: frische Beträge bei jedem Öffnen, alle Anlagen, jede Münze in ihrer Farbe, der Zurück-Pfeil funktioniert'],
   en: ['Journal: the calendar has its own glass panel, the same size in Day, Week, Month and Year', 'New entry: only accounts to choose from for expenses and income, no pockets', 'The theme applies everywhere: selected buttons and the watch use its colour too', 'Watch: fresh amounts every time you open it, all assets, each coin in its own colour, the back arrow works']
+} }); } catch {}
+try { NEWS.unshift({ id: '2026-12-24c', items: {
+  bg: ['Часовник: сумите, активите и цветът се пращат, докато часовникът не потвърди, че ги е взел', 'Настройки › Часовник: виждаш кога часовникът е взел последните суми'],
+  de: ['Uhr: Beträge, Anlagen und Farbe werden gesendet, bis die Uhr den Empfang bestätigt', 'Einstellungen › Uhr: Du siehst, wann die Uhr die neuesten Beträge erhalten hat'],
+  en: ['Watch: amounts, assets and colour are sent until the watch confirms it has them', 'Settings › Watch: see when the watch last received the amounts']
 } }); } catch {}
 </script>
 </body>
