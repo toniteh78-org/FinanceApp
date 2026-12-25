@@ -27,12 +27,12 @@ def logs(m,last):
         o=subprocess.run(S+['spawn',u,'log','show','--last',last,'--style','compact','--predicate','eventMessage BEGINSWITH "LINK "'],capture_output=True,text=True).stdout
         L=[x for x in o.split('\n') if 'LINK ' in x]; print(n,len(L))
         for l in L[-16:]: print(n,l[11:19],l[l.index('LINK '):][:200],flush=True)
-for pa,w,b,wb in apps: sh(*S,'install',P,pa)
-time.sleep(30)
-print('на часовника само от телефона:',subprocess.run(S+['listapps',W],capture_output=True,text=True).stdout.count('SIMTEST'))
-def go(m):
-    for pa,w,b,wb in apps:
-        t=time.time(); sh(*S,'launch',P,b); sh(*S,'launch',W,wb); time.sleep(60); logs(m+' '+b,str(int((time.time()-t)//60)+1)+'m')
-        sh(*S,'terminate',P,b); sh(*S,'terminate',W,wb)
-for pa,w,b,wb in apps: sh(*S,'install',W,w)
-time.sleep(15); go('A')
+def shot(n):
+    for k,u in (('p',P),('w',W)):
+        subprocess.run(S+['io',u,'screenshot','/tmp/x.png'],capture_output=True); subprocess.run(['sips','-Z','420','/tmp/x.png','--out','/tmp/y.png'],capture_output=True)
+        print('IMG %s-%s.png %s'%(n,k,base64.b64encode(open('/tmp/y.png','rb').read()).decode()),flush=True)
+pa,w,b,wb=[x for x in apps if x[2].endswith('.finance')][0]
+sh(*S,'install',P,pa); sh(*S,'install',W,w); time.sleep(15)
+sh(*S,'launch',P,b); time.sleep(45); sh(*S,'launch',W,wb); time.sleep(20); shot('1'); time.sleep(200); logs('ФИНАНСИ','8m'); shot('2')
+sh(*S,'terminate',P,b); sh(*S,'terminate',W,wb); time.sleep(5); sh(*S,'uninstall',W,wb); sh(*S,'install',W,w); time.sleep(10)
+sh(*S,'launch',W,wb); time.sleep(200); logs('ПРЕИНСТАЛИРАН ЧАСОВНИК, ТЕЛЕФОНЪТ ЗАТВОРЕН','5m'); shot('3')

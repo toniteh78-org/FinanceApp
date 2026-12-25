@@ -63,7 +63,7 @@ final class WidgetSync: NSObject, WCSessionDelegate {
         NSLog("LINK phone send paired=%d inst=%d reach=%d bytes=%d queue=%d", session.isPaired ? 1 : 0, session.isWatchAppInstalled ? 1 : 0, session.isReachable ? 1 : 0, payload.count, queue ? 1 : 0)
         var failed = false
         do {
-            try session.updateApplicationContext(["data": payload])
+            try session.updateApplicationContext(["data": payload, "at": Date().timeIntervalSince1970])   // „at“: еднакво съдържание iOS не праща втори път
             defaults.set(session.isWatchAppInstalled ? "" : "app", forKey: Self.errKey)
         } catch {
             failed = true; NSLog("LINK phone ctx error %d", (error as NSError).code)
@@ -134,6 +134,7 @@ final class WidgetSync: NSObject, WCSessionDelegate {
         NSLog("LINK phone asked keys=%@ stored=%d inst=%d", message.keys.sorted().joined(separator: ","), WidgetData.load() == nil ? 0 : 1, session.isWatchAppInstalled ? 1 : 0)
         guard message["want"] != nil, let payload = WidgetData.load().flatMap({ try? JSONEncoder().encode($0) }) else { replyHandler([:]); return }
         replyHandler(["data": payload])
+        DispatchQueue.main.async { self.send(payload) }
     }
 
     func sessionDidBecomeInactive(_ session: WCSession) {}

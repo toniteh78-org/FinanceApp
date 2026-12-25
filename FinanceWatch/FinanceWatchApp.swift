@@ -62,22 +62,28 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
         guard WCSession.isSupported(), WCSession.default.activationState == .activated, Date().timeIntervalSince(asked) > 3 else { return }
         asked = Date()
         tell()
-        want(5)
+        round += 1
+        want(30, round)
     }
-    /// Отговорът на въпрос от часовника минава и когато iOS отказва на телефона да праща сам.
-    /// Ако не стане веднага (телефонът тъкмо буди „Финанси“), пита пак на няколко секунди.
-    private func want(_ left: Int) {
+    /// Както в Trio: часовникът пита, телефонът отговаря. Отговорът минава и когато iOS не дава на телефона да праща сам.
+    /// Не чака отказ (iOS понякога мълчи с минути) — пита пак на 6 секунди, докато сумите дойдат.
+    private var round = 0
+    private func want(_ left: Int, _ r: Int) {
+        guard r == round else { return }   // вече е отговорено или има по-нов въпрос
         NSLog("LINK watch want left=%d reach=%d have=%f", left, WCSession.default.isReachable ? 1 : 0, have)
-        let again = { [weak self] (why: String) in
-            DispatchQueue.main.async {
-                self?.why = why; NSLog("LINK watch want failed %@", why)
-                if left > 1 { DispatchQueue.main.asyncAfter(deadline: .now() + 4) { self?.want(left - 1) } } else { self?.tell() }
-            }
-        }
-        guard WCSession.default.isReachable else { again("far"); return }
-        WCSession.default.sendMessage(["want": 1, "have": have], replyHandler: { [weak self] r in
-            if r["data"] == nil { again("empty") } else { self?.apply(r); DispatchQueue.main.async { self?.why = "" } }
-        }, errorHandler: { again("\(($0 as NSError).code)") })
+        if left < 1 { tell(); return }
+        if WCSession.default.isReachable {
+            WCSession.default.sendMessage(["want": 1, "have": have], replyHandler: { [weak self] answer in
+                DispatchQueue.main.async {
+                    guard let self else { return }
+                    if answer["data"] == nil { self.why = "empty"; return }
+                    self.why = ""
+                    if r == self.round { self.round += 1 }
+                    self.apply(answer)
+                }
+            }, errorHandler: { [weak self] e in DispatchQueue.main.async { self?.why = "\((e as NSError).code)" } })
+        } else { why = "far" }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in self?.want(left - 1, r) }
     }
     private var why = ""   // защо последният въпрос не е минал — вижда се в Настройки › Часовник
 
