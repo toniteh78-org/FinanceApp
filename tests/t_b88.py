@@ -23,10 +23,10 @@ probe = r'''
       {id:'z',name:'Още тече',icon:'🎯',target:500,walletId:'w1',balance:10,deadline:y(30),auto:{amount:5,every:'weekly',day:new Date(y(-1)+'T12:00').getDay(),onShort:'skip',from:y(-6)}});saveState(s);runAutoPockets()}""")
     assert J("['x','z'].map(i=>loadState().pockets.find(x=>x.id===i).balance)") == [10, 15]
     J("openPocketQuick('x')"); assert 'спря на' in p.locator('#modalBody').inner_text(); J("closeModal();(()=>{const s=loadState();s.pockets.length=1;saveState(s);render()})()")
-    J("openPocketQuick('a')"); assert 'оември 2102' in p.locator('#modalBody').inner_text(), p.locator('#modalBody').inner_text()   # беше с месец по-рано
+    J("openPocketQuick('a')"); assert 'няма да стигне' in p.locator('#modalBody').inner_text() and '222,00' in p.locator('#modalBody').inner_text(), p.locator('#modalBody').inner_text()   # 2.89: срокът идва преди целта
     # прозорецът
     old = J("loadState().pockets[0]"); J("closeModal();openPocketModal('a')"); p.wait_for_timeout(250)
-    assert 'ноември 2102' in p.locator('#n86Note').inner_text()
+    assert '222,00' in p.locator('#n86Note').inner_text()
     f3 = p.locator('#n86F3').inner_text(); assert 'До 25.12.2099' in f3 and 'ще събереш' in f3 and '78,00' in f3 and 'Вноска' in f3 and 'мес' not in f3 and 'Сама' not in p.locator('#n80').inner_text(), f3
     assert p.locator('#n86F3 button.on').count() == 0; J("n86Pane('auto')"); p.wait_for_timeout(250); assert p.locator('#n86F3 button.on').count() == 1 and 'Вноска' in p.locator('#n86F3 button.on').inner_text()
     assert p.input_value('#n88Am').replace('\xa0', ' ') == '6,50 €' and p.locator('#n86MonI').count() == 0

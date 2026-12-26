@@ -16,6 +16,7 @@ final class PadTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.buttons["k1"].waitForExistence(timeout: 30))
         try shot("1-zero")
+        XCTAssertFalse(app.buttons["padMic"].exists, "микрофонът е махнат в 2.89")
         XCTAssertFalse(app.buttons["padNext"].isEnabled, "0 € не трябва да е натискаемо")
         for k in ["k1", "k2", "k3", "k4", "k5", "k6", "k7", "k8", "k9", "k,", "k0", "kdel"] {
             XCTAssertTrue(app.buttons[k].isHittable, "не се натиска: \(k)")
@@ -58,8 +59,16 @@ final class PadTests: XCTestCase {
         try shot("6-portfolio")
         app.buttons["assets"].tap()
         XCTAssertTrue(app.buttons["asset0"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["asset8"].isHittable, "деветте не се събират")
+        XCTAssertTrue(app.buttons["asset2"].isHittable, "трите реда не се събират")
         try shot("7-grid")
+        // 2.89: до последния актив се стига с превъртане
+        for _ in 0..<8 where !(app.buttons["asset10"].exists && app.buttons["asset10"].isHittable) { app.swipeUp() }
+        XCTAssertTrue(app.buttons["asset10"].isHittable, "последният актив не се вижда")
+        try shot("7b-grid-end")
+        app.buttons["back"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["assets"].waitForExistence(timeout: 10), "назад от превъртения списък не работи")
+        app.buttons["assets"].tap()
+        XCTAssertTrue(app.buttons["asset0"].waitForExistence(timeout: 10))
         app.buttons["asset0"].tap()
         try shot("8-asset")
         app.buttons["back"].firstMatch.tap()

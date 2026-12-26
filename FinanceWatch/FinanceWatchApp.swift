@@ -213,32 +213,110 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
     #endif
 }
 
-// MARK: - Кристал
+// MARK: - Цветове
 
-/// 2.80: прозрачен кристал — тъмно стъкло с отблясък и светъл кант; tint го оцветява (сумата)
-struct Crystal<S: InsettableShape>: ViewModifier {
+/// 2.89: плътен ярък цвят вместо матовото стъкло. От един цвят прави преливане и избира четлив текст:
+/// върху жълто, оранжево и тюркоаз — тъмен, върху останалите — бял.
+struct Tone {
+    let from: Color, to: Color, edge: Color, glow: Color, text: Color
+    let dark: Bool   // текстът е тъмен
+
+    init(_ rgb: (Double, Double, Double)) {
+        let (h, l, s) = Self.hls(rgb), deg = h * 360
+        if deg >= 22, deg <= 70, s > 0.4 {
+            from = Self.color(h, max(l, 0.6), 1); to = Self.color(h - 0.02, 0.5, 0.98); text = Color(red: 0.10, green: 0.06, blue: 0); dark = true
+        } else if deg >= 140, deg <= 185, s > 0.4 {
+            from = Self.color(h, 0.6, 0.82); to = Self.color(h, 0.42, 0.95); text = Color(red: 0, green: 0.125, blue: 0.10); dark = true
+        } else {
+            from = Self.fit(h, l, s, 3.6); to = Self.fit(h, l, s, 6.4); text = .white; dark = false
+        }
+        glow = Color(red: rgb.0, green: rgb.1, blue: rgb.2)
+        edge = Color(red: rgb.0 * 0.55 + 0.45, green: rgb.1 * 0.55 + 0.45, blue: rgb.2 * 0.55 + 0.45)
+    }
+    init(hex: String, or other: Tone) { if let c = Self.rgb(hex) { self.init(c) } else { self = other } }
+
+    static let green = Tone((0.063, 0.725, 0.506)), blue = Tone((0.231, 0.510, 0.965)), violet = Tone((0.545, 0.361, 0.965)), gold = Tone((0.961, 0.710, 0.165))
+
+    static func rgb(_ hex: String) -> (Double, Double, Double)? {
+        let t = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
+        guard t.count == 6, let v = UInt32(t, radix: 16) else { return nil }
+        return (Double((v >> 16) & 0xFF) / 255, Double((v >> 8) & 0xFF) / 255, Double(v & 0xFF) / 255)
+    }
+    /// същият цвят, потъмнен точно толкова, че белият текст да се чете
+    private static func fit(_ h: Double, _ l: Double, _ s: Double, _ contrast: Double) -> Color {
+        let sat = min(0.92, s * 1.08)
+        var light = l
+        while light > 0.05 {
+            let c = rgbOf(h, light, sat)
+            if 1.05 / (lum(c) + 0.05) >= contrast { break }
+            light -= 0.005
+        }
+        return color(h, light, sat)
+    }
+    private static func lum(_ c: (Double, Double, Double)) -> Double {
+        func f(_ x: Double) -> Double { x <= 0.04045 ? x / 12.92 : pow((x + 0.055) / 1.055, 2.4) }
+        return 0.2126 * f(c.0) + 0.7152 * f(c.1) + 0.0722 * f(c.2)
+    }
+    private static func hls(_ c: (Double, Double, Double)) -> (Double, Double, Double) {
+        let mx = max(c.0, c.1, c.2), mn = min(c.0, c.1, c.2), l = (mx + mn) / 2, d = mx - mn
+        guard d > 0.0001 else { return (0, l, 0) }
+        let s = l <= 0.5 ? d / (mx + mn) : d / (2 - mx - mn)
+        var h: Double
+        if mx == c.0 { h = (c.1 - c.2) / d } else if mx == c.1 { h = 2 + (c.2 - c.0) / d } else { h = 4 + (c.0 - c.1) / d }
+        h /= 6
+        if h < 0 { h += 1 }
+        return (h, l, s)
+    }
+    private static func rgbOf(_ h: Double, _ l: Double, _ s: Double) -> (Double, Double, Double) {
+        let m2 = l <= 0.5 ? l * (1 + s) : l + s - l * s, m1 = 2 * l - m2
+        func v(_ x: Double) -> Double {
+            var t = x.truncatingRemainder(dividingBy: 1)
+            if t < 0 { t += 1 }
+            if t < 1 / 6 { return m1 + (m2 - m1) * t * 6 }
+            if t < 0.5 { return m2 }
+            if t < 2 / 3 { return m1 + (m2 - m1) * (2 / 3 - t) * 6 }
+            return m1
+        }
+        return (v(h + 1 / 3), v(h), v(h - 1 / 3))
+    }
+    private static func color(_ h: Double, _ l: Double, _ s: Double) -> Color {
+        let c = rgbOf(h, l, s)
+        return Color(red: c.0, green: c.1, blue: c.2)
+    }
+}
+extension WidgetData {
+    /// цветът на темата от телефона, готов за бутон
+    var tone: Tone {
+        let p = (accent ?? "").split(separator: ",").compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }
+        return p.count == 3 ? Tone((p[0] / 255, p[1] / 255, p[2] / 255)) : .violet
+    }
+}
+
+struct Vivid<S: InsettableShape>: ViewModifier {
     let shape: S
-    var tint: Color? = nil
+    let tone: Tone
 
     func body(content: Content) -> some View {
-        content.background(
-            ZStack {
-                shape.fill(Color.black.opacity(0.35))
-                if let tint {
-                    shape.fill(LinearGradient(colors: [tint.opacity(0.85), tint.opacity(0.45)], startPoint: .top, endPoint: .bottom))
+        content
+            .foregroundStyle(tone.text)
+            .background(
+                ZStack {
+                    shape.fill(LinearGradient(colors: [tone.from, tone.to], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    shape.fill(LinearGradient(stops: [.init(color: .white.opacity(0.24), location: 0), .init(color: .white.opacity(0), location: 0.4)], startPoint: .top, endPoint: .bottom))
+                    shape.strokeBorder(tone.edge, lineWidth: 1.2)
                 }
-                shape.fill(LinearGradient(colors: [Color.white.opacity(0.22), Color.white.opacity(0.05), Color.white.opacity(0.09)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                shape.strokeBorder(LinearGradient(colors: [Color.white.opacity(0.62), Color.white.opacity(0.14), Color.white.opacity(0.28)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1)
-            }
-        )
+                .shadow(color: tone.glow.opacity(0.45), radius: 3.5, x: 0, y: 2)
+            )
     }
 }
 extension View {
-    func crystal(_ radius: CGFloat, tint: Color? = nil) -> some View {
-        modifier(Crystal(shape: RoundedRectangle(cornerRadius: radius, style: .continuous), tint: tint))
+    func vivid(_ tone: Tone, _ radius: CGFloat) -> some View { modifier(Vivid(shape: RoundedRectangle(cornerRadius: radius, style: .continuous), tone: tone)) }
+    func vividCircle(_ tone: Tone) -> some View { modifier(Vivid(shape: Circle(), tone: tone)) }
+    func vividCapsule(_ tone: Tone) -> some View { modifier(Vivid(shape: Capsule(), tone: tone)) }
+    /// чистият тъмен клавиш
+    func padKey(_ radius: CGFloat) -> some View {
+        background(RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Color(red: 0.149, green: 0.153, blue: 0.176)))
     }
-    func crystalCircle() -> some View { modifier(Crystal(shape: Circle())) }
-    func crystalCapsule() -> some View { modifier(Crystal(shape: Capsule())) }
 }
 
 /// Фонът: черно с една светлина в цвета на темата от телефона
@@ -248,8 +326,8 @@ struct Glow: View {
         GeometryReader { g in
             ZStack {
                 Color.black
-                RadialGradient(colors: [accent.opacity(0.62), accent.opacity(0)], center: UnitPoint(x: 0.9, y: 0.02), startRadius: 0, endRadius: g.size.width * 0.95)
-                RadialGradient(colors: [accent.opacity(0.24), accent.opacity(0)], center: UnitPoint(x: 0.05, y: 1), startRadius: 0, endRadius: g.size.width * 0.8)
+                RadialGradient(colors: [accent.opacity(0.78), accent.opacity(0)], center: UnitPoint(x: 0.92, y: 0), startRadius: 0, endRadius: g.size.width * 0.85)
+                RadialGradient(colors: [accent.opacity(0.38), accent.opacity(0)], center: UnitPoint(x: 0, y: 1), startRadius: 0, endRadius: g.size.width * 0.7)
             }
         }
         .ignoresSafeArea()
@@ -257,15 +335,14 @@ struct Glow: View {
 }
 
 enum WC {
-    static let up = Color(red: 0.43, green: 0.91, blue: 0.60)
-    static let down = Color(red: 1, green: 0.47, blue: 0.53)
-    static let gold = Color(red: 0.99, green: 0.77, blue: 0.36)
+    static let up = Color(red: 0.365, green: 0.949, blue: 0.627)
+    static let down = Color(red: 1, green: 0.545, blue: 0.584)
     /// току-що въведеното се вижда и когато сумите са скрити
     static func typed(_ v: Double) -> String { String(format: "%.2f €", v).replacingOccurrences(of: ".", with: ",") }
     static func pct(_ p: Double) -> String {
         (p > 0.049 ? "+" : p < -0.049 ? "−" : "") + String(format: "%.1f%%", abs(p)).replacingOccurrences(of: ".", with: ",")
     }
-    static func col(_ p: Double) -> Color { p > 0.049 ? up : p < -0.049 ? down : Color.white.opacity(0.65) }
+    static func col(_ p: Double) -> Color { p > 0.049 ? up : p < -0.049 ? down : Color(white: 0.9) }
 }
 
 // MARK: - Начало
@@ -279,7 +356,6 @@ struct WatchHome: View {
     @State private var page = 0
     @State private var step: WatchStep?
     @State private var text = ""
-    @State private var said: String?          // казано с глас: за какво е
     @State private var cat: QuickCat?
 
     private var amount: Double { Double(text.replacingOccurrences(of: ",", with: ".")) ?? 0 }
@@ -289,7 +365,7 @@ struct WatchHome: View {
             if let d = store.data {
                 ZStack {
                     TabView(selection: $page) {
-                        PadPage(accent: d.accentColor, text: $text, next: { said = nil; step = .cat }, spoken: { spoken($0, d) }).tag(0)
+                        PadPage(text: $text, next: { step = .cat }).tag(0)
                         PortfolioPage(d: d, open: { step = .grid }).tag(1)
                     }
                     .tabViewStyle(.verticalPage)
@@ -297,8 +373,8 @@ struct WatchHome: View {
                     .allowsHitTesting(step == nil)
                     switch step {
                     case .cat: CatStep(d: d, amount: amount, back: { step = nil }, pick: { cat = $0; toWallet(d) })
-                    case .wallet: WalletStep(d: d, back: { step = said == nil ? .cat : nil }, pick: { save($0) })
-                    case .done: DoneStep(accent: d.accentColor, amount: amount, undo: { store.drop(); step = nil }, close: { store.commit(); reset() })
+                    case .wallet: WalletStep(d: d, back: { step = .cat }, pick: { save($0) })
+                    case .done: DoneStep(accent: d.accentColor, tone: d.tone, amount: amount, undo: { store.drop(); step = nil }, close: { store.commit(); reset() })
                     case .grid: GridStep(d: d, back: { step = nil })
                     case nil: EmptyView()
                     }
@@ -333,37 +409,25 @@ struct WatchHome: View {
         if w.count > 1 { step = .wallet } else { save(w.first) }
     }
     private func save(_ w: WalletItem?) {
-        store.hold(amount: amount, cat: cat?.key ?? "_none", wallet: w?.id, name: said)
+        store.hold(amount: amount, cat: cat?.key ?? "_none", wallet: w?.id, name: nil)
         WKInterfaceDevice.current().play(.success)
         step = .done
     }
-    private func reset() { text = ""; said = nil; cat = nil; step = nil }
-
-    /// „25 Лидл“ → сума 25, за какво: Лидл; остава само сметката
-    private func spoken(_ raw: String, _ d: WidgetData) {
-        guard let r = raw.range(of: #"\d+([.,]\d{1,2})?"#, options: .regularExpression),
-              let v = Double(raw[r].replacingOccurrences(of: ",", with: ".")), v > 0, v < 1_000_000 else {
-            WKInterfaceDevice.current().play(.failure); return
-        }
-        var name = raw.replacingCharacters(in: r, with: " ")
-        for x in ["€", "евро", "euro", "eur"] { name = name.replacingOccurrences(of: x, with: " ", options: .caseInsensitive) }
-        name = name.split(separator: " ").joined(separator: " ").trimmingCharacters(in: CharacterSet(charactersIn: " .,"))
-        text = v == v.rounded() ? String(Int(v)) : String(format: "%.2f", v).replacingOccurrences(of: ".", with: ",")
-        said = name
-        let key = name.lowercased().prefix(5)
-        cat = key.isEmpty ? nil : (d.quick ?? []).first { $0.name.lowercased().hasPrefix(key) } ?? QuickCat(key: "_auto", name: name, color: "#64748B")
-        if name.isEmpty { step = .cat } else { toWallet(d) }
-    }
+    private func reset() { text = ""; cat = nil; step = nil }
 }
 
 // MARK: - 1. Въвеждане
 
+/// бутон, който не посивява, докато още няма сума
+struct Steady: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { configuration.label.opacity(configuration.isPressed ? 0.7 : 1) }
+}
+
 /// Клавишите и сумата са на същите места и със същата големина като досега (части от екрана); сменен е само видът.
+/// 2.89: чиста тъмна клавиатура; цветна е само сумата, когато води напред.
 struct PadPage: View {
-    let accent: Color
     @Binding var text: String
     var next: () -> Void
-    var spoken: (String) -> Void
 
     private var on: Bool { (Double(text.replacingOccurrences(of: ",", with: ".")) ?? 0) > 0.004 }
 
@@ -385,7 +449,7 @@ struct PadPage: View {
             }
             .foregroundStyle(Color.white)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .crystal(r)
+            .padKey(r)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -404,25 +468,21 @@ struct PadPage: View {
                 let fs = min(rowH * 0.62, w * 0.15)
                 VStack(spacing: 0) {
                     ZStack {
-                        Button { if on { next() } } label: {
-                            HStack(alignment: .firstTextBaseline, spacing: 3) {
-                                Text(text.isEmpty ? "0" : text).font(.system(size: barH * 0.6, weight: .heavy))
-                                Text("€").font(.system(size: barH * 0.44, weight: .bold))
+                        Button { if on { next() } } label: { sum(w, barH) }
+                            .buttonStyle(Steady())
+                            .disabled(!on)
+                            .accessibilityIdentifier("padNext")
+                            .offset(x: text.isEmpty ? 0 : -w * 0.035)   // часът е вдясно
+                        if !text.isEmpty {
+                            Button { text = "" } label: {
+                                Image(systemName: "xmark").font(.system(size: barH * 0.42, weight: .heavy)).foregroundStyle(.white)
+                                    .frame(width: barH, height: barH).padKey(barH / 2).contentShape(Circle())
                             }
-                            .foregroundStyle(on ? Color.white : Color(white: 0.7))
-                            .lineLimit(1).minimumScaleFactor(0.45)
-                            .padding(.horizontal, 4)
-                            .frame(width: w * 0.39, height: barH)
-                            .crystal(barH * 0.4, tint: on ? accent : nil)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(!on)
-                        .accessibilityIdentifier("padNext")
-                        .offset(x: -w * 0.035)   // часът е вдясно
-                        corner(barH)
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("padClose")
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.leading, w * 0.055)
+                        }
                     }
                     .frame(width: w, height: top)
                     VStack(spacing: gap) {
@@ -441,26 +501,23 @@ struct PadPage: View {
             }
             .ignoresSafeArea()
         }
-        .background(Glow(accent: accent))
+        .background(Color.black.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
     }
 
-    /// Докато няма сума — микрофон; почнеш ли да пишеш — хиксът, който изчиства
-    @ViewBuilder private func corner(_ s: CGFloat) -> some View {
+    /// Празно: едра сума отляво. Пишеш ли — зелен бутон, който води напред
+    @ViewBuilder private func sum(_ w: CGFloat, _ barH: CGFloat) -> some View {
+        let label = HStack(alignment: .firstTextBaseline, spacing: 3) {
+            Text(text.isEmpty ? "0" : text).font(.system(size: barH * (text.isEmpty ? 0.76 : 0.6), weight: .heavy))
+            Text("€").font(.system(size: barH * (text.isEmpty ? 0.56 : 0.44), weight: .bold))
+        }
+        .lineLimit(1).minimumScaleFactor(0.45)
         if text.isEmpty {
-            TextFieldLink(prompt: Text(L10n.t("Кажи сума и за какво"))) {
-                Image(systemName: "mic.fill").font(.system(size: s * 0.46, weight: .bold)).foregroundStyle(.white)
-                    .frame(width: s, height: s).crystalCircle()
-            } onSubmit: { spoken($0) }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("padMic")
+            label.foregroundStyle(Color.white).padding(.leading, w * 0.075).frame(width: w, height: barH, alignment: .leading)
+        } else if on {
+            label.padding(.horizontal, 4).frame(width: w * 0.39, height: barH).vivid(.green, barH * 0.4).contentShape(Rectangle())
         } else {
-            Button { text = "" } label: {
-                Image(systemName: "xmark").font(.system(size: s * 0.42, weight: .heavy)).foregroundStyle(.white)
-                    .frame(width: s, height: s).crystalCircle()
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("padClose")
+            label.foregroundStyle(Color.white).padding(.horizontal, 4).frame(width: w * 0.39, height: barH).padKey(barH * 0.4)
         }
     }
 }
@@ -498,6 +555,7 @@ struct StepFrame<Content: View>: View {
                     .zIndex(1)   // 2.81: списъкът отдолу се простира и под заглавието и взимаше натискането на стрелката
                     content(CGSize(width: w, height: h - top))
                         .frame(width: w, height: h - top, alignment: .top)
+                        .clipped()   // 2.89: редовете не минават под заглавието и часа
                         .contentShape(Rectangle())
                 }
             }
@@ -529,13 +587,11 @@ struct CatStep: View {
                     Button { pick(c) } label: {
                         VStack(spacing: hh * 0.07) {
                             Image(systemName: c.map { CatSym.of($0) } ?? "tag").font(.system(size: hh * 0.34, weight: .semibold))
-                                .foregroundStyle(c.flatMap { Color(hex: $0.color) } ?? Color(white: 0.88))
-                                .brightness(c == nil ? 0 : 0.12)
                             Text(c.map { CatSym.short($0.name) } ?? L10n.t("Без")).font(.system(size: s.width * 0.069, weight: .bold))
-                                .lineLimit(1).minimumScaleFactor(0.6).foregroundStyle(.white).padding(.horizontal, 3)
+                                .lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 5)
                         }
                         .frame(maxWidth: .infinity).frame(height: hh)
-                        .crystal(hh * 0.27)
+                        .vivid(c.map { Tone(hex: $0.color, or: d.tone) } ?? d.tone, hh * 0.27)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -555,22 +611,19 @@ struct WalletStep: View {
 
     var body: some View {
         StepFrame(accent: d.accentColor, title: L10n.t("Откъде"), back: back) { s in
-            let gap = s.width * 0.035, hh = (s.height - gap * 2 - s.width * 0.05) / 3
+            let gap = s.width * 0.03, hh = s.height * 0.264
             ScrollView {
                 VStack(spacing: gap) {
                     ForEach(Array((d.wallets ?? []).enumerated()), id: \.element.id) { i, w in
                         Button { pick(w) } label: {
-                            HStack(spacing: 10) {
-                                Capsule().fill(Color(hex: w.color) ?? d.accentColor).frame(width: 5, height: hh * 0.62)
-                                VStack(alignment: .leading, spacing: 1) {
-                                    Text(w.name).font(.system(size: s.width * 0.08, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.65).foregroundStyle(.white)
-                                    Text(Fmt.eur2(w.bal)).font(.system(size: s.width * 0.069, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.65).foregroundStyle(.white.opacity(0.72)).privacySensitive()
-                                }
-                                Spacer(minLength: 0)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(w.name).font(.system(size: s.width * 0.083, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.65)
+                                Text(Fmt.eur2(w.bal)).font(.system(size: s.width * 0.073, weight: .bold)).lineLimit(1).minimumScaleFactor(0.65).privacySensitive()
                             }
-                            .padding(.leading, 9).padding(.trailing, 8)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.leading, s.width * 0.068).padding(.trailing, 8)
                             .frame(height: hh)
-                            .crystal(hh * 0.33)
+                            .vivid(Tone(hex: w.color, or: d.tone), hh * 0.31)
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -587,6 +640,7 @@ struct WalletStep: View {
 /// 4. Записано: 5 секунди за „Отмени“, после се затваря само
 struct DoneStep: View {
     let accent: Color
+    let tone: Tone
     let amount: Double
     var undo: () -> Void
     var close: () -> Void
@@ -595,15 +649,15 @@ struct DoneStep: View {
     var body: some View {
         StepFrame(accent: accent, title: "", back: nil) { s in
             VStack(spacing: s.height * 0.04) {
-                Image(systemName: "checkmark").font(.system(size: s.height * 0.17, weight: .bold)).foregroundStyle(WC.up)
-                    .frame(width: s.height * 0.37, height: s.height * 0.37).crystalCircle()
+                Image(systemName: "checkmark").font(.system(size: s.height * 0.17, weight: .heavy))
+                    .frame(width: s.height * 0.35, height: s.height * 0.35).vividCircle(.green)
                 VStack(spacing: 2) {
                     Text(WC.typed(amount)).font(.system(size: s.width * 0.18, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5).foregroundStyle(.white)
                     Text(L10n.t("Записано")).font(.system(size: s.width * 0.088, weight: .heavy)).foregroundStyle(WC.up)
                 }
                 Button { undo() } label: {
-                    Text(L10n.t("Отмени") + " · \(left)").font(.system(size: s.width * 0.074, weight: .bold)).monospacedDigit().foregroundStyle(.white)
-                        .frame(width: s.width * 0.58, height: s.height * 0.19).crystalCapsule().contentShape(Capsule())
+                    Text(L10n.t("Отмени") + " · \(left)").font(.system(size: s.width * 0.074, weight: .bold)).monospacedDigit()
+                        .frame(width: s.width * 0.6, height: s.height * 0.185).vividCapsule(tone).contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("undo")
@@ -630,7 +684,7 @@ struct Coin: View {
         let sym = a.sym.isEmpty ? a.name : a.sym
         ZStack {
             Circle().fill(LinearGradient(colors: [(Color(hex: a.color) ?? .orange).opacity(1), (Color(hex: a.color) ?? .orange).opacity(0.72)], startPoint: .top, endPoint: .bottom))
-            Circle().strokeBorder(Color.white.opacity(0.35), lineWidth: 0.8)
+            Circle().strokeBorder(Color.white.opacity(0.88), lineWidth: max(1, s * 0.045))
             if sym.uppercased() == "BTC" { Image(systemName: "bitcoinsign").font(.system(size: s * 0.56, weight: .heavy)) }
             else { Text(String(sym.prefix(sym.count > 4 ? 2 : 4))).font(.system(size: s * (sym.count > 2 && sym.count < 5 ? 0.31 : 0.42), weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5).padding(1) }
         }
@@ -653,12 +707,12 @@ struct PortfolioPage: View {
                 if let day = d.investDay {
                     HStack(spacing: 4) {
                         Text((day >= 0 ? "+" : "−") + Fmt.eur2(abs(day))).foregroundStyle(day >= 0 ? WC.up : WC.down).privacySensitive()
-                        Text(L10n.t("днес")).foregroundStyle(.white.opacity(0.65))
+                        Text(L10n.t("днес")).foregroundStyle(.white)
                     }
                     .font(.system(size: s.width * 0.08, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.6)
                     .padding(.horizontal, s.width * 0.085)
                 }
-                Spark(values: d.pfSpark ?? [], accent: d.accentColor).frame(maxHeight: .infinity).padding(.vertical, 5).padding(.trailing, s.width * 0.1)
+                Spark(values: d.pfSpark ?? []).frame(maxHeight: .infinity).padding(.vertical, 5).padding(.trailing, s.width * 0.1)
                 if list.isEmpty {
                     Text(L10n.t("Добави активи в приложението на iPhone.")).font(.footnote).foregroundStyle(.secondary).padding(.horizontal, 12).padding(.bottom, 12)
                 } else {
@@ -669,10 +723,9 @@ struct PortfolioPage: View {
                             Spacer(minLength: 0)
                             Image(systemName: "chevron.right").font(.system(size: s.width * 0.07, weight: .bold))
                         }
-                        .foregroundStyle(.white)
                         .padding(.leading, s.width * 0.04).padding(.trailing, s.width * 0.07)
                         .frame(height: s.height * 0.25)
-                        .crystalCapsule().contentShape(Capsule())
+                        .vividCapsule(d.tone).contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("assets")
@@ -686,23 +739,25 @@ struct PortfolioPage: View {
 
 struct Spark: View {
     let values: [Double]
-    let accent: Color
     var body: some View {
         GeometryReader { g in
             let v = values.count > 1 ? values : [0, 0]
             let mn = v.min() ?? 0, mx = v.max() ?? 1, rg = max(mx - mn, 0.0001)
             let pts = v.enumerated().map { i, x in CGPoint(x: g.size.width * CGFloat(i) / CGFloat(v.count - 1), y: 4 + (g.size.height - 8) * (1 - CGFloat((x - mn) / rg))) }
             let line = Path { p in p.move(to: pts[0]); pts.dropFirst().forEach { p.addLine(to: $0) } }
+            let up = (v.last ?? 0) >= (v.first ?? 0)
+            let a = up ? Color(red: 0.133, green: 0.827, blue: 0.933) : Color(red: 0.984, green: 0.573, blue: 0.235), b = up ? Color(red: 0.29, green: 0.87, blue: 0.502) : Color(red: 0.984, green: 0.443, blue: 0.522)
             ZStack {
-                line.stroke(accent.opacity(0.4), style: StrokeStyle(lineWidth: 8, lineCap: .round, lineJoin: .round))
-                line.stroke(LinearGradient(colors: [.white.opacity(0.15), .white], startPoint: .leading, endPoint: .trailing), style: StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round))
-                Circle().fill(.white).frame(width: 8, height: 8).position(pts[pts.count - 1])
+                Path { p in p.addPath(line); p.addLine(to: CGPoint(x: g.size.width, y: g.size.height)); p.addLine(to: CGPoint(x: 0, y: g.size.height)); p.closeSubpath() }
+                    .fill(LinearGradient(colors: [b.opacity(0.5), b.opacity(0)], startPoint: .top, endPoint: .bottom))
+                line.stroke(LinearGradient(colors: [a, b], startPoint: .leading, endPoint: .trailing), style: StrokeStyle(lineWidth: 3.4, lineCap: .round, lineJoin: .round))
+                Circle().fill(.white).overlay(Circle().strokeBorder(b, lineWidth: 2)).frame(width: 10, height: 10).position(pts[pts.count - 1])
             }
         }
     }
 }
 
-/// Решетката: девет наведнъж, за още — коронка или слайд; натискаш актив и го виждаш отблизо
+/// 2.89: всеки актив е на свой ред, цял в своя цвят; още — с коронка или слайд; натискаш и го виждаш отблизо
 struct GridStep: View {
     let d: WidgetData
     var back: () -> Void
@@ -711,31 +766,41 @@ struct GridStep: View {
     var body: some View {
         ZStack {
             StepFrame(accent: d.accentColor, title: L10n.t("Активи"), back: back) { s in
-                let gap = s.width * 0.026, hh = (s.height - gap * 2 - s.width * 0.03) / 3
                 ScrollView {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: gap), count: 3), spacing: gap) {
+                    VStack(spacing: s.width * 0.03) {
                         ForEach(Array((d.pfAssets ?? []).enumerated()), id: \.offset) { i, a in
-                            Button { one = a } label: {
-                                VStack(spacing: hh * 0.045) {
-                                    Coin(a: a, s: hh * 0.33)
-                                    Text(a.sym.isEmpty ? a.name : a.sym).font(.system(size: hh * 0.19, weight: .bold)).foregroundStyle(.white)
-                                    Text(a.pnl.map { WC.pct($0) } ?? "—").font(.system(size: hh * 0.17, weight: .heavy)).foregroundStyle(WC.col(a.pnl ?? 0))
-                                }
-                                .lineLimit(1).minimumScaleFactor(0.55).padding(.horizontal, 2)
-                                .frame(maxWidth: .infinity).frame(height: hh)
-                                .crystal(hh * 0.29).contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("asset\(i)")
+                            Button { one = a } label: { row(a, s) }
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("asset\(i)")
                         }
                     }
-                    .padding(.horizontal, s.width * 0.04).padding(.bottom, s.width * 0.09)
+                    .padding(.horizontal, s.width * 0.045).padding(.bottom, s.width * 0.09)
                 }
             }
             .opacity(one == nil ? 1 : 0).allowsHitTesting(one == nil)
-            if let a = one { AssetStep(a: a, accent: d.accentColor, back: { one = nil }) }
+            if let a = one { AssetStep(a: a, accent: Color(hex: a.color) ?? d.accentColor, back: { one = nil }) }
         }
         .animation(.easeInOut(duration: 0.16), value: one)
+    }
+
+    private func row(_ a: PfAsset, _ s: CGSize) -> some View {
+        HStack(spacing: s.width * 0.039) {
+            Coin(a: a, s: s.width * 0.17)
+            VStack(alignment: .leading, spacing: 1) {
+                HStack(spacing: 4) {
+                    Text(a.name).font(.system(size: s.width * 0.066, weight: .bold)).lineLimit(1).minimumScaleFactor(0.75)
+                    Spacer(minLength: 0)
+                    Text(a.pnl.map { WC.pct($0) } ?? "—").font(.system(size: s.width * 0.06, weight: .heavy)).foregroundStyle(WC.col(a.pnl ?? 0)).lineLimit(1).fixedSize()
+                        .padding(.horizontal, s.width * 0.029).padding(.vertical, s.width * 0.012)
+                        .background(RoundedRectangle(cornerRadius: s.width * 0.044, style: .continuous).fill(Color.black.opacity(0.72)))
+                }
+                Text(a.price > 0 ? Fmt.eur2(a.value) : L10n.t("няма цена")).font(.system(size: s.width * 0.092, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.6).privacySensitive()
+            }
+        }
+        .padding(.horizontal, s.width * 0.039)
+        .frame(maxWidth: .infinity).frame(height: s.height * 0.264)
+        .vivid(Tone(hex: a.color, or: d.tone), s.width * 0.083)
+        .contentShape(Rectangle())
     }
 }
 
@@ -748,29 +813,29 @@ struct AssetStep: View {
     var body: some View {
         StepFrame(accent: accent, title: a.name, back: back) { s in
             VStack(alignment: .leading, spacing: 0) {
-                Text(Fmt.eur2(a.value)).font(.system(size: s.width * 0.2, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.45).foregroundStyle(.white).privacySensitive().padding(.horizontal, s.width * 0.03)
+                Text(a.price > 0 ? Fmt.eur2(a.value) : L10n.t("няма цена")).font(.system(size: s.width * 0.2, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.45).foregroundStyle(.white).privacySensitive().padding(.horizontal, s.width * 0.03)
                 if let p = a.pnl {
-                    HStack(spacing: 4) { Text(WC.pct(p)).foregroundStyle(WC.col(p)); Text(L10n.t("печалба")).foregroundStyle(.white.opacity(0.65)) }
+                    HStack(spacing: 4) { Text(WC.pct(p)).foregroundStyle(WC.col(p)); Text(L10n.t("печалба")).foregroundStyle(.white) }
                         .font(.system(size: s.width * 0.08, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, s.width * 0.035)
                 }
                 Spacer(minLength: 3)
                 VStack(spacing: s.width * 0.024) {
-                    row(L10n.t("Имаш"), Fmt.qty(a.qty) + " " + a.sym, .white, s)
-                    row(L10n.t("Цена"), Fmt.eur2(a.price), .white, s)
+                    row(L10n.t("Имаш"), Fmt.qty(a.qty) + " " + a.sym, .blue, s)
+                    row(L10n.t("Цена"), a.price > 0 ? Fmt.eur2(a.price) : L10n.t("няма цена"), .violet, s)
                     if let f = a.freeDate, let days = WidgetData.days(to: f) {
-                        row(L10n.t("Без данък"), days <= 0 ? L10n.t("сега") : L10n.inDays(days, nil), WC.gold, s)
+                        row(L10n.t("Без данък"), days <= 0 ? L10n.t("сега") : L10n.inDays(days, nil), .gold, s)
                     }
                 }
             }
             .padding(.horizontal, s.width * 0.045).padding(.bottom, s.width * 0.07)
         }
     }
-    private func row(_ k: String, _ v: String, _ c: Color, _ s: CGSize) -> some View {
+    private func row(_ k: String, _ v: String, _ c: Tone, _ s: CGSize) -> some View {
         HStack(spacing: 6) {
-            Text(k).foregroundStyle(.white.opacity(0.65)); Spacer(minLength: 2)
-            Text(v).fontWeight(.bold).foregroundStyle(c).privacySensitive()
+            Text(k); Spacer(minLength: 2)
+            Text(v).fontWeight(.heavy).privacySensitive()
         }
         .font(.system(size: s.width * 0.068, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.55)
-        .padding(.horizontal, s.width * 0.05).frame(height: s.height * 0.17).crystal(s.height * 0.065)
+        .padding(.horizontal, s.width * 0.05).frame(height: s.height * 0.17).vivid(c, s.height * 0.065)
     }
 }

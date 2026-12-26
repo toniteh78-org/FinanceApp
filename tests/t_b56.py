@@ -11,7 +11,7 @@ st={"version":16,"consent":{"v":"L4","at":"x"},"newsSeen":"2099","tourSeen":1,"p
     "wallets":[{"id":"w1","name":"Кеш","icon":"💵","balance":800,"group":"cash"},{"id":"w2","name":"Revolut","icon":"💳","balance":300,"group":"bank"}],"pockets":[],
     "assets":[{"id":"a1","name":"Bitcoin","type":"crypto","symbol":"BTC","currentPrice":60000}],
     "assetTxs":[{"id":"x1","assetId":"a1","type":"buy","date":d,"qty":0.01,"price":50000,"walletId":"w1"}],
-    "history":[{"date":"2026-11-25","netWorth":1500,"invest":500,"cash":1000,"months":3}],"recurring":[],"wishlist":[{"id":"wi1","name":"Телефон","priceEur":900}],"contracts":[],
+    "history":[{"date":(datetime.date.today()-datetime.timedelta(days=28)).isoformat(),"netWorth":1500,"invest":500,"cash":1000,"months":3}],"recurring":[],"wishlist":[{"id":"wi1","name":"Телефон","priceEur":900}],"contracts":[],
     "budgets":{"food":{"amount":200,"period":"monthly"},"transport":{"amount":100,"period":"monthly"}},
     "transactions":[{"id":"t%d"%i,"type":"expense","name":"Netto","category":"food","amount":10+i,"date":d,"walletId":"w1"} for i in range(3)]+[{"id":"t9","type":"expense","name":"Shell","category":"transport","amount":40,"date":d,"walletId":"w1","tags":["Shell"]}]}
 R={}

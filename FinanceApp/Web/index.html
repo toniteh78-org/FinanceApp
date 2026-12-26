@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.88">
+<meta name="finance-version" content="2.89">
 <meta name="finance-build" content="202612212003">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
@@ -2411,6 +2411,7 @@ function getMonthlyExpense(s) {
 }
 
 // ========== LOGIC ==========
+const LOTC = {};
 function calcPortfolio(s) {
   const res = {};
   s.assets.forEach(a => {
@@ -2434,17 +2435,59 @@ function calcPortfolio(s) {
     r.avgPrice = r.qty > 0 ? r.totalCost / r.qty : 0;
   });
 
+  // 2.89: излизало ли е нещо от актива, цената е на партидите, които са останали (най-старите на мястото излизат първи) — както в данъчния срок
+  const by = {}, outs = new Set(); s.assetTxs.forEach(t => { (by[t.assetId] ||= []).push(t); if (!isInflow(t)) outs.add(t.assetId); });
+  outs.forEach(id => {
+    const r = res[id]; if (!r || !(r.qty > 0)) return;
+    const k = by[id].map(t => [t.id, t.type, t.date, t.time, t.qty, t.price, t.fee, t.feeQty, t.place, t.toPlace, t.lots && JSON.stringify(t.lots)].join()).join(';');   // партидите се смятат наново само при нова или сменена сделка
+    if (LOTC[id]?.k !== k) { const L = lotEngine({ assetTxs: by[id] }, id).lots; LOTC[id] = { k, q: L.reduce((t, l) => t + l.qty, 0), c: L.reduce((t, l) => t + l.qty * l.price, 0) }; }
+    const { q, c } = LOTC[id];
+    if (Number.isFinite(c) && Math.abs(q - r.qty) <= 1e-6 * Math.max(1, r.qty)) { r.totalCost = c; r.avgPrice = c / r.qty; }
+  });
+
   let totalAssetValue = 0;
   s.assets.forEach(a => {
     const r = res[a.id];
     r.currentValue = r.qty * (a.currentPrice || 0);
-    r.pnl = r.currentValue - r.totalCost;
+    r.noPrice = r.qty > 0 && !(a.currentPrice > 0);   // 2.89: без цена не е загуба — не влиза в печалбата
+    r.pnl = r.noPrice ? 0 : r.currentValue - r.totalCost;
     r.pnlPct = r.totalCost > 0 ? (r.pnl / r.totalCost) * 100 : 0;
     totalAssetValue += r.currentValue;
   });
 
   return { details: res, totalAssetValue };
 }
+
+// 2.89: печалбата горе в Портфолио. H = дневните снимки за периода (null = от самото начало).
+// Парите от покупки и продажби не са печалба; общо = нереализирана + реализирана.
+function pfGain(s, H, p = calcPortfolio(s)) {
+  const today = todayStr(), D = p.details, ok = new Set(s.assets.filter(a => a.currentPrice > 0).map(a => a.id)), P = H && H.filter(h => h.date < today);
+  if (!P || !P.length) {
+    const R = invRealized(s, '0000', today), on = s.assets.filter(a => D[a.id].qty > 0 && !D[a.id].noPrice).map(a => D[a.id]);
+    const unreal = on.reduce((t, d) => t + d.pnl, 0), base = on.reduce((t, d) => t + d.totalCost, 0) + R.cost;
+    return { total: unreal + R.gain, unreal, real: R.gain, sold: R.n, base, start: '' };
+  }
+  const now = Object.fromEntries(s.assets.map(a => [a.id, a.currentPrice || 0]));
+  const flow = t => t.type === 'buy' ? tradeEur(t) : t.type === 'sell' ? -tradeEur(t) : t.type === 'receive' ? t.qty * (t.price || 0) : t.type === 'send' ? -t.qty * (t.price || now[t.assetId]) : 0;
+  const tx = s.assetTxs.filter(t => t.date > P[0].date && t.date <= today && (ok.has(t.assetId) || t.type === 'sell'));
+  let total = 0, base = P[0].invest, put = 0;
+  [...P, { date: today, invest: p.totalAssetValue }].forEach((h, i, A) => {
+    if (!i) return; const o = A[i - 1], fl = tx.reduce((t, x) => t + (x.date > o.date && x.date <= h.date ? flow(x) : 0), 0), g = h.invest - o.invest - fl;
+    // рязък скок без сделка = внесени стари сделки или поправка на бройките, не печалба
+    if (Math.abs(g) > (daysUntil(h.date) - daysUntil(o.date) > 3 ? .6 : .25) * Math.max(h.invest, o.invest, 1)) { base = h.invest; put = 0; return; }
+    total += g; put += fl;
+  });
+  const R = invRealized(s, addDays(P[0].date, 1), today);
+  return { total, unreal: total - R.gain, real: R.gain, sold: R.n, base: base + Math.max(0, put), start: P[0].date };
+}
+const pfSgn = v => (v >= 0 ? '+' : '−') + fmtEur2(Math.abs(v));
+const pfNo = () => C3('няма цена', 'kein Preis', 'no price');
+const pfCol = v => Math.abs(v) < 0.005 ? 'var(--muted)' : v > 0 ? 'var(--green)' : 'var(--red)';
+// „Нереализирана“ и „Реализирана“ една до друга; js = натискане на втората
+const pfTwo = (g, js, none) => { const t = (n, v, sub, c, k) => `<div class="n89-g${k ? ' go' : ''}"${k ? ` role="button" tabindex="0" onclick="${k}"` : ''} style="--c:${c}"><span><b>${n}</b>${k ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>' : ''}</span><strong>${v}</strong><small>${sub}</small></div>`;
+  return `<div class="n89-2">${t(C3('Нереализирана', 'Nicht realisiert', 'Unrealised'), Math.abs(g.unreal) < 0.005 ? fmtEur2(0) : pfSgn(g.unreal), none || C3('още не си продал', 'noch nicht verkauft', 'not sold yet'), pfCol(g.unreal))}${t(C3('Реализирана', 'Realisiert', 'Realised'), g.sold ? pfSgn(g.real) : fmtEur2(0), g.sold ? C3('вече си продал', 'schon verkauft', 'already sold') : C3('няма продажби', 'keine Verkäufe', 'no sales'), g.sold ? pfCol(g.real) : 'var(--muted)', g.sold ? js : '')}</div>`; };
+const pfWord = (g, per) => { const up = g.total >= 0, p = g.base > 0 ? g.total / g.base * 100 : null;
+  return `${up ? '▲' : '▼'} ${pfSgn(g.total)} ${up ? C3('печалба', 'Gewinn', 'gain') : C3('загуба', 'Verlust', 'loss')} ${per}${p == null ? '' : ` · ${p >= 0 ? '+' : '−'}${Math.abs(p).toFixed(1).replace('.', ',')}%`}`; };
 
 // ===== Валути на сметките: наличността е във валутата на сметката, сборовете — в евро =====
 const CURRENCIES = { EUR: '€', USD: '$', USDC: 'USDC', GBP: '£', CHF: 'CHF', BTC: '₿' };
@@ -2730,6 +2773,8 @@ window.moveWallet = (id, dir) => {
   saveState(s); render();
 };
 
+// цветът на джоба: неговият, иначе по мястото му в списъка — същият и като го отвориш (2.89)
+const n89Col = (s, p, i = pocketsSorted(s).findIndex(x => x.id === p.id)) => p.color || ['#8B5CF6', '#F59E0B', '#0EA5E9', '#22C55E', '#EF4444', '#EC4899', '#14B8A6'][Math.max(0, i) % 7];
 function renderPockets(s) {
   const el = document.getElementById('pocketsList');
   if (!s.pockets || s.pockets.length === 0) {
@@ -2740,7 +2785,7 @@ function renderPockets(s) {
   // 2.73: един джоб на ред — цяло име, цветна стъклена икона, лента с прогреса
   el.className = 'n73-pks';
   el.innerHTML = pocketsSorted(s).map((p, i) => {
-    const goal = p.target > 0, pct = goal ? p.balance / p.target * 100 : 0, col = p.color || ['#8B5CF6', '#F59E0B', '#0EA5E9', '#22C55E', '#EF4444', '#EC4899', '#14B8A6'][i % 7];
+    const goal = p.target > 0, pct = goal ? p.balance / p.target * 100 : 0, col = n89Col(s, p, i);
     const n = p.deadline ? daysUntil(p.deadline) : null;
     const st = !goal ? ['', C3('без цел', 'ohne Ziel', 'no goal')]
       : p.balance >= p.target ? ['ok', C3('събрано', 'erreicht', 'done')]
@@ -3079,20 +3124,23 @@ function renderAllocationChart(s, details, totalAssetValue) {
   // 2.56: голяма стойност, печалба/загуба за избрания период и графика във времето (от пазените дневни снимки)
   const dAgo = n => localDate(new Date(Date.now() - n * 864e5)), from = { week: dAgo(7), month: dAgo(30), year: dAgo(365), all: '0000' }[PF_PER];
   const hist = (s.history || []).filter(h => h.date >= from && h.invest != null);
-  const base = hist.length ? hist[0].invest : null, chg = base != null ? totalAssetValue - base : null, chgP = base ? chg / base * 100 : null;
-  const cost = Object.values(details).filter(x => x.qty > 0).reduce((a2, x) => a2 + x.totalCost, 0), pnl = totalAssetValue - cost;
-  const shown = PF_PER === 'all' || chg == null ? pnl : chg, shownP = PF_PER === 'all' || chg == null ? (cost ? pnl / cost * 100 : 0) : chgP;
+  // 2.89: общата печалба за периода и от какво е; няма ли снимки за периода — от самото начало
+  const g89 = pfGain(s, PF_PER === 'all' ? null : hist, { details, totalAssetValue }), late = g89.start && daysUntil(g89.start) - daysUntil(from) > 3;
+  const per89 = !g89.start ? C3('общо', 'gesamt', 'overall') : late ? C3('от', 'seit', 'since') + ' ' + fmtDate(g89.start) : { week: C3('за 1 седмица', 'in 1 Woche', 'in 1 week'), month: C3('за 1 месец', 'in 1 Monat', 'in 1 month'), year: C3('за 1 година', 'in 1 Jahr', 'in 1 year') }[PF_PER];
   const pts = hist.concat([{ invest: totalAssetValue }]), mxv = Math.max(...pts.map(x => x.invest)), mnv = Math.min(...pts.map(x => x.invest)), rg = mxv - mnv || 1;
   const line = pts.length > 2 ? n69Line(pts.map((x, i) => ({ d: x.date || todayStr(), v: x.invest }))) : '';
-  const up = shown >= 0, pc = up ? 'var(--green)' : 'var(--red)';
-  const hero = `<div class="pf-hero"><b>${fmtEur2(totalAssetValue)}</b><span class="pf-chg" style="color:${pc};background:color-mix(in srgb,${pc} 14%,transparent)">${up ? '▲ +' : '▼ −'}${fmtEur2(Math.abs(shown))} ${up ? C3('печалба', 'Gewinn', 'gain') : C3('загуба', 'Verlust', 'loss')} · ${shownP >= 0 ? '+' : ''}${shownP.toFixed(1).replace('.', ',')}%</span>
+  const pc = g89.total >= 0 ? 'var(--green)' : 'var(--red)';
+  const hero = `<div class="pf-hero"><b>${fmtEur2(totalAssetValue)}</b><span class="pf-chg" style="color:${pc};background:color-mix(in srgb,${pc} 14%,transparent)">${pfWord(g89, per89)}</span>${pfTwo(g89, `n89Sold('${g89.start ? addDays(g89.start, 1) : ''}')`)}
     <div class="seg pf-seg">${[['week', '1С'], ['month', '1М'], ['year', '1Г'], ['all', C3('Всичко', 'Alles', 'All')]].map(([k, l]) => `<button type="button" class="${PF_PER === k ? 'on' : ''}" onclick="PF_PER='${k}';render()">${l}</button>`).join('')}</div>
     ${line}</div>`;
   box.innerHTML = hero + `<div class="pf-tot">${d
       ? `<span>${esc(d.name)}:</span>${fmtEur2(d.value)} <span style="margin:0 0 0 6px">${(d.value / totalAssetValue * 100).toFixed(1)}%</span>`
       : `<span style="font-size:12px">${esc(C3('Тапни цвят в лентата за актив', 'Tippe eine Farbe für ein Asset', 'Tap a colour for an asset'))}</span>`}</div>
     <div class="pf-bar${d ? ' sel' : ''}">${data.map((x, i) => `<i class="${x.name === allocSel ? 'on' : ''}" style="width:${(x.value / totalAssetValue * 100).toFixed(2)}%;background:${colors[i % colors.length]}" title="${esc(x.name)}: ${(x.value / totalAssetValue * 100).toFixed(1)}%" onclick="pickAlloc(${i})"></i>`).join('')}</div>`;
+  try { if (box.offsetWidth) n75FitIn(box, '.n89-g strong'); } catch {}
 }
+// натискане на „Реализирана“: продажбите за същия период
+window.n89Sold = from => { const S = loadState().assetTxs.filter(t => t.type === 'sell').map(t => t.date).sort(); if (S.length) openPeriodTrades(from || S[0], todayStr(), 'sell'); };
 
 const STORES = `Amazon:amazon.de Edeka:edeka.de Aldi:aldi-sued.de Lidl:lidl.de Kaufland:kaufland.de Netto:netto-online.de Rewe:rewe.de Penny:penny.de Norma:norma-online.de Globus:globus.de Marktkauf:marktkauf.de Nahkauf:nahkauf.de tegut:tegut.com Denns:biomarkt.de Alnatura:alnatura.de dm:dm.de Rossmann:rossmann.de Müller:mueller.de Action:action.com TEDi:tedi.com Woolworth:woolworth.de KiK:kik.de Takko:takko.com Deichmann:deichmann.com C&A:c-and-a.com H&M:hm.com Zalando:zalando.de Otto:otto.de eBay:ebay.de Temu:temu.com MediaMarkt:mediamarkt.de Saturn:saturn.de Conrad:conrad.de Expert:expert.de IKEA:ikea.com Poco:poco.de XXXLutz:xxxlutz.de JYSK:jysk.de OBI:obi.de Bauhaus:bauhaus.info Hornbach:hornbach.de Toom:toom.de Hagebau:hagebau.de Fressnapf:fressnapf.de Decathlon:decathlon.de Thalia:thalia.de Aral:aral.de Shell:shell.de Esso:esso.de JET:jet-tankstellen.de TotalEnergies:totalenergies.de ATU:atu.de McDonald's:mcdonalds.de Burger_King:burgerking.de KFC:kfc.de Subway:subway.com Starbucks:starbucks.de Lieferando:lieferando.de Apotheke:aponet.de DocMorris:docmorris.de Shop_Apotheke:shop-apotheke.com Telekom:telekom.de Vodafone:vodafone.de O2:o2online.de 1&1:1und1.de Netflix:netflix.com Spotify:spotify.com Apple:apple.com Google:google.com PayPal:paypal.com DHL:dhl.de Deutsche_Bahn:bahn.de`.split(' ').map(x => {
   const [n, domain] = x.split(':'), name = n.replace(/_/g, ' ');
@@ -4275,7 +4323,7 @@ function taxLotsHtml(c, inModal = false) {
     const g = l.qty * (price - l.price), n = daysUntil(l.free);
     return `<div class="tax-lot">
       <span>⏳ ${fmtNum(l.qty)} · купени ${fmtDate(l.date)}<br>
-        <span style="color:var(--muted)">печалба сега: <span style="color:${g >= 0 ? 'var(--green)' : 'var(--red)'}">${fmtEur2(g)}</span></span></span>
+        <span style="color:var(--muted)">печалба сега: <span style="${price > 0 ? `color:${g >= 0 ? 'var(--green)' : 'var(--red)'}` : ''}">${price > 0 ? fmtEur2(g) : pfNo()}</span></span></span>
       <span style="text-align:right">свободни от <b>${fmtDate(l.free)}</b><br>
         <span style="color:${n <= 30 ? 'var(--green)' : 'var(--yellow)'}">след ${daysWord(n)}</span></span>
     </div>`;
@@ -4285,7 +4333,7 @@ function taxLotsHtml(c, inModal = false) {
     <div class="tax-head"><span style="display:flex;align-items:center">${inModal ? '🧾 Данъчен срок' : assetIcon(c.asset) + esc(c.asset.name)}</span>
       <span style="font-size:12px;font-weight:500;text-align:right">
         <span style="color:var(--green)">✅ ${fmtNum(c.freeQty)}</span> · <span style="color:var(--yellow)">⏳ ${fmtNum(c.lockedQty)}</span></span></div>
-    ${c.freeQty > 1e-12 ? `<div class="tax-lot"><span style="color:var(--green)">✅ Свободни от данък</span><b>${fmtNum(c.freeQty)} · ${fmtEur(c.freeValue)}</b></div>` : ''}
+    ${c.freeQty > 1e-12 ? `<div class="tax-lot"><span style="color:var(--green)">✅ Свободни от данък</span><b>${fmtNum(c.freeQty)} · ${price > 0 ? fmtEur(c.freeValue) : pfNo()}</b></div>` : ''}
     ${shown.map(lotRow).join('')}
     ${rest.length ? `<details class="grp soft" data-k="s:lots:${c.asset.id}" ${openAttr('s:lots:' + c.asset.id)} style="margin:4px 0 0">
       <summary><span><span class="chev">▶</span>+ още ${rest.length} партиди</span></summary>${n77List((inModal ? 'lotsM:' : 'lots:') + c.asset.id, rest, lotRow)}</details>` : ''}
@@ -4378,12 +4426,12 @@ function syncWidget(s, base) {
     data.week = [...Array(7)].map((_, i) => { const x = new Date(mo + 'T12:00'); x.setDate(x.getDate() + i); const dd = localDate(x); return r(sumAmt(exp.filter(t2 => t2.date === dd))); });
     // 2.61: портфолио за часовника — стойност, промяна днес, графика, активите
     const PAL = ['#FF9F0A', '#BF5AF2', '#14B8A6', '#FF375F', '#0A84FF', '#30D158'];
-    const pfA = s.assets.map(a2 => { const dd = det[a2.id] || {}, v = (dd.qty || 0) * (a2.currentPrice || 0), cost = dd.totalCost || 0; return { a: a2, v, q: dd.qty || 0, cost, pnl: cost > 0 ? (v - cost) / cost * 100 : null }; }).filter(x => x.q > 1e-12).sort((x, y2) => y2.v - x.v);
+    const pfA = s.assets.map(a2 => { const dd = det[a2.id] || {}, v = (dd.qty || 0) * (a2.currentPrice || 0), cost = dd.noPrice ? 0 : dd.totalCost || 0; return { a: a2, v, q: dd.qty || 0, cost, pnl: cost > 0 ? (v - cost) / cost * 100 : null }; }).filter(x => x.q > 1e-12).sort((x, y2) => y2.v - x.v);
     const pfO = n80WOrder(s, 'assets', pfA.map((x, i) => ({ ...x, id: x.a.id, i })));
     data.pfAssets = pfO.slice(0, 60).map(x => ({ name: x.a.name || x.a.symbol || '', sym: x.a.symbol || '', value: r(x.v), price: r(x.a.currentPrice || 0), qty: x.q, pnl: x.pnl == null ? null : Math.round(x.pnl * 10) / 10, color: n81Coin(x.a) || PAL[x.i % 6], freeDate: coinOf[x.a.id]?.next?.free || null }));
     const Hh = (s.history || []).filter(h => h.invest != null), yv = Hh.filter(h => h.date < tod).slice(-1)[0]?.invest, tc = pfA.reduce((t2, x) => t2 + x.cost, 0);
-    data.investDay = yv != null ? r(base.invest - yv) : null;
-    data.investPnl = tc > 0 ? r(base.invest - tc) : null; data.investPnlP = tc > 0 ? Math.round((base.invest - tc) / tc * 1000) / 10 : null;
+    data.investDay = yv != null ? r(pfGain(s, Hh.filter(h => h.date < tod).slice(-1)).total) : null;   // 2.89: днешните покупки и продажби не са печалба
+    const pn = pfA.reduce((t2, x) => t2 + (x.cost > 0 ? x.v - x.cost : 0), 0); data.investPnl = tc > 0 ? r(pn) : null; data.investPnlP = tc > 0 ? Math.round(pn / tc * 1000) / 10 : null;
     data.pfSpark = Hh.slice(-30).map(h => r(h.invest)).concat([r(base.invest)]);
   } catch (e) { console.error(e); }
   const key = JSON.stringify(data);
@@ -4529,7 +4577,7 @@ window.openAssetDetails = (assetId) => {
 
     ${(() => { const pl = placesOf(s, assetId); return pl.length > 1 || (pl.length === 1 && pl[0][0] !== '—')
       ? `<div style="margin-bottom:16px"><div style="font-size:12px;color:var(--muted);margin-bottom:6px">📍 Къде ми е</div>${pl.map(([k, q]) =>
-        `<div class="history-row" style="cursor:pointer" onclick="placeAction('${assetId}', '${k === '—' ? '' : esc(k).replace(/'/g, '&#39;')}', ${q})"><span>${k === '—' ? '<span style="color:var(--muted)">без място</span>' : esc(k)} <small style="color:var(--muted)">›</small></span><span><b>${fmtNum(q)}</b> <small style="color:var(--muted)">${fmtEur2((a.currentPrice || 0) * q)}</small></span></div>`).join('')}
+        `<div class="history-row" style="cursor:pointer" onclick="placeAction('${assetId}', '${k === '—' ? '' : esc(k).replace(/'/g, '&#39;')}', ${q})"><span>${k === '—' ? '<span style="color:var(--muted)">без място</span>' : esc(k)} <small style="color:var(--muted)">›</small></span><span><b>${fmtNum(q)}</b> <small style="color:var(--muted)">${a.currentPrice > 0 ? fmtEur2(a.currentPrice * q) : pfNo()}</small></span></div>`).join('')}
       <div style="font-size:11px;color:var(--muted2);margin-top:4px">Натисни място, ако бройките вече не са там.</div></div>` : ''; })()}
     ${a.type === 'crypto' ? taxLotsHtml(cryptoTax(s).coins.find(c => c.asset.id === assetId), true) : ''}
 
@@ -6819,7 +6867,7 @@ function renderSummary(s) {
     cards.push(['invest', 'sec-assets', '🧾 Без данък', fmtEur(free), next ? `следващи след ${daysWord(daysUntil(next.free))}` : 'всичко е свободно']);
   }
   // 📈 Инвестиции: на плюс или минус
-  { const det = Object.values(calcPortfolio(s).details).filter(d => d.qty > 0);
+  { const det = Object.values(calcPortfolio(s).details).filter(d => d.qty > 0 && !d.noPrice);
     const cost = det.reduce((t, d) => t + d.totalCost, 0), pnl = det.reduce((t, d) => t + d.pnl, 0);
     if (cost > 0) cards.push(['invest', 'sec-assets', '📈 Инвестиции', `${pnl >= 0 ? '+' : '−'}${fmtEur2(Math.abs(pnl))}`, `${pnl >= 0 ? '+' : '−'}${Math.abs(pnl / cost * 100).toFixed(1)}% · ${fmtEur2(cost + pnl)}`]); }
   // 💼 Джобовете: малка карта с общата сума (2.35)
@@ -8590,6 +8638,8 @@ function checkEvents() {
 // ========== 🎯 ЦЕЛИ: прогноза за джобовете ==========
 // Темпо: вноските в джоба за последните 90 дни; ако няма — планираната месечна вноска.
 function pocketPace(p) {
+  if (pkOff(p)) return { pace: 0, from: 'off' };   // 2.89: спряна вноска и няма сума на месец — нищо не влиза
+  if (!pkOn(p) && p.monthly > 0) return { pace: p.monthly, from: 'plan' };   // 2.89: само сума на месец — смята се по нея, както в „Промени“
   if (pkOn(p)) {   // 2.88: има ли автоматична вноска, темпото е тя
     const n = pkSim(p, addDays(todayStr(), 400)).L[0], v = n ? n.amt : 0;
     if (v > 0) return { pace: v * (p.auto.every === 'weekly' ? 52 / 12 : 1), from: 'auto' };
@@ -8608,10 +8658,12 @@ const monthName = d => { const t = d.toLocaleDateString(LOC(), { month: 'long', 
 function pocketForecast(p) {
   const rem = r2(p.target - p.balance);
   if (rem <= 0) return '';
-  const { pace, from } = pocketPace(p), lines = [];
-  if (pace > 0) {
+  const { pace, from } = pocketPace(p), lines = [], less = pkShort(p);
+  if (from === 'off') lines.push('📈 ' + C3('Вноската е спряна', 'Die Rate ist gestoppt', 'The deposit is stopped'));
+  else if (less) { if (p.deadline >= todayStr()) lines.push(`📈 ${C3('С това темпо', 'Bei diesem Tempo', 'At this pace')} (~${fmtEur(pace)}/${C3('мес', 'Mon.', 'mo')}) ${pkLess(p, less)}`); }
+  else if (pace > 0) {
     let d = new Date(); d.setDate(d.getDate() + Math.ceil(rem / pace * 30.44));
-    const dn = from === 'auto' ? pkDone(p) : ''; if (dn) d = new Date(dn + 'T12:00');   // истинската дата на последната вноска
+    const dn = from === 'auto' ? pkDone(p) : from === 'plan' ? pkDone({ ...p, auto: pkPlan(p.monthly) }) : ''; if (dn) d = new Date(dn + 'T12:00');   // истинската дата на последната вноска
     lines.push(`📈 С това темпо (~${fmtEur(pace)}/мес${from === 'plan' ? ', по план' : ''}) — готово през ${monthName(d)}`);
   }
   if (p.deadline) {
@@ -10468,7 +10520,7 @@ const MINI_DEFS = {
       realized: ['реализирано тази година', 'realisiert dieses Jahr', 'realized this year'], best: ['най-добър актив', 'bester Wert', 'best asset'], worst: ['най-слаб актив', 'schwächster Wert', 'worst asset'] },
     def: ['value', 'pnl', 'pnlPct'],
     calc(s) {
-      const pf = calcPortfolio(s), d = Object.entries(pf.details).filter(([, r]) => r.qty > 0);
+      const pf = calcPortfolio(s), d = Object.entries(pf.details).filter(([, r]) => r.qty > 0 && !r.noPrice);
       const cost = d.reduce((a, [, r]) => a + r.totalCost, 0), val = d.reduce((a, [, r]) => a + r.currentValue, 0), pnl = val - cost;
       const name = id => (s.assets.find(a => a.id === id) || {}).name || '';
       const sorted = d.filter(([, r]) => r.totalCost > 0).sort((a, b) => b[1].pnlPct - a[1].pnlPct);
@@ -10850,6 +10902,12 @@ const pkOn = p => !!p.auto && !p.auto.off && p.auto.amount != null;
 const pkFar = () => addDays(todayStr(), 366 * 40);
 // кога ще се събере целта само с тази вноска (фиксираната — без да гледа срока)
 const pkDone = p => pkSim(p.auto.amount === 'need' ? p : { ...p, deadline: '' }, pkFar()).done;
+// 2.89: спряна вноска без сума на месец; само план (слагаш сам, веднъж месечно); колко няма да стигне до срока
+const pkOff = p => !!p.auto && !!p.auto.off && !(p.monthly > 0);
+const pkPlan = amt => ({ amount: amt, every: 'monthly', day: Math.min(28, new Date().getDate()), from: addDays(todayStr(), 1) });
+const pkShort = p => { if (!p.deadline || !pkOn(p) || p.auto.amount === 'need') return 0; const x = pkSim(p, p.deadline); return x.done ? 0 : r2(p.target - x.bal); };
+const pkLess = (p, v) => p.deadline < todayStr() ? C3(`срокът мина, липсват ${fmtEur2(v)}`, `die Frist ist vorbei, es fehlen ${fmtEur2(v)}`, `the deadline has passed, ${fmtEur2(v)} missing`)
+  : C3(`до ${fmtDate(p.deadline)} няма да стигне, липсват ${fmtEur2(v)}`, `reicht bis ${fmtDate(p.deadline)} nicht, es fehlen ${fmtEur2(v)}`, `won’t be enough by ${fmtDate(p.deadline)}, ${fmtEur2(v)} missing`);
 const walletFree = (s, wid) => {
   const w = s.wallets.find(x => x.id === wid);
   return w ? r2(wEur(w, s) - s.pockets.filter(x => x.walletId === wid).reduce((t, x) => t + x.balance, 0)) : 0;
@@ -10909,7 +10967,9 @@ function autoLabel(p) {
   const when = a.every === 'weekly' ? T3(`всеки ${wd}`, `jeden ${wd}`, `every ${wd}`)
     : T3(`всеки месец на ${a.day}-о`, `monatlich am ${a.day}.`, `monthly on day ${a.day}`);
   const how = a.amount === 'need' ? T3('колкото трябва', 'so viel wie nötig', 'as much as needed') : fmtEur2(Number(a.amount));
-  return `<div class="pocket-auto">🔁 ${esc(how)} · ${esc(when)}${due ? ` · ${T3('следваща', 'nächste', 'next')} ${fmtDate(due)}${amt ? ` (${fmtEur2(amt)})` : ''}` : ''}</div>`;
+  // 2.89: старият план се вижда, ако е различен от вноската
+  const pl = p.monthly > 0 && (a.amount === 'need' ? !!p.deadline : Math.abs(p.monthly - (a.every === 'weekly' ? r2(a.amount * 52 / 12) : Number(a.amount))) > 0.01) ? `<div class="pocket-auto">${T3('По план', 'Laut Plan', 'Planned')}: ${fmtEur2(p.monthly)} ${T3('на месец', 'pro Monat', 'per month')}</div>` : '';
+  return `<div class="pocket-auto">🔁 ${esc(how)} · ${esc(when)}${due ? ` · ${T3('следваща', 'nächste', 'next')} ${fmtDate(due)}${amt ? ` (${fmtEur2(amt)})` : ''}` : ''}</div>${pl}`;
 }
 const dayLbl = d => LANG === 'de' ? `${d}.` : LANG === 'en' ? String(d) : `${d}-о`;
 const WEEKDAYS = () => [0, 1, 2, 3, 4, 5, 6].map(i => new Date(2024, 0, 7 + i).toLocaleDateString(LOC(), { weekday: 'long' }));
@@ -12716,14 +12776,14 @@ const assetColor = id => { let h = 0; for (const c of String(id)) h = (h * 31 + 
 const isBtc = a => a && a.type === 'crypto' && /^(BTC|XBT)/i.test(a.symbol || '');
 // реализирана печалба от продажбите в периода (партиди по FIFO на мястото)
 function invRealized(s, from, to) {
-  let gain = 0, cost = 0;
+  let gain = 0, cost = 0, n = 0;
   const byAsset = {};
   s.assetTxs.filter(t => t.type === 'sell' && t.date >= from && t.date <= to).forEach(t => {
     const eng = byAsset[t.assetId] ||= lotEngine(s, t.assetId);
     const c = (eng.sales[t.id] || []).reduce((a, l) => a + l.qty * l.price, 0);
-    cost += c; gain += tradeEur(t) - c;
+    cost += c; gain += tradeEur(t) - c; n++;
   });
-  return { gain, cost, pct: cost ? gain / cost * 100 : null };
+  return { gain, cost, n, pct: cost ? gain / cost * 100 : null };
 }
 function invHistHtml(s, range) {
   const hc = histCfg('inv', s), txs = s.assetTxs;
@@ -14144,7 +14204,7 @@ function n59Portfolio() {
   const host = document.getElementById('sec-assets'); if (!host) return;
   const s = loadState(); if (!s.assets.length) { document.getElementById('n59pf')?.remove(); return; }
   let det; try { det = calcPortfolio(s).details; } catch { return; }
-  const items = s.assets.map(a => { const d = det[a.id] || {}, v = (d.qty || 0) * (a.currentPrice || 0), cost = d.totalCost || 0; return { a, v, q: d.qty || 0, pnl: cost > 0 ? (v - cost) / cost * 100 : null }; }).filter(x => x.q > 1e-12).sort((x, y) => y.v - x.v);
+  const items = s.assets.map(a => { const d = det[a.id] || {}, v = (d.qty || 0) * (a.currentPrice || 0), cost = d.noPrice ? 0 : d.totalCost || 0; return { a, v, q: d.qty || 0, pnl: cost > 0 ? (v - cost) / cost * 100 : null }; }).filter(x => x.q > 1e-12).sort((x, y) => y.v - x.v);
   const tot = items.reduce((t, x) => t + x.v, 0) || 1, PAL = ['#F59E0B', '#8B5CF6', '#14B8A6', '#EC4899', '#0EA5E9', '#22C55E', '#EF4444', '#64748B'];
   let off = 25; const don = items.slice(0, 8).map((x, i) => { const p = x.v / tot * 100, r = `<circle cx="21" cy="21" r="15.9" fill="none" stroke="${PAL[i]}" stroke-width="6" stroke-dasharray="${p.toFixed(2)} ${(100 - p).toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>`; off -= p; return r; }).join('');
   const spark = a => { const pts = (s.assetTxs || []).filter(t => t.assetId === a.id && t.price > 0).sort((x, y) => x.date.localeCompare(y.date)).map(t => t.price).slice(-8).concat(a.currentPrice || []); if (pts.length < 2) return ''; const mn = Math.min(...pts), mx = Math.max(...pts), rg = mx - mn || 1; return pts.map((p, i) => `${(i / (pts.length - 1) * 100).toFixed(1)},${(28 - (p - mn) / rg * 24).toFixed(1)}`).join(' '); };
@@ -14171,9 +14231,11 @@ function n59Portfolio() {
     _ad(id);
     try {
       const s = loadState(), a = s.assets.find(x => x.id === id); if (!a) return;
-      const d = calcPortfolio(s).details[id] || {}, v = (d.qty || 0) * (a.currentPrice || 0), cost = d.totalCost || 0, pnl = v - cost;
-      modalBody.insertAdjacentHTML('afterbegin', `<div style="display:flex;align-items:center;gap:12px;margin:2px 0 12px"><span class="n59-ab" style="width:52px;height:52px;font-size:22px;background:#F59E0B">${esc((a.symbol || a.name || '?')[0])}</span><div><b style="font-size:28px;letter-spacing:-.03em">${fmtEur(v)}</b>${cost > 0 ? `<div style="font-size:13px;font-weight:800;color:${pnl >= 0 ? 'var(--green)' : 'var(--red)'}">${pnl >= 0 ? '▲ +' : '▼ '}${fmtEur(pnl)} · ${(pnl / cost * 100).toFixed(1)}%</div>` : ''}</div></div>
-        <div class="n76-as">${[[C3('Имаш', 'Bestand', 'Holding'), PRIV_MASK ? '••••' : `${(d.qty || 0).toLocaleString(NUMLOC, { maximumFractionDigits: 8 })} ${esc(a.symbol || '')}`], [C3('Купено за', 'Gekauft für', 'Bought for'), cost > 0 ? fmtEur(cost) : '—'], [C3('Средна цена', 'Ø Preis', 'Avg price'), d.qty > 0 && cost > 0 ? PRIV_MASK ? '•••• €' : fmtPrice(cost / d.qty) : '—'], [C3('В момента', 'Aktuell', 'Right now'), PRIV_MASK ? '•••• €' : fmtPrice(a.currentPrice || 0)]].map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>
+      const d = calcPortfolio(s).details[id] || {}, v = (d.qty || 0) * (a.currentPrice || 0), cost = d.totalCost || 0, np = d.noPrice, R = invRealized({ ...s, assetTxs: s.assetTxs.filter(t => t.assetId === id) }, '0000', todayStr());
+      const g = { unreal: d.pnl || 0, real: R.gain, sold: R.n, total: (d.pnl || 0) + R.gain, base: cost + R.cost }, show = !np && (cost > 0 || R.n);
+      modalBody.insertAdjacentHTML('afterbegin', `<div style="display:flex;align-items:center;gap:12px;margin:2px 0 12px"><span class="n59-ab" style="width:52px;height:52px;font-size:22px;background:#F59E0B">${esc((a.symbol || a.name || '?')[0])}</span><div><b style="font-size:28px;letter-spacing:-.03em${np ? ';color:var(--muted)' : ''}">${np ? pfNo() : fmtEur(v)}</b>${np ? `<div style="font-size:13px;font-weight:800;color:var(--muted)">${C3('не влиза в печалбата', 'zählt nicht zum Gewinn', 'not counted in the gain')}</div>` : show ? `<div style="font-size:13px;font-weight:800;color:${g.total >= 0 ? 'var(--green)' : 'var(--red)'}">${pfWord(g, C3('общо', 'gesamt', 'overall'))}</div>` : ''}</div></div>
+        ${show ? pfTwo(g, '', d.qty > 0 ? '' : C3('нямаш бройки', 'kein Bestand', 'none left')) : ''}
+        <div class="n76-as">${[[C3('Имаш', 'Bestand', 'Holding'), PRIV_MASK ? '••••' : `${(d.qty || 0).toLocaleString(NUMLOC, { maximumFractionDigits: 8 })} ${esc(a.symbol || '')}`], [C3('Купено за', 'Gekauft für', 'Bought for'), cost > 0 ? fmtEur(cost) : '—'], [C3('Средна цена', 'Ø Preis', 'Avg price'), d.qty > 0 && cost > 0 ? PRIV_MASK ? '•••• €' : fmtPrice(cost / d.qty) : '—'], [C3('В момента', 'Aktuell', 'Right now'), np ? pfNo() : PRIV_MASK ? '•••• €' : fmtPrice(a.currentPrice || 0)]].map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>
         <div class="n57-acts" style="margin-bottom:12px"><button type="button" style="background:linear-gradient(150deg,#22c55e,#15803d)" onclick="closeModal();openAssetTxModal('${id}')">${n57svg('plus', 18).replace('<svg', '<svg style="fill:none;stroke:#fff;stroke-width:2.4"')}${C3('Купи', 'Kaufen', 'Buy')}</button><button type="button" style="background:linear-gradient(150deg,#f43f5e,#be123c)" onclick="n76Sell('${id}')">${n57svg('minus', 18).replace('<svg', '<svg style="fill:none;stroke:#fff;stroke-width:2.4"')}${C3('Продай', 'Verkaufen', 'Sell')}</button></div>`);
     } catch (e) { console.error(e); }
   };
@@ -15169,7 +15231,7 @@ function n60Level(id, v, sub) {
 function n60Portfolio() {
   const el = document.getElementById('n59pf'); if (!el) return;
   const s = loadState(); let det; try { det = calcPortfolio(s).details; } catch { return; }
-  const items = s.assets.map(a => { const d = det[a.id] || {}, v = (d.qty || 0) * (a.currentPrice || 0), cost = d.totalCost || 0; return { a, v, q: d.qty || 0, pnl: cost > 0 ? (v - cost) / cost * 100 : null }; }).filter(x => x.q > 1e-12).sort((x, y) => y.v - x.v);
+  const items = s.assets.map(a => { const d = det[a.id] || {}, v = (d.qty || 0) * (a.currentPrice || 0), cost = d.noPrice ? 0 : d.totalCost || 0; return { a, v, q: d.qty || 0, pnl: cost > 0 ? (v - cost) / cost * 100 : null }; }).filter(x => x.q > 1e-12).sort((x, y) => y.v - x.v);
   const PAL = ['#F59E0B', '#8B5CF6', '#14B8A6', '#EC4899', '#0EA5E9', '#22C55E', '#EF4444', '#64748B'], tot = items.reduce((t, x) => t + x.v, 0) || 1;
   const leg = el.querySelector('.n57-card > div:last-child');
   if (leg && !leg.dataset.n60) { leg.dataset.n60 = '1'; leg.classList.add('n60-leg'); leg.innerHTML = items.slice(0, 4).map((x, i) => `<span><i class="n57-dot" style="background:${PAL[i]};border-radius:3px"></i><em>${esc(x.a.name || x.a.symbol)}</em><b>${Math.round(x.v / tot * 100)}%</b></span>`).join('') + (items.length > 4 ? `<small>+ ${C3('още', 'weitere', 'more')} ${items.length - 4}</small>` : ''); }
@@ -16625,7 +16687,7 @@ function n65Pill(pct, eur, word) {
 function n65Portfolio() {
   const el = document.getElementById('n59pf'); if (!el) return;
   const s = loadState(); let det; try { det = calcPortfolio(s).details; } catch { return; }
-  const items = s.assets.map(a => { const d = det[a.id] || {}, v = (d.qty || 0) * (a.currentPrice || 0), cost = d.totalCost || 0; return { a, v, q: d.qty || 0, cost, pnl: cost > 0 ? (v - cost) / cost * 100 : null }; }).filter(x => x.q > 1e-12).sort((x, y) => y.v - x.v);
+  const items = s.assets.map(a => { const d = det[a.id] || {}, v = (d.qty || 0) * (a.currentPrice || 0), cost = d.noPrice ? 0 : d.totalCost || 0; return { a, v, q: d.qty || 0, cost, pnl: cost > 0 ? (v - cost) / cost * 100 : null }; }).filter(x => x.q > 1e-12).sort((x, y) => y.v - x.v);
   const L = el.querySelector('.n60-alist');
   if (L) {
     const g = document.createElement('div'); g.className = 'n65-alist';
@@ -17292,7 +17354,7 @@ function n69Portfolio() {
   el.querySelector('#n69')?.remove(); el.querySelector('#n70tr')?.remove();
   const s = loadState(); let det; try { det = calcPortfolio(s).details; } catch { return; }
   const T = s.t212 || [], pos = T.filter(x => x.k === 'pos'), pies = T.filter(x => x.k === 'pie'), sum = T.find(x => x.k === 'sum'), miss = T.find(x => x.k === 'miss');
-  const items = s.assets.map(a => { const d = det[a.id] || {}, q = d.qty || 0; return { a, q, v: q * (a.currentPrice || 0), cost: d.totalCost || 0 }; }).filter(x => x.q > 1e-12).sort((x, y) => y.v - x.v);
+  const items = s.assets.map(a => { const d = det[a.id] || {}, q = d.qty || 0; return { a, q, v: q * (a.currentPrice || 0), cost: d.noPrice ? 0 : d.totalCost || 0, np: d.noPrice }; }).filter(x => x.q > 1e-12).sort((x, y) => y.v - x.v);
   if (!items.length && !T.length) return;
   const posOf = a => pos.find(p => p.isin && p.isin === a.isin) || pos.find(p => t212Symbol(p.t).base === symBase(a.symbol));
   const groupA = a => a.type === 'crypto' ? 'crypto' : (pos.length ? posOf(a) || placesOf(s, a.id).some(([k]) => /trading ?212/i.test(k)) : ['stock', 'etf'].includes(a.type)) ? 't212' : '';
@@ -17304,7 +17366,7 @@ function n69Portfolio() {
     const ico = g.k === 't212' ? `<span class="n69-ico n69-big" style="--c:#8B5CF6">${n69Candles}</span>` : n65AssetIco(g.L[0].a, 48);
     return `<button type="button" class="n69-tile${open ? ' on' : ''}" data-k="${g.k}" aria-expanded="${open}" onpointerdown="n69Down('${g.k}')" onpointerup="n69Up()" onpointerleave="n69Up()" onpointercancel="n69Up()" oncontextmenu="return false" onclick="n69Tap('${g.k}')">
       ${ico}<b>${esc(n69Name(s, g.k))}</b><strong>${n69M(v)}</strong><small><span>${Math.round(v / tot * 100)} % ${C3('от портфейла', 'vom Portfolio', 'of portfolio')}</span><i>${open ? '▴' : '▾'}</i></small></button>`; };
-  const assetRow = (x, q = x.q) => n69Row(n65AssetIco(x.a, 44), x.a.name || x.a.symbol, `${PRIV_MASK ? '••••' : q.toLocaleString(NUMLOC, { maximumFractionDigits: 8 })} ${x.a.symbol || ''}`, n69M(q * (x.a.currentPrice || 0)), n70Word(x.v, x.cost), `openAssetDetails('${x.a.id}')`);
+  const assetRow = (x, q = x.q) => n69Row(n65AssetIco(x.a, 44), x.a.name || x.a.symbol, `${PRIV_MASK ? '••••' : q.toLocaleString(NUMLOC, { maximumFractionDigits: 8 })} ${x.a.symbol || ''}`, x.np ? pfNo() : n69M(q * (x.a.currentPrice || 0)), x.np ? `<span class="n70-w" style="color:var(--muted)">${C3('не влиза', 'zählt nicht', 'not counted')}</span>` : n70Word(x.v, x.cost), `openAssetDetails('${x.a.id}')`);
   const head = t => `<div class="n69-h">${esc(t)}</div>`;
   let body = '';
   if (g && g.k === 'crypto') body = g.L.map(x => assetRow(x)).join('');
@@ -17513,25 +17575,34 @@ function n73Head(D) {
 function n88Month(s) {
   const today = todayStr(), P = (s.pockets || []).filter(pkOn), F = []; let M = today.slice(0, 7);
   const y = addDays(today, 370); P.forEach(p => pkSim(p, y).L.forEach(x => F.push({ d: x.d < today ? today : x.d, amt: x.amt, p })));
-  if (!F.length) return null;
-  if (!F.some(x => x.d.startsWith(M))) M = F.reduce((a, x) => x.d < a ? x.d : a, '9').slice(0, 7);
-  const L = F.filter(x => x.d.startsWith(M)); P.forEach(p => (p.log || []).forEach(x => { if (x.auto && x.auto.startsWith(M) && x.amount > 0) L.push({ d: x.auto, amt: x.amount, p, ok: true }); }));
-  L.sort((a, b) => a.d.localeCompare(b.d) || b.amt - a.amt); const T = q => r2(q.reduce((a, x) => a + x.amt, 0)), done = T(L.filter(x => x.ok)), left = T(L.filter(x => !x.ok));
-  return { M, L, done, left, sum: r2(done + left) };
+  const old = []; P.forEach(p => { (p.log || []).forEach(x => { if (x.auto && x.auto.startsWith(M) && x.amount > 0) old.push({ d: x.auto, amt: x.amount, p, ok: true }); }); n89Miss(p, M).forEach(x => old.push(x)); });
+  // 2.89: има ли пропусната — остава този месец, за да се вижда; събрани ли са целите — до края на месеца пише какво е сложено
+  if (!F.length && !old.length) return null;
+  if (F.length && !F.some(x => x.d.startsWith(M)) && !old.some(x => x.miss)) M = F.reduce((a, x) => x.d < a ? x.d : a, '9').slice(0, 7);
+  const L = F.filter(x => x.d.startsWith(M)).concat(M === today.slice(0, 7) ? old : []);
+  L.sort((a, b) => a.d.localeCompare(b.d) || b.amt - a.amt); const T = q => r2(q.reduce((a, x) => a + x.amt, 0)), done = T(L.filter(x => x.ok)), miss = T(L.filter(x => x.miss)), left = T(L.filter(x => !x.ok && !x.miss));
+  return { M, L, done, left, miss, sum: r2(done + left + miss), next: F.filter(x => !x.d.startsWith(M)).sort((a, b) => a.d.localeCompare(b.d)) };
+}
+// 2.89: вноски от месеца, които са минали, но не са влезли (в сметката е нямало достатъчно). Познават се по липсата им в историята на джоба.
+function n89Miss(p, M) {
+  const a = p.auto, A = new Set((p.log || []).map(x => x.auto).filter(Boolean)), first = [...A].sort()[0];
+  if (!a.last || !a.last.startsWith(M)) return [];
+  const st = a.from > M + '-01' ? a.from : M + '-01';
+  return autoDues({ ...a, last: addDays(st, -1) }, a.last).filter(d => !A.has(d) && (first ? d > first : d === a.last)).map(d => ({ d, p, miss: true, amt: autoAmount(p, d) })).filter(x => x.amt > 0);
 }
 const n88Days = d => new Date(d + 'T12:00').toLocaleDateString(LOC(), { day: 'numeric', month: 'long' });
 const n88Ttl = m => C3('Вноски за', 'Raten für', 'Deposits for') + ' ' + new Date(m.M + '-15T12:00').toLocaleDateString(LOC(), { month: 'long' });
-const n88Bar = m => `<div class="br"><i style="width:${m.sum ? Math.round(m.done / m.sum * 100) : 0}%"></i></div><div class="l"><span class="${m.done ? 'g' : 'z'}">${C3('сложени', 'eingezahlt', 'added')} ${fmtEur2(m.done)}</span><span>${C3('остават', 'offen', 'left')} ${fmtEur2(m.left)}</span></div>`;
+const n88Bar = m => `<div class="br"><i style="width:${m.sum ? Math.round(m.done / m.sum * 100) : 0}%"></i>${m.miss ? `<i class="ms" style="width:${Math.max(2, Math.round(m.miss / m.sum * 100))}%"></i>` : ''}</div><div class="l"><span class="${m.done ? 'g' : 'z'}">${C3('сложени', 'eingezahlt', 'added')} ${fmtEur2(m.done)}</span><span>${C3('остават', 'offen', 'left')} ${fmtEur2(m.left)}</span></div>${m.miss ? `<div class="l ms"><span>${C3('пропуснати', 'ausgelassen', 'missed')} ${fmtEur2(m.miss)}</span></div>` : ''}`;
 function n88Card(m) {
-  const n = k => k === 1 ? C3('1 джоб', '1 Topf', '1 pocket') : k + ' ' + C3('джоба', 'Töpfe', 'pockets'), d = m.L.find(x => !x.ok).d, N = m.L.filter(x => !x.ok && x.d === d), one = m.L.every(x => x.d === d) && m.L.length > 1;
-  return `<div class="a"><b>${esc(n88Ttl(m))}</b><strong>${fmtEur2(m.sum)}</strong></div>${n88Bar(m)}<div class="n"><span>${one ? C3('Всички на', 'Alle am', 'All on') : C3('Следваща', 'Nächste', 'Next')} ${n88Days(d)}</span><span>${one ? n(N.length) : esc(N.length === 1 ? N[0].p.name : n(N.length)) + ' ' + fmtEur2(r2(N.reduce((a, x) => a + x.amt, 0)))}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div>`;
+  const n = k => k === 1 ? C3('1 джоб', '1 Topf', '1 pocket') : k + ' ' + C3('джоба', 'Töpfe', 'pockets'), W = m.L.filter(x => !x.ok && !x.miss), Q = W.length ? W : m.next, d = Q[0]?.d, N = Q.filter(x => x.d === d), one = m.L.every(x => x.d === d) && m.L.length > 1;
+  return `<div class="a"><b>${esc(n88Ttl(m))}</b><strong>${fmtEur2(m.sum)}</strong></div>${n88Bar(m)}<div class="n">${!d ? `<span class="${m.miss ? '' : 'all'}">${m.miss ? C3('Няма други вноски', 'Keine weiteren Raten', 'No more deposits') : C3('Всичко е сложено', 'Alles eingezahlt', 'Everything is in')}</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>` : `<span>${one ? C3('Всички на', 'Alle am', 'All on') : C3('Следваща', 'Nächste', 'Next')} ${n88Days(d)}</span><span>${one ? n(N.length) : esc(N.length === 1 ? N[0].p.name : n(N.length)) + ' ' + fmtEur2(r2(N.reduce((a, x) => a + x.amt, 0)))}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>`}</div>`;
 }
 window.n88Open = () => {
   const s = loadState(), m = n88Month(s); if (!m) return; const wn = p => s.wallets.find(w => w.id === p.walletId)?.name || '?', A = {}, G = {};
-  m.L.forEach(x => { if (!x.ok) A[x.p.walletId] = r2((A[x.p.walletId] || 0) + x.amt); (G[x.d + (x.ok ? '' : '~')] ||= []).push(x); });
+  m.L.forEach(x => { if (!x.ok && !x.miss) A[x.p.walletId] = r2((A[x.p.walletId] || 0) + x.amt); (G[x.d + (x.ok ? '' : x.miss ? '!' : '~')] ||= []).push(x); });
   openModal(n88Ttl(m), `<div class="n88-c" style="margin:0"><div class="a"><b>${C3('Общо', 'Gesamt', 'Total')}</b><strong>${fmtEur2(m.sum)}</strong></div>${n88Bar(m)}</div>
-    <div class="n88-h">${C3('Още трябват от сметките', 'Noch nötig von den Konten', 'Still needed from accounts')}</div><div class="n88-a">${Object.entries(A).map(([w, v]) => `<div><small>${esc(s.wallets.find(x => x.id === w)?.name || '?')}</small><b>${fmtEur2(v)}</b></div>`).join('')}</div>
-    <div class="n88-h">${C3('По дати', 'Nach Datum', 'By date')}</div>${Object.values(G).map(L => { const ok = L[0].ok, one = L.length === 1; return `<div class="n88-d${ok ? ' ok' : ''}"><div class="h"><b>${n88Days(L[0].d)}</b>${ok ? `<i>${one ? C3('сложена', 'eingezahlt', 'added') : C3('сложени', 'eingezahlt', 'added')}</i>` : `<b>${fmtEur2(r2(L.reduce((a, x) => a + x.amt, 0)))}</b>`}</div>${L.map(x => `<div class="r">${nsq(x.p.icon, x.p.color || '#8B5CF6', 30, 10)}<span>${esc(x.p.name)}<small>${C3('от', 'von', 'from')} ${esc(wn(x.p))}</small></span>${ok || !one ? `<b>${fmtEur2(x.amt)}</b>` : '<span></span>'}</div>`).join('')}</div>`; }).join('')}`);
+    ${Object.keys(A).length ? `<div class="n88-h">${C3('Още трябват от сметките', 'Noch nötig von den Konten', 'Still needed from accounts')}</div>` : ''}<div class="n88-a"${Object.keys(A).length ? '' : ' hidden'}>${Object.entries(A).map(([w, v]) => `<div><small>${esc(s.wallets.find(x => x.id === w)?.name || '?')}</small><b>${fmtEur2(v)}</b></div>`).join('')}</div>
+    <div class="n88-h">${C3('По дати', 'Nach Datum', 'By date')}</div>${Object.values(G).map(L => { const ok = L[0].ok, ms = L[0].miss, one = L.length === 1; return `<div class="n88-d${ok ? ' ok' : ''}"><div class="h"><b>${n88Days(L[0].d)}</b>${ok ? `<i>${one ? C3('сложена', 'eingezahlt', 'added') : C3('сложени', 'eingezahlt', 'added')}</i>` : ms ? `<i class="ms">${one ? C3('пропусната', 'ausgelassen', 'missed') : C3('пропуснати', 'ausgelassen', 'missed')}</i>` : `<b>${fmtEur2(r2(L.reduce((a, x) => a + x.amt, 0)))}</b>`}</div>${L.map(x => `<div class="r">${nsq(x.p.icon, x.p.color || '#8B5CF6', 30, 10)}<span>${esc(x.p.name)}<small>${ms ? C3(`в „${esc(wn(x.p))}“ нямаше достатъчно`, `auf „${esc(wn(x.p))}“ war zu wenig`, `“${esc(wn(x.p))}” was short`) : `${C3('от', 'von', 'from')} ${esc(wn(x.p))}`}</small></span>${ok || ms || !one ? `<b>${fmtEur2(x.amt)}</b>` : '<span></span>'}</div>`).join('')}</div>`; }).join('')}`);
   modal.querySelector('.modal-content').scrollTop = 0;
 };
 window.n73Open = k => {
@@ -18362,6 +18433,10 @@ try { NEWS.unshift({ id: '2026-12-22c', items: {
 .n88-c .n{margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:14px;font-weight:700}.n88-c .n>span:first-child{color:var(--muted);font-weight:600}.n88-c .n>span+span{display:inline-flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}.n88-c .n svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--muted);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #modal:has(.n88-a) .modal-header{background:var(--surface)!important}.n88-h{font-size:13px;font-weight:700;color:var(--muted);margin:13px 0 5px}.n88-a{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.n88-a>div{padding:10px 13px;border-radius:16px;background:color-mix(in srgb,var(--text) 5%,transparent);border:1px solid var(--border);min-width:0}.n88-a small{display:block;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}.n88-a b{font-size:17px}
 .n88-d{padding:11px 0;border-top:1px solid var(--border)}.n88-d .h{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:800}.n88-d .h i{font-style:normal;font-size:13px;font-weight:700;color:var(--green)}.n88-d .r{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:8px;font-size:14px}.n88-d .r>span:nth-child(2){overflow-wrap:anywhere}.n88-d .r small{display:block;font-size:12px;color:var(--muted)}.n88-d .r b{white-space:nowrap}.n88-d.ok .h b,.n88-d.ok .r{opacity:.55}
+/* 2.89 */
+.n88-c .br{display:flex}.n88-c .br i.ms{background:var(--red);border-radius:0 4px 4px 0}.n88-c .br i:has(+.ms){border-radius:4px 0 0 4px}.n88-c .l.ms{margin-top:4px;color:var(--red)}.n88-c .n>span.all{color:var(--green)!important;font-weight:700}.n88-a[hidden]{display:none}.n88-d .h i.ms{color:var(--red)}
+.n89-2{display:flex;gap:9px;margin:4px 0 13px}.n89-g{flex:1 1 0;min-width:0;box-sizing:border-box;text-align:left;padding:11px 12px;border-radius:18px;font:inherit;color:var(--text);background:color-mix(in srgb,var(--c) 13%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}.n89-g.go{cursor:pointer}
+.n89-g span{display:flex;justify-content:space-between;align-items:center;gap:4px}.n89-g b{font-size:13px!important;font-weight:800;letter-spacing:0!important;overflow-wrap:anywhere}.n89-g svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.n89-g strong{display:block;font-size:19px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;color:var(--c);margin:3px 0 1px}.n89-g small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
 /* Дневник */
 body.n80j #sec-transactions{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;display:flex;flex-direction:column;overflow:visible!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.n80j[data-tab]:not([data-tab=journal]) #sec-transactions{display:none!important}
@@ -18494,7 +18569,7 @@ window.placeMove = (id, place, qty) => n76Move(id, place, qty);
   const _ad = window.openAssetDetails;
   window.openAssetDetails = id => {
     const r = _ad(id);
-    try { const A = modalBody.querySelector('.n57-acts'); if (A && A.children.length === 3) { A.classList.add('n76-a3'); A.children[2].innerHTML = n60s('swap', 18) + C3('Премести', 'Übertragen', 'Move'); } n75FitIn(modalBody, '.n76-as b'); } catch (e) { console.error(e); }
+    try { const A = modalBody.querySelector('.n57-acts'); if (A && A.children.length === 3) { A.classList.add('n76-a3'); A.children[2].innerHTML = n60s('swap', 18) + C3('Премести', 'Übertragen', 'Move'); } n75FitIn(modalBody, '.n76-as b'); n75FitIn(modalBody, '.n89-g strong'); } catch (e) { console.error(e); }
     return r;
   };
 }
@@ -19135,10 +19210,12 @@ window.n86Key = k => {
   else { if (v.includes(',') ? v.split(',')[1].length > 1 : v.replace(/\D/g, '').length > 6) return; v = v === '0' ? k : v + k; }
   p.txt = v; p.amt = n80Num(v); try { sfx('tap'); } catch {} n86Draw();
 };
+// 2.89: вноската на стария джоб е спряна и не е писана нова сума
+const n89Off = o => !n80el('paOn').checked && !!o?.auto && !N86.mon && !N86.aaT;
 // 2.88: каквото е въведено в прозореца, като истински джоб — за „готово през“ и „ще събереш“
 function n88Now(bal) {
   const p = N86, on = n80el('paOn').checked, o = p.id ? loadState().pockets.find(x => x.id === p.id) : null, every = n80el('paEvery').value; let a;
-  if (!on) { if (!(p.aa > 0)) return null; const d = new Date(); a = { amount: p.aa, every: 'monthly', day: Math.min(28, d.getDate()), from: addDays(todayStr(), 1) }; }   // само план: слагаш сам, веднъж месечно
+  if (!on) { if (!(p.aa > 0) || n89Off(o)) return null; a = pkPlan(p.aa); }   // само план: слагаш сам, веднъж месечно
   else {
     const need = n80el('paMode').value === 'need'; if (need ? !p.dl && !(p.aa > 0) : !(p.aa > 0)) return null;
     a = { amount: need ? 'need' : p.aa, every, day: Number(n80el('paDay').value) };
@@ -19148,7 +19225,9 @@ function n88Now(bal) {
 }
 function n86Plan(bal) {
   const p = N86, left = p.amt - bal; if (!(left > 0)) return '';
-  const x = n88Now(bal), dn = x && pkDone(x);
+  if (p.id && n89Off(loadState().pockets.find(x => x.id === p.id))) return C3('вноската е спряна', 'die Rate ist gestoppt', 'the deposit is stopped');
+  const x = n88Now(bal), ls = x && n80el('paOn').checked ? pkShort(x) : 0; if (ls) return pkLess(x, ls);
+  const dn = x && pkDone(x);
   if (dn) return C3('готово през', 'fertig im', 'done in') + ' ' + new Date(dn + 'T12:00').toLocaleDateString(LOC(), { month: 'long', year: 'numeric' });
   if (!x && p.dl) { const m = Math.max(1, Math.round((new Date(p.dl) - new Date()) / 2.63e9)); return C3('трябват', 'nötig', 'needs') + ' ' + fmtEur(Math.ceil(left / m)) + ' ' + C3('на месец', 'pro Monat', 'per month'); }
   return '';
@@ -19271,6 +19350,7 @@ if (n74Phone) {
   const _pq = window.openPocketQuick;
   window.openPocketQuick = id => {
     const r = _pq(id); if (!id) return r; const s = loadState(), o = s.pockets.find(x => x.id === id), l = modalBody.querySelector('.set-list'); if (!o || !l) return r;
+    try { const t = document.querySelector('#modalTitle .n57-tic'); if (t) t.outerHTML = nsq(o.icon || '🎯', n89Col(s, o), 32, 11); } catch (e) { console.error(e); }   // 2.89: цветът на джоба, както в списъка
     const w = [o.category && catKeysOf(s, 'expense').includes(o.category) ? tr(catInfo(s, 'expense', o.category).label) : '', o.sub, ...(o.tags || [])].filter(Boolean);
     if (w.length) l.insertAdjacentHTML('beforebegin', `<div class="n86-w">${esc(w.join(' · '))}</div>`);
     return r;
@@ -19296,6 +19376,11 @@ try { NEWS.unshift({ id: '2026-12-25c', items: {
   bg: ['Джобове: виждаш колко са вноските за месеца, по дати и от коя сметка', 'Прозорецът на джоба е подреден: името и „Запази“ стоят, сметките са на слайд, месечната сума е на едно място', 'С краен срок: колко ще събереш дотогава; вноската спира на тази дата'],
   de: ['Töpfe: Du siehst die Raten des Monats, nach Datum und Konto', 'Topf-Fenster aufgeräumt: Name und „Speichern“ bleiben stehen, Konten zum Wischen, der Monatsbetrag an einer Stelle', 'Mit Enddatum: wie viel bis dahin zusammenkommt; die Rate endet an diesem Tag'],
   en: ['Pockets: see this month’s deposits by date and account', 'Pocket window tidied up: name and “Save” stay in place, swipe through accounts, the monthly amount is in one place', 'With an end date: how much you will have by then; the deposit stops on that day']
+} }); } catch {}
+try { NEWS.unshift({ id: '2026-12-26a', items: {
+  bg: ['Портфолио: пише коя печалба е нереализирана и коя реализирана, за всеки период; новите покупки вече не се броят за печалба', 'Актив без цена вече не излиза като загуба; „Купено за“ е само за бройките, които още имаш', 'Джобове: вижда се пропусната вноска и дали сумата ще стигне до срока', 'Часовник: нови цветове, активите са на редове, чиста клавиатура'],
+  de: ['Portfolio: zeigt je Zeitraum, was realisiert ist und was nicht; neue Käufe zählen nicht mehr als Gewinn', 'Eine Anlage ohne Preis gilt nicht mehr als Verlust; „Gekauft für“ gilt nur für den Bestand', 'Töpfe: ausgelassene Raten sind sichtbar und ob es bis zur Frist reicht', 'Uhr: neue Farben, Anlagen als Zeilen, klare Tastatur'],
+  en: ['Portfolio: shows realised and unrealised gain for each period; new purchases no longer count as gain', 'An asset without a price is no longer a loss; “Bought for” covers only what you still hold', 'Pockets: missed deposits are visible, and whether you will reach the goal in time', 'Watch: new colours, assets as rows, a clean keypad']
 } }); } catch {}
 </script>
 </body>
