@@ -41,7 +41,7 @@ enum L10n {
         "Анализ": ("Analyse", "Analysis"),
         "Портфолио": ("Portfolio", "Portfolio"),
         "1 ден": ("1 Tag", "1 day"), "3 дни": ("3 Tage", "3 days"), "7 дни": ("7 Tage", "7 days"), "Изключи": ("Ausschalten", "Turn off"),
-        "Откъде": ("Von Konto", "From"), "Без": ("Ohne", "None"), "Активи": ("Anlagen", "Assets"), "актив": ("Anlage", "asset"), "актива": ("Anlagen", "assets"), "Цена": ("Preis", "Price"), "Кажи сума и за какво": ("Sag Betrag und wofür", "Say amount and what for"),
+        "няма цена": ("kein Preis", "no price"), "Откъде": ("Von Konto", "From"), "Без": ("Ohne", "None"), "Активи": ("Anlagen", "Assets"), "актив": ("Anlage", "asset"), "актива": ("Anlagen", "assets"), "Цена": ("Preis", "Price"), "Кажи сума и за какво": ("Sag Betrag und wofür", "Say amount and what for"),
         "Дневник": ("Journal", "Journal"),
         "Сметки": ("Konten", "Accounts"),
         "Джобове": ("Töpfe", "Pots"),
