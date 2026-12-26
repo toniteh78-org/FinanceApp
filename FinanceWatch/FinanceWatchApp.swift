@@ -418,6 +418,11 @@ struct WatchHome: View {
 
 // MARK: - 1. Въвеждане
 
+/// бутон, който не посивява, докато още няма сума
+struct Steady: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { configuration.label.opacity(configuration.isPressed ? 0.7 : 1) }
+}
+
 /// Клавишите и сумата са на същите места и със същата големина като досега (части от екрана); сменен е само видът.
 /// 2.89: чиста тъмна клавиатура; цветна е само сумата, когато води напред.
 struct PadPage: View {
@@ -464,7 +469,7 @@ struct PadPage: View {
                 VStack(spacing: 0) {
                     ZStack {
                         Button { if on { next() } } label: { sum(w, barH) }
-                            .buttonStyle(.plain)
+                            .buttonStyle(Steady())
                             .disabled(!on)
                             .accessibilityIdentifier("padNext")
                             .offset(x: text.isEmpty ? 0 : -w * 0.035)   // часът е вдясно
@@ -550,6 +555,7 @@ struct StepFrame<Content: View>: View {
                     .zIndex(1)   // 2.81: списъкът отдолу се простира и под заглавието и взимаше натискането на стрелката
                     content(CGSize(width: w, height: h - top))
                         .frame(width: w, height: h - top, alignment: .top)
+                        .clipped()   // 2.89: редовете не минават под заглавието и часа
                         .contentShape(Rectangle())
                 }
             }
@@ -761,7 +767,7 @@ struct GridStep: View {
         ZStack {
             StepFrame(accent: d.accentColor, title: L10n.t("Активи"), back: back) { s in
                 ScrollView {
-                    LazyVStack(spacing: s.width * 0.03) {
+                    VStack(spacing: s.width * 0.03) {
                         ForEach(Array((d.pfAssets ?? []).enumerated()), id: \.offset) { i, a in
                             Button { one = a } label: { row(a, s) }
                                 .buttonStyle(.plain)

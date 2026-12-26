@@ -65,7 +65,10 @@ final class PadTests: XCTestCase {
         for _ in 0..<8 where !(app.buttons["asset10"].exists && app.buttons["asset10"].isHittable) { app.swipeUp() }
         XCTAssertTrue(app.buttons["asset10"].isHittable, "последният актив не се вижда")
         try shot("7b-grid-end")
-        for _ in 0..<8 where !(app.buttons["asset0"].exists && app.buttons["asset0"].isHittable) { app.swipeDown() }
+        app.buttons["back"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["assets"].waitForExistence(timeout: 10), "назад от превъртения списък не работи")
+        app.buttons["assets"].tap()
+        XCTAssertTrue(app.buttons["asset0"].waitForExistence(timeout: 10))
         app.buttons["asset0"].tap()
         try shot("8-asset")
         app.buttons["back"].firstMatch.tap()
