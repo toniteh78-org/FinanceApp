@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.89">
+<meta name="finance-version" content="2.90">
 <meta name="finance-build" content="202612212003">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
@@ -2773,8 +2773,8 @@ window.moveWallet = (id, dir) => {
   saveState(s); render();
 };
 
-// цветът на джоба: неговият, иначе по мястото му в списъка — същият и като го отвориш (2.89)
-const n89Col = (s, p, i = pocketsSorted(s).findIndex(x => x.id === p.id)) => p.color || ['#8B5CF6', '#F59E0B', '#0EA5E9', '#22C55E', '#EF4444', '#EC4899', '#14B8A6'][Math.max(0, i) % 7];
+// цветът на джоба: неговият, иначе по реда, в който са правени — не се сменя, като го преместиш (2.90)
+const n89Col = (s, p, i = (s.pockets || []).findIndex(x => x.id === p.id)) => p.color || ['#8B5CF6', '#F59E0B', '#0EA5E9', '#22C55E', '#EF4444', '#EC4899', '#14B8A6'][Math.max(0, i) % 7];
 function renderPockets(s) {
   const el = document.getElementById('pocketsList');
   if (!s.pockets || s.pockets.length === 0) {
@@ -2784,8 +2784,8 @@ function renderPockets(s) {
 
   // 2.73: един джоб на ред — цяло име, цветна стъклена икона, лента с прогреса
   el.className = 'n73-pks';
-  el.innerHTML = pocketsSorted(s).map((p, i) => {
-    const goal = p.target > 0, pct = goal ? p.balance / p.target * 100 : 0, col = n89Col(s, p, i);
+  el.innerHTML = pocketsSorted(s).map(p => {
+    const goal = p.target > 0, pct = goal ? p.balance / p.target * 100 : 0, col = n89Col(s, p);
     const n = p.deadline ? daysUntil(p.deadline) : null;
     const st = !goal ? ['', C3('без цел', 'ohne Ziel', 'no goal')]
       : p.balance >= p.target ? ['ok', C3('събрано', 'erreicht', 'done')]
@@ -7001,14 +7001,14 @@ function ovClose() {
 }
 let OVD = null;
 function ovStartDrag(e, card) {
-  const r0 = card.getBoundingClientRect(), par = card.parentNode;
-  OVD = { card, par, ids: [...par.querySelectorAll(OV.cardSel)].map(c => c.dataset.id), gx: e.clientX - r0.left, gy: e.clientY - r0.top, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, on: false };
+  const z = n90Z(card), r0 = n90R(card, z), par = card.parentNode;
+  OVD = { card, par, ids: [...par.querySelectorAll(OV.cardSel)].map(c => c.dataset.id), z, gx: e.clientX / z - r0.left, gy: e.clientY / z - r0.top, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, on: false };
   document.addEventListener('pointermove', ovMove); document.addEventListener('pointerup', ovUp); document.addEventListener('pointercancel', ovUp);
 }
 function ovPlace() {
   const d = OVD, card = d.card; card.style.transform = 'none';
-  const r = card.getBoundingClientRect();
-  card.style.transform = `translate(${d.x - d.gx - r.left}px,${d.y - d.gy - r.top}px)`;
+  const r = n90R(card, d.z);
+  card.style.transform = `translate(${d.x / d.z - d.gx - r.left}px,${d.y / d.z - d.gy - r.top}px)`;
 }
 function ovMove(e) {
   const d = OVD; if (!d) return;
@@ -7112,7 +7112,7 @@ window.openArrange = (kind, seg) => {
   if (src && src.length >= 2) {
     const byId = Object.fromEntries(src.map(e => [e.dataset.id, e]));
     if (items.every(it => byId[it.id])) {
-      tileMode = true; box.className = 'mt-grid ov-tiles';
+      tileMode = true; box.className = (kind === 'pockets' ? 'n73-pks' : 'mt-grid') + ' ov-tiles';   // 2.90: джобовете са по един на ред, както в списъка
       box.innerHTML = items.map(it => { const c = byId[it.id].cloneNode(true); c.removeAttribute('onclick'); c.classList.add('ov-tile'); return c.outerHTML.replace(/^<button/, '<div').replace(/<\/button>$/, '</div>'); }).join('');
     }
   }
@@ -18473,10 +18473,12 @@ body.n80j #transactionsList .n63-src{display:block;font-size:12px;margin:0}
 /* подреждане на място */
 .n80-ab{display:flex;align-items:center;justify-content:space-between;position:sticky;top:var(--n80t,64px);z-index:30;margin:0 0 10px;padding:4px 0;grid-column:1/-1}.n80-ab b{font-size:22px;font-weight:800;letter-spacing:-.03em}.n80-ab button{height:42px;padding:0 22px;border-radius:14px;border:0;font:800 15.5px Inter,sans-serif;color:#fff;cursor:pointer;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 72%,#fff),color-mix(in srgb,var(--accent) 88%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 18px rgba(0,0,0,.35)}
 body #anTiles.n80-arr .n75-at,body #anTiles.n80-arr .sum-grid .sum-card.an-add{display:none!important}
-#anTiles .sum-card[data-id],#budgetsList .mtile[data-id]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.n80-par{position:relative}body :is(#anTiles,#budgetsList).n80-arr .n80-par .n80-slot{visibility:visible;background:color-mix(in srgb,var(--accent) 10%,transparent)!important;border:2px dashed color-mix(in srgb,var(--accent) 65%,#fff)!important;box-shadow:none!important}body :is(#anTiles,#budgetsList).n80-arr .n80-par .n80-slot>*,body :is(#anTiles,#budgetsList).n80-arr .n80-par .n80-slot::before,body :is(#anTiles,#budgetsList).n80-arr .n80-par .n80-slot::after{opacity:0!important}
-body :is(#anTiles,#budgetsList).n80-arr .n80-par .n80-lift{position:absolute!important;margin:0!important;z-index:40;pointer-events:none;box-sizing:border-box;transform:scale(1.03);box-shadow:0 22px 44px rgba(0,0,0,.6),0 0 0 2px color-mix(in srgb,var(--accent) 45%,#fff)!important;background-color:var(--surface)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
-.n80-arr .sum-card[data-id]:not(.n80-slot),.n80-arr .mtile[data-id]:not(.n80-slot){cursor:grab}
+#anTiles .sum-card[data-id],#budgetsList .mtile[data-id],#pocketsList .pk-tile[data-id]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.n80-par{position:relative}body :is(#anTiles .n80-par,#budgetsList .n80-par,#pocketsList.n80-par) .n80-slot{visibility:visible;background:color-mix(in srgb,var(--accent) 10%,transparent)!important;border:2px dashed color-mix(in srgb,var(--accent) 65%,#fff)!important;box-shadow:none!important}body :is(#anTiles .n80-par,#budgetsList .n80-par,#pocketsList.n80-par) .n80-slot>*,body :is(#anTiles .n80-par,#budgetsList .n80-par,#pocketsList.n80-par) .n80-slot::before,body :is(#anTiles .n80-par,#budgetsList .n80-par,#pocketsList.n80-par) .n80-slot::after{opacity:0!important}
+body :is(#anTiles .n80-par,#budgetsList .n80-par,#pocketsList.n80-par) .n80-lift{position:absolute!important;margin:0!important;z-index:40;pointer-events:none;box-sizing:border-box;transform:scale(1.03);box-shadow:0 22px 44px rgba(0,0,0,.6),0 0 0 2px color-mix(in srgb,var(--accent) 45%,#fff)!important;background-color:var(--surface)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.n80-arr .sum-card[data-id]:not(.n80-slot),.n80-arr .mtile[data-id]:not(.n80-slot),.n80-arr .pk-tile[data-id]:not(.n80-slot){cursor:grab}
+#pocketsList .n80-ab{flex-wrap:wrap;row-gap:10px;margin:0 0 4px}#pocketsList .n80-ab::before{content:'';position:absolute;inset:-64px -16px -10px;background:linear-gradient(var(--bg,#0b0e17) 92%,transparent);z-index:-1;opacity:0;transition:opacity .15s;pointer-events:none}#pocketsList .n80-ab.st::before{opacity:1}#pocketsList .n90-seg{flex:0 0 100%;display:flex;gap:6px;padding:6px;box-sizing:border-box;border-radius:16px;background:color-mix(in srgb,var(--text) 5%,var(--surface));border:1px solid var(--border)}#pocketsList .n90-seg button{flex:1;min-width:0;height:auto;min-height:40px;padding:8px 4px;border:0;border-radius:12px;font-size:14px;color:var(--muted);background:none;box-shadow:none}#pocketsList .n90-seg button.on{background:var(--accent);color:#fff}
+.n73-pks.ov-tiles .ov-tile{animation:none}
 #anTiles:not(.n75-l).n80-arr .sum-card[data-id]:not(.n80-slot),#budgetsList.n75-bc.n80-arr .mtile[data-id]:not(.n80-slot){animation:n80w .3s ease-in-out infinite alternate}#anTiles.n80-arr .sum-card[data-id]:nth-child(even),#budgetsList.n80-arr .mtile[data-id]:nth-child(even){animation-delay:-.15s}@keyframes n80w{from{rotate:-.5deg}to{rotate:.5deg}}
 @media (prefers-reduced-motion:reduce){.n80-arr .sum-card,.n80-arr .mtile,.n80-am i{animation:none!important}}
 /* Настройки › Часовник */
@@ -18966,25 +18968,36 @@ if (n74Phone) {
 let N80A = null;   // { kind, d }
 const N80AK = {
   an: { root: () => n80el('anTiles'), sel: '.sum-card[data-id]', save: ids => { const s = loadState(); s.order = { ...(s.order || {}), anTiles: ids }; saveState(s); } },
-  budgets: { root: () => n80el('budgetsList'), sel: '.mtile[data-id]', save: ids => { const s = loadState(); s.order = { ...(s.order || {}), budgets: ids }; saveState(s); } }
+  budgets: { root: () => n80el('budgetsList'), sel: '.mtile[data-id]', save: ids => { const s = loadState(); s.order = { ...(s.order || {}), budgets: ids }; saveState(s); } },
+  pockets: { root: () => n80el('pocketsList'), sel: '.pk-tile[data-id]', save: ids => { const s = loadState(); s.order = { ...(s.order || {}), pockets: ids, pocketsMode: 'manual' }; saveState(s); n90Seg(); } }
 };
+// 2.90: как се редят джобовете — стои горе, докато подреждаш
+function n90Seg() {
+  const a = n80el('pocketsList')?.querySelector('.n80-ab'); if (!a) return; a.querySelector('.n90-seg')?.remove(); const m = loadState().order?.pocketsMode || 'deadline';
+  a.insertAdjacentHTML('beforeend', `<div class="n90-seg">${[['deadline', C3('По срок', 'Nach Frist', 'By date')], ['manual', C3('Ръчно', 'Manuell', 'Manual')], ['percent', C3('По %', 'Nach %', 'By %')]].map(([k, l]) => `<button type="button" class="${k === m ? 'on' : ''}" aria-pressed="${k === m}" onclick="n90Mode('${k}')">${l}</button>`).join('')}</div>`);
+}
+window.n90Mode = m => { const s = loadState(), o = { ...(s.order || {}) }; if (m === 'manual' && !o.pockets?.length) o.pockets = pocketsSorted(s).map(p => p.id); o.pocketsMode = m; s.order = o; saveState(s); if (N80A) N80A.dirty = true; renderPockets(s); try { sfx('tap'); } catch {} };
+// при по-едър текст екранът е увеличен: мерим в мярката на плочката, а не на пръста
+const n90Z = el => { let z = 1; for (let e = el; e; e = e.parentElement) z *= parseFloat(getComputedStyle(e).zoom) || 1; return z; };
+const n90R = (el, z) => { const r = el.getBoundingClientRect(), q = r.width / (el.offsetWidth || 1), k = Math.abs(q - 1) < Math.abs(q - z) ? 1 : z; return { left: r.left / k, top: r.top / k, width: r.width / k, height: r.height / k }; };
 const n80ACards = K => [...K.root().querySelectorAll(K.sel)].filter(c => !c.classList.contains('n80-lift'));
 function n80AMark() {   // след прерисуване режимът си остава
   const a = N80A; if (!a) return; const r = N80AK[a.kind].root(); if (!r) return n80AEnd(); r.classList.add('n80-arr');
   if (!r.querySelector('.n80-ab')) r.insertAdjacentHTML('afterbegin', `<div class="n80-ab"><b>${C3('Подреди', 'Anordnen', 'Arrange')}</b><button type="button" onclick="n80AEnd()">${C3('Готово', 'Fertig', 'Done')}</button></div>`);
+  if (a.kind === 'pockets') n90Seg();
 }
 window.n80AStart = kind => { const K = N80AK[kind]; if (N80A || !K?.root() || n80ACards(K).length < 2) return false; N80A = { kind, d: null }; SUM_SUPPRESS = Infinity; document.body.classList.add('n80-aon'); n80AMark(); n80Fab(); try { getSelection()?.removeAllRanges(); } catch {} try { sfx('move'); } catch {} return true; };
-window.n80AEnd = () => { const a = N80A; if (!a) return; n80ADrop(true); N80A = null; SUM_SUPPRESS = Date.now() + 500; document.body.classList.remove('n80-aon'); const r = N80AK[a.kind].root(); r?.classList.remove('n80-arr'); r?.querySelector('.n80-ab')?.remove(); n80Fab(); if (a.dirty) render(); };
+window.n80AEnd = () => { const a = N80A; if (!a) return; n80ADrop(true); N80A = null; const c0 = a.kind === 'pockets' && n80ACards(N80AK.pockets)[0], t0 = c0 && c0.getBoundingClientRect().top; SUM_SUPPRESS = Date.now() + 500; document.body.classList.remove('n80-aon'); const r = N80AK[a.kind].root(); r?.classList.remove('n80-arr'); r?.querySelector('.n80-ab')?.remove(); if (c0) scrollBy(0, c0.getBoundingClientRect().top - t0); n80Fab(); if (a.dirty) render(); };
 function n80APick(card, x, y) {
-  const K = N80AK[N80A.kind], par = card.parentNode, r = card.getBoundingClientRect(), g = card.cloneNode(true);
+  const K = N80AK[N80A.kind], par = card.parentNode, z = n90Z(card), r = n90R(card, z), g = card.cloneNode(true);
   g.classList.add('n80-lift'); g.removeAttribute('onclick'); g.removeAttribute('data-id'); g.setAttribute('aria-hidden', 'true'); g.style.width = r.width + 'px'; g.style.height = r.height + 'px';
   par.classList.add('n80-par'); par.appendChild(g); card.classList.add('n80-slot');
-  N80A.d = { K, card, par, g, gx: x - r.left, gy: y - r.top, x, y, ids: n80ACards(K).map(c => c.dataset.id).join('|'), last: null }; n80AMove(); N80A.d.t = setInterval(n80AScroll, 16);
+  N80A.d = { K, card, par, g, z, gx: x / z - r.left, gy: N80A.kind === 'pockets' ? Math.max(8, Math.min(r.height - 8, y / z - r.top)) : y / z - r.top, x, y, ids: n80ACards(K).map(c => c.dataset.id).join('|'), last: null }; n80AMove(); N80A.d.t = setInterval(n80AScroll, 16);
 }
 function n80AMove() {
-  const d = N80A?.d; if (!d) return; const p = d.par.getBoundingClientRect();
-  const wide = d.g.offsetWidth > p.width * .7, dx = d.x - d.gx - p.left; d.g.style.left = (wide ? Math.max(-6, Math.min(6, dx)) : Math.max(-14, Math.min(p.width - d.g.offsetWidth + 14, dx))) + 'px'; d.g.style.top = d.y - d.gy - p.top + 'px';
-  const C = n80ACards(d.K), at = c => { const L = c.offsetLeft + p.left, T = c.offsetTop + p.top; return d.x >= L && d.x <= L + c.offsetWidth && d.y >= T && d.y <= T + c.offsetHeight; }, t = C.find(c => c !== d.card && at(c));
+  const d = N80A?.d; if (!d) return; const p = n90R(d.par, d.z), X = d.x / d.z, Y = d.y / d.z;
+  const wide = d.g.offsetWidth > p.width * .7, dx = X - d.gx - p.left; d.g.style.left = (wide ? Math.max(-6, Math.min(6, dx)) : Math.max(-14, Math.min(p.width - d.g.offsetWidth + 14, dx))) + 'px'; d.g.style.top = Y - d.gy - p.top + 'px';
+  const C = n80ACards(d.K), at = c => { const L = c.offsetLeft + p.left, T = c.offsetTop + p.top; return X >= L && X <= L + c.offsetWidth && Y >= T && Y <= T + c.offsetHeight; }, t = C.find(c => c !== d.card && at(c));
   if (!t) { d.last = null; return; } if (t === d.last) return; d.last = t;
   const from = C.map(c => [c, c.offsetLeft, c.offsetTop]);
   if (C.indexOf(d.card) < C.indexOf(t)) t.after(d.card); else t.before(d.card);
@@ -19003,13 +19016,13 @@ function n80ADrop(now) {
 let N80FAB = true;
 function n80Fab() { const on = !(document.body.dataset.tab === 'journal' || N80A || document.documentElement.classList.contains('n65-lock')); if (on === N80FAB) return; N80FAB = on; try { window.webkit.messageHandlers.finance.postMessage({ type: 'fab', on }); } catch (e) {} }
 if (n74Phone) {
-  const kindOf = t => t.closest?.('#anTiles .sum-card[data-id]') ? 'an' : t.closest?.('#budgetsList .mtile[data-id]') ? 'budgets' : '';
+  const kindOf = t => t.closest?.('#anTiles .sum-card[data-id]') ? 'an' : t.closest?.('#budgetsList .mtile[data-id]') ? 'budgets' : t.closest?.('#pocketsList .pk-tile[data-id]') ? 'pockets' : '';
   let P = null;
   const stop = () => { if (P) clearTimeout(P.t); P = null; };
   document.addEventListener('pointerdown', e => {
     if (e.button === 2 || !e.isPrimary) return; const k = kindOf(e.target); if (!k || (N80A && N80A.kind !== k)) return;
     const card = e.target.closest(N80AK[k].sel); stop(); P = { id: e.pointerId, card, x: e.clientX, y: e.clientY, k };
-    P.t = setTimeout(() => { if (!P) return; if (!N80A && !n80AStart(k)) return stop(); if (N80A && !N80A.d) n80APick(P.card, P.x, P.y); }, N80A ? 90 : 360);
+    P.t = setTimeout(() => { if (!P) return; const t0 = P.card.getBoundingClientRect().top; if (!N80A && !n80AStart(k)) return stop(); if (k === 'pockets') scrollBy(0, P.card.getBoundingClientRect().top - t0);   /* редът с избора бута списъка: джобът остава под пръста */ if (N80A && !N80A.d) n80APick(P.card, P.x, P.y); }, N80A ? 90 : 360);
   }, true);
   document.addEventListener('pointermove', e => {
     if (!P || e.pointerId !== P.id) return; const d = N80A?.d;
@@ -19027,6 +19040,9 @@ if (n74Phone) {
   window.openArrange = function (kind) { if (kind === 'budgets' && n80el('budgetsList')?.offsetParent && n80ACards(N80AK.budgets).length > 1) { try { closeModal(); } catch {} n80AStart('budgets'); return; } return _oa.apply(this, arguments); };
   const _at = anTilesRender; anTilesRender = function () { if (N80A?.d) return; const x = _at.apply(this, arguments); if (N80A?.kind === 'an') n80AMark(); return x; };
   const _rb = renderBudgets; renderBudgets = function () { if (N80A?.kind === 'budgets' && N80A.d) return; const x = _rb.apply(this, arguments); if (N80A?.kind === 'budgets') n80AMark(); return x; };
+  addEventListener('scroll', () => { if (N80A?.kind !== 'pockets') return; const a = n80el('pocketsList')?.querySelector('.n80-ab'), n = a?.nextElementSibling; if (n) { const z = n90Z(a), q = n90R(a, z), c = n90R(n, z); a.classList.toggle('st', c.top < q.top + q.height); } }, { passive: true });   // залепне ли горе, редовете не прозират под нея
+  const _rp = renderPockets; renderPockets = function () { if (N80A?.kind === 'pockets' && N80A.d) return; const x = _rp.apply(this, arguments); if (N80A?.kind === 'pockets') n80AMark(); return x; };
+  const _ms = window.n73Open; window.n73Open = function () { n80AEnd(); return _ms.apply(this, arguments); };
   const _st = window.appShowTab; window.appShowTab = function () { n80AEnd(); return _st.apply(this, arguments); };
   new MutationObserver(n80Fab).observe(document.body, { attributes: true, attributeFilter: ['data-tab'] }); new MutationObserver(n80Fab).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 }
@@ -19381,6 +19397,11 @@ try { NEWS.unshift({ id: '2026-12-26a', items: {
   bg: ['Портфолио: пише коя печалба е нереализирана и коя реализирана, за всеки период; новите покупки вече не се броят за печалба', 'Актив без цена вече не излиза като загуба; „Купено за“ е само за бройките, които още имаш', 'Джобове: вижда се пропусната вноска и дали сумата ще стигне до срока', 'Часовник: нови цветове, активите са на редове, чиста клавиатура'],
   de: ['Portfolio: zeigt je Zeitraum, was realisiert ist und was nicht; neue Käufe zählen nicht mehr als Gewinn', 'Eine Anlage ohne Preis gilt nicht mehr als Verlust; „Gekauft für“ gilt nur für den Bestand', 'Töpfe: ausgelassene Raten sind sichtbar und ob es bis zur Frist reicht', 'Uhr: neue Farben, Anlagen als Zeilen, klare Tastatur'],
   en: ['Portfolio: shows realised and unrealised gain for each period; new purchases no longer count as gain', 'An asset without a price is no longer a loss; “Bought for” covers only what you still hold', 'Pockets: missed deposits are visible, and whether you will reach the goal in time', 'Watch: new colours, assets as rows, a clean keypad']
+} }); } catch {}
+try { NEWS.unshift({ id: '2026-12-26b', items: {
+  bg: ['Джобове: задръж джоб и го премести направо в списъка', 'Докато подреждаш, избираш „По срок“, „Ръчно“ или „По %“', 'Цветът остава при джоба, където и да го преместиш'],
+  de: ['Töpfe: Topf gedrückt halten und direkt in der Liste verschieben', 'Beim Anordnen wählst du „Nach Frist“, „Manuell“ oder „Nach %“', 'Die Farbe bleibt beim Topf, egal wohin du ihn verschiebst'],
+  en: ['Pockets: hold a pocket and move it right in the list', 'While arranging, choose “By date”, “Manual” or “By %”', 'A pocket keeps its colour wherever you move it']
 } }); } catch {}
 </script>
 </body>
