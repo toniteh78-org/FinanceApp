@@ -91,7 +91,7 @@ probe = r'''
 
     # --- месеците, датата до версията
     J("()=>{appShowTab('journal');n57TxGo('week',n57Mon('2026-12-21'))}"); w8(300); l = J("(e=>[e.textContent,parseFloat(getComputedStyle(e).fontSize)])(document.querySelector('#n59jt .n62-navl span'))"); assert l[0] == '21 – 27 декември' and l[1] >= 10, l
-    J("n57TxGo('month','2026-12')"); w8(200);    J("n74Journal()"); w8(200); assert J("[...document.querySelectorAll('.n74-ms button')].map(b=>b.textContent)")[:3] == ['Ян.', 'Февр.', 'Март']; J("document.querySelector('.n60-ov.on')?.classList.remove('on')")
+    J("n57TxGo('month','2026-12')"); w8(200);    J("n74Journal()"); w8(200); assert J("[...document.querySelectorAll('.n74-ms button')].map(b=>b.textContent)")[:3] == ['Януари', 'Февруари', 'Март']; J("document.querySelector('.n60-ov.on')?.classList.remove('on')")
     assert J("[...Array(12).keys()].map(i=>mon92(i))") == ['ян.', 'февр.', 'март', 'април', 'май', 'юни', 'юли', 'авг.', 'септ.', 'окт.', 'ноем.', 'дек.']
     assert J("mfmt(new Date('2026-12-05T12:00'),{day:'numeric',month:'short'})") == '5 дек.' and J("mon92(11,true)") == 'Дек.'
     v = J("[document.querySelector('meta[name=finance-build]').content,NEWS[0].id,document.querySelector('meta[name=finance-version]').content]"); assert v[0][:8] >= v[1][:10].replace('-', ''), v

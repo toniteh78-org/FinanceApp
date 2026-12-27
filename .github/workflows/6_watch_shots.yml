@@ -54,7 +54,7 @@ jobs:
               r=subprocess.run(['xcodebuild','test','-project','FinanceApp.xcodeproj','-scheme','WatchShots','-destination','id='+u,'-resultBundlePath','/tmp/res-'+name,'CODE_SIGN_IDENTITY=-','CODE_SIGNING_REQUIRED=NO','-quiet'],env=env)
               fail|=r.returncode
               # отказана картинка на циферблата се вижда само в системния дневник
-              subprocess.run('xcrun simctl spawn '+u+''' log show --last 25m --style compact --predicate 'eventMessage CONTAINS[c] "too large" OR eventMessage CONTAINS[c] "archival" OR (process == "chronod" AND eventMessage CONTAINS[c] "FinanceWidget")' | tail -40 | sed "s/^/WLOG /" ''',shell=True)
+              subprocess.run('xcrun simctl spawn '+u+''' log show --last 25m --style compact --predicate 'eventMessage CONTAINS[c] "too large" OR (process == "chronod" AND messageType >= 16) OR (process CONTAINS "FinanceWidget" AND messageType >= 16) OR (eventMessage CONTAINS[c] "archiv" AND eventMessage CONTAINS[c] "fail")' | cut -c1-600 | tail -40 | sed "s/^/WLOG /" ''',shell=True)
           sys.exit(fail)
           PY
       - name: Резултати и снимки в дневника
