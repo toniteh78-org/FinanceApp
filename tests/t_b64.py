@@ -86,6 +86,6 @@ assert '+1.240 km' in R['note'] or '+1240 km' in R['note'], R['note']
 assert R['pick'][0]==211240 and R['pick'][1]==148300 and R['pick'][2]==0, R['pick']
 assert R['full']=='block', R['full']
 assert R['jmark'] and R['jmark'][0] and R['jmark'][1] and R['jmark'][2].startswith('📶'), R['jmark']
-assert R['mgr']>=6 and R['sig']==64, R
+assert R['mgr']>=6 and R['sig']==65, R
 assert not R['errs'], R['errs']
 print('OK t_b64')

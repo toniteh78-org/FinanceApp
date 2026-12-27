@@ -58,13 +58,13 @@ probe = r'''
     p.evaluate("n75Area('car','per','year')")
     p.locator('#anFull .n75-hd .n75-vb').click(); p.wait_for_timeout(300); assert p.locator('#n75pk .n75-2>div').count() == 2
     p.locator('#n75pk .n75-2>div').nth(1).click(); p.wait_for_timeout(300)
-    assert p.locator('#anBody .n75-g').count() == 0 and '+100 % спрямо 1.01 – 22.12.2025' in tx('#anBody .n75-h'), tx('#anBody')
+    assert p.locator('#anBody .n75-g').count() == 0 and '+100 % спрямо 1 ян. – 22 дек. 2025' in tx('#anBody .n75-h'), tx('#anBody')
     p.evaluate("n75Close()")
     # --- Анализ: цели думи, една икона, списък
     p.evaluate("appShowTab('stats')"); p.wait_for_timeout(400)
     for v in ['b', 'a']:
         p.evaluate(f"n75Set('an','{v}')"); p.wait_for_timeout(300)
-        r = p.evaluate("[...document.querySelectorAll('#anTiles .sum-card')].map(c=>[c.querySelector('.nm')?.textContent,c.querySelectorAll('.l svg').length,[...c.querySelectorAll('.nm,.v')].every(e=>e.scrollWidth<=e.clientWidth+1)])")
+        r = p.evaluate("[...document.querySelectorAll('#anTiles .sum-card')].map(c=>[c.querySelector('.nm')?.textContent,c.querySelectorAll('.l svg,.l .a91').length,[...c.querySelectorAll('.nm,.v')].every(e=>e.scrollWidth<=e.clientWidth+1)])")
         assert all(x[0] and x[1] == 1 and x[2] for x in r) and 'Айра' in [x[0] for x in r], r
     # --- Дневник · Седмица: двата изгледа, без втори стрелки
     p.evaluate("appShowTab('journal');n57TxGo('week')"); p.wait_for_timeout(400)

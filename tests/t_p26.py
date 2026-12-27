@@ -28,7 +28,7 @@ with sync_playwright() as pw:
     R['masked']=p.evaluate("document.body.classList.contains('priv-mask')")
     p.evaluate("document.getElementById('eyeBtn').click()"); p.wait_for_timeout(300)
     R['unmasked']=not p.evaluate("document.body.classList.contains('priv-mask')")
-    R['eye icon open']=p.evaluate("document.querySelector('#eyeBtn .ico')?.dataset.ico")
+    R['eye icon open']=p.evaluate("document.querySelector('#eyeBtn .a91-s_eye')?'eye':''")
     p.evaluate("document.getElementById('eyeBtn').click()"); p.wait_for_timeout(300)
     R['masked again']=p.evaluate("document.body.classList.contains('priv-mask')")
     # свиваеми блокове

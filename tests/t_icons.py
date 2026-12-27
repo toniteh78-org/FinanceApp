@@ -20,9 +20,9 @@ with sync_playwright() as pw:
     p.evaluate("st=>{localStorage.setItem('finance_lang','bg'); localStorage.setItem('finance_dashboard_v16', JSON.stringify(st))}", st)
     p.reload(); p.wait_for_timeout(1300); p.evaluate("closeModal()")
     R['title']=p.evaluate("document.querySelector('header h1').innerText.replace('☰','').trim()")
-    R['logo']=p.evaluate("document.querySelector('header h1 .ico')?.dataset.ico")
+    R['logo']=p.evaluate("document.querySelector('header h1 .n92-lg .a91-s_wal')?'logo':''")
     R['search btn']=p.evaluate("(()=>{const b=document.querySelector('#bellBtn'); return !!(b && b.offsetWidth>30)})()")   # 2.59: горе са известията и „+“, търсенето е в менюто
-    R['gear']=p.evaluate("document.querySelector('#settingsBtn .ico')?.dataset.ico")
+    R['gear']=p.evaluate("document.querySelector('#settingsBtn .a91-s_gear')?'gear':''")
     R['h2 icon']=p.evaluate("!!document.querySelector('#sec-transactions .section-head h2 .ico, .section-head h2 .ico')")
     # търсене
     p.evaluate("openSearch()"); p.wait_for_timeout(200)
@@ -35,7 +35,7 @@ with sync_playwright() as pw:
     p.evaluate("closeModal()")
     # стил на иконите
     p.evaluate("openSettings()"); p.wait_for_timeout(200)
-    R['settings icons']=p.evaluate("document.querySelectorAll('#modal .set-item .ico').length>5")
+    R['settings icons']=p.evaluate("document.querySelectorAll('#modal .set-item .a91').length>5")
     p.evaluate("setIconPref('finance_icons','line')"); R['style line']=p.evaluate("document.documentElement.dataset.icons")
     p.evaluate("setIconPref('finance_search','icon')"); R['search icon']=p.evaluate("getComputedStyle(document.querySelector('#searchBtn .sb-t')).display")
     p.evaluate("setIconPref('finance_icons','glass');setIconPref('finance_search','pill');closeModal()")

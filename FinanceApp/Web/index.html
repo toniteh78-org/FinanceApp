@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
 <meta name="finance-version" content="2.92">
-<meta name="finance-build" content="202612270748">
+<meta name="finance-build" content="202612270829">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -18165,7 +18165,7 @@ function n74YM(y, m, fn = 'n74DateYM', lo = 0, max = '') {
   const now = +todayStr().slice(0, 4), a = lo || Math.min(y, now) - 25, b = max ? +max.slice(0, 4) : Math.max(y, now) + 15;
   const ys = [...Array(Math.max(1, b - a + 1))].map((_, i) => a + i);
   return `<div class="n74-ys">${ys.map(v => `<button type="button" class="${v === y ? 'on' : ''}" onclick="${fn}(${v},0)">${v}</button>`).join('')}</div>
-    <div class="n74-ms">${[...Array(12)].map((_, i) => `<button type="button" class="${i + 1 === m ? 'on' : ''}" ${max && `${y}-${String(i + 1).padStart(2, '0')}` > max ? 'disabled' : ''} onclick="${fn}(${y},${i + 1})">${esc(new Date(2026, i, 15).toLocaleDateString(LOC(), { month: 'long' }).slice(0, 3))}</button>`).join('')}</div>`;
+    <div class="n74-ms">${[...Array(12)].map((_, i) => `<button type="button" class="${i + 1 === m ? 'on' : ''}" ${max && `${y}-${String(i + 1).padStart(2, '0')}` > max ? 'disabled' : ''} onclick="${fn}(${y},${i + 1})">${esc(mon92(i, true))}</button>`).join('')}</div>`;
 }
 function n74Center(el) { const r = el.querySelector('.n74-ys'), o = r?.querySelector('.on'); if (o) r.scrollLeft = o.offsetLeft - r.offsetLeft - (r.clientWidth - o.offsetWidth) / 2; }
 // долната лента на телефона се скрива, докато календарът е отворен
@@ -19515,7 +19515,8 @@ function n81Fit() {
 }
 function n80JFit() {
   n81Fit();
-  const ml = document.querySelector('#n59jt .n62-navl span'); if (ml) { n80Fit([ml], 38); if (parseFloat(ml.style.fontSize) < 13 && /^\S{5,} \d{4}$/.test(ml.textContent.trim())) { const [m, y] = ml.textContent.trim().split(' '); const i = [...Array(12)].findIndex((_, k) => n74MonY(+y, k + 1) === m + ' ' + y); ml.textContent = (i < 0 ? m : mon92(i, true)) + ' ' + y; n80Fit([ml], 38); } }
+  const ml = document.querySelector('#n59jt .n62-navl span'); if (ml) { n80Fit([ml], 38); if (parseFloat(ml.style.fontSize) < 13 && /^\S{5,} \d{4}$/.test(ml.textContent.trim())) { const [m, y] = ml.textContent.trim().split(' '); const i = [...Array(12)].findIndex((_, k) => n74MonY(+y, k + 1) === m + ' ' + y); ml.textContent = (i < 0 ? m : mon92(i, true)) + ' ' + y; n80Fit([ml], 38); }
+    else if (parseFloat(ml.style.fontSize) < 13) { for (let i = 0; i < 12; i++) ml.textContent = ml.textContent.replace(new Date(2026, i, 15).toLocaleDateString(LOC(), { month: 'long' }), mon92(i)); n80Fit([ml], 38); } }
 }
 function n80JBar() {
   const top = n80el('n59jt'), nav = top?.querySelector('.n62-nav'); if (!nav || nav.querySelector('.n80-jq')) return;

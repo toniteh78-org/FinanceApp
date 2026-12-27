@@ -55,7 +55,7 @@ with sync_playwright() as pw:
     p.evaluate("closeModal();openDebts()"); p.wait_for_timeout(150)
     R['debts']=p.evaluate("!!document.querySelector('#modalBody .n57-stats')")
     p.evaluate("closeModal();openSettings()"); p.wait_for_timeout(200)
-    R['set']=p.evaluate("(()=>{const l=document.querySelector('#modalBody .set-list');return l?getComputedStyle(l).display:''})()")
+    R['set']=p.evaluate("(()=>{const l=document.querySelector('#modalBody .set-list .n92-g');return l?getComputedStyle(l).display:''})()")
     p.screenshot(path='/tmp/t59_settings.png')
     R['emo']=p.evaluate("[...document.querySelectorAll('#modalBody button.set-item .ic')].filter(e=>/\\p{Extended_Pictographic}/u.test(e.textContent)).length")
     p.evaluate("closeModal();openSettle&&ledger(loadState())['m2']&&openSettle('m2')"); p.wait_for_timeout(150)

@@ -23,7 +23,7 @@ with sync_playwright() as pw:
     p.mouse.wheel(0,600); p.wait_for_timeout(200)
     R['y']=[y0, p.evaluate("scrollY")]
     # --- 2) „Часовник“ — преди „Данни“, не в „Опасна зона“
-    R['wpos']=p.evaluate("(()=>{const b=document.querySelector('.n63-wset');let n=b,seps=[];while(n=n.nextElementSibling)if(n.classList.contains('set-sep'))seps.push(n.textContent.trim());let q=b,prev=[];while(q=q.previousElementSibling)if(q.classList.contains('set-sep'))prev.push(q.textContent.trim());return {next:seps[0],prev:prev[0]}})()")
+    R['wpos']=p.evaluate("(()=>{const b=document.querySelector('.n63-wset').closest('.n92-g');let n=b,seps=[];while(n=n.nextElementSibling)if(n.classList.contains('set-sep'))seps.push(n.textContent.trim());let q=b,prev=[];while(q=q.previousElementSibling)if(q.classList.contains('set-sep'))prev.push(q.textContent.trim());return {next:seps[0],prev:prev[0]}})()")
     p.evaluate("closeModal()"); p.wait_for_timeout(200)
     R['unlock']=[p.evaluate("document.documentElement.classList.contains('n65-lock')"), p.evaluate("scrollY")]
     # --- 4) скриване само на часовника
@@ -90,7 +90,7 @@ assert R['wpos']['next']=='Данни' and R['wpos']['prev']!='Опасна зо
 assert R['unlock'][0] is False and R['unlock'][1]==R['y'][0], R['unlock']
 assert R['wh']==[True,False], R['wh']
 assert R['wp']==[True,False] and R['wp2'] is True, (R['wp'],R['wp2'])
-assert R['ncopen'] and R['ncauto'][0]=='👕' and R['ncauto'][1]==16 and R['ncauto'][2]==8, R['ncauto']
+assert R['ncopen'] and R['ncauto'][0]=='👕' and R['ncauto'][1]==18 and R['ncauto'][2]==9, R['ncauto']
 assert R['ncsaved'][0]=='Дрехи' and R['ncsaved'][1]['icon']=='👕' and R['ncsaved'][1]['color'], R['ncsaved']
 assert R['autos']==['👟','🦷','🏋️','🌿','☕','🔑','🏖️',''], R['autos']
 assert R['sf'][0]=='shoeprints.fill' and R['sf'][1]=='lightbulb.fill' and R['sf'][2]=='key.fill' and R['sf'][3]=='cart.fill', R['sf']

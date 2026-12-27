@@ -99,7 +99,7 @@ assert A['img']>2000 and 'Остават още' in (A['txt'] or ''), A
 assert R['famclick'] and R['delbtn'] and R['noself'], R
 assert R['removed']==[False,True], R['removed']
 for k in ('g_wc','g_mt','g_add','g_yr'): assert (R[k] or k=='g_add') and all(R[k]), (k,R[k])
-assert len(R['months'])==12 and all(len(m)<=4 and 'пик' not in m for m in R['months']), R['months']
+assert len(R['months'])==12 and R['months']==['Ян.','Февр.','Март','Април','Май','Юни','Юли','Авг.','Септ.','Окт.','Ноем.','Дек.'], R['months']
 assert R['subrows']==2, R['subrows']
 assert R['subtx'] in ('rgb(236, 79, 134)',), R['subtx']
 assert R['wcrows']>=4 and R['wset'], R
