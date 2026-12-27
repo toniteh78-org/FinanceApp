@@ -86,6 +86,6 @@ with sync_playwright() as pw:
         assert R[sid+' start']==['Скрий ⌃',False,True],(sid,R[sid+' start'])
         assert R[sid+' folded']==['Детайли ›',True,False],(sid,R[sid+' folded'])
         assert R[sid+' line'] and '—'!=R[sid+' line'],(sid,R[sid+' line'])
-    assert R['cards badge'] and all('→' in b for b in R['cards badge']),R['cards badge']
+    assert R['cards badge'] and all(b.startswith('в „') for b in R['cards badge']),R['cards badge']
     assert not errs, errs
     print('OK t_p26')

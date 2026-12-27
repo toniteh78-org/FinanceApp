@@ -12,7 +12,7 @@ probe = r'''
 
     # --- рисунките: 65 (с цигарите от 2.92) + злато, „Без“, отметка; всяка се рисува, всяка е в избора, всяка има свое емоджи
     r = J("""async()=>{const T=A91T.flatMap(t=>Object.keys(t[1])),bad=[];for(const [k,v] of Object.entries(A91)){const i=new Image();i.src='data:image/svg+xml,'+encodeURIComponent(v);try{await i.decode()}catch{bad.push(k)}}
-      return {n:T.length,u:new Set(T).size,all:Object.keys(A91).filter(k=>!k.startsWith('s_')).length,bad,miss:T.filter(k=>!A91[k]||a91key(A91C[k])!==k),emo:new Set(Object.values(A91C)).size}}""")
+      return {n:T.length,u:new Set(T).size,all:Object.keys(A91).filter(k=>!/^[st]_/.test(k)).length,bad,miss:T.filter(k=>!A91[k]||a91key(A91C[k])!==k),emo:new Set(Object.values(A91C)).size}}""")
     assert r == {'n': 65, 'u': 65, 'all': 68, 'bad': [], 'miss': [], 'emo': 65}, r
     # старите 74 емоджита и старите имена на подкатегории водят до рисунка
     old = J("()=>[N60EMO.filter(e=>!a91key(e)),Object.values(A91N).filter(k=>!A91[k])]")

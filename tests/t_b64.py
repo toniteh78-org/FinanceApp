@@ -46,7 +46,7 @@ with sync_playwright() as pw:
     R['car']=p.evaluate("""(()=>{const k=document.getElementById('arKind');return {sub:getComputedStyle(document.getElementById('txSubWrap')).display,
       chips:document.querySelectorAll('#n64Kind .n64-chip').length,opts:k.options.length,on:(document.querySelector('#n64Kind .on')||{}).dataset?.v,
       kindHidden:k.classList.contains('sel-hidden'),dupKind:(k.nextElementSibling&&k.nextElementSibling.classList.contains('n61-sel'))?k.nextElementSibling.offsetHeight:0,
-      cam:!!document.querySelector('.n64-kmrow .n64-cam .n57-sq svg'),gauge:!!document.querySelector('#carKm').closest('.field').querySelector('label svg')}})()""")
+      cam:!!document.querySelector('.n64-kmrow .n64-cam .n57-sq :is(svg,.a91-t_cam)'),gauge:!!document.querySelector('#carKm').closest('.field').querySelector('label svg')}})()""")
     p.evaluate("document.querySelector('#n64Kind [data-v=repair]').click()"); p.wait_for_timeout(100)
     R['kindset']=p.evaluate("[document.getElementById('arKind').value, getComputedStyle(document.getElementById('carFuelBox')).display, (document.querySelector('#n64Kind .on')||{}).dataset?.v]")
     p.evaluate("document.querySelector('#n64Kind [data-v=fuel]').click()"); p.wait_for_timeout(100)

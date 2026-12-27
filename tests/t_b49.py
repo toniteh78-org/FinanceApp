@@ -36,7 +36,7 @@ with sync_playwright() as pw:
     R['sec']=p.evaluate("[...document.querySelectorAll('#drBody .dr-item')].map(b=>b.innerText.replace(/\\s+/g,' ').trim())")
     p.evaluate("drPage('')")
     for q in ('език','бекъп','budget','текст','доклад'):
-        p.evaluate("q=>{const i=document.getElementById('drQ'); i.value=q; drSearch(q)}", q)
+        p.evaluate("q=>drSearch(q)", q)
         R['q_'+q]=p.evaluate("[...document.querySelectorAll('#drBody .dr-item')].map(b=>b.innerText.replace(/\\s+/g,' ').trim())")
     # размер на текста
     p.evaluate("closeDrawer(); openTextSize()"); p.wait_for_timeout(200)
