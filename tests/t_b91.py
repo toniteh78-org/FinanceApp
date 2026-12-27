@@ -10,13 +10,13 @@ probe = r'''
     FIT = "q=>{const m=document.querySelector(q),R=m.getBoundingClientRect();return [...m.querySelectorAll('*')].every(e=>e.getBoundingClientRect().right<=R.right+1.5&&(!/^(SPAN|B|SMALL)$/.test(e.tagName)||e.scrollWidth<=e.clientWidth+1||getComputedStyle(e).display==='inline'))}"
     text = lambda z, zoom=100: J("([t,z])=>{const a=a11yGet();a.text=t;a.zoom=z;localStorage.setItem(A11Y_KEY,JSON.stringify(a));a11yApply()}", [z, zoom])
 
-    # --- рисунките: 64 + злато, „Без“, отметка; всяка се рисува, всяка е в избора, всяка има свое емоджи
+    # --- рисунките: 65 (с цигарите от 2.92) + злато, „Без“, отметка; всяка се рисува, всяка е в избора, всяка има свое емоджи
     r = J("""async()=>{const T=A91T.flatMap(t=>Object.keys(t[1])),bad=[];for(const [k,v] of Object.entries(A91)){const i=new Image();i.src='data:image/svg+xml,'+encodeURIComponent(v);try{await i.decode()}catch{bad.push(k)}}
-      return {n:T.length,u:new Set(T).size,all:Object.keys(A91).length,bad,miss:T.filter(k=>!A91[k]||a91key(A91C[k])!==k),emo:new Set(Object.values(A91C)).size}}""")
-    assert r == {'n': 64, 'u': 64, 'all': 67, 'bad': [], 'miss': [], 'emo': 64}, r
+      return {n:T.length,u:new Set(T).size,all:Object.keys(A91).filter(k=>!k.startsWith('s_')).length,bad,miss:T.filter(k=>!A91[k]||a91key(A91C[k])!==k),emo:new Set(Object.values(A91C)).size}}""")
+    assert r == {'n': 65, 'u': 65, 'all': 68, 'bad': [], 'miss': [], 'emo': 65}, r
     # старите 74 емоджита и старите имена на подкатегории водят до рисунка
     old = J("()=>[N60EMO.filter(e=>!a91key(e)),Object.values(A91N).filter(k=>!A91[k])]")
-    assert set(old[0]) <= {'🚬', '🌿', '🤝', '💍', '✉️'} and old[1] == [], old
+    assert set(old[0]) <= {'🌿', '🤝', '💍', '✉️'} and old[1] == [], old
     # подкатегориите от рисунката
     want = {'Магазин': 'groc', 'Пазар': 'market', 'Пекарна': 'bread', 'Наем': 'key', 'Ток': 'bolt', 'Вода': 'water', 'Парно': 'fire', 'Интернет': 'wifi', 'Ремонт': 'tools', 'Телефон': 'phone', 'ТВ': 'tv', 'Абонаменти': 'subs', 'Билет': 'ticket', 'Такси': 'taxi', 'Влак': 'train', 'Ресторант': 'rest', 'Кафе': 'coffee', 'Кино': 'movie', 'Пътуване': 'plane', 'Кола': 'car', 'Здраве': 'health', 'Дом': 'home', 'Живот': 'kids', 'Балкон': '',
             'Miete': 'key', 'Strom': 'bolt', 'Wasser': 'water', 'Heizung': 'fire', 'Reparatur': 'tools', 'Supermarkt': 'groc', 'Markt': 'market', 'Bäckerei': 'bread', 'Bahn': 'train', 'Auto': 'car', 'Gesundheit': 'health', 'Haus': 'home', 'Leben': 'kids', 'Reise': 'plane', 'Handy': 'phone', 'Abos': 'subs', 'Rent': 'key', 'Electricity': 'bolt', 'Heating': 'fire', 'Supermarket': 'groc', 'Bakery': 'bread', 'Cinema': 'movie', 'Travel': 'plane', 'Subscriptions': 'subs', 'Гледач': 'hotel'}
@@ -54,7 +54,7 @@ probe = r'''
         assert J("[document.querySelectorAll('#modalBody .a91t button').length,document.querySelector('#modalBody .a91t .on').textContent,document.querySelector('#modalBody .a91g .on').dataset.k,!!document.querySelector('#modalTitle .a91-groc')]") == [8, 'Храна', 'groc', True]
         n = 0
         for i in range(8): p.click(f'#modalBody .a91t [data-t="{i}"]'); n += J("document.querySelectorAll('#modalBody .a91g button').length"); assert J("()=>{const m=document.querySelector('#modalBody');return m.scrollWidth<=m.clientWidth+1}"), (z, zm, i)
-        assert n == 64; shot(f'pick_{z}_{zm}')
+        assert n == 65; shot(f'pick_{z}_{zm}')
         p.click('#modalBody .a91t [data-t="3"]'); p.click('#modalBody .a91g [data-k="pill"]'); assert J("document.getElementById('cmIcon').value") == '💊'
         J("closeModal()"); w8(200)
     text(1)

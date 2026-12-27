@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.91">
-<meta name="finance-build" content="202612212003">
+<meta name="finance-version" content="2.92">
+<meta name="finance-build" content="202612270748">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -2078,6 +2078,13 @@ function detectLang() {
 }
 const LANG = detectLang();
 const LOC = () => I18N_META[LANG].loc;
+// 2.92: официалните съкращения на месеците; май, юни, юли… са кратки и се пишат цели
+const MON92 = { bg: 'ян.,февр.,март,април,май,юни,юли,авг.,септ.,окт.,ноем.,дек.', de: 'Jan.,Feb.,März,Apr.,Mai,Juni,Juli,Aug.,Sept.,Okt.,Nov.,Dez.', en: 'Jan.,Feb.,Mar.,Apr.,May,June,July,Aug.,Sept.,Oct.,Nov.,Dec.' };
+const mon92 = (i, cap) => { const m = (MON92[LANG] || MON92.en).split(',')[i]; return cap ? m[0].toUpperCase() + m.slice(1) : m; };
+function mfmt(d, o) {   // d = Date; o както при toLocaleString с month:'short'
+  const f = new Intl.DateTimeFormat(LOC(), { ...o, month: 'long' });
+  return f.formatToParts(d).map(p => p.type === 'month' ? mon92(d.getMonth()) : p.value).join('').replace(/\s*г\.(?=,|$)/, '').trim();
+}
 const NUMLOC = I18N_META[LANG].num;
 document.documentElement.lang = LANG;
 const tr = (() => {
@@ -3305,7 +3312,7 @@ function renderTransactions(s) {
   const keys = Object.keys(days).sort().reverse();
   const today = todayStr(), yest = localDate(new Date(Date.now() - 864e5));
   const dayLabel = d => d === today ? 'Днес' : d === yest ? 'Вчера'
-    : new Date(d + 'T12:00').toLocaleDateString(LOC(), { weekday: 'short', day: 'numeric', month: 'short', year: d.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric' });
+    : mfmt(new Date(d + 'T12:00'), { weekday: 'short', day: 'numeric', month: 'short', year: d.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric' });
 
   const summary = found ? (() => {
     const out = sumAmt(txs.filter(t => t.type === 'expense')), inc = sumAmt(txs.filter(t => t.type === 'income'));
@@ -5537,8 +5544,8 @@ async function refreshPrices(silent = false) {
   if (pricesBusy) { if (!silent) toast('Цените вече се обновяват…', 'info'); return; }
   pricesBusy = true; pricesBusyAt = Date.now();
   const btn = document.getElementById('fetchPricesBtn');
-  if (!silent) { btn.textContent = '⏳'; btn.disabled = true; }
-  if (navigator.onLine === false) { setPriceDot('err', 'офлайн'); pricesBusy = false; if (!silent) { btn.textContent = '🔄'; btn.disabled = false; toast('Няма връзка с интернет', 'error'); } updatePricesAge(); return; }
+  if (!silent) btn.disabled = true;
+  if (navigator.onLine === false) { setPriceDot('err', 'офлайн'); pricesBusy = false; if (!silent) { btn.disabled = false; toast('Няма връзка с интернет', 'error'); } updatePricesAge(); return; }
   setPriceDot('busy');
   let dotOk = false;
   try {
@@ -5601,7 +5608,7 @@ async function refreshPrices(silent = false) {
   } finally {
     pricesBusy = false;
     setPriceDot(dotOk ? 'ok' : 'err', dotOk ? '' : 'не успя');
-    if (!silent) { btn.textContent = '🔄'; btn.disabled = false; }
+    if (!silent) btn.disabled = false;
     updatePricesAge();
   }
 }
@@ -5613,7 +5620,7 @@ function updatePricesAge() {
   const t = Number(localStorage.getItem(PRICES_AT) || 0);
   if (!t) { el.textContent = ''; return; }
   const sec = Math.round((Date.now() - t) / 1000);
-  el.textContent = sec < 60 ? 'току-що' : sec < 3600 ? `преди ${Math.round(sec / 60)} мин` : new Date(t).toLocaleString(LOC(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  el.textContent = sec < 60 ? 'току-що' : sec < 3600 ? `преди ${Math.round(sec / 60)} мин` : mfmt(new Date(t), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
 // Всяка минута, докато страницата се вижда
@@ -5806,7 +5813,7 @@ const CAT_DEFAULTS = [
   [/здрав|аптек|лекар|лекарств/i, '💊', '#ff3b4a'], [/дизел|бензин|гориво|нафта/i, '⛽', '#f59e0b'],
   [/кола|авто|гуми/i, '🚗', '#d4a72c'], [/подар/i, '🎁', '#8b5cf6'], [/интернет/i, '🌐', '#14b8a6'],
   [/телефон/i, '📱', '#06b6d4'], [/ток|сметки|bills|electr/i, '⚡', '#facc15'], [/техника|electronic/i, '💻', '#64748b'],
-  [/тютюн|цигар/i, '🚬', '#9ca3af'], [/абонамент|subscr/i, '🔁', '#a855f7'], [/apple/i, '🍎', '#94a3b8'],
+  [/тютюн|цигар|вейп|iqos|zigarett|tabak/i, '🚬', '#9ca3af'], [/абонамент|subscr/i, '🔁', '#a855f7'], [/apple/i, '🍎', '#94a3b8'],
   [/paypal/i, '🅿️', '#1d4ed8'], [/данъ|tax/i, '🏛️', '#78716c'], [/брашно|хляб|пица/i, '🌾', '#c08552'],
   [/кредит|заем|loan/i, '🏦', '#ef4444'], [/btc|биткойн|крипто/i, '₿', '#f7931a'], [/кафе/i, '☕', '#a16207'],
   [/паркинг/i, '🅿️', '#3b82f6'], [/свободно|забавл|развлеч|fun/i, '🎉', '#f472b6'], [/телевиз|\btv\b/i, '📺', '#6366f1'],
@@ -5832,10 +5839,18 @@ const lineIco = ic => { const k = String(ic || '').replace(/\uFE0F/g, ''), d = C
 const A91 = (() => { let n = 0;
 const mk=fn=>{const id='q'+(++n)+'_';let D='',m=0;const g=(a,b,c,v='0 0 .35 1')=>{const k=id+(m++);const [x1,y1,x2,y2]=v.split(' ');D+=`<linearGradient id="${k}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop stop-color="${a}"/>${c?`<stop offset=".5" stop-color="${c}"/>`:''}<stop offset="1" stop-color="${b}"/></linearGradient>`;return `url(#${k})`};
 const r=(x,y,w,h,q,f,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}" ${e}/>`,c=(x,y,q,f,e='')=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${f}" ${e}/>`,l=(x,y,a,b,f,e='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${e}/>`,p=(d,f,e='')=>`<path d="${d}" fill="${f}" ${e}/>`,s=(d,k,w,e='')=>`<path d="${d}" fill="none" stroke="${k}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
-const b=fn({g,r,c,l,p,s,id});return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" overflow="visible"><defs>${D}</defs>${b}</svg>`};
+const t=(x,y,z,f,T)=>`<text x="${x}" y="${y}" font-family="Inter,-apple-system,Arial" font-weight="900" font-size="${z}" text-anchor="middle" fill="${f}">${T}</text>`;
+const b=fn({g,r,c,l,p,s,t,id});return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" overflow="visible"><defs>${D}</defs>${b}</svg>`};
 const W='#fff';
 const BD=(p,a,b)=>p('M17.500 17C18.500 10 21 7 22 1.500h18C41 7 43.500 10 44.500 17z',a)+p('M17.500 47c1 7 3.500 10 4.500 15.500h18c1-5.500 3.500-8.500 4.500-15.500z',b);
 const carF=({g,r,c,p,s},K)=>r(9,46,11,12,4,'#161C28')+r(44,46,11,12,4,'#161C28')+p('M13 31l5.400-15.300A9 9 0 0 1 27 9.500h10a9 9 0 0 1 8.600 6.200L51 31z',g(K[0],K[1]))+p('M18.500 29l4-11.500A5 5 0 0 1 27.300 14h9.400a5 5 0 0 1 4.800 3.500l4 11.500z',g('#E6F8FF','#5DB2EA'))+p('M22 28l5-13h5.500l-5.500 13z',W,'opacity=".5"')+r(5,27,54,24,9,g(K[2],K[3]))+s('M11 31.500h42','#fff',2,'opacity=".4"')+c(14.500,38,5,g('#FFFFFF','#FFE07A'))+c(49.500,38,5,g('#FFFFFF','#FFE07A'))+r(23,35.500,18,6,3,'#5F0D0D')+r(5,45,54,6.500,3.200,g('#F3F6FA','#93A1B5'))+r(25,44.500,14,7,1.500,W)+r(2.500,24,6,5,2.500,K[4])+r(55.500,24,6,5,2.500,K[4]);
+const WH=['#FFFFFF','#B9C6DA','#EEF3F9'],SH=(l,w=20)=>l(32,60,w,3,'#000','opacity=".2"');
+const page=({g,r,p,s})=>r(11,3,42,57,7,g(...WH))+p('M39 3h7a7 7 0 0 1 7 7v7H45a6 6 0 0 1-6-6z',g('#C9D6E8','#8FA2BE'));
+const gearP=(R,q,k=8)=>{let d='';for(let i=0;i<k;i++){const a=i*2*Math.PI/k,w=.2,o=.29;const P=(r,t)=>`${(32+r*Math.cos(t)).toFixed(2)} ${(32+r*Math.sin(t)).toFixed(2)}`;d+=(i?'L':'M')+P(q,a-o)+'L'+P(R,a-w)+'L'+P(R,a+w)+'L'+P(q,a+o)}return d+'z'};
+const arrows=({g,p,s},a,b)=>s('M10 30A22 22 0 0 1 49 17',g(...a),7.5)+p('M55 7v17.500a2.500 2.500 0 0 1-2.500 2.500H35z',g(...a))+s('M54 34A22 22 0 0 1 15 47',g(...b),7.5)+p('M9 57V39.500A2.500 2.500 0 0 1 11.500 37H29z',g(...b))+s('M13 26a19 19 0 0 1 12-12','#fff',2,'opacity=".6"');
+const pers=(o,x,y,k,a,b,h)=>`<g transform="translate(${x} ${y}) scale(${k})">${o.p('M0 34C0 22 7 17 16 17s16 5 16 17a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4z',o.g(a,b))}${o.c(16,8.5,8.5,o.g('#FFE2C4','#E8A878'))}${o.p('M7.500 8.500C7 1 12-1.500 17-1.500s9 3 7.500 10C21 7 18 5 17 3c-2 3-6 5-9.500 5.500z',h)}${o.s('M5 28c1-4 4-6 7-6.500','#fff',1.8,'opacity=".5"')}</g>`;
+const bellF=({g,r,c,l,p,s})=>c(32,53,6,g('#FFB938','#B86A00'))+p('M32 5c12 0 19 8.500 19 20 0 13 6 16 6 21a3.500 3.500 0 0 1-3.500 3.500h-43A3.500 3.500 0 0 1 7 46c0-5 6-8 6-21C13 13.500 20 5 32 5z',g('#FFF0A0','#F08A00','#FFC52E'))+r(28,1,8,8,4,g('#FFE07A','#D98400'))+p('M51 25c0 13 6 16 6 21a3.500 3.500 0 0 1-3.500 3.500H38C47 44 47 33 45 12c4 3 6 8 6 13z','#B85A00','opacity=".25"')+s('M20 27c0-8 3-12 8-14','#fff',3.6,'opacity=".75"')+r(7,43,50,3,1.5,W,'opacity=".3"');
+const cyl=(o,y,a,b)=>o.p(`M10 ${y}v11c0 4 10 7 22 7s22-3 22-7V${y}z`,o.g(a,b))+o.l(32,y,22,7,o.g('#FFFFFF',a))+o.c(17,y+10,2,'#fff')+o.s(`M24 ${y+12.5}c8 1.500 18 1 25-1`,'#fff',2,'opacity=".45"');
 const A={
 groc:({g,r,c,l,p,s})=>s('M12 36C12 6 52 6 52 36','#8E1220',4)+s('M12 36C12 6 52 6 52 36','#FF6A63',2,'opacity=".8" transform="translate(-.6 -.6)"')+`<g transform="rotate(20 47 24)">${r(42,3,10.5,36,5.2,g('#FFD698','#C9721F'))}${s('M44.5 11l5.5-3M44.5 18l5.5-3M44.5 25l5.5-3','#FFF0CF',2)}</g>`+c(26,19,7,g('#A6F06A','#2FA63C'))+c(33,16,7.5,g('#B9F57C','#37B044'))+c(39,20,6,g('#8FE35A','#22913A'))+s('M33 32V14M33 22l-5-4M33 20l5-4','#E9FFD2',1.5,'opacity=".9"')+p('M11 20l5-7h9l4.5 7v20H11z',g('#FFFFFF','#C2D2E6'))+p('M16 13h9l4.5 7H20.5z','#DCE8F5')+r(15,9.5,11,4,1.3,'#2F8BEA')+p('M11 26h18.5v14H11z',g('#5CB8FF','#1A62D0'))+c(20.2,31,3.6,W,'opacity=".95"')+c(39,31,8.5,g('#FF8A78','#C9151E'))+l(36,27.5,2.6,1.7,W,'opacity=".75" transform="rotate(-30 36 27.5)"')+s('M39 23.5c0-2 1-3.5 2.5-4','#6B3A12',1.8)+c(50,33,6.5,g('#FFC65C','#F07A00'))+p('M8 37h48l-4.3 19a5 5 0 0 1-4.9 3.9H17.2A5 5 0 0 1 12.3 56z',g('#FF6F66','#B5121F'))+[17,24.5,32,39.5,47].map((x,i)=>s(`M${x} 43.5l${(32-x)*-.07+ (x<32?.9:x>32?-.9:0)} 11`,'#6E0712',3.6,'opacity=".55"')).join('')+r(4.5,33.5,55,7.5,3.7,g('#FF9A90','#D3222B'))+s('M9 36h30','#fff',1.8,'opacity=".6"'),
 rest:({g,r,c,l,p,s})=>l(32,54,29,5,'#000','opacity=".22"')+p('M3 45h58c0 5-6 9-14 9H17C9 54 3 50 3 45z',g('#FFF3BE','#C98512'))+r(2,42,60,5.5,2.7,g('#FFFBE3','#E3A72B'))+p('M8 42C8 26.5 18.7 15 32 15s24 11.5 24 27z',g('#FFFFFF','#8195B0','#DCE5F0','0 0 .7 1'))+p('M8 42c0-3 .4-6 1.2-8.7h45.6C55.6 36 56 39 56 42z','#50678A','opacity=".22"')+p('M14.5 36C15.5 27 20.5 21 28 19','none','stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".95"')+p('M47 25c2.5 3 4 6.5 4.5 10.5','none','stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".7"')+r(28,12,8,4,2,g('#FFE9A0','#D18E12'))+c(32,9.5,4.5,g('#FFF6CC','#DB9410'))+c(30.5,8,1.3,W)+p('M53 5l1.7 4.3L59 11l-4.3 1.7L53 17l-1.7-4.3L47 11l4.3-1.7z','#FFF3C4'),
@@ -5903,7 +5918,51 @@ wdone:({g,r,s,p})=>BD(p,g('#8FF5C0','#12A566'),g('#12A566','#8FF5C0'))+r(51.5,26
 notag:({g,p,s,c})=>s('M46 15c4-6 9-8 13-7','#FFF3C4',3)+p('M30.5 9.5A7 7 0 0 1 35.4 7.5H50a7 7 0 0 1 7 7V29a7 7 0 0 1-2 5L33 56a6 6 0 0 1-8.5 0L8 39.5A6 6 0 0 1 8 31z',g('#FFFFFF','#A9B9D6','#E6EDF7'))+p('M57 22v7a7 7 0 0 1-2 5L33 56a6 6 0 0 1-8.5 0l-3-3z','#33456B','opacity=".16"')+c(46.5,18,4.5,'#6B3FE0')+c(46.5,18,4.5,'none','stroke="#8FA0C4" stroke-width="1.8"')+s('M20 37l9 9M26.5 30.5l7 7','#8B5CF6',3.6)+s('M14 34 32 16','#fff',2.2,'opacity=".9"'),
 gold:({g,p,s})=>{const b=(x,y)=>`<g transform="translate(${x} ${y})">${p('M0 18 5 4h17l5 14z',g('#FFE680','#E08F00','#FFC52E'))}${p('M5 4 10 0h17l-5 4z','#FFF7C2')}${p('M22 4l5-4 6 13-6 5z',g('#F0A800','#A86400'))}${s('M8 8.5h11','#fff',1.7,'opacity=".65"')}</g>`;return b(1,40)+b(30.5,40)+b(16,20.5)+p('M50 6l2 5.2L57.2 13 52 15 50 20.2 48 15l-5.2-2L48 11.2z','#FFF6C8')},
 target:({g,c,s,p,l})=>c(29,35,26,g('#FF8B7C','#C5161B'))+c(29,35,19.5,g('#FFFFFF','#D3DCE8'))+c(29,35,13,g('#FF7D6E','#C5161B'))+c(29,35,6.5,g('#FFFFFF','#DCE4EE'))+l(17,20,7,2.5,W,'opacity=".5" transform="rotate(-42 17 20)"')+s('M29 35 50 14','#3B2A14',4)+s('M29 35 50 14','#FFC44A',2.6)+p('M47 17l1.5-9L56 1.5 57 7l5.5 1-6.5 7.5z',g('#8FE0FF','#1668DC')),
-other:({g,p,s})=>p('M32 30v30.5L8.5 49.7A4 4 0 0 1 6 46V18.5z',g('#F0BC80','#C07C38'))+p('M32 30v30.5l23.5-10.8A4 4 0 0 0 58 46V18.5z',g('#D18F4B','#8A4E1B'))+p('M30.3 4.7a4 4 0 0 1 3.4 0L58 16.3v3L32 31 6 19.3v-3z',g('#FFE0B0','#DDA05A'))+p('M18.5 10.4 45 22.6v11l6-2.8V20L25 7.3z',g('#FFF6E4','#EBC690'))+s('M12 41.5l8 3.7M12 36l5 2.3','#7A4517',2.2,'opacity=".55"')
+other:({g,p,s})=>p('M32 30v30.5L8.5 49.7A4 4 0 0 1 6 46V18.5z',g('#F0BC80','#C07C38'))+p('M32 30v30.5l23.5-10.8A4 4 0 0 0 58 46V18.5z',g('#D18F4B','#8A4E1B'))+p('M30.3 4.7a4 4 0 0 1 3.4 0L58 16.3v3L32 31 6 19.3v-3z',g('#FFE0B0','#DDA05A'))+p('M18.5 10.4 45 22.6v11l6-2.8V20L25 7.3z',g('#FFF6E4','#EBC690'))+s('M12 41.5l8 3.7M12 36l5 2.3','#7A4517',2.2,'opacity=".55"'),
+// 2.92: цигари и рисунките на приложението (Настройки, меню, ленти); s_… не се избират за категория
+smoke:({g,r,p})=>{const w=g('#FFFFFF','#C3CFDF'),f=g('#FFC987','#CF7A24'),cig=(x,y,h)=>r(x,y,8,h,2,w)+p(`M${x} ${y+2}a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v9.5h-8z`,f)+r(x,y+11.5,8,1.6,0,'#FFE08A')+r(x+1.4,y+1.5,1.7,h-3,.8,W,'opacity=".45"');return `<ellipse cx="32" cy="60" rx="22" ry="3.5" fill="#000" opacity=".2"/>`+p('M12 25l3-7h34l3 7z',g('#5B3BD6','#2A1580'))+cig(18,9,26)+cig(28,2,34)+cig(38,9,26)+p('M10 25h44v31a5 5 0 0 1-5 5H15a5 5 0 0 1-5-5z',g('#8E7BFF','#3B1FA8','#6A47F0'))+p('M10 25h44v4c-14 5-30 5-44 0z','#24106E','opacity=".35"')+p('M10 49 54 35v8L10 57z',g('#FFE9A0','#E39A12'))+p('M10 49 54 35v1.6L10 50.6z',W,'opacity=".6"')+r(13.5,30,3.2,16,1.6,W,'opacity=".45"')},
+s_eye:o=>o.p('M2 32C9 19 19 13 32 13s23 6 30 19c-7 13-17 19-30 19S9 45 2 32z',o.g('#FFFFFF','#B7C5DB'))+o.c(32,32,14,o.g('#8F7BFF','#3D1FB5'))+o.c(32,32,6.5,'#140A3A')+o.c(27.5,27,3.5,W),
+
+s_gear:o=>`<g fill-rule="evenodd">${o.p(gearP(30,23)+'M43 32a11 11 0 1 0-22 0 11 11 0 0 0 22 0z',o.g('#F7FAFF','#7F92B2','#C3CFE2'))}</g>`+o.c(32,32,14.5,'none',`stroke="${o.g('#A38BFF','#5B2FD6')}" stroke-width="6"`)+o.s('M16 22a19 19 0 0 1 9-8','#fff',3,'opacity=".8"'),
+s_view:o=>o.r(3,8,58,48,9,o.g('#5C7CFF','#2A35B8'))+o.r(8,13,20,38,5,o.g('#FFFFFF','#C6D3EA'))+o.r(33,13,23,17,5,o.g('#FFD36B','#F08A00'))+o.r(33,34,23,17,5,o.g('#7CF0C0','#12A06A'))+o.r(12,18,12,3,1.5,'#8EA2C4')+o.r(12,25,12,3,1.5,'#B4C2DA')+o.r(12,32,8,3,1.5,'#B4C2DA')+o.s('M9 10.500h30','#fff',1.6,'opacity=".5"'),
+s_theme:o=>`<g transform="rotate(-26 32 56)">${o.r(23,5,18,54,6,o.g('#FF8FB8','#D6246E'))}</g><g transform="rotate(26 32 56)">${o.r(23,5,18,54,6,o.g('#7CE0FF','#0A78D8'))}</g>`+o.r(23,3,18,56,6,o.g('#FFE47A','#F59A00'))+o.r(26,7,12,11,3,W,'opacity=".55"')+o.r(26,22,12,9,3,W,'opacity=".3"')+o.c(32,51,4,o.g('#FFFFFF','#93A4C0'))+o.c(32,51,1.6,'#5A6B88'),
+s_icons:o=>o.r(4,4,26,26,8,o.g('#FF9DB4','#E0285C'))+o.r(34,4,26,26,8,o.g('#FFE07A','#F29200'))+o.r(4,34,26,26,8,o.g('#7FE8FF','#1186E0'))+o.r(34,34,26,26,8,o.g('#A8F58A','#23A344'))+o.p('M17 24c-9-6-8-13-4-13 2 0 3.500 1 4 2.500C17.500 12 19 11 21 11c4 0 5 7-4 13z',W)+o.p('M47 9.500l2.400 5 5.500.7-4 3.800 1 5.400-4.900-2.600-4.900 2.600 1-5.400-4-3.800 5.500-.7z',W)+o.c(17,47,6.5,W)+o.p('M47 39.500 54 53H40z',W),
+s_lang:o=>o.p('M8 4h27a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H20l-9 8v-8H8a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6z',o.g('#7FD8FF','#1463DC'))+o.t(21.5,28,22,W,'А')+o.p('M29 26h27a6 6 0 0 1 6 6v17a6 6 0 0 1-6 6h-3v7l-8-7H29a6 6 0 0 1-6-6V32a6 6 0 0 1 6-6z',o.g('#FFFFFF','#BFCBE0'))+o.t(42.5,49,22,'#6A3FE8','ä')+o.s('M6 11a3 3 0 0 1 3-3h10','#fff',2,'opacity=".6"'),
+s_acc:o=>o.c(32,32,29,o.g('#7CC4FF','#1B4FD0'))+o.c(32,32,25,'none','stroke="#fff" stroke-width="2" opacity=".5"')+o.c(32,17,5,W)+o.s('M16.500 26.500c10 3 21 3 31 0','#fff',5)+o.s('M32 28v10M32 38l-6.500 13.500M32 38l6.500 13.500','#fff',5)+o.s('M12 22a22 22 0 0 1 11-11','#fff',2.6,'opacity=".5"'),
+s_hide:o=>o.p('M2 32C9 19 19 13 32 13s23 6 30 19c-7 13-17 19-30 19S9 45 2 32z',o.g('#FFFFFF','#B7C5DB'))+o.c(32,32,14,o.g('#8F7BFF','#3D1FB5'))+o.c(32,32,6.5,'#140A3A')+o.c(27.500,27,3.5,W)+o.s('M10 54 54 10','#7A1230',9)+o.s('M10 54 54 10',o.g('#FF9AA8','#E01E45','','0 0 1 1'),6),
+s_bell:bellF,
+s_sound:o=>o.p('M4 24a4 4 0 0 1 4-4h9L31 7.500a3 3 0 0 1 5 2.300v44.400a3 3 0 0 1-5 2.300L17 44H8a4 4 0 0 1-4-4z',o.g('#FFFFFF','#93A5C4','#DDE6F2'))+o.p('M4 34h32v20.200a3 3 0 0 1-5 2.300L17 44H8a4 4 0 0 1-4-4z','#33456B','opacity=".16"')+o.s('M43 23a13 13 0 0 1 0 18',o.g('#7CF0FF','#0F8FE8'),5.5)+o.s('M50 14a25 25 0 0 1 0 36',o.g('#B79BFF','#6A2FE8'),5.5),
+s_sync:o=>arrows(o,['#8FF0FF','#1283E8'],['#A9F58C','#16A04A']),
+s_text:o=>o.t(19,52,34,o.g('#FFFFFF','#AFC0DA'),'А')+o.t(43,54,50,o.g('#C9B2FF','#6A34E8'),'А'),
+s_bar:o=>o.r(13,2,38,60,9,o.g('#46536B','#141B2B'))+o.r(17,7,30,50,5,o.g('#8FB4FF','#4B35D6'))+o.r(20,45,24,9,4.5,W)+o.c(25,49.5,2,'#8EA0BE')+o.c(32,49.5,3,'#6A3FE8')+o.c(39,49.5,2,'#8EA0BE')+o.r(21,13,22,9,3,W,'opacity=".45"')+o.r(21,26,22,6,3,W,'opacity=".3"')+o.r(27,3.700,10,2,1,'#0B101B'),
+s_help:o=>`<g fill-rule="evenodd">${o.p('M32 3a29 29 0 1 0 0 58 29 29 0 0 0 0-58zM32 21a11 11 0 1 1 0 22 11 11 0 0 1 0-22z',o.g('#FFFFFF','#C3CEDF'))}</g>`+[45,135,225,315].map(a=>`<g transform="rotate(${a} 32 32)">${o.p('M61 32a29 29 0 0 0-2.200-11.100L42.200 27.800a11 11 0 0 1 0 8.400l16.600 6.900A29 29 0 0 0 61 32z',o.g('#FF8B7C','#D41F2A'))}</g>`).join('')+o.s('M13 20a22 22 0 0 1 9-8.500','#fff',3,'opacity=".9"'),
+s_terms:o=>page(o)+o.r(18,14,16,3.500,1.7,'#8EA2C4')+o.r(18,22,27,3.500,1.7,'#B4C2DA')+o.r(18,30,20,3.500,1.7,'#B4C2DA')+o.p('M44 29l14 4.500V44c0 9-6 14.500-14 18-8-3.500-14-9-14-18V33.500z',o.g('#8AF0A8','#0E8A4A'))+o.s('M37.500 45.500l5 5 9-10','#fff',4.2),
+s_tags:o=>`<g transform="translate(6 -3) rotate(14 40 30)">${o.p('M28 8h18a6 6 0 0 1 6 6v18L31 53a5 5 0 0 1-7 0L7 36a5 5 0 0 1 0-7z',o.g('#FFD36B','#E57C00'))}</g>`+`<g transform="translate(-2 4)">${o.p('M28 6h18a6 6 0 0 1 6 6v18L31 51a5 5 0 0 1-7 0L7 34a5 5 0 0 1 0-7z',o.g('#C4A8FF','#6330DC'))}${o.c(43,15,4,'#FFF')}${o.c(43,15,2.2,'#4A22A8')}${o.s('M17 29l8-8','#fff',3,'opacity=".6"')}${o.s('M22 38l9-9M28 43l7-7','#fff',3,'opacity=".9"')}</g>`,
+s_rules:o=>`<g transform="rotate(45 32 32)">${o.r(28,16,8,48,4,o.g('#5A4BC8','#1E1460'))}${o.r(28,16,8,10,4,o.g('#FFFFFF','#BCC9E0'))}${o.r(29.800,28,2,30,1,W,'opacity=".4"')}</g>`+o.p('M45 2l3.600 9.400L58 15l-9.400 3.600L45 28l-3.600-9.400L32 15l9.400-3.600z',o.g('#FFF6A8','#FFB000'))+o.p('M20 5l2 5 5 2-5 2-2 5-2-5-5-2 5-2z',o.g('#A8F0FF','#2FA0FF'))+o.p('M56 32l1.900 4.600 4.600 1.900-4.600 1.900L56 45l-1.900-4.600-4.600-1.900 4.600-1.900z',o.g('#FFC0E0','#F0408C')),
+s_debts:o=>o.c(23,23,19,o.g('#FFF0A0','#EE9400','#FFCB3D'))+o.c(23,23,14,'none','stroke="#fff" stroke-width="2" opacity=".6"')+o.t(23,31,22,'#A65A00','€')+o.c(43,43,18.500,'#0A101C','opacity=".35"')+o.c(43,42,18,o.g('#B8F5C8','#0E9A54','#45D88A'))+o.s('M34 38h17l-5-5M52 46.500H35l5 5','#fff',4),
+s_watch:o=>o.p('M20 16 23 2h18l3 14zM20 48l3 14h18l3-14z',o.g('#5E6C86','#1C2436'))+o.r(11,11,42,42,13,o.g('#FFFFFF','#8898B4','#D3DCEA'))+o.r(15,15,34,34,10,'#0A0F1C')+o.r(53,26,4,10,2,o.g('#FFFFFF','#8898B4'))+o.c(32,32,12,'none','stroke="#2A3550" stroke-width="4"')+o.s('M32 20a12 12 0 1 1-11.400 8.300',o.g('#B79BFF','#6A3FE8'),4)+o.s('M32 25.500V32l4.500 3','#fff',3),
+s_server:o=>[6,25,44].map((y,i)=>o.r(5,y,54,16,5,o.g('#8FA3C6','#33425F'))+o.r(8,y+2,48,3,1.5,W,'opacity=".35"')+o.c(14,y+9.5,2.6,['#4AF08A','#4AF08A','#FFC53D'][i])+o.r(22,y+8,20,3.500,1.7,'#16213A','opacity=".55"')+o.r(46,y+8,8,3.500,1.7,'#9BE0FF')).join(''),
+s_imp:o=>o.p('M6 34h12l4 7h20l4-7h12v18a7 7 0 0 1-7 7H13a7 7 0 0 1-7-7z',o.g('#FFFFFF','#93A5C4'))+o.p('M27 4h10a3 3 0 0 1 3 3v14h7a2.500 2.500 0 0 1 1.800 4.200L34 40a2.800 2.800 0 0 1-4 0L15.200 25.200A2.500 2.500 0 0 1 17 21h7V7a3 3 0 0 1 3-3z',o.g('#8FE8FF','#0F74E0'))+o.s('M28.500 8v14','#fff',2.6,'opacity=".7"'),
+s_exp:o=>o.p('M6 34h12l4 7h20l4-7h12v18a7 7 0 0 1-7 7H13a7 7 0 0 1-7-7z',o.g('#FFFFFF','#93A5C4'))+o.p('M27 41h10a3 3 0 0 0 3-3V24h7a2.500 2.500 0 0 0 1.800-4.200L34 5a2.800 2.800 0 0 0-4 0L15.200 19.800A2.500 2.500 0 0 0 17 24h7v14a3 3 0 0 0 3 3z',o.g('#B4F58C','#159A3C'))+o.s('M22 18l8-8','#fff',2.6,'opacity=".7"'),
+s_ctax:o=>page(o)+o.r(18,13,15,3.500,1.7,'#8EA2C4')+o.r(18,21,26,3.500,1.7,'#B4C2DA')+o.r(18,29,14,3.500,1.7,'#B4C2DA')+o.r(18,37,10,3.500,1.7,'#B4C2DA')+o.c(43,44,17,o.g('#FFDC8A','#E37A00','#FFB02E'))+o.c(43,44,12.5,'none','stroke="#fff" stroke-width="1.8" opacity=".6"')+o.t(43,51.5,21,W,'₿'),
+s_brok:o=>o.r(3,5,58,54,11,o.g('#26365C','#0B1226'))+o.s('M10 47h44M10 34h44M10 21h44','#fff',1,'opacity=".12"')+o.s('M16 25v26M29 20v24M42 13v26M53 9v18','#DCE6F5',2,'opacity=".8"')+o.r(12.500,31,7,14,2.5,o.g('#FF8B95','#D91F45'))+o.r(25.500,25,7,14,2.5,o.g('#8AF5A8','#12A050'))+o.r(38.500,18,7,15,2.5,o.g('#8AF5A8','#12A050'))+o.r(49.500,12,7,11,2.5,o.g('#8AF5A8','#12A050')),
+s_ver:o=>o.p('M10 16h12c-3-8 1-12 6-12s9 4 6 12h12a4 4 0 0 1 4 4v12c8-3 12 1 12 6s-4 9-12 6v12a4 4 0 0 1-4 4H33c3-7-1-11-5-11s-8 4-5 11H10a4 4 0 0 1-4-4V44c7 3 11-1 11-6s-4-9-11-6V20a4 4 0 0 1 4-4z',o.g('#9DF0C8','#0E8F78','#3CCFA0'))+o.s('M12 21h9','#fff',3,'opacity=".7"')+o.s('M40 21h4','#fff',3,'opacity=".5"'),
+s_trash:o=>o.p('M12 18h40l-3.200 38a6 6 0 0 1-6 5.500H21.200a6 6 0 0 1-6-5.500z',o.g('#FF9A9A','#C41230','#F0465A'))+o.r(7,11,50,8.500,4.2,o.g('#FFC2C2','#DB2C48'))+o.s('M24 11V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v4',o.g('#FFC2C2','#DB2C48'),4.500)+o.s('M23.500 27l1.500 25M32 27v25M40.500 27 39 52','#fff',3.600,'opacity=".85"')+o.s('M12 14.500h16','#fff',2,'opacity=".6"'),
+s_fam:o=>pers(o,3,8,.92,'#7CB8FF','#1E4FD0','#4A2A14')+pers(o,31,8,.92,'#FF9DC8','#D42A78','#7A3E12')+pers(o,19.500,31,.78,'#FFE07A','#F09000','#2E1A0E'),
+s_find:o=>o.s('M41 41l14.500 14.500',o.g('#8E5A34','#3E200C'),11)+o.s('M43 43l12 12','#FFC58A',2.4,'opacity=".6"')+o.c(26,26,22.5,o.g('#FFFFFF','#8FA0BC'))+o.c(26,26,17,o.g('#D8F4FF','#4FA8F0'))+o.s('M15 25a11.500 11.500 0 0 1 9-10.500','#fff',4,'opacity=".9"')+o.c(34,34,2.2,W,'opacity=".7"'),
+s_rep:o=>page(o)+o.r(18,13,16,3.500,1.7,'#8EA2C4')+o.r(18,39,6.500,14,2,o.g('#7CD8FF','#1476E0'))+o.r(28.500,31,6.500,22,2,o.g('#FFC36B','#EE8200'))+o.r(39,24,6.500,29,2,o.g('#9CF08A','#1C9E42'))+o.r(18,20,12,3,1.5,'#B4C2DA'),
+s_wish:o=>o.p('M29.300 4.700a3 3 0 0 1 5.400 0l7 14.500 15.900 2.300a3 3 0 0 1 1.700 5.100L47.800 37.800l2.700 15.800a3 3 0 0 1-4.400 3.200L32 49.300l-14.100 7.500a3 3 0 0 1-4.400-3.200l2.700-15.800L4.700 26.600a3 3 0 0 1 1.700-5.100l15.900-2.300z',o.g('#FFF49A','#F58A00','#FFC928'))+o.p('M32 3v46.300l-14.100 7.500a3 3 0 0 1-4.400-3.200l2.700-15.800L4.700 26.600a3 3 0 0 1 1.700-5.100l15.900-2.300 7-14.500A3 3 0 0 1 32 3z',W,'opacity=".22"'),
+s_hour:o=>o.p('M15 8h34c0 14-12 17-12 24s12 10 12 24H15c0-14 12-17 12-24S15 22 15 8z',o.g('#E8FAFF','#7FB4E0'))+o.p('M19.500 15h25C42 24 34 26 32.800 31h-1.600C30 26 22 24 19.500 15z',o.g('#FFE47A','#F09200'))+o.p('M18 56c1-9 9-12 14-12s13 3 14 12z',o.g('#FFE47A','#F09200'))+o.s('M32 30v15','#FFB52E',2.4)+o.r(9,2,46,8,4,o.g('#C08A58','#6A3C18'))+o.r(9,54,46,8,4,o.g('#C08A58','#6A3C18'))+o.s('M21 14c1 6 5 9 8 12','#fff',2.6,'opacity=".8"'),
+s_toex:o=>o.c(21,21,18,o.g('#FFF0A0','#EE9400','#FFCB3D'))+o.t(21,29,22,'#A65A00','€')+o.c(43,43,18,o.g('#A9B8FF','#3A2FD0','#6E6BFF'))+o.s('M34 48l6-6 4 4 8-9','#fff',3.6)+o.s('M44 8c8 1 12 6 12 13M56 21l-5-4M56 21l4-5',o.g('#8FF0FF','#1283E8'),4)+o.s('M20 56c-8-1-12-6-12-13M8 43l5 4M8 43l-4 5',o.g('#A9F58C','#16A04A'),4),
+s_copy:o=>cyl(o,42,'#8FF0B0','#0A7A3E')+cyl(o,27,'#8FF0B0','#0F9148')+cyl(o,12,'#A9F8C0','#14A654'),
+s_talk:o=>o.p('M10 6h44a8 8 0 0 1 8 8v24a8 8 0 0 1-8 8H32L18 59V46h-8a8 8 0 0 1-8-8V14a8 8 0 0 1 8-8z',o.g('#FF9DA8','#CC1E46','#F2566E'))+o.r(28.500,13,7,16,3.5,W)+o.c(32,36,3.8,W)+o.s('M8 16a4 4 0 0 1 4-4h9','#fff',2.6,'opacity=".6"'),
+
+s_wal:o=>o.p('M12 17 43 5.500a4 4 0 0 1 5.300 3V20H12z',o.g('#A9F58C','#1C9E42'))+o.p('M18 19 47 9.500V20H18z',o.g('#FFE47A','#F09200'))+o.r(4,16,54,43,9,o.g('#B08CFF','#4A22B8','#7C4DF0'))+o.r(4,16,54,9,4.5,W,'opacity=".18"')+o.s('M9 53h44','#fff',1.5,'opacity=".25"')+o.r(38,30,24,16,8,o.g('#FFE9A0','#E89400'))+o.c(47,38,3.6,'#7A4A00')+o.s('M10 24c1-2 2.500-3 5-3h12','#fff',2.4,'opacity=".65"'),
+s_pie:o=>o.c(29,35,26,o.g('#8FD8FF','#1463DC'))+o.p('M29 35V9A26 26 0 0 0 6.500 48z',o.g('#FF9DC8','#E0287A'))+o.p('M29 35 6.500 48A26 26 0 0 0 36 60z',o.g('#A9F58C','#1C9E42'))+o.p('M36 3a26 26 0 0 1 25 25H36z',o.g('#FFE47A','#F29200'))+o.c(29,35,9,'#fff','opacity=".9"')+o.s('M41 9c6 1.500 11 6 13 12','#fff',2.6,'opacity=".6"'),
+s_chart:o=>o.r(5,38,12,21,4,o.g('#8FD8FF','#1476E0'))+o.r(21,30,12,29,4,o.g('#B79BFF','#6A34E8'))+o.r(37,21,12,38,4,o.g('#FF9DC8','#E0287A'))+o.s('M6 28 20 17l9 6L49 7',o.g('#C8FF9A','#1FA84A'),6)+o.p('M41 3h17.500A2.500 2.500 0 0 1 61 5.500V23z',o.g('#C8FF9A','#1FA84A'))+o.s('M9 25l10-8','#fff',2,'opacity=".6"'),
+s_jour:o=>o.r(10,4,46,56,7,o.g('#FF9D6B','#C73A1E'))+o.r(16,8,37,48,4,o.g('#FFFFFF','#CBD6E6'))+[14,27,40].map(y=>o.s(`M6 ${y+4}h9`,'#DCE6F5',4)).join('')+o.c(24,19,3.2,o.g('#8AF5A8','#12A050'))+o.c(24,32,3.2,o.g('#FF9AA8','#E01E45'))+o.c(24,45,3.2,o.g('#8FD8FF','#1476E0'))+[19,32,45].map((y,i)=>o.r(31,y-1.8,[16,12,15][i],3.600,1.800,'#8EA2C4')).join('')+o.s('M13 8v14','#fff',2.200,'opacity=".5"'),
+s_pig:o=>o.r(16,47,9,12,4,'#C2326E')+o.r(38,47,9,12,4,'#C2326E')+o.c(31,12,8,o.g('#FFF0A0','#EE9400'))+o.t(31,16,11,'#A65A00','€')+o.p('M8 34c0-11 10-18 23-18 3 0 6 .4 8.500 1.200L49 12v9c3 2.500 5 5 6 8h3a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-4c-3 7-12 11-23 11C18 53 8 45 8 34z',o.g('#FFB9D2','#E23F85'))+o.c(46,29,2.800,'#4A1030')+o.r(22,20,17,3.600,1.800,'#8F1D50')+o.s('M8 33c-4 0-5-4-2-6','#E23F85',3)+o.s('M14 32c1-5 4-8 8-9','#fff',3,'opacity=".6"'),
+s_cont:o=>o.r(8,3,40,56,7,o.g('#FFFFFF','#B9C6DA','#EEF3F9'))+o.r(15,12,18,3.600,1.800,'#6A7FA3')+o.r(15,20,26,3.600,1.800,'#B4C2DA')+o.r(15,28,22,3.600,1.800,'#B4C2DA')+o.s('M15 48c3-7 6-7 6-2s4 3 6-1 4 1 6 1','#3B5BE8',2.800)+`<g transform="rotate(38 46 34)">${o.r(41,8,10,36,3,o.g('#FFD36B','#E57C00'))}${o.r(41,8,10,7,3,o.g('#FF9AA8','#D91F45'))}${o.p('M41 44h10l-5 11z','#FFE2C4')}${o.p('M44.200 51h3.600L46 55z','#2A3550')}${o.r(43,17,2.400,25,1.200,W,'opacity=".5"')}</g>`
 };
 return Object.fromEntries(Object.entries(A).map(([k,f])=>[k,mk(f)])); })();
 const A91CSS = `
@@ -5948,7 +6007,7 @@ const A91E = Object.entries({
   groc: '🛒🥦🍎🌾🧈🥕🥐', rest: '🍽️', food: '🍔🍕🍟🌭🌯', coffee: '☕🍵', beer: '🍻🍷🎉🍺🥂🍸🥳', home: '🏠🛁🏡', key: '🔑', bolt: '⚡💡🔋🔌', water: '💧', fire: '🔥', wifi: '📶', sofa: '🛋️', tools: '🛠️🔧🔨', clean: '🧹🧽',
   car: '🚗🚙', fuel: '⛽', taxi: '🚕', bus: '🚇🚲🚌', train: '🚆🚄', plane: '✈️', hotel: '🏨', beach: '🏖️🏝️', health: '❤️🦷👓🏥🩺', pill: '💊', sport: '⚽🏀🎾', gym: '🏋️', beauty: '💄🧴', hair: '💇✂️', clothes: '👕👟👗👖', phone: '📱💻🖥️',
   kids: '👶🍼👤👪🧒', pets: '🐾🐶🐕', cat: '🐱🐈', gift: '🎁', cake: '🎂', movie: '🎬', music: '🎵🎶🎧', game: '🎮', hobby: '🎨', work: '💼', study: '🎓', books: '📚📖', money: '💰💸💵', bank: '🏦💳', stocks: '📈📊', btc: '₿', insure: '🛡️', bills: '🧾', subs: '🔁', target: '🎯', other: '📦',
-  tyre: '🛞', park: '🅿️', road: '🛣️', bread: '🍞', market: '🧺', ticket: '🎟️🎫', tv: '📺', tuv: '📋', tax: '🏛️', bowl: '🥣', vet: '💉', toy: '🦴', parts: '🔩'
+  tyre: '🛞', park: '🅿️', road: '🛣️', bread: '🍞', market: '🧺', ticket: '🎟️🎫', tv: '📺', tuv: '📋', tax: '🏛️', bowl: '🥣', vet: '💉', toy: '🦴', parts: '🔩', smoke: '🚬'
 }).map(([k, l]) => [k, [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(l)].map(x => x.segment)]);
 const a91n = e => String(e || '').replace(/\uFE0F/g, '').trim();
 const A91K = new Map(A91E.flatMap(([k, l]) => l.map(e => [a91n(e), k])));
@@ -6096,7 +6155,7 @@ function stLabel([s0, e0], st = ST) {
   if (st.period === 'year') return `${s0.getFullYear()} г.`;
   if (st.period === 'month') { const t = f(s0, { month: 'long', year: 'numeric' }); return t[0].toUpperCase() + t.slice(1); }
   const sameYear = s0.getFullYear() === e0.getFullYear();
-  return `${f(s0, sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' })} – ${f(e0, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+  return `${mfmt(s0, sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' })} – ${mfmt(e0, { day: 'numeric', month: 'short', year: 'numeric' })}`;
 }
 const sumAmt = list => list.reduce((a, t) => a + t.amount, 0);
 
@@ -9410,7 +9469,7 @@ function fsSub() {
   if (!fsOn()) return FS3('изключена · iPhone, iPad, компютър, Android');
   const err = localStorage.getItem(FS_ERR), last = Number(localStorage.getItem(FS_LAST) || 0);
   if (err) return '⚠️ ' + fsErr(err);
-  return (last ? FS3('последно: ', 'zuletzt: ', 'last: ') + new Date(last).toLocaleString(LOC(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : FS3('включена'));
+  return (last ? FS3('последно: ', 'zuletzt: ', 'last: ') + mfmt(new Date(last), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : FS3('включена'));
 }
 window.openFsync = () => {
   closeModal(); try { closeDrawer(); } catch {}
@@ -9665,7 +9724,7 @@ function ubSub() {
   if (!ubOn()) return LX('свържи с QR', 'per QR verbinden', 'connect with QR');
   const err = localStorage.getItem(UB_ERR), last = Number(localStorage.getItem(UB_LAST) || 0);
   if (err) return ubErr(err);
-  return last ? LX('последно: ', 'zuletzt: ', 'last: ') + new Date(last).toLocaleString(LOC(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : LX('свързано', 'verbunden', 'connected');
+  return last ? LX('последно: ', 'zuletzt: ', 'last: ') + mfmt(new Date(last), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : LX('свързано', 'verbunden', 'connected');
 }
 let ubClaimed = false;
 window.openUmbrel = async () => {
@@ -11686,7 +11745,7 @@ function privUpdate(s) {
   const eye = document.getElementById('eyeBtn');
   if (eye) {
     eye.hidden = PREVIEW || !privEnabled(s);
-    eye.innerHTML = icoHtml(PRIV_MASK ? 'eyeoff' : 'eye', true);
+    eye.innerHTML = a91p(PRIV_MASK ? 's_hide' : 's_eye', 22);
     eye.setAttribute('aria-label', PRIV_MASK ? C3('Покажи сумите', 'Beträge anzeigen', 'Show amounts') : C3('Скрий сумите', 'Beträge ausblenden', 'Hide amounts'));
     eye.onclick = () => { if (PRIV_MASK) privReveal(); else { PRIV_SHOW = false; render(); toast('🙈 ' + C3('Сумите са скрити', 'Beträge ausgeblendet', 'Amounts hidden'), 'success'); } };
   }
@@ -12587,7 +12646,7 @@ function histBuckets(from, to, step) {
     const f0 = localDate(d) < from ? from : localDate(d), t0 = localDate(e) > to ? to : localDate(e);
     const label = step === 'day' ? (days <= 7 ? d.toLocaleDateString(LOC(), { weekday: 'narrow' }) : String(d.getDate()))
       : step === 'week' ? `${d.getDate()}.${d.getMonth() + 1}`
-      : step === 'month' ? (multiYear && d.getMonth() === 0 ? `'${String(d.getFullYear()).slice(2)}` : d.toLocaleDateString(LOC(), { month: 'long' }).slice(0, 3))
+      : step === 'month' ? (multiYear && d.getMonth() === 0 ? `'${String(d.getFullYear()).slice(2)}` : mon92(d.getMonth()))
       : String(d.getFullYear());
     out.push({ from: f0, to: t0, label });
     d = n;
@@ -12663,7 +12722,7 @@ function spanLabel(a, b) {
   const f = (d, o) => new Date(d + 'T12:00').toLocaleDateString(LOC(), o);
   if (a === b) return f(a, { day: 'numeric', month: 'long' });
   const L = o => new Intl.DateTimeFormat(LOC(), o).formatRange(new Date(a + 'T12:00'), new Date(b + 'T12:00')).replace(/\s*г\.$/, '');
-  try { return a.slice(0, 7) === b.slice(0, 7) ? L({ day: 'numeric', month: 'long' }).replace(/^(\d+\.?)\s*–\s*/, '$1–') : L({ day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return fmtDate(a) + ' – ' + fmtDate(b); }
+  try { return a.slice(0, 7) === b.slice(0, 7) ? L({ day: 'numeric', month: 'long' }).replace(/^(\d+\.?)\s*–\s*/, '$1–') : mfmt(new Date(a + 'T12:00'), { day: 'numeric', month: 'short', ...(a.slice(0, 4) === b.slice(0, 4) ? {} : { year: 'numeric' }) }) + ' – ' + mfmt(new Date(b + 'T12:00'), { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return fmtDate(a) + ' – ' + fmtDate(b); }
 }
 function statsHistHtml(s, range, fixedOut) {
   const hc = histCfg('stats'), txs = s.transactions;
@@ -13400,7 +13459,7 @@ window.gsQuickAdd = (nm, am) => {
 let ICLOUD = null, ICLOUD_OFFERED = false, ICLOUD_BUSY = '';
 const IC3 = LX;
 const icloudPost = (action, extra = {}) => window.webkit?.messageHandlers?.finance?.postMessage({ type: 'icloud', action, ...extra });
-const icloudWhen = t => new Date(t).toLocaleString(LOC(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const icloudWhen = t => mfmt(new Date(t), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const ICLOUD_ERR = {
   noicloud: () => IC3('iCloud Drive не е включен за Finance Dev. iPhone Настройки → [твоето име] → iCloud → iCloud Drive → включи го (и Finance Dev, ако е в списъка).'),
   waitkey: () => IC3('Ключът за бекъпите още не е дошъл от iCloud Keychain. Провери: iPhone Настройки → [твоето име] → iCloud → Пароли и Keychain → включено. После изчакай няколко минути.'),
@@ -13564,7 +13623,7 @@ const N57I = {
 const n57svg = (n, s = 20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><path d="${N57I[n] || N57I.spark}"/></svg>`;
 // икона в цветно квадратче: n = име от N57I или емоджи (то минава през иконите на категориите)
 function nsq(n, col, s = 40, r) {
-  const inner = N57I[n] ? n57svg(n, Math.round(s * .5)) : cicoInner(n);
+  const inner = String(n)[0] === '@' ? a91(n.slice(1)) : N57I[n] ? n57svg(n, Math.round(s * .5)) : cicoInner(n);
   return `<span class="n57-sq" style="width:${s}px;height:${s}px;border-radius:${r || Math.round(s * .32)}px;background:${col};--sc:${col};font-size:${Math.round(s * .5)}px">${inner}</span>`;
 }
 function nring(p, col, s = 52, t = 6, inner = '') {
@@ -13578,7 +13637,7 @@ const n57stat = (l, v, sub = '', col = '') => `<div class="n57-stat"><small>${l}
 const n57row = (ico, title, sub, right = '', js = '') => `<div class="n57-row"${js ? ` role="button" tabindex="0" style="cursor:pointer" onclick="${js}"` : ''}>${ico}<span class="n57-t"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${right}</div>`;
 const n57days = d => Math.round((new Date(d + 'T12:00') - new Date(todayStr() + 'T12:00')) / 864e5);
 const n57ym = (d = todayStr()) => d.slice(0, 7);
-const n57mon = (ym, narrow) => { const i = +ym.slice(5, 7) - 1, L = C3('Яну,Фев,Мар,Апр,Май,Юни,Юли,Авг,Сеп,Окт,Ное,Дек', 'Jan,Feb,Mär,Apr,Mai,Jun,Jul,Aug,Sep,Okt,Nov,Dez', 'Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec').split(','); return narrow ? L[i][0] : L[i]; };
+const n57mon = (ym, narrow) => { const m = mon92(+ym.slice(5, 7) - 1, true); return narrow ? m[0] : m; };
 
 // ---------- 1) всеки прозорец по общия модел: икона в заглавието, чипове вместо падащи менюта, голямата сума ----------
 const N57_EMO = /^\s*((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:\uFE0F|\u200D|\p{Extended_Pictographic}|\p{Emoji_Modifier})*)\s*/u;
@@ -13742,7 +13801,7 @@ window.openWalletPage = id => {
       <button type="button" onclick="closeModal();openQuickAdd('expense');QA.wal='${id}';qaRender()">${nsq('minus', '#F43F5E', 50, 17)}${C3('Разход', 'Ausgabe', 'Expense')}</button>
       <button type="button" onclick="openTransferModal();setTimeout(()=>{const f=document.getElementById('tFrom');if(f){f.value='${id}';f.dispatchEvent(new Event('change'))}},30)">${nsq('swap', '#8B5CF6', 50, 17)}${C3('Превод', 'Umbuchung', 'Transfer')}</button>
       <button type="button" onclick="openWalletModal('${id}')">${nsq('edit', '#64748B', 50, 17)}${C3('Промени', 'Ändern', 'Edit')}</button></div>
-    <div class="n57-stats two">${n57stat(C3('Влезли', 'Eingang', 'In') + ' · ' + new Date().toLocaleDateString(LOC(), { month: 'short' }), '+' + fmtEur(inc), '', 'var(--green)')}${n57stat(C3('Излезли', 'Ausgang', 'Out') + ' · ' + new Date().toLocaleDateString(LOC(), { month: 'short' }), '−' + fmtEur(sumAmt(out)), out.length + ' ' + C3('плащания', 'Zahlungen', 'payments'), 'var(--red)')}</div>
+    <div class="n57-stats two">${n57stat(C3('Влезли', 'Eingang', 'In') + ' · ' + mon92(new Date().getMonth()), '+' + fmtEur(inc), '', 'var(--green)')}${n57stat(C3('Излезли', 'Ausgang', 'Out') + ' · ' + mon92(new Date().getMonth()), '−' + fmtEur(sumAmt(out)), out.length + ' ' + C3('плащания', 'Zahlungen', 'payments'), 'var(--red)')}</div>
     ${next.length ? n57h(C3('Следва', 'Als Nächstes', 'Next')) + `<div class="n57-card">${next.map(({ c, d }) => { const ci = catInfo(s, 'expense', c.category), dd = n57days(localDate(d)); return n57row(`<span class="st-ico" style="background:${ci.color};width:36px;height:36px">${cicoInner(ci.icon)}</span>`, esc(c.name), dd <= 0 ? C3('днес', 'heute', 'today') : C3(`след ${dd} дни`, `in ${dd} Tagen`, `in ${dd} days`), `<b>−${fmtEur2(c.amount)}</b>`, `closeModal();openContractModal('${esc(c.id)}')`); }).join('')}</div>` : ''}
     ${last.length ? n57h(C3('Последни', 'Zuletzt', 'Recent'), C3('Всички', 'Alle', 'All'), `goJournal({wallet:'${id}'})`) + `<div class="n57-card">${last.map(txr).join('')}</div>` : ''}`);
 };
@@ -14262,7 +14321,7 @@ function n59Lone(root) {
 function n59Header() {
   const a = document.querySelector('header .actions'); if (!a) return;
   if (!document.getElementById('bellBtn')) {
-    a.insertAdjacentHTML('afterbegin', `<button id="bellBtn" type="button" class="n59-hb n59-keep" onclick="openNotifs()" aria-label="${C3('Известия', 'Mitteilungen', 'Notifications')}">${n57svg('bell', 19)}<i id="bellN" hidden></i></button><button id="plusBtn" type="button" class="n59-hb n59-plus n59-keep" onclick="openPlus()" aria-label="${C3('Нов запис', 'Neuer Eintrag', 'New entry')}">${n57svg('plus', 20)}</button>`);
+    a.insertAdjacentHTML('afterbegin', `<button id="bellBtn" type="button" class="n59-hb n59-keep" onclick="openNotifs()" aria-label="${C3('Известия', 'Mitteilungen', 'Notifications')}">${a91p('s_bell', 22)}<i id="bellN" hidden></i></button><button id="plusBtn" type="button" class="n59-hb n59-plus n59-keep" onclick="openPlus()" aria-label="${C3('Нов запис', 'Neuer Eintrag', 'New entry')}">${n57svg('plus', 20)}</button>`);
   }
   const n = n59Alerts(loadState()).filter(x => x.hot).length, b = document.getElementById('bellN');
   if (b) { b.hidden = !n; b.textContent = n; }
@@ -14352,14 +14411,18 @@ window.openNotifs = () => {
 // ---------- 5) меню: 4 групи по 4, отдолу 4 малки ----------
 {
   const _drb = drBody;
+  // 2.92: рисунките и цветовете в менюто
+  const DR92 = { car: ['@car', '#8B5CF6'], paw: ['@pets', '#F97316'], users: ['@s_fam', '#0EA5E9'], search: ['@s_find', '#6366F1'], report: ['@s_rep', '#14B8A6'], btc: ['@btc', '#475569'], star: ['@s_wish', '#3B82F6'], hour: ['@s_hour', '#22C55E'],
+    wallet: ['@s_wal', '#14B8A6'], pie: ['@s_pie', '#64748B'], chart: ['@s_chart', '#475569'], journal: ['@s_jour', '#3B82F6'], target: ['@target', '#84CC16'], receipt: ['@s_cont', '#0EA5E9'], pig: ['@s_pig', '#8B5CF6'], swap: ['@s_debts', '#6366F1'],
+    mini_gear: ['@s_gear', '#8B5CF6'], mini_import: ['@s_imp', '#F59E0B'], mini_db: ['@s_copy', '#0EA5E9'], mini_help: ['@s_help', '#6366F1'], mini_report: ['@s_talk', '#64748B'] };
   drBody = function (q) {
     if (q || DR_PAGE) return _drb(q);
     const E = drEntries();
-    const T = (ic, col, l, js) => `<button class="dr-item dr-tile" onclick="${js}">${nsq(ic, col, 46, 15)}<span>${l}</span></button>`;
+    const T = (ic, col, l, js) => { const m = DR92[ic] || [ic, col]; return `<button class="dr-item dr-tile" onclick="${js}">${nsq(m[0], m[1], 46, 15)}<span>${l}</span></button>`; };
     const G = (l, items) => `<div class="dr-hd">${l}</div><div class="dr-grid4">${items.join('')}</div>`;
     const known = /Семейство|Family|Familie|Статист|Statist|Внос|Import|Импорт|Бекъп|Backup|Синхрон|Sync|Доклад|Bericht|Report|Помощ|Hilfe|Help|Подредба|Anordnung|Layout/i;
     const extra = [...E.top, ...E.money].filter(e => !known.test(e.l));
-    const icoFor = l => /брокер|Broker/i.test(l) ? ['chart', '#64748B'] : /борса|Börse|exchange/i.test(l) ? ['swap', '#0EA5E9'] : /iCloud/i.test(l) ? ['sync', '#0EA5E9'] : /кат|Kateg|categ|таг/i.test(l) ? ['tag', '#64748B'] : /данъ|Steuer|tax/i.test(l) ? ['file', '#F59E0B'] : ['spark', '#6366F1'];
+    const icoFor = l => /брокер|Broker/i.test(l) ? ['@s_brok', '#64748B'] : /борса|Börse|exchange/i.test(l) ? ['@s_toex', '#D946EF'] : /iCloud/i.test(l) ? ['@s_copy', '#0EA5E9'] : /кат|Kateg|categ|таг/i.test(l) ? ['@s_tags', '#14B8A6'] : /данъ|Steuer|tax/i.test(l) ? ['@s_ctax', '#3B82F6'] : ['spark', '#6366F1'];
     if (IN_APP && !window.FINANCE_UMBREL) {   // 2.73 (Umbrel пази своето странично меню)
       const slots = tabSlots();
       const main = [['money', 'wallet', '#14B8A6', C3('Пари', 'Geld', 'Money')], ['stats', 'pie', '#EC4899', C3('Анализ', 'Analyse', 'Analysis')], ['invest', 'chart', '#8B5CF6', C3('Портфолио', 'Portfolio', 'Portfolio')], ['journal', 'journal', '#3B82F6', C3('Дневник', 'Journal', 'Journal')]]
@@ -14368,14 +14431,14 @@ window.openNotifs = () => {
         + G(C3('Имоти и хора', 'Besitz und Menschen', 'Things and people'), [T('car', '#0EA5E9', C3('Коли', 'Autos', 'Cars'), "closeDrawer();openArea('car')"), T('paw', '#F97316', C3('Любимци', 'Haustiere', 'Pets'), "closeDrawer();openArea('pet')"), T('users', '#D946EF', C3('Семейство', 'Familie', 'Family'), 'closeDrawer();openFamily()')])
         + G(C3('Още', 'Mehr', 'More'), [T('search', '#6366F1', C3('Търсене', 'Suche', 'Search'), 'closeDrawer();openSearch()'), T('report', '#EF4444', C3('Отчет', 'Bericht', 'Report'), 'closeDrawer();openExport()'), T('btc', '#F59E0B', C3('Биткойн', 'Bitcoin', 'Bitcoin'), "closeDrawer();goView('bitcoin')"), T('star', '#EAB308', C3('Желания', 'Wünsche', 'Wishes'), "closeDrawer();goTo('bitcoin','sec-wishlist')"), T('hour', '#14B8A6', C3('Месеци', 'Monate', 'Months'), 'closeDrawer();openRunway()'),
           ...extra.filter(e => !/Пътувания|Reisen|Trips/i.test(e.l)).map(e => { const [i, c] = icoFor(e.l); return T(i, c, esc(e.l.replace(N59_EMO_G, '')), e.js); })])
-        + `<div class="dr-bot">${[['gear', C3('Настройки', 'Einstellungen', 'Settings'), 'closeDrawer();openSettings()'], ['import', C3('Внос', 'Import', 'Import'), 'closeDrawer();openImportList()'], ['db', C3('Копия', 'Sicherungen', 'Backups'), 'closeDrawer();openCopies()'], ['help', C3('Помощ', 'Hilfe', 'Help'), 'closeDrawer();openHelp()'], ['report', C3('Доклад', 'Bericht', 'Report'), 'closeDrawer();openReport()']].map(([i, l, js]) => `<button class="dr-item dr-mini" onclick="${js}">${nsq(i, ({ gear: '#64748B', import: '#0EA5E9', db: '#22C55E', help: '#6366F1', report: '#EF4444' })[i] || '#6D4DF2', 28, 9)}<span>${l}</span></button>`).join('')}</div>`;
+        + `<div class="dr-bot">${[['gear', C3('Настройки', 'Einstellungen', 'Settings'), 'closeDrawer();openSettings()'], ['import', C3('Внос', 'Import', 'Import'), 'closeDrawer();openImportList()'], ['db', C3('Копия', 'Sicherungen', 'Backups'), 'closeDrawer();openCopies()'], ['help', C3('Помощ', 'Hilfe', 'Help'), 'closeDrawer();openHelp()'], ['report', C3('Доклад', 'Bericht', 'Report'), 'closeDrawer();openReport()']].map(([i, l, js]) => `<button class="dr-item dr-mini" onclick="${js}">${nsq(...(DR92['mini_' + i] || [i, '#6D4DF2']), 32, 10)}<span>${l}</span></button>`).join('')}</div>`;
     }
     return G(C3('Пари', 'Geld', 'Money'), [T('wallet', '#14B8A6', C3('Сметки', 'Konten', 'Accounts'), "closeDrawer();goTo('money','sec-wallets')"), T('target', '#22C55E', C3('Бюджети', 'Budgets', 'Budgets'), 'closeDrawer();openBudgetsSheet()'), T('receipt', '#0EA5E9', C3('Договори', 'Verträge', 'Contracts'), "closeDrawer();goTo('money','sec-contracts')"), T('pig', '#F59E0B', C3('Джобове', 'Töpfe', 'Pots'), "closeDrawer();goTo('money','sec-pockets')")])
       + G(C3('Анализ', 'Analyse', 'Analysis'), [T('pie', '#EC4899', C3('Анализ', 'Analyse', 'Analysis'), "closeDrawer();goView('stats')"), T('journal', '#3B82F6', C3('Дневник', 'Journal', 'Journal'), "closeDrawer();goView('journal')"), T('search', '#6366F1', C3('Търсене', 'Suche', 'Search'), 'closeDrawer();openSearch()'), T('report', '#EF4444', C3('Отчет', 'Bericht', 'Report'), 'closeDrawer();openExport()')])
       + G(C3('Имоти и хора', 'Besitz und Menschen', 'Things and people'), [T('car', '#0EA5E9', C3('Коли', 'Autos', 'Cars'), "closeDrawer();openArea('car')"), T('paw', '#F97316', C3('Любимци', 'Haustiere', 'Pets'), "closeDrawer();openArea('pet')"), T('users', '#D946EF', C3('Семейство', 'Familie', 'Family'), 'closeDrawer();openFamily()'), T('swap', '#22C55E', C3('Дългове', 'Schulden', 'Debts'), 'closeDrawer();openDebts()')])
       + G(C3('Инвестиции', 'Investments', 'Investments'), [T('chart', '#8B5CF6', C3('Портфолио', 'Portfolio', 'Portfolio'), "closeDrawer();goView('invest')"), T('btc', '#F59E0B', C3('Биткойн', 'Bitcoin', 'Bitcoin'), "closeDrawer();goView('bitcoin')"), T('star', '#EAB308', C3('Желания', 'Wünsche', 'Wishes'), "closeDrawer();goTo('bitcoin','sec-wishlist')"), T('hour', '#14B8A6', C3('Месеци', 'Monate', 'Months'), 'closeDrawer();openRunway()')])
       + (extra.length ? G(C3('Още', 'Mehr', 'More'), extra.map(e => { const [i, c] = icoFor(e.l); return T(i, c, esc(e.l.replace(N59_EMO_G, '')), e.js); })) : '')
-      + `<div class="dr-bot">${[['gear', C3('Настройки', 'Einstellungen', 'Settings'), 'closeDrawer();openSettings()'], ['import', C3('Внос', 'Import', 'Import'), 'closeDrawer();openImportList()'], ['db', C3('Копия', 'Sicherungen', 'Backups'), 'closeDrawer();openCopies()'], ['help', C3('Помощ', 'Hilfe', 'Help'), 'closeDrawer();openHelp()'], ['report', C3('Доклад', 'Bericht', 'Report'), 'closeDrawer();openReport()']].map(([i, l, js]) => `<button class="dr-item dr-mini" onclick="${js}">${nsq(i, ({ gear: '#64748B', import: '#0EA5E9', db: '#22C55E', help: '#6366F1', report: '#EF4444' })[i] || '#6D4DF2', 28, 9)}<span>${l}</span></button>`).join('')}</div>`;
+      + `<div class="dr-bot">${[['gear', C3('Настройки', 'Einstellungen', 'Settings'), 'closeDrawer();openSettings()'], ['import', C3('Внос', 'Import', 'Import'), 'closeDrawer();openImportList()'], ['db', C3('Копия', 'Sicherungen', 'Backups'), 'closeDrawer();openCopies()'], ['help', C3('Помощ', 'Hilfe', 'Help'), 'closeDrawer();openHelp()'], ['report', C3('Доклад', 'Bericht', 'Report'), 'closeDrawer();openReport()']].map(([i, l, js]) => `<button class="dr-item dr-mini" onclick="${js}">${nsq(...(DR92['mini_' + i] || [i, '#6D4DF2']), 32, 10)}<span>${l}</span></button>`).join('')}</div>`;
   };
 }
 
@@ -14721,7 +14784,7 @@ function n60DateLabel(v) {
   if (v === t) return C3('Днес', 'Heute', 'Today');
   if (v === arAddDays(t, -1)) return C3('Вчера', 'Gestern', 'Yesterday');
   if (v === arAddDays(t, 1)) return C3('Утре', 'Morgen', 'Tomorrow');
-  return new Date(v + 'T12:00').toLocaleDateString(LOC(), { day: 'numeric', month: 'short', year: 'numeric' });
+  return mfmt(new Date(v + 'T12:00'), { day: 'numeric', month: 'short', year: 'numeric' });
 }
 window.n60DateOpen = inp => { N60DP = { inp, ym: (inp.value || todayStr()).slice(0, 7) }; const el = n60Ov('n60dp'); n60DateRender(); el.classList.add('on'); };
 window.n60DateClose = () => { document.getElementById('n60dp')?.classList.remove('on'); N60DP = null; };
@@ -14759,21 +14822,83 @@ const A91T = [
   [['Храна', 'Essen', 'Food'], { groc: ['Хранителни', 'Lebensmittel', 'Groceries'], rest: ['Ресторант', 'Restaurant', 'Restaurant'], food: ['Бързо хранене', 'Fast Food', 'Fast food'], coffee: ['Кафе', 'Kaffee', 'Coffee'], beer: ['Излизане', 'Ausgehen', 'Going out'], market: ['Пазар', 'Markt', 'Market'], bread: ['Пекарна', 'Bäckerei', 'Bakery'] }],
   [['Дом', 'Zuhause', 'Home'], { home: ['Дом', 'Haus', 'Home'], key: ['Наем', 'Miete', 'Rent'], bolt: ['Ток', 'Strom', 'Electricity'], water: ['Вода', 'Wasser', 'Water'], fire: ['Парно', 'Heizung', 'Heating'], wifi: ['Интернет', 'Internet', 'Internet'], sofa: ['Мебели', 'Möbel', 'Furniture'], tools: ['Ремонт', 'Reparatur', 'Repairs'], clean: ['Чистене', 'Reinigung', 'Cleaning'] }],
   [['Кола и път', 'Auto & Reise', 'Car & travel'], { car: ['Кола', 'Auto', 'Car'], fuel: ['Гориво', 'Tanken', 'Fuel'], taxi: ['Такси', 'Taxi', 'Taxi'], bus: ['Градски', 'Nahverkehr', 'Transit'], train: ['Влак', 'Bahn', 'Train'], plane: ['Полет', 'Flug', 'Flight'], hotel: ['Хотел', 'Hotel', 'Hotel'], beach: ['Море', 'Strand', 'Beach'], tyre: ['Гуми', 'Reifen', 'Tyres'], park: ['Паркинг', 'Parken', 'Parking'], road: ['Пътна такса', 'Maut', 'Toll'], ticket: ['Билет', 'Ticket', 'Ticket'], tuv: ['Преглед', 'TÜV/HU', 'Inspection'], parts: ['Части', 'Teile', 'Parts'] }],
-  [['За мен', 'Für mich', 'For me'], { health: ['Здраве', 'Gesundheit', 'Health'], pill: ['Лекарства', 'Medikamente', 'Medicine'], sport: ['Спорт', 'Sport', 'Sport'], gym: ['Фитнес', 'Fitness', 'Fitness'], beauty: ['Красота', 'Kosmetik', 'Beauty'], hair: ['Фризьор', 'Friseur', 'Hairdresser'], clothes: ['Дрехи', 'Kleidung', 'Clothes'], phone: ['Техника', 'Technik', 'Tech'] }],
+  [['За мен', 'Für mich', 'For me'], { health: ['Здраве', 'Gesundheit', 'Health'], pill: ['Лекарства', 'Medikamente', 'Medicine'], sport: ['Спорт', 'Sport', 'Sport'], gym: ['Фитнес', 'Fitness', 'Fitness'], beauty: ['Красота', 'Kosmetik', 'Beauty'], hair: ['Фризьор', 'Friseur', 'Hairdresser'], clothes: ['Дрехи', 'Kleidung', 'Clothes'], phone: ['Техника', 'Technik', 'Tech'], smoke: ['Цигари', 'Zigaretten', 'Cigarettes'] }],
   [['Семейство', 'Familie', 'Family'], { kids: ['Деца', 'Kinder', 'Kids'], pets: ['Куче', 'Hund', 'Dog'], cat: ['Котка', 'Katze', 'Cat'], gift: ['Подаръци', 'Geschenke', 'Gifts'], cake: ['Рожден ден', 'Geburtstag', 'Birthday'], bowl: ['Храна за любимец', 'Futter', 'Pet food'], vet: ['Ветеринар', 'Tierarzt', 'Vet'], toy: ['Играчки', 'Spielzeug', 'Toys'] }],
   [['Свободно време', 'Freizeit', 'Leisure'], { movie: ['Кино', 'Kino', 'Cinema'], music: ['Музика', 'Musik', 'Music'], game: ['Игри', 'Spiele', 'Games'], hobby: ['Хоби', 'Hobby', 'Hobby'], tv: ['Телевизия', 'Fernsehen', 'TV'] }],
   [['Работа и училище', 'Arbeit & Schule', 'Work & school'], { work: ['Работа', 'Arbeit', 'Work'], study: ['Училище', 'Schule', 'School'], books: ['Книги', 'Bücher', 'Books'] }],
   [['Пари', 'Geld', 'Money'], { money: ['Заплата', 'Gehalt', 'Salary'], bank: ['Банка', 'Bank', 'Bank'], stocks: ['Инвестиции', 'Geldanlage', 'Investments'], btc: ['Биткойн', 'Bitcoin', 'Bitcoin'], insure: ['Застраховка', 'Versicherung', 'Insurance'], bills: ['Сметки', 'Rechnungen', 'Bills'], subs: ['Абонамент', 'Abo', 'Subscription'], tax: ['Данък', 'Steuer', 'Tax'], target: ['Цел', 'Ziel', 'Goal'], other: ['Други', 'Sonstiges', 'Other'] }]
 ];
 const a91name = k => { const t = A91T.find(x => x[1][k]); return t ? C3(...t[1][k]) : ''; };
+// 2.92: търсене в иконите: по смисъл, на трите езика, с латински букви, с грешка или половин дума. „~дума“ = само свързана.
+const S92 = {
+  groc: 'храна магазин супермаркет покупки lidl лидл aldi rewe edeka netto penny kaufland кауфланд билла billa essen einkauf supermarkt food shop зеленчуци плодове мляко gemuse obst vegetables fruit',
+  rest: 'вечеря обяд заведение маса essen gehen dinner lunch gaststatte', food: 'пица бургер дюнер шаурма доставка mcdonalds kfc burger pizza doner lieferando takeaway', coffee: 'чай капучино kaffee tee tea starbucks cafe',
+  beer: 'бира вино алкохол бар дискотека парти забавление забавления bier wein party bar club pub drinks', market: 'сергия wochenmarkt', bread: 'хляб брашно сладкарница баничка brot brotchen bread',
+  home: 'къща жилище апартамент баня градина wohnung haus house flat', key: 'наем квартира депозит ключ schlussel mietkaution wohnen', bolt: 'ток електричество енергия крушка лампа strom energie electric power', water: 'вик канализация wasser', fire: 'отопление газ топло gas heizol',
+  wifi: 'интернет рутер wlan router telekom vodafone мрежа', sofa: 'мебел икеа ikea диван легло mobel bett bed', tools: 'ремонт майстор инструменти сервиз работилница werkstatt handwerker obi bauhaus hornbach', clean: 'чистене пране препарат миене дрогерия dm rossmann putzen waschen drogerie laundry',
+  car: 'кола автомобил ауто ~бензин ~гориво ~дизел ~гуми ~паркинг auto kfz wagen vehicle', fuel: 'бензин дизел нафта зареждане зарядна aral shell omv esso benzin diesel tankstelle petrol gas station', taxi: 'uber убер bolt', bus: 'автобус метро трамвай транспорт колело велосипед bvg fahrrad bus metro tram bike',
+  train: 'влак db bahn ice zug', plane: 'самолет пътуване почивка отпуск ваканция lufthansa ryanair urlaub reise travel vacation holiday trip', hotel: 'нощувка airbnb booking ubernachtung', beach: 'море плаж басейн meer sea pool ~почивка ~отпуск', tyre: 'гума джанти смяна на гуми', park: 'паркиране гараж parkhaus garage',
+  road: 'магистрала тол autobahn motorway', ticket: 'билети винетка карта за градски събитие концерт fahrkarte eintritt event', tuv: 'тюв технически преглед hauptuntersuchung', parts: 'части масло филтър спирачки ersatzteile ol oil',
+  health: 'лекар болница зъболекар зъби очила преглед доктор arzt zahnarzt krankenhaus brille doctor dentist hospital', pill: 'аптека хапчета витамини ваксина apotheke tabletten vitamine pharmacy', sport: 'футбол тенис клуб fussball verein football', gym: 'зала тренировка мускули fitnessstudio workout mcfit',
+  beauty: 'козметика грим парфюм крем douglas schminke makeup parfum cream', hair: 'подстригване бръснар коса haare haarschnitt barber', clothes: 'дрехи обувки маратонки мода zara zalando schuhe mode shoes fashion', phone: 'телефон компютър лаптоп таблет handy computer laptop mediamarkt saturn apple electronics',
+  smoke: 'цигара цигари пушене тютюн вейп пури rauchen zigarette tabak smoking vape iqos айкос marlboro', kids: 'дете бебе памперси детска градина kita baby windeln kindergarten child', pets: 'куче любимец животно haustier dog', cat: 'коте', gift: 'подарък изненада ~цветя geschenk present', cake: 'торта празник рожден ден годишнина feier party anniversary',
+  bowl: 'гранули храна за куче hundefutter fressnapf', vet: 'ваксинация за куче', toy: 'играчка лего lego кокал',
+  movie: 'кино филм театър netflix kino theater cinema', music: 'музика spotify слушалки концерт konzert', game: 'игра игри playstation xbox steam konsole', hobby: 'рисуване изкуство творчество basteln kunst art craft ~цветя', tv: 'телевизор rundfunk gez streaming disney',
+  work: 'офис бизнес служба куфар buro job office business', study: 'училище университет курс обучение такса schule uni kurs course', books: 'книга вестник четене учебник buch lesen zeitung reading newspaper', money: 'пари заплата доход бонус lohn gehalt income', bank: 'такса кредит заем gebuhr kredit loan карта', stocks: 'акции борса инвестиция етф etf aktien depot broker', btc: 'биткойн крипто криптовалута krypto crypto ethereum',
+  insure: 'застраховка каско гражданска haftpflicht versicherung', bills: 'сметка фактура касова бележка rechnung invoice quittung', subs: 'абонаменти месечно abonnement monthly', tax: 'данъци finanzamt община', target: 'спестяване план мишена sparen goal savings', other: 'други разни кутия пакет поща sonstiges paket misc package'
+};
+// няма точна икона → кои са най-близки
+const N92NEAR = [[/цвет|цвят|градин|растен|blume|pflanz|garten|flower|garden|plant/, ['gift', 'market', 'home']], [/бижу|пръстен|злат|часовник|schmuck|ring|jewel|watch|\buhr/, ['gift', 'clothes', 'beauty']], [/пощ|писмо|куриер|пратк|post|brief|mail|dhl|courier|parcel/, ['other', 'bills', 'gift']], [/дарен|благотвор|църква|spende|kirche|charity|donat|church/, ['gift', 'health', 'money']], [/глоб|полиц|съд|адвокат|strafe|bussgeld|anwalt|fine|police|lawyer/, ['bills', 'tax', 'work']], [/лотар|тото|хазарт|казино|lotto|casino|gambl/, ['ticket', 'game', 'money']], [/сауна|масаж|спа\b|wellness|massage|\bspa\b/, ['beauty', 'health', 'beach']], [/палатк|къмпинг|планин|риболов|лов|camping|berg|angeln|fishing|hiking/, ['beach', 'hobby', 'sport']]];
+const n92Lat = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sht', ъ: 'a', ь: 'y', ю: 'yu', я: 'ya' };
+const n92Norm = v => String(v || '').toLowerCase().replace(/ß/g, 'ss').replace(/[äàáâ]/g, 'a').replace(/[öòóô]/g, 'o').replace(/[üùúû]/g, 'u').replace(/[éèê]/g, 'e').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const n92Fold = v => [...v].map(c => n92Lat[c] ?? c).join('').replace(/sht/g, '6t').replace(/sh/g, '6').replace(/ch/g, '4').replace(/zh|j/g, 'j').replace(/ts|tz/g, 'c').replace(/yu|iu/g, 'u').replace(/ya|ia|q/g, 'a').replace(/w/g, 'v').replace(/y/g, 'i').replace(/x/g, 'h').replace(/ph/g, 'f').replace(/ck/g, 'k').replace(/(.)\1+/g, '$1');
+function n92Lev(a, b, max) {   // колко букви се различават (с размяна на две съседни)
+  if (Math.abs(a.length - b.length) > max) return 9; let p2, p = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) { c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) c[j] = Math.min(c[j], p2[j - 2] + 1); } p2 = p; p = c; }
+  return p[b.length];
+}
+let N92IX = null;
+function n92Find(q) {   // грешките в думата (fz) се гледат само ако няма точно съвпадение → { hit: [ключове, най-точният е първи], near: [когато няма такава] }
+  const Q = n92Norm(q); if (!Q) return { hit: [], near: [] };
+  N92IX = N92IX || A91T.flatMap(t => Object.entries(t[1])).map(([k, l]) => ({ k, w: [...l.flatMap(x => n92Norm(x).split(' ').map(y => [y, 1])), ...(S92[k] || '').split(' ').map(x => x[0] === '~' ? [n92Norm(x.slice(1)), .45] : [n92Norm(x), .95])].filter(x => x[0]).map(([w, p]) => ({ w, f: n92Fold(w), p })) }));
+  const fz = {}, latin = !/[а-я]/.test(Q), T = [...new Set([Q, ...Q.split(' ')])].filter((t, i) => !i || t.length > 2), sc = {};
+  const rate = (t, f, x) => {
+    if (t === x.w) return 100; if (f === x.f && f.length > 2) return latin ? 96 : 90;
+    if (t.length > 1 && x.w.startsWith(t)) return 84 - Math.min(20, x.w.length - t.length); if (f.length > (latin || /[а-я]/.test(x.w) ? 2 : 4) && x.f.startsWith(f)) return 80 - Math.min(20, x.f.length - f.length);
+    if (t.length > 3 && x.w.length > 3 && t.startsWith(x.w)) return 70; if (t.length > 3 && x.w.includes(t)) return 56;
+    if (f.length > 3 && x.f.length > 3) { const m = f.length > 6 ? 2 : 1, d = Math.min(n92Lev(f, x.f, m), x.f.length > f.length + 1 && f.length > 4 ? n92Lev(f, x.f.slice(0, f.length), 1) + .5 : 9); if (d <= m && (f[0] === x.f[0] || d < 2)) return -(62 - d * 8); }
+    return 0;
+  };
+  N92IX.forEach(e => e.w.forEach(x => T.forEach((t, i) => { const r = rate(t, n92Fold(t), x) * x.p * (i ? .9 : 1); if (r > (sc[e.k] || 0)) sc[e.k] = r; if (-r > (fz[e.k] || 0)) fz[e.k] = -r; })));
+  const auto = a91key(n64Auto(Q)); if (auto && (sc[auto] || 0) < 88 && Q.length > 2) sc[auto] = 88;   // и правилата, по които иконата идва сама от името
+  const L = Object.entries(Object.keys(sc).length ? sc : fz).sort((a, b) => b[1] - a[1]), top = L[0]?.[1] || 0, hit = L.filter(([, v]) => v >= Math.max(38, top * .42)).slice(0, 8).map(x => x[0]);
+  if (hit.length && top >= 46) return { hit, near: [] };
+  return { hit: [], near: N92NEAR.find(([re]) => re.test(Q))?.[1] || [...hit, 'other'].slice(0, 3) };
+}
 // box: къде; cur(): избраното емоджи; col(): цветът; set(емоджи). Темата се помни, докато прозорецът е отворен.
 function a91Pick(box, cur, col, set) {
   const has = i => !!A91T[i][1][a91key(cur())];
   if (box.dataset.t == null) box.dataset.t = Math.max(0, A91T.findIndex((_, i) => has(i)));
-  const t = +box.dataset.t, k0 = a91key(cur());
-  box.innerHTML = `<div class="a91t" role="tablist">${A91T.map((x, i) => `<button type="button" role="tab" aria-selected="${i === t}" class="${i === t ? 'on' : ''}" data-t="${i}">${C3(...x[0])}</button>`).join('')}</div><div class="a91g">${Object.entries(A91T[t][1]).map(([k, l]) => `<button type="button" class="${k === k0 ? 'on' : ''}" data-e="${A91C[k]}" data-k="${k}" aria-pressed="${k === k0}">${nsq(A91C[k], k === k0 ? col() : '#475569', 58, 18)}<span>${C3(...l)}</span></button>`).join('')}</div>`;
-  const fit = () => n80Fit(box.querySelectorAll('.a91g button>span:last-child'), 2, true); fit(); setTimeout(fit, 60);
-  box.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.t) { box.dataset.t = b.dataset.t; a91Pick(box, cur, col, set); } else if (b.dataset.e) { set(b.dataset.e); a91Pick(box, cur, col, set); } try { sfx('tap'); } catch {} };
+  let inp = box.querySelector(':scope>.n92-q input'), out = box.querySelector(':scope>.n92-o');
+  if (!inp || !out) {   // полето за търсене не се рисува наново, за да не губи клавиатурата
+    box.innerHTML = `<div class="n92-q" onclick="this.querySelector('input').focus()"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16.5 16.5L21 21"/></svg><input type="search" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" data-n60="1" placeholder="${C3('Търси икона', 'Symbol suchen', 'Search icon')}" aria-label="${C3('Търси икона', 'Symbol suchen', 'Search icon')}"><button type="button" class="n59-keep" data-clr="1" aria-label="${C3('Изчисти', 'Leeren', 'Clear')}" hidden>✕</button></div><div class="n92-o"></div>`;
+    inp = box.querySelector('.n92-q input'); out = box.querySelector('.n92-o');
+  }
+  const t = +box.dataset.t, k0 = a91key(cur()), q = inp.value.trim(), name = k => a91name(k);
+  const cell = k => `<button type="button" class="${k === k0 ? 'on' : ''}" data-e="${A91C[k]}" data-k="${k}" aria-pressed="${k === k0}">${nsq(A91C[k], k === k0 ? col() : '#475569', 58, 18)}<span>${name(k)}</span></button>`;
+  box.querySelector('[data-clr]').hidden = !inp.value;
+  if (q) {
+    const r = n92Find(q), L = r.hit.length ? r.hit : r.near;
+    out.innerHTML = `<div class="n92-n">${r.hit.length ? `${r.hit.length === 1 ? C3('Намерено', 'Gefunden', 'Found') : C3('Намерени', 'Gefunden', 'Found')}: ${r.hit.length}` : `<b>${C3('Няма икона', 'Kein Symbol', 'No icon')} „${esc(q)}“.</b><br>${C3('Най-близките са:', 'Am nächsten:', 'The closest:')}`}</div><div class="a91g">${L.map(cell).join('')}</div>`;
+  } else out.innerHTML = `<div class="a91t" role="tablist">${A91T.map((x, i) => `<button type="button" role="tab" aria-selected="${i === t}" class="${i === t ? 'on' : ''}" data-t="${i}">${C3(...x[0])}</button>`).join('')}</div><div class="a91g">${Object.keys(A91T[t][1]).map(cell).join('')}</div>`;
+  const fit = () => n80Fit(out.querySelectorAll('.a91g button>span:last-child'), 2, true); fit(); setTimeout(fit, 60);
+  const again = () => a91Pick(box, cur, col, set);
+  inp.oninput = e => { e.stopPropagation(); again(); }; inp.onchange = e => e.stopPropagation(); inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } };
+  box.onclick = e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.clr) { e.preventDefault(); inp.value = ''; again(); inp.focus(); }
+    else if (b.dataset.t) { box.dataset.t = b.dataset.t; again(); }
+    else if (b.dataset.e) { if (q) { box.dataset.t = Math.max(0, A91T.findIndex(x => x[1][b.dataset.k])); inp.value = ''; inp.blur(); } set(b.dataset.e); again(); }
+    try { sfx('tap'); } catch {} };
 }
 // сметка: 12 икони само за сметки и ред за валутите; иконата носи и цвета си
 const W91L = { card: ['Карта', 'Karte', 'Card'], bank: ['Банка', 'Bank', 'Bank'], wallet: ['Портфейл', 'Geldbörse', 'Wallet'], cash: ['Кеш', 'Bargeld', 'Cash'], pig: ['Касичка', 'Sparschwein', 'Piggy bank'], safe: ['Сейф', 'Tresor', 'Safe'], chart: ['Акции', 'Aktien', 'Stocks'], crypto: ['Крипто', 'Krypto', 'Crypto'], loan: ['Заем', 'Kredit', 'Loan'], shared: ['Обща', 'Gemeinsam', 'Shared'], biz: ['Бизнес', 'Geschäft', 'Business'], trip: ['Пътуване', 'Reise', 'Travel'] };
@@ -15438,8 +15563,9 @@ function n60ListDrag(box, sel, onDone) {
 function n60Header() {
   document.getElementById('plusBtn')?.remove();
   const a = document.querySelector('header .actions'), sb = document.getElementById('settingsBtn'); if (!a || !sb) return;
-  if (!sb.classList.contains('n60-set')) { sb.classList.add('n60-set', 'n59-hb', 'n59-keep'); sb.innerHTML = (typeof icoHtml === 'function' && icoHtml('gear', true)) || n57svg('gear', 19); sb.setAttribute('aria-label', C3('Настройки', 'Einstellungen', 'Settings')); }
+  if (!sb.classList.contains('n60-set')) { sb.classList.add('n60-set', 'n59-hb', 'n59-keep'); sb.innerHTML = a91p('s_gear', 22); sb.setAttribute('aria-label', C3('Настройки', 'Einstellungen', 'Settings')); }
   const bell = document.getElementById('bellBtn'); if (bell && sb.previousElementSibling !== bell) bell.after(sb);
+  if (typeof n92Head === 'function') n92Head();
 }
 
 // ---------- 12) Начало: горният блок е закован, компактни сметки и седмица ----------
@@ -15852,7 +15978,7 @@ window.n62SetTiles = v => { try { localStorage.setItem(N62_TILES, v); } catch {}
 
 // ---------- 2) плочките: стъклена иконка в своя цвят, вляво, нищо не се реже ----------
 const N62_SHORT = { 'Следващо теглене': 'Теглене', 'Nächste Abbuchung': 'Abbuchung', 'Next payment': 'Next payment' };
-const N62_AN = { 'sec-stats': ['pie', '#EC4899'], 'sec-invstats': ['chart', '#8B5CF6'], 'sec-cars': ['car', '#0EA5E9'], 'sec-pets': ['paw', '#F97316'], 'x:cats': ['db', '#0EA5E9'] };
+const N62_AN = { 'sec-stats': ['@s_pie', '#EC4899', '#64748B'], 'sec-invstats': ['@s_chart', '#8B5CF6', '#475569'], 'sec-cars': ['@car', '#0EA5E9'], 'sec-pets': ['@pets', '#F97316'], 'x:cats': ['@s_tags', '#0EA5E9'] };
 const N62_TONE = { 'n60-g': '#22C55E', 'n60-r': '#F43F5E', 'n60-a': '#F59E0B', 'n60-n': '#64748B' };
 function n62Fit(el, min = 14) {
   if (!el || !el.isConnected || !el.clientWidth) return;
@@ -15873,7 +15999,8 @@ function n62Head(card, ico, col, photo, own) {
   if (first) first.remove();
   const g = document.createElement('span'); g.className = 'n62-gi' + (photo ? ' ph' : ''); g.setAttribute('aria-hidden', 'true');
   g.style.background = photo ? `url(${photo}) center/cover, ${col}` : col; g.style.setProperty('--sc', col); g.dataset.k = (photo || ico) + col;
-  if (!photo && svg) { svg = svg.cloneNode(true); svg.removeAttribute('width'); svg.removeAttribute('height'); svg.removeAttribute('class'); g.appendChild(svg); }
+  if (!photo && ico && ico[0] === '@') g.innerHTML = a91(ico.slice(1));
+  else if (!photo && svg) { svg = svg.cloneNode(true); svg.removeAttribute('width'); svg.removeAttribute('height'); svg.removeAttribute('class'); g.appendChild(svg); }
   l.prepend(g);
   [...l.childNodes].forEach(n => { if (n.nodeType === 3 && N62_SHORT[n.textContent.trim()]) n.textContent = N62_SHORT[n.textContent.trim()]; });
 }
@@ -15906,13 +16033,13 @@ function n62Tiles() {
     document.querySelectorAll('#anTiles .sum-card').forEach(c => {
       if (c.dataset.n62 === c.innerHTML.length + '') return;
       const id = c.dataset.id || '';
-      let [ico, col] = N62_AN[id] || ['spark', '#6D4DF2'], photo = '', own = false;
+      let [ico, col, tc] = N62_AN[id] || ['spark', '#6D4DF2'], photo = '', own = false;
       if (id.startsWith('cs:')) { const cs = (s.customStats || []).find(x => 'cs:' + x.id === id); col = cs?.color || n57col(id); ico = N57I[cs?.ico] ? cs.ico : 'pie'; own = !N57I[cs?.ico] && !!c.querySelector('.l .n59-i svg'); }
       if (c.classList.contains('an-add')) { ico = 'plus'; col = '#6D4DF2'; c.querySelector('.l') && (c.querySelector('.l').childNodes.forEach(n => { if (n.nodeType === 3) n.textContent = n.textContent.replace(/^[+＋]\s*/, ''); })); }
       const A = id === 'sec-cars' ? AREAS.car : id === 'sec-pets' ? AREAS.pet : null;
       if (A && !document.body.classList.contains('n74')) photo = n62EntPhoto(s, A);
       c.style.setProperty('--tc', col);
-      n62Head(c, ico, col, photo, own);
+      n62Head(c, ico, tc || col, photo, own);
       c.querySelector('.v')?.querySelectorAll('.n59-i').forEach(i => i.remove());
       if (id === 'x:cats') {
         const d = c.querySelector('.an-dots');
@@ -15947,7 +16074,7 @@ function n62JLabel(m) {
   const t = todayStr();
   if (m === 'day') return new Date((TXRANGE?.from || t) + 'T12:00').toLocaleDateString(LOC(), { weekday: 'short', day: 'numeric', month: 'long' });
   if (m === 'week') { const f = TXRANGE ? TXRANGE.from : n57Mon(t), e = arAddDays(f, 6), a = new Date(f + 'T12:00'), b = new Date(e + 'T12:00');
-    return a.getMonth() === b.getMonth() ? `${a.getDate()} – ${b.toLocaleDateString(LOC(), { day: 'numeric', month: 'long' })}` : `${a.toLocaleDateString(LOC(), { day: 'numeric', month: 'short' })} – ${b.toLocaleDateString(LOC(), { day: 'numeric', month: 'short' })}`; }
+    return a.getMonth() === b.getMonth() ? `${a.getDate()} – ${b.toLocaleDateString(LOC(), { day: 'numeric', month: 'long' })}` : `${mfmt(a, { day: 'numeric', month: 'short' })} – ${mfmt(b, { day: 'numeric', month: 'short' })}`; }
   if (m === 'month') { const ym = n62JYm(); return n74MonY(+ym.slice(0, 4), +ym.slice(5, 7)); }
   if (m === 'year') return TXRANGE ? TXRANGE.from.slice(0, 4) : t.slice(0, 4);
   if (TXRANGE) return fmtDate(TXRANGE.from) + ' – ' + fmtDate(TXRANGE.to);
@@ -16499,6 +16626,7 @@ Object.assign(N57I, {
 // име → икона (bg/de/en); по-конкретните първи
 // 2.91: името води към рисунка (A91), не към чертичка
 const N64AUTO = [
+  ['smoke', /цигар|тютюн|вейп|\bvape|iqos|айкос|zigarett|tabak|cigar|tobacco/],
   ['wifi', /интернет|internet|wlan|wi-?fi|рутер|router|телеком|telekom/],
   ['tv', /\bтв\b|(^|\s)тв($|\s)|телевиз|\btv\b|netflix|стрийм|stream|fernseh|rundfunk|gez/],
   ['phone', /телефон|мобил|handy|phone|gsm/],
@@ -16789,7 +16917,7 @@ const N65CAUTO = [
   ['🦷', /зъб|дентал|zahn|dent/], ['👓', /очил|оптик|brille|optik|glasses/], ['🍼', /бебе|памперс|baby|windel/], ['👶', /дете|деца|детск|kind|kinder|child|kita|детска градина/],
   ['📚', /книг|учебн|buch|bücher|book|школ|курс|kurs/], ['🎓', /училищ|универс|образов|schule|uni|school|tuition/], ['🎵', /музик|spotify|musik|music|концерт|konzert/], ['🎮', /игр|gaming|spiel|game|playstation|xbox|steam/],
   ['⚽', /спорт|футбол|sport|verein|клуб/], ['🏋️', /фитнес|gym|fitness|зала/], ['🌿', /градин|растен|цвет|garten|pflanz|garden|plant|blume/], ['🛠️', /инструм|ремонт|werkzeug|tool|baumarkt|diy/],
-  ['🛋️', /мебел|обзавеж|möbel|furniture|ikea|интериор/], ['❤️', /дарен|благотвор|spende|charity|donat/], ['🍷', /алкохол|вино|бира|wein|bier|alcohol|wine|beer/], ['🚬', /цигар|тютюн|zigarett|tabak|cigar|smok/],
+  ['🛋️', /мебел|обзавеж|möbel|furniture|ikea|интериор/], ['❤️', /дарен|благотвор|spende|charity|donat/], ['🍷', /алкохол|вино|бира|wein|bier|alcohol|wine|beer/], ['🚬', /цигар|тютюн|вейп|\bvape|iqos|айкос|zigarett|tabak|tobacco|cigar|smok/],
   ['🎨', /изкуств|хоби|kunst|hobby|art\b|craft/], ['💡', /ток|електр|strom|electric/], ['💧', /вода|wasser|water/], ['🔥', /парно|отопл|газ|heiz|heating/], ['📶', /интернет|internet|wlan|телеком|telekom/],
   ['🔑', /наем|miete|rent|жилищ/], ['🎬', /кино|филм|kino|cinema|netflix|стрийм/], ['🎟️', /билет|ticket|събит|event/], ['🚕', /такси|taxi|uber/], ['🚲', /колел|велосип|fahrrad|bike|bicycle/],
   ['🚆', /влак|bahn|zug|train/], ['🍞', /пекарн|хляб|bäck|bakery/], ['🥦', /зеленчук|плод|obst|gemüse|vegetable|fruit|био/], ['🍕', /пица|бързо хран|fast food|pizza|lieferando|достав/],
@@ -17622,7 +17750,7 @@ window.n70Sub = k => { N70_SUB = N70_SUB === k ? '' : k; n69Portfolio(); };
 window.n70All = () => { N70_ALL = !N70_ALL; n69Portfolio(); };
 const n70Pct = p => PRIV_MASK ? '' : `${Math.abs(p).toFixed(1).replace('.', ',')} % ${p >= 0 ? C3('печалба', 'Gewinn', 'gain') : C3('загуба', 'Verlust', 'loss')}`;
 const n70Col = p => p >= 0 ? 'var(--green)' : 'var(--red)';
-const n70Word = (v, c) => c > 0 && !PRIV_MASK ? `<span class="n70-w" style="color:${n70Col(v - c)}">${n70Pct((v - c) / c * 100)}</span>` : '';
+const n70Word = (v, c) => c > 0 && !PRIV_MASK ? `<span class="n70-w" style="color:${n70Col(v - c)}">${v >= c ? '▲' : '▼'} ${pfSgn(v - c)} · ${(Math.abs(v - c) / c * 100).toFixed(1).replace('.', ',')} %</span>` : '';
 function n70Ring(parts, value, word, col) {
   let o = 25;
   const arcs = parts.map((p, i) => { const r = `<circle cx="60" cy="60" r="51" fill="none" stroke="${N69PAL[i % 8]}" stroke-width="10" pathLength="100" stroke-dasharray="${Math.max(.5, p - (parts.length > 1 ? 1 : 0)).toFixed(2)} ${(100 - Math.max(.5, p - (parts.length > 1 ? 1 : 0))).toFixed(2)}" stroke-dashoffset="${o.toFixed(2)}"/>`; o -= p; return r; }).join('');
@@ -17645,10 +17773,11 @@ function n69Portfolio() {
     const ico = g.k === 't212' ? `<span class="n69-ico n69-big gl91" style="--c:#8B5CF6">${n69Candles}</span>` : n65AssetIco(g.L[0].a, 48);
     return `<button type="button" class="n69-tile${open ? ' on' : ''}" data-k="${g.k}" aria-expanded="${open}" onpointerdown="n69Down('${g.k}')" onpointerup="n69Up()" onpointerleave="n69Up()" onpointercancel="n69Up()" oncontextmenu="return false" onclick="n69Tap('${g.k}')">
       ${ico}<b>${esc(n69Name(s, g.k))}</b><strong>${n69M(v)}</strong><small><span>${Math.round(v / tot * 100)} % ${C3('от портфейла', 'vom Portfolio', 'of portfolio')}</span><i>${open ? '▴' : '▾'}</i></small></button>`; };
-  const assetRow = (x, q = x.q) => n69Row(n65AssetIco(x.a, 44), x.a.name || x.a.symbol, `${PRIV_MASK ? '••••' : q.toLocaleString(NUMLOC, { maximumFractionDigits: 8 })} ${x.a.symbol || ''}`, x.np ? pfNo() : n69M(q * (x.a.currentPrice || 0)), x.np ? `<span class="n70-w" style="color:var(--muted)">${C3('не влиза', 'zählt nicht', 'not counted')}</span>` : n70Word(x.v, x.cost), `openAssetDetails('${x.a.id}')`);
+  const assetRow = (x, q = x.q) => n69Row(n65AssetIco(x.a, 44), x.a.name || x.a.symbol, `${PRIV_MASK ? '••••' : q.toLocaleString(NUMLOC, { maximumFractionDigits: 8 })} ${x.a.symbol || ''}`, x.np ? pfNo() : n69M(q * (x.a.currentPrice || 0)), x.np ? `<span class="n70-w" style="color:var(--muted)">${C3('не влиза', 'zählt nicht', 'not counted')}</span>` : n70Word(q * (x.a.currentPrice || 0), x.cost * q / (x.q || 1)), `openAssetDetails('${x.a.id}')`).replace('n69-row', 'n69-row n92-a');
+  const avg = L => PRIV_MASK || !L.length ? '' : `<div class="n92-avg">${C3('Печалба или загуба спрямо средната ти цена', 'Gewinn oder Verlust gegenüber deinem Ø-Preis', 'Gain or loss against your average price')}</div>`;
   const head = t => `<div class="n69-h">${esc(t)}</div>`;
   let body = '';
-  if (g && g.k === 'crypto') body = g.L.map(x => assetRow(x)).join('');
+  if (g && g.k === 'crypto') body = avg(g.L) + g.L.map(x => assetRow(x)).join('');
   if (g && g.k === 't212') {
     const box = (k, ico, name, val, sub, wide) => `<button type="button" class="n69-tile${N70_SUB === k ? ' on' : ''}${wide ? ' n70-wide' : ''}" data-s="${k}" aria-expanded="${N70_SUB === k}" onclick="n70Sub('${k}')">${ico}<b>${esc(name)}</b><strong>${val}</strong><small><span>${esc(sub)}</span><i>${N70_SUB === k ? '▴' : '▾'}</i></small></button>`;
     const nameOf = t => pos.find(p => p.t === t)?.name || T.find(o => (o.k === 'o' || o.k === 'd') && o.t === t && o.name)?.name || t212Symbol(t).base;
@@ -17658,8 +17787,8 @@ function n69Portfolio() {
         return `<button type="button" class="n69-tile n70-pie${N70_SUB === k ? ' on' : ''}" data-s="${k}" aria-expanded="${N70_SUB === k}" onclick="n70Sub('${k}')">${n70Ring(share(p), n69M(p.value), p.invested > 0 ? n70Pct(up / p.invested * 100) : '', n70Col(up))}<b>${esc(p.name)}</b></button>`; }).join('')}</div>`;
       const p = P.find(y => 'pie:' + y.id === N70_SUB);
       if (p) { const sh = share(p);
-        body += p.inst.map((i, n) => ({ i, pc: sh[n] })).sort((a, b) => b.pc - a.pc).map(({ i, pc }) => { const sym = t212Symbol(i.t).base, v = i.value || p.value * pc / 100;
-          return n69Row(n65AssetIco({ type: /ETF|UCITS/i.test(nameOf(i.t)) ? 'etf' : 'stock', symbol: sym, name: sym }, 44), nameOf(i.t), `${PRIV_MASK ? '••••' : fmtNum(i.q)} ${C3('бр.', 'St.', 'sh.')} · ${Math.round(pc)} % ${C3('от пая', 'vom Pie', 'of pie')}`, n69M(v), n70Word(v, i.invested || 0)); }).join('');
+        body += avg(p.inst) + p.inst.map((i, n) => ({ i, pc: sh[n] })).sort((a, b) => b.pc - a.pc).map(({ i, pc }) => { const sym = t212Symbol(i.t).base, v = i.value || p.value * pc / 100;
+          return n69Row(n65AssetIco({ type: /ETF|UCITS/i.test(nameOf(i.t)) ? 'etf' : 'stock', symbol: sym, name: sym }, 44), nameOf(i.t), `${PRIV_MASK ? '••••' : fmtNum(i.q)} ${C3('бр.', 'St.', 'sh.')} · ${Math.round(pc)} % ${C3('от пая', 'vom Pie', 'of pie')}`, n69M(v), n70Word(v, i.invested || 0), `n92Pie('${esc(p.id)}','${esc(i.t)}')`).replace('n69-row', 'n69-row n92-a'); }).join('');
       }
     }
     // отделни акции: количеството без това, което е в пайовете
@@ -17670,7 +17799,7 @@ function n69Portfolio() {
     if (own.length) tiles += box('own', `<span class="n69-ico n69-big gl91" style="--c:#0EA5E9">${n69Candles}</span>`, C3('Отделни акции', 'Einzelaktien', 'Single stocks'), n69M(own.reduce((t, [x, q]) => t + q * (x.a.currentPrice || 0), 0)), C3('извън пайовете', 'außerhalb der Pies', 'outside pies'));
     if (money) tiles += box('money', `<span class="n69-ico n69-big gl91" style="--c:#22C55E">€</span>`, C3('Свободни пари', 'Freies Geld', 'Free cash'), sum ? n69Cur(sum.free, sum.cur) : '—', C3('още не са инвестирани', 'noch nicht investiert', 'not invested yet'));
     if (tiles) body += `<div class="n70-grid">${tiles}</div>`;
-    if (N70_SUB === 'own') body += own.map(([x, q]) => assetRow(x, q)).join('');
+    if (N70_SUB === 'own') body += avg(own) + own.map(([x, q]) => assetRow(x, q)).join('');
     if (N70_SUB === 'money') {
       const cur = sum?.cur || mv[0]?.cur || 'EUR';
       const put = mv.reduce((t, x) => t + (/^WITHDRAW/.test(x.type) ? -1 : 1) * Math.abs(x.amt), 0);
@@ -17691,8 +17820,8 @@ function n69Portfolio() {
   }
   const rest = g ? [] : items.filter(x => !x.g);
   const w = document.createElement('div'); w.id = 'n69';
-  w.innerHTML = `<div class="n69-tiles">${G.map(tile).join('')}</div><div class="n69-list">${body}</div>${rest.length ? `<div class="n69-list">${rest.map(x => assetRow(x)).join('')}</div>` : ''}`;
-  el.prepend(w);
+  w.innerHTML = `<div class="n69-tiles">${G.map(tile).join('')}</div><div class="n69-list">${body}</div>${rest.length ? `<div class="n69-list">${avg(rest)}${rest.map(x => assetRow(x)).join('')}</div>` : ''}`;
+  el.prepend(w); n92Wrap(); requestAnimationFrame(n92Wrap);
   // старият общ списък отпада
   const al = el.querySelector('.n65-alist');
   if (al) { let h = al.previousElementSibling; if (h && h.classList.contains('n57-h')) h.hidden = true; al.hidden = true; }
@@ -17808,14 +17937,14 @@ function n73Data(s) {
   const T = typeof tripsOf === 'function' ? tripsOf(s) : [], tr = T.find(t => tripOn(t)) || T.find(t => t.from > todayStr());
   return {
     acc,
-    wallets: ['wallet', '#14B8A6', C3('Сметки', 'Konten', 'Accounts'), M(acc), C3('банки и кеш', 'Bank und Bargeld', 'bank and cash')],
-    pockets: ['pocket', '#8B5CF6', C3('Джобове', 'Töpfe', 'Pockets'), M(pk), goal ? Math.round(saved / goal * 100) + ' % ' + C3('от целите', 'der Ziele', 'of goals') : C3('пари настрана', 'Geld beiseite', 'money set aside'), (m => m ? C3('вноски', 'Raten', 'deposits') + ' ' + fmtEur2(m.sum) : '')(n88Month(s))],
-    contracts: ['file', '#0EA5E9', C3('Договори', 'Verträge', 'Contracts'), M(ct), C3('на месец', 'pro Monat', 'per month')],
-    budgets: ['target', '#84CC16', C3('Бюджети', 'Budgets', 'Budgets'), B.length ? M(Math.abs(free)) : C3('Нов бюджет', 'Neues Budget', 'New budget'), !B.length ? C3('колко да харчиш', 'wie viel ausgeben', 'how much to spend') : free < 0 ? C3('над бюджета', 'über dem Budget', 'over budget') : C3('свободни', 'frei', 'free')],
+    wallets: ['@s_wal', '#14B8A6', C3('Сметки', 'Konten', 'Accounts'), M(acc), C3('банки и кеш', 'Bank und Bargeld', 'bank and cash')],
+    pockets: ['@s_pig', '#8B5CF6', C3('Джобове', 'Töpfe', 'Pockets'), M(pk), goal ? Math.round(saved / goal * 100) + ' % ' + C3('от целите', 'der Ziele', 'of goals') : C3('пари настрана', 'Geld beiseite', 'money set aside'), (m => m ? C3('вноски', 'Raten', 'deposits') + ' ' + fmtEur2(m.sum) : '')(n88Month(s))],
+    contracts: ['@s_cont', '#0EA5E9', C3('Договори', 'Verträge', 'Contracts'), M(ct), C3('на месец', 'pro Monat', 'per month')],
+    budgets: ['@target', '#84CC16', C3('Бюджети', 'Budgets', 'Budgets'), B.length ? M(Math.abs(free)) : C3('Нов бюджет', 'Neues Budget', 'New budget'), !B.length ? C3('колко да харчиш', 'wie viel ausgeben', 'how much to spend') : free < 0 ? C3('над бюджета', 'über dem Budget', 'over budget') : C3('свободни', 'frei', 'free')],
     trips: ['✈️', '#F59E0B', C3('Пътувания', 'Reisen', 'Trips'), tr ? tr.name : T.length ? String(T.length) : C3('Ново пътуване', 'Neue Reise', 'New trip'), tr ? (tripOn(tr) ? C3('сега', 'jetzt', 'now') : fmtDate(tr.from)) : T.length ? C3('пътувания', 'Reisen', 'trips') : C3('записите се отбелязват сами', 'Einträge werden zugeordnet', 'entries are tagged for you')],
   };
 }
-const n73Ico = (ic, col) => `<span class="n69-ico" style="--c:${col}">${N57I[ic] ? n57svg(ic, 24) : cicoInner(ic)}</span>`;
+const n73Ico = (ic, col) => `<span class="n69-ico" style="--c:${col}">${ic[0] === '@' ? a91(ic.slice(1)) : N57I[ic] ? n57svg(ic, 24) : cicoInner(ic)}</span>`;
 function n73Money() {
   const first = document.getElementById('sec-wallets'); if (!first) return;
   const s = loadState(), D = n73Data(s), hid = new Set(s.hiddenSecs || []);
@@ -17828,7 +17957,7 @@ function n73Money() {
   const n = s.wallets.length;
   const html = `<div class="n73-total"><small>${C3('Парите ми', 'Mein Geld', 'My money')}</small><b>${PRIV_MASK ? '•••• €' : fmtEur2(D.acc)}</b><small>${n === 1 ? C3('в 1 сметка', 'auf 1 Konto', 'in 1 account') : C3('в', 'auf', 'in') + ' ' + n + ' ' + C3('сметки', 'Konten', 'accounts')}</small></div>
     <div class="n73-grid">${tile('wallets')}${tile('pockets')}${tile('contracts')}${tile('budgets')}${tile('trips', true)}
-    <button type="button" class="n73-t wide" style="--c:#22C55E" data-msec="debts" onclick="openDebts()">${n73Ico('swap', '#22C55E')}<b>${C3('Дългове', 'Schulden', 'Debts')}</b><small>${esc(debt)}</small></button></div>`;
+    <button type="button" class="n73-t wide" style="--c:#22C55E" data-msec="debts" onclick="openDebts()">${n73Ico('@s_debts', '#6366F1')}<b>${C3('Дългове', 'Schulden', 'Debts')}</b><small>${esc(debt)}</small></button></div>`;
   if (hub.dataset.h !== html) { hub.dataset.h = html; hub.innerHTML = html; }
   if (hub.offsetWidth) { hub.querySelectorAll('.n73-t>strong').forEach(e => { e.style.width = '100%'; }); n75FitIn(hub, '.n73-t>strong'); }   // 2.88: сумата в плочката не се реже
   n73Head(D);
@@ -18113,7 +18242,7 @@ function n74Range(k, o) {
   const cut = !o && k !== 'day' && b > t; if (cut) pb = sameDay(a, b, pa, pb);   // честно: същите дни от миналия период
   const f = (d, op) => new Date(d + 'T12:00').toLocaleDateString(LOC(), op);
   const label = k === 'day' ? (o ? cap(f(a, { weekday: 'short', day: 'numeric', month: 'long' })) : C3('Днес', 'Heute', 'Today'))
-    : k === 'week' ? `${f(a, a.slice(5, 7) === b.slice(5, 7) ? { day: 'numeric' } : { day: 'numeric', month: 'short' })} – ${f(b, { day: 'numeric', month: 'short' })}`
+    : k === 'week' ? `${a.slice(5, 7) === b.slice(5, 7) ? f(a, { day: 'numeric' }) : mfmt(new Date(a + 'T12:00'), { day: 'numeric', month: 'short' })} – ${mfmt(new Date(b + 'T12:00'), { day: 'numeric', month: 'short' })}`
       : k === 'year' ? a.slice(0, 4) : n74MonY(+a.slice(0, 4), +a.slice(5, 7));
   const short = k === 'day' ? (o ? C3('ден преди', 'Vortag', 'day before') : C3('вчера', 'gestern', 'yesterday')) : k === 'week' ? C3('преди', 'vorher', 'before') : k === 'year' ? pa.slice(0, 4) : f(pa, { month: 'long' });
   const prev = k === 'day' ? (o ? C3('предния ден', 'Vortag', 'day before') : C3('вчера', 'gestern', 'yesterday')) : cut ? spanLabel(pa, pb) : k === 'week' ? C3('предната седмица', 'Vorwoche', 'week before') : k === 'year' ? pa.slice(0, 4) : f(pa, { month: 'long' });
@@ -18328,7 +18457,7 @@ const N75L = {
   an: ['pie', '#EC4899', () => C3('Анализ', 'Analyse', 'Analysis'), () => C3('Карти', 'Karten', 'Cards'), () => C3('Списък', 'Liste', 'List')],
   bud: ['target', '#84CC16', () => C3('Бюджети', 'Budgets', 'Budgets'), () => C3('Редове', 'Zeilen', 'Rows'), () => C3('Карти', 'Karten', 'Cards')]
 };
-const n75Btn = k => `<button type="button" class="n75-vb" data-n75v="${k}" aria-label="${C3('Избери изглед', 'Ansicht wählen', 'Choose view')}" onclick="event.stopPropagation();event.preventDefault();n75Pick('${k}')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="7" height="14" rx="2"/><rect x="13.5" y="5" width="7" height="14" rx="2"/></svg></button>`;
+const n75Btn = k => `<button type="button" class="n75-vb" data-n75v="${k}" aria-label="${C3('Избери изглед', 'Ansicht wählen', 'Choose view')}" onclick="event.stopPropagation();event.preventDefault();n75Pick('${k}')">${a91p('s_view', 24)}</button>`;
 function n75Fit(el) {   // по-дълга сума → по-малки цифри, никога отрязана и никога дребна
   if (!el || !el.offsetWidth) return; el.style.removeProperty('font-size'); el.style.overflowWrap = '';
   const net = el.matches('.n59-hh>div:not(.n57-ring)>b'), hh = net ? el.closest('.n59-hh') : null, word = el.matches('.n,.nm'); hh?.classList.remove('n76-nr');
@@ -18572,7 +18701,7 @@ if (n74Phone) {
     const s = loadState(), id = AN_SEC; let ico = 'spark', col = '#6D4DF2', ttl = '', sub = '', img = '', svg = '', cam = '', vb = '';
     const A = anAreaOf(id);
     if (A) {
-      const { L, e } = n75Ctx(s, A); [ico, col] = N62_AN[id]; ttl = e ? entName(A, e) : A.all(); vb = n75Btn('car');
+      const { L, e } = n75Ctx(s, A); [ico, , col] = [...N62_AN[id], N62_AN[id][1]]; ttl = e ? entName(A, e) : A.all(); vb = n75Btn('car');
       if (e) {
         img = n60Cover(e) || e.photo || ''; cam = `<button type="button" class="o" aria-label="${C3('Снимка', 'Foto', 'Photo')}" onclick="n62HeroPhoto('${A.type}','${e.id}')">${n57svg('camera', 18)}</button>`;
         if (A.km) { const km = carLastKm(s, e.id); sub = [km ? km.toLocaleString(NUMLOC) + ' km' : '', emo(CAR_FUELS[e.fuel])].filter(Boolean).join(' · '); }
@@ -18580,9 +18709,9 @@ if (n74Phone) {
       } else sub = L.length + ' ' + (A.km ? C3('коли', 'Autos', 'cars') : C3('любимци', 'Haustiere', 'pets'));
     } else if (id.startsWith('cs:')) { const c = (s.customStats || []).find(x => 'cs:' + x.id === id) || {}; col = c.color || n57col(id); ico = N57I[c.ico] ? c.ico : 'pie'; if (!N57I[c.ico] && c.icon) svg = cicoInner(c.icon); ttl = c.name || ''; sub = C3('моя статистика', 'meine Statistik', 'my statistic'); }
     else if (id.startsWith('x:cat:')) { const [, , ty, ...k] = id.split(':'), c = catInfo(s, ty, k.join(':')); col = c.color; svg = cicoInner(c.icon); ttl = c.label; sub = C3('Категория', 'Kategorie', 'Category'); }
-    else { [ico, col] = N62_AN[id] || [ico, col]; ttl = id === 'x:cats' ? C3('Категории', 'Kategorien', 'Categories') : id === 'sec-stats' ? C3('Статистика', 'Statistik', 'Statistics') : C3('Инвестиции', 'Investitionen', 'Investments'); if (id !== 'sec-invstats' && hasSplits(s)) sub = C3('само твоят дял', 'nur dein Anteil', 'your share only'); if (id === 'sec-stats' && ST.share === 'all') sub = ''; }
+    else { [ico, col] = N62_AN[id] ? [N62_AN[id][0], N62_AN[id][2] || N62_AN[id][1]] : [ico, col]; ttl = id === 'x:cats' ? C3('Категории', 'Kategorien', 'Categories') : id === 'sec-stats' ? C3('Статистика', 'Statistik', 'Statistics') : C3('Инвестиции', 'Investitionen', 'Investments'); if (id !== 'sec-invstats' && hasSplits(s)) sub = C3('само твоят дял', 'nur dein Anteil', 'your share only'); if (id === 'sec-stats' && ST.share === 'all') sub = ''; }
     let h = f.querySelector('.n75-hd'); if (!h) { h = document.createElement('div'); h.className = 'n75-hd'; f.prepend(h); }
-    h.innerHTML = `${id.startsWith('x:cat:') ? `<button type="button" class="o" aria-label="${C3('Назад', 'Zurück', 'Back')}" onclick="anClose()">${n57svg('back', 18)}</button>` : ''}<span class="n62-gi" style="background:${col};--sc:${col}">${svg || n57svg(ico, 22)}${img ? `<img src="${esc(img)}" alt="" onerror="this.remove()">` : ''}</span><div><b>${esc(emo(ttl) || ttl)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>${cam}${vb}<button type="button" class="o" data-x aria-label="${C3('Затвори', 'Schließen', 'Close')}" onclick="n75Close()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
+    h.innerHTML = `${id.startsWith('x:cat:') ? `<button type="button" class="o" aria-label="${C3('Назад', 'Zurück', 'Back')}" onclick="anClose()">${n57svg('back', 18)}</button>` : ''}<span class="n62-gi" style="background:${col};--sc:${col}">${svg || (ico[0] === '@' ? a91(ico.slice(1)) : n57svg(ico, 22))}${img ? `<img src="${esc(img)}" alt="" onerror="this.remove()">` : ''}</span><div><b>${esc(emo(ttl) || ttl)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>${cam}${vb}<button type="button" class="o" data-x aria-label="${C3('Затвори', 'Schließen', 'Close')}" onclick="n75Close()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
   }
   n62AreaHero = () => { try { head(); } catch (e) { console.error(e); } };
   function drag(f) {
@@ -18761,12 +18890,52 @@ body :is(#anTiles .n80-par,#budgetsList .n80-par,#pocketsList.n80-par) .n80-lift
 #anTiles:not(.n75-l).n80-arr .sum-card[data-id]:not(.n80-slot),#budgetsList.n75-bc.n80-arr .mtile[data-id]:not(.n80-slot){animation:n80w .3s ease-in-out infinite alternate}#anTiles.n80-arr .sum-card[data-id]:nth-child(even),#budgetsList.n80-arr .mtile[data-id]:nth-child(even){animation-delay:-.15s}@keyframes n80w{from{rotate:-.5deg}to{rotate:.5deg}}
 @media (prefers-reduced-motion:reduce){.n80-arr .sum-card,.n80-arr .mtile,.n80-am i{animation:none!important}}
 /* Настройки › Часовник */
-.n80-wc{gap:0}.n80-wp{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:210px;margin:0 auto;padding:12px;border-radius:34px;background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}.n80-wp>div{height:74px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#fff;font-size:12px;font-weight:700;background:linear-gradient(170deg,rgba(255,255,255,.17),rgba(255,255,255,.04));box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.35)}.n80-wp .e{opacity:.4}.n80-wp .k{color:color-mix(in srgb,var(--c) 70%,#fff);display:inline-flex}.n80-wp .k *{stroke:currentColor!important;background:none!important;box-shadow:none!important;color:inherit!important}.n80-wp .k svg{width:26px;height:26px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.n80-wc{gap:0}.n80-wp{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:210px;margin:0 auto;padding:12px;border-radius:34px;background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}.n80-wp>div{height:74px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#fff;font-size:12px;font-weight:700;background:linear-gradient(170deg,rgba(255,255,255,.17),rgba(255,255,255,.04));box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.35)}.n80-wp .e{opacity:.4}.n80-wp .k{color:color-mix(in srgb,var(--c) 70%,#fff);display:inline-flex}.n80-wp .k svg,.n80-wp .k svg *{stroke:currentColor!important;background:none!important;box-shadow:none!important;color:inherit!important}.n80-wp .k svg{width:26px;height:26px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .n80-wl{display:flex;flex-direction:column;gap:7px}.n80-wl>*{display:flex;align-items:center;gap:11px;min-height:50px;box-sizing:border-box;padding:7px 12px 7px 9px;border-radius:16px;text-align:left;background:color-mix(in srgb,var(--text) 6%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 10%,transparent)}.n80-wl b{flex:1;min-width:0;font-size:15px;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis}.n80-wl b small{display:block;font-size:12.5px;font-weight:600;color:var(--muted)}
 .n80-wl i{width:26px;height:26px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:14px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--text) 28%,transparent)}.n80-wl i.on{background:var(--accent);color:#fff;box-shadow:none}
 .n80-wl .r{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative}.n80-wl .r em{width:18px;font-style:normal;font-weight:800;color:var(--muted);font-size:14px;text-align:center}.n80-wl .g{width:40px;height:40px;margin:-4px -6px -4px 0;color:var(--muted);touch-action:none;cursor:grab}.n80-wl .r.drag{z-index:5;box-shadow:0 14px 30px rgba(0,0,0,.5),0 0 0 2px color-mix(in srgb,var(--accent) 60%,#fff)}
 .n80-wa{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:10px;letter-spacing:-.03em}.n80-c.w{width:100%;height:48px;margin-top:10px;font-size:14.5px}.n80-wh{display:flex;align-items:center;gap:12px;margin-top:14px;padding:13px 12px;border-radius:16px;font-weight:700;font-size:15px;background:color-mix(in srgb,var(--text) 6%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 10%,transparent)}.n80-wh span{flex:1}
 .n80-wc .n80-seg{flex:none;margin-bottom:4px}
+</style>
+<style>
+/* ===== 2.92 ===== */
+:root{--gl92:linear-gradient(165deg,color-mix(in srgb,var(--text) 11%,transparent),color-mix(in srgb,var(--text) 4%,transparent) 60%);--gs92:inset 0 0 0 1px color-mix(in srgb,var(--text) 13%,transparent),inset 0 1px 0 color-mix(in srgb,var(--text) 22%,transparent)}
+.n92-q{display:flex;align-items:center;gap:9px;height:46px;border-radius:15px;padding:0 9px 0 13px;margin:0 0 12px!important;color:var(--muted);background:color-mix(in srgb,var(--text) 7%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 12%,transparent);cursor:text}.n92-q:focus-within{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.n92-q svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;flex:none}.n92-q input{flex:1;min-width:0;height:44px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;outline:0!important;color:var(--text)!important;font:600 16px Inter,sans-serif!important;-webkit-appearance:none;appearance:none}.n92-q input::-webkit-search-cancel-button{display:none}
+.n92-q button{width:32px;height:32px;min-height:0!important;min-width:0!important;padding:0;border:0;border-radius:50%;flex:none;font:700 12px Inter,sans-serif;color:var(--text);background:color-mix(in srgb,var(--text) 16%,transparent)}.n92-q button[hidden]{display:none}
+.n92-n{font-size:13px;font-weight:700;color:var(--muted);margin:0 2px 12px;line-height:1.4;overflow-wrap:anywhere}.n92-n b{color:var(--text)}
+#n80Undo{padding:6px 7px 6px 6px;touch-action:none;max-width:calc(100vw - 24px)}#n80Undo .n92-ok{display:flex;align-items:center;gap:11px;height:44px;padding:0 10px 0 4px;background:none;color:var(--text);font:700 15px Inter,sans-serif}
+.n92-r{position:relative;width:34px;height:34px;flex:none;display:grid;place-items:center}.n92-r svg{position:absolute;inset:0;transform:rotate(-90deg);fill:none;stroke-width:3;stroke-linecap:round;stroke:color-mix(in srgb,var(--text) 16%,transparent)}.n92-r .p{stroke:var(--accent);stroke-dasharray:100 100;animation:n92r 6s linear forwards}.n92-r i{font-style:normal;font-size:14px;font-weight:800}@keyframes n92r{to{stroke-dashoffset:100}}
+#n59jt .n92-tb{position:relative}.n92-tb u{position:absolute;top:-6px;right:-5px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#E11D48;color:#fff;font:800 11px/18px Inter,sans-serif;text-decoration:none;text-align:center;pointer-events:none}
+@media (max-width:399px){body.n80j #n59jt .n62-nav{gap:4px}body.n80j #n59jt .n62-nav>button:not(.n62-navl){width:31px!important;min-width:0!important}}
+.n92-t{margin:2px 4px 12px}.n92-t b{display:block;font-size:21px;font-weight:800}.n92-t small{display:block;margin-top:3px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.n92-l{border-radius:20px;overflow:hidden;background:var(--gl92);box-shadow:var(--gs92)}.n92-e+.n92-e{border-top:1px solid color-mix(in srgb,var(--text) 10%,transparent)}.n92-e.on{background:color-mix(in srgb,var(--text) 5%,transparent)}
+.n92-e .r{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border:0;background:none;color:var(--text);font-family:inherit;text-align:left}.n92-e .m{flex:1;min-width:0}.n92-e .m b{display:block;font-size:16px;font-weight:800;overflow-wrap:anywhere;line-height:1.2}.n92-e small{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px}.n92-e .v{text-align:right;font-weight:800;font-size:16px;color:var(--red);white-space:nowrap}.n92-e .v.in{color:var(--green)}.n92-e .v.tr{color:var(--text)}
+.n92-e .a{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 12px 12px}.n92-e .a button,.n92-x{min-height:46px;padding:4px 6px;border:0;border-radius:14px;font:800 15px/1.15 Inter,sans-serif;color:#fff;background:linear-gradient(180deg,var(--g1),var(--g2));box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}.n92-e .a .d,.n92-x{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--red) 40%,transparent)}.n92-x{width:100%;min-height:50px;margin-top:14px;font-size:16px}
+.n92-0{display:grid;justify-items:center;gap:12px;padding:26px 0 30px;font-weight:700;color:var(--muted)}.n92-p{margin:0 4px 12px;font-size:14px;font-weight:600;color:var(--muted);line-height:1.4}
+.n92-avg{font-size:12.5px;font-weight:700;color:var(--muted);margin:2px 4px 0}
+.n92-pie{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:11px 13px;border-radius:16px;background:color-mix(in srgb,#8B5CF6 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,#8B5CF6 45%,transparent)}.n92-pie .n69-ico{width:38px;height:38px;border-radius:12px;flex:none}.n92-pie b{display:block;font-size:15px;font-weight:800}.n92-pie small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;font-weight:700}.n92-pie i{font-style:normal;white-space:nowrap}
+#n69 .n92-a{display:grid!important;grid-template-columns:44px minmax(0,1fr) auto;column-gap:12px;align-items:center;text-align:left}#n69 .n92-a>*:first-child{grid-row:1/3}#n69 .n92-a .n65-atn,#n69 .n92-a .n65-atv{display:contents}#n69 .n92-a .n65-atn b{grid-column:2;grid-row:1;align-self:end}#n69 .n92-a .n65-atv>b{grid-column:3;grid-row:1;align-self:end;text-align:right}
+#n69 .n92-a .n65-atn small{grid-column:2;grid-row:2;align-self:start;white-space:nowrap;margin-top:1px}#n69 .n92-a .n65-atv>.n70-w{grid-column:2/4;justify-self:end;grid-row:2;align-self:start;text-align:right;margin-top:1px;white-space:nowrap}#n69 .n92-a.wr .n65-atv>.n70-w{grid-row:3}#n69 .n92-a.wr>*:first-child{grid-row:1/4}
+/* горна лента: еднакви бутони на стъкло */
+body header :is(#bellBtn,#settingsBtn.n60-set,#eyeBtn,#drawerBtn){width:31px!important;height:31px!important;min-width:31px!important;min-height:31px!important;padding:0!important;margin:0!important;display:inline-grid!important;place-items:center!important;border-radius:12px!important;border:0!important;background:linear-gradient(165deg,color-mix(in srgb,var(--text) 20%,transparent),color-mix(in srgb,var(--text) 5%,transparent) 60%)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 14%,transparent),inset 0 1px 0 color-mix(in srgb,var(--text) 42%,transparent)!important;color:var(--text)!important}
+body header #eyeBtn[hidden]{display:none!important}header #drawerBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+body.in-app header .actions,header .actions{gap:4px}body.in-app header h1{gap:6px;font-size:15.5px}.n92-lg{width:28px;height:28px;border-radius:9px;flex:none}header #syncDot{width:8px;height:8px;flex:none;margin:0}
+@media (min-width:400px){body header :is(#bellBtn,#settingsBtn.n60-set,#eyeBtn,#drawerBtn){width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}body.in-app header .actions,header .actions{gap:7px}body.in-app header h1{font-size:17px;gap:8px}}
+html.a11y-tap body header :is(#bellBtn,#settingsBtn.n60-set,#eyeBtn,#drawerBtn){min-width:44px!important;min-height:44px!important}
+/* „Портфолио“ горе: един ред */
+#sec-assets .pf-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:9px;align-items:center}#sec-assets .pf-top>#allocBox{grid-column:1/-1}#sec-assets .pf-top>.section-head .help-btn{position:relative;width:19px!important;height:19px!important;min-width:19px!important;min-height:19px!important;margin:0!important;font-size:12px!important;flex:none}#sec-assets .pf-top .pf-title h2{display:flex!important;align-items:center;gap:6px!important}#sec-assets .pf-top .help-btn::before{content:'';position:absolute;inset:-11px -6px}#sec-assets .pf-top>.section-head{display:flex;gap:6px;justify-content:flex-start;flex-wrap:nowrap;min-width:0;margin:0;grid-column:2;grid-row:1;align-self:end}#sec-assets .n92-pi{grid-row:1/3;width:36px;height:36px;border-radius:12px}
+#sec-assets .pf-top .pf-title{min-width:0;display:flex;align-items:center;gap:6px}#sec-assets .pf-top .pf-title h2{font-size:16.5px;white-space:nowrap;letter-spacing:-.02em}#sec-assets .pf-top .pf-title h2>.ico{display:none}#sec-assets .pf-row2{display:contents}#sec-assets .pf-age{grid-column:2;grid-row:2;align-self:start;font-weight:600;white-space:nowrap}#sec-assets .pf-btns{grid-column:3;grid-row:1/3;gap:6px;margin:0}
+#sec-assets .pf-top .pf-rb{width:33px;height:33px;min-width:33px;min-height:33px;border-radius:12px;background:linear-gradient(165deg,color-mix(in srgb,var(--text) 20%,transparent),color-mix(in srgb,var(--text) 5%,transparent) 60%)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 14%,transparent),inset 0 1px 0 color-mix(in srgb,var(--text) 42%,transparent)!important}#sec-assets .pf-top .pf-rb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}#pfMore svg{stroke-width:3.6!important}#sec-assets .pf-top .pf-add{background:linear-gradient(160deg,#B49BFF,#7C4DF0 55%,#5529C4)!important;color:#fff!important}#sec-assets .pf-add svg{stroke-width:3!important}#fetchPricesBtn:disabled svg{animation:n92s 1s linear infinite}@keyframes n92s{to{transform:rotate(360deg)}}
+@media (min-width:400px){#sec-assets .pf-top .pf-rb{width:38px;height:38px;min-width:38px;border-radius:13px}#sec-assets .pf-top .pf-title h2{font-size:19px}}
+#sec-assets .n89-g>span>b{white-space:nowrap}@media (max-width:399px){#sec-assets .n89-g>span>b{font-size:12.2px!important;letter-spacing:-.02em!important}}
+/* „Настройки“ */
+#modalBody .set-list.n92-s{display:block}.n92-s .cc-grid{margin:4px 0 10px}.n92-s .cc-t{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:1px;align-items:center;min-height:0;padding:13px 12px;border:0;background:var(--gl92);box-shadow:var(--gs92)}.n92-s .cc-t .cc-i{grid-row:1/3}.n92-s .cc-t b{align-self:end;font-size:14px;font-weight:800;line-height:1.15}.n92-s .cc-t small{align-self:start;font-size:12px;font-weight:700}
+.n92-s .cc-t.on{background:linear-gradient(150deg,var(--g1),var(--g2));box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 1px 0 rgba(255,255,255,.55),0 8px 20px -10px var(--accent)}
+.n92-s .cc-wide,#modalBody .n92-s>label.set-item{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:11px 14px 11px 12px;border:0;border-radius:22px;font-size:14.5px;font-weight:800;background:var(--gl92);box-shadow:var(--gs92)}.n92-s .cc-wide>span{display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-align:left}#modalBody .n92-s>label.set-item .ic{width:auto}
+.n92-s .set-sep{font-size:13px;font-weight:800;margin:2px 6px 8px;letter-spacing:.02em;text-transform:none}
+.n92-g{margin:0 0 16px;padding:14px 6px 12px;border-radius:26px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 2px;background:var(--gl92);box-shadow:var(--gs92)}
+#modalBody .n92-g>.set-item{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;min-width:0;min-height:0;padding:0;border:0;border-radius:18px;background:none!important;box-shadow:none!important;text-align:center}#modalBody .n92-g>.set-item .ic{width:58px;height:58px;background:none!important}#modalBody .n92-g>.set-item .ic::before,#modalBody .n92-g>.set-item .ic::after{display:none}#modalBody .n92-g>.set-item>span:last-child{width:100%;font-size:12.5px;font-weight:700;line-height:1.2}#modalBody .n92-g>.set-item b{display:block;font-weight:700}#modalBody .n92-g>.set-item small{display:none}
 </style>
 <script>
 // ---------- 2.76: преместване — „От“ и „Към“ се избират с пръст ----------
@@ -19001,7 +19170,7 @@ function n80Draw() {
 }
 const n80WTile = (w, on, js) => `<button type="button" class="n80-w ${on ? 'on' : ''}" onclick="${js}"><b>${w.p ? n80s('pig', 13) : ''}${esc(w.n)}</b><span>${fmtEur2(w.b)}${(w.x || []).map(f => `<br>${n91Fmt(f.q, f.cur)}`).join('')}</span></button>`;
 const n80F = (...L) => L.filter(Boolean).map(([i, l, js, on]) => `<button type="button" class="${on ? 'on' : ''}" onclick="${js}">${n80s(i, 18)}<span>${l}</span></button>`).join('');
-const n80DateL = d => d === todayStr() ? C3('Днес', 'Heute', 'Today') : d === arAddDays(todayStr(), -1) ? C3('Вчера', 'Gestern', 'Yesterday') : new Date(d + 'T12:00').toLocaleDateString(LOC(), { day: 'numeric', month: 'short', year: d.slice(0, 4) === todayStr().slice(0, 4) ? undefined : 'numeric' });
+const n80DateL = d => d === todayStr() ? C3('Днес', 'Heute', 'Today') : d === arAddDays(todayStr(), -1) ? C3('Вчера', 'Gestern', 'Yesterday') : mfmt(new Date(d + 'T12:00'), { day: 'numeric', month: 'short', year: d.slice(0, 4) === todayStr().slice(0, 4) ? undefined : 'numeric' });
 function n80Cam0(on) { const b = n80el('n80Cam'); if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } }
 function n80Bt(l) { n80Put('n80Bt', (N80.edit ? `<button type="button" class="d" onclick="n80Del('${N80.edit}',true)">${C3('Изтрий', 'Löschen', 'Delete')}</button>` : '') + `<button type="button" class="p" id="n80Go" onclick="n80Save()">${l}</button>`); }
 window.n80Cat = k => { const p = N80; if (k !== '__new') { p.picked = true; p.pad = false; p.moreWhat = false; p.newOpen = false; p.all = false; } else { const c = n80el('txCategory'), h = () => { if (c.value !== '__new' && N80) { N80.picked = true; N80.pad = false; c.removeEventListener('change', h); } }; c.addEventListener('change', h); } n80Set('txCategory', k); try { sfx('tap'); } catch {} n80Draw(); };
@@ -19183,12 +19352,136 @@ function n80Fx(s, t, k) {   // k = 1 записва, −1 връща сумит�
 let N80U = null;
 window.n80Del = (id, close) => {
   const s = loadState(), i = s.transactions.findIndex(x => x.id === id); if (i < 0) return;
-  const t = s.transactions[i]; if (!n91Fx(s, t, -1, true)) return n91Used(t); n80Fx(s, t, -1); s.transactions.splice(i, 1); saveState(s); if (close) closeModal(); render(); try { sfx('del'); } catch {}
+  const t = s.transactions[i]; if (!n91Fx(s, t, -1, true)) return n91Used(t); n92Trash(s, t, i); n80Fx(s, t, -1); n92Done(s); s.transactions.splice(i, 1); saveState(s); if (close) closeModal(); render(); try { sfx('del'); } catch {}
   n80el('toast')?.classList.remove('show'); clearTimeout(N80U?.tm); let b = n80el('n80Undo'); if (!b) { b = document.createElement('div'); b.id = 'n80Undo'; b.setAttribute('role', 'status'); document.body.appendChild(b); }
-  b.innerHTML = `<span>${C3('Изтрито', 'Gelöscht', 'Deleted')}</span><button type="button" onclick="n80Undo()">${C3('Върни', 'Rückgängig', 'Undo')}</button>`; b.classList.add('on');
-  N80U = { t, i, tm: setTimeout(() => { b.classList.remove('on'); N80U = null; }, 6000) };
+  b.innerHTML = `<button type="button" class="n92-ok" onclick="n92Hide()" aria-label="${C3('Скрий, изтрито е', 'Ausblenden, gelöscht', 'Hide, deleted')}"><span class="n92-r"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.5"/><circle class="p" cx="16" cy="16" r="13.5" pathLength="100"/></svg><i>6</i></span>${C3('Изтрито', 'Gelöscht', 'Deleted')}</button><button type="button" class="n92-un" onclick="n80Undo()">${C3('Върни', 'Rückgängig', 'Undo')}</button>`; b.classList.add('on'); n92Drag(b);
+  const end = Date.now() + 6000; N80U = { t, i, tm: setTimeout(n92Hide, 6000), iv: setInterval(() => { const x = b.querySelector('.n92-r i'); if (x) x.textContent = Math.max(1, Math.ceil((end - Date.now()) / 1000)); }, 200) };
 };
-window.n80Undo = () => { const u = N80U; if (!u) return; if (!n91Fx(loadState(), u.t, 1, true)) return n91Used(u.t); clearTimeout(u.tm); N80U = null; n80el('n80Undo')?.classList.remove('on'); const s = loadState(); if (!s.transactions.some(x => x.id === u.t.id)) { n80Fx(s, u.t, 1); s.transactions.splice(Math.min(u.i, s.transactions.length), 0, u.t); saveState(s); render(); } try { sfx('tap'); } catch {} };
+window.n80Undo = () => { const u = N80U; if (!u) return; if (n92Back(u.t.id)) n92Hide(); };
+
+// ---------- 2.92: брояч при изтриване и кошче „Наскоро изтрити“ ----------
+// s.trash = [{ id, at, i, t: записът, b: { сметка/джоб: с колко се промени при изтриването }, w: { id: име } }] — само на това устройство, 30 дни
+const N92DAYS = 30, n92Trs = '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
+const n92Snap = s => ({ ...Object.fromEntries(s.wallets.map(w => ['w_' + w.id, w.balance])), ...Object.fromEntries((s.pockets || []).map(p => ['p_' + p.id, p.balance])) });
+const n92Ids = t => (t.type === 'transfer' ? [t.fromWalletId, t.toWalletId] : [t.walletId]).filter(Boolean);
+const n92Live = s => (s.trash || []).filter(x => x && x.t && Date.now() - x.at < N92DAYS * 864e5);
+let N92B = null, N92O = '';
+function n92Trash(s, t, i) {
+  N92B = n92Snap(s); const w = {}; n92Ids(t).forEach(id => { const x = s.wallets.find(y => y.id === id); if (x) w[id] = x.name; });
+  s.trash = [{ id: t.id, at: Date.now(), i, t: JSON.parse(JSON.stringify(t)), w }, ...n92Live(s).filter(x => x.id !== t.id)].slice(0, 300);
+}
+function n92Done(s) { const a = n92Snap(s), b = {}; Object.keys(a).forEach(k => { const d = Math.round((a[k] - N92B[k]) * 1e8) / 1e8; if (d) b[k] = d; }); s.trash[0].b = b; }
+// връща записа: същата дата, същите пари в същите сметки
+function n92Back(id, map = {}) {
+  const s = loadState(), e = (s.trash || []).find(x => x.id === id); if (!e) return false;
+  if (s.transactions.some(x => x.id === id)) { s.trash = s.trash.filter(x => x.id !== id); saveState(s); return true; }   // вече е върнат (от друго устройство)
+  const t = JSON.parse(JSON.stringify(e.t)), gone = n92Ids(t).filter(x => e.w?.[x] && !s.wallets.some(w => w.id === x));
+  if (gone.length) {
+    if (t.fx) { toast(C3('Сметката на тази обмяна вече я няма. Не може да се върне.', 'Das Konto dieses Tauschs gibt es nicht mehr. Nicht wiederherstellbar.', 'The account of this exchange is gone. It cannot be restored.'), 'error'); return false; }
+    const ask = gone.find(x => !map[x]); if (ask) { n92Ask(id, map, ask, e.w[ask]); return false; }
+    if (t.type === 'transfer') { t.fromWalletId = map[t.fromWalletId] || t.fromWalletId; t.toWalletId = map[t.toWalletId] || t.toWalletId; if (t.fromWalletId === t.toWalletId) { toast(C3('Избери две различни сметки', 'Zwei verschiedene Konten wählen', 'Pick two different accounts'), 'error'); return false; } }
+    else { t.walletId = map[t.walletId]; delete t.cur; delete t.curAmt; }
+  }
+  if (!n91Fx(s, t, 1, true)) { toast(C3(`Нямаш достатъчно ${n91Low(t.cur || t.fx?.cur)} за този запис.`, `Du hast nicht genug ${n91Low(t.cur || t.fx?.cur)} für diesen Eintrag.`, `Not enough ${n91Low(t.cur || t.fx?.cur)} for this entry.`), 'error'); return false; }
+  const a = n92Snap(s); n80Fx(s, t, 1);
+  // точно колкото е върнато при изтриването, и ако курсът се е сменил
+  const put = (L, p) => (L || []).forEach(o => { const d = e.b?.[p + o.id]; if (d) o.balance = Math.round((a[p + o.id] - d) * 1e8) / 1e8; }); put(s.wallets, 'w_'); put(s.pockets, 'p_');
+  s.transactions.splice(Math.min(e.i ?? s.transactions.length, s.transactions.length), 0, t); s.trash = s.trash.filter(x => x.id !== id);
+  saveState(s); render(); try { sfx('tap'); } catch {} return true;
+}
+window.n92Hide = () => { if (N80U) { clearTimeout(N80U.tm); clearInterval(N80U.iv); N80U = null; } const b = n80el('n80Undo'); if (b) { b.classList.remove('on'); b.style.transform = b.style.transition = ''; } };
+function n92Drag(b) {   // плъзгане надолу скрива лентата
+  if (b.dataset.n92) return; b.dataset.n92 = '1'; let y = null;
+  b.addEventListener('touchstart', e => { y = e.touches[0].clientY; }, { passive: true });
+  b.addEventListener('touchmove', e => { if (y == null) return; const d = Math.max(0, e.touches[0].clientY - y); if (d > 4) { e.preventDefault(); b.style.transition = 'none'; b.style.transform = `translate(-50%,${d}px)`; } }, { passive: false });
+  const end = e => { if (y == null) return; const d = (e.changedTouches?.[0]?.clientY ?? y) - y; y = null; b.style.transition = b.style.transform = ''; if (d > 26) n92Hide(); };
+  b.addEventListener('touchend', end); b.addEventListener('touchcancel', end);
+}
+function n92TrBtn() { const n = n92Live(loadState()).length, l = C3('Наскоро изтрити', 'Zuletzt gelöscht', 'Recently deleted'); return `<button type="button" class="n92-tb" aria-label="${l}${n ? ': ' + n : ''}" onclick="n92Open()"><span class="n80-i">${n92Trs}</span>${n ? `<u>${n > 99 ? '99+' : n}</u>` : ''}</button>`; }
+const n92Left = x => Math.max(1, Math.ceil((x.at + N92DAYS * 864e5 - Date.now()) / 864e5));
+function n92Html() {
+  const s = loadState(), L = n92Live(s), wn = (x, id) => s.wallets.find(w => w.id === id)?.name || x.w?.[id] || '';
+  const row = x => { const t = x.t, tr = t.type === 'transfer', c = tr ? { icon: t.fx ? 'swap' : 'swap', color: '#64748B', label: C3('Превод', 'Umbuchung', 'Transfer') } : catInfo(s, t.type, t.category), sb = !tr && t.sub ? n63SubInfo(s, t.type, t.category, t.sub).icon : '', n = n92Left(x), on = N92O === x.id;
+    const sum = t.cur && t.curAmt ? n91Fmt(t.curAmt, t.cur) : fmtEur2(t.amount), sg = PRIV_MASK || tr ? '' : t.type === 'income' ? '+' : '−', d = new Date(t.date + 'T12:00');
+    return `<div class="n92-e${on ? ' on' : ''}"><button type="button" class="r" aria-expanded="${on}" onclick="n92Tap('${esc(x.id)}')">${nsq(sb || c.icon, c.color, 42, 13)}<span class="m"><b>${esc(t.name || t.sub || c.label)}</b><small>${esc(n92Ids(t).map(i => wn(x, i)).filter(Boolean).join(' → '))} · ${esc(mfmt(d, { day: 'numeric', month: 'short', ...(t.date.slice(0, 4) === todayStr().slice(0, 4) ? {} : { year: 'numeric' }) }))}</small></span><span class="v${t.type === 'income' ? ' in' : tr ? ' tr' : ''}">${sg}${sum}<small>${C3(n === 1 ? 'още 1 ден' : `още ${n} дни`, n === 1 ? 'noch 1 Tag' : `noch ${n} Tage`, n === 1 ? '1 day left' : `${n} days left`)}</small></span></button>${on ? `<div class="a"><button type="button" class="p" onclick="n92Undo('${esc(x.id)}')">${C3('Върни', 'Wiederherstellen', 'Restore')}</button><button type="button" class="d" onclick="n92Kill('${esc(x.id)}')">${C3('Изтрий завинаги', 'Endgültig löschen', 'Delete for good')}</button></div>` : ''}</div>`; };
+  return `<div class="n92-t"><b>${C3('Наскоро изтрити', 'Zuletzt gelöscht', 'Recently deleted')}</b><small>${C3('Пазят се 30 дни, после се чистят сами.', 'Bleiben 30 Tage, dann werden sie automatisch gelöscht.', 'Kept for 30 days, then removed automatically.')}</small></div>${L.length ? `<div class="n92-l">${L.map(row).join('')}</div><button type="button" class="n92-x" onclick="n92Empty()">${C3('Изчисти кошчето', 'Papierkorb leeren', 'Empty the bin')}</button>` : `<div class="n92-0">${a91p('s_trash', 64)}<span>${C3('Кошчето е празно', 'Der Papierkorb ist leer', 'The bin is empty')}</span></div>`}`;
+}
+const n92Draw = () => { const b = n80el('n92Tr'); if (b) b.innerHTML = n92Html(); };
+window.n92Open = () => { N92O = ''; const s = loadState(), L = n92Live(s); if (L.length !== (s.trash || []).length) { s.trash = L; saveState(s); } openSheet(`<div id="n92Tr" class="n80 n59-keep">${n92Html()}</div>`); };
+window.n92Tap = id => { N92O = N92O === id ? '' : id; n92Draw(); try { sfx('tap'); } catch {} };
+window.n92Undo = id => { if (!n92Back(id)) return; N92O = ''; n92Draw(); render(); if (!n92Live(loadState()).length) closeSheet(); toast(C3('Върнато', 'Wiederhergestellt', 'Restored'), 'success'); };
+window.n92Kill = id => { if (!confirm(C3('Да се изтрие завинаги? После не може да се върне.', 'Endgültig löschen? Das lässt sich nicht rückgängig machen.', 'Delete for good? This cannot be undone.'))) return; const s = loadState(); s.trash = (s.trash || []).filter(x => x.id !== id); saveState(s); N92O = ''; n92Draw(); render(); };
+window.n92Empty = () => { const n = n92Live(loadState()).length; if (!confirm(C3(`Да се изчисти кошчето (${n})? После не може да се върне.`, `Papierkorb leeren (${n})? Das lässt sich nicht rückgängig machen.`, `Empty the bin (${n})? This cannot be undone.`))) return; const s = loadState(); s.trash = []; saveState(s); render(); closeSheet(); };
+// сметката на записа вече я няма → в коя да отиде
+function n92Ask(id, map, gone, name) {
+  const el = n60Ov('n92ask'), s = loadState(), t = s.trash.find(x => x.id === id).t, used = n92Ids(t).map(x => map[x] || x);
+  el.innerHTML = `<div class="n60-sheet"><div class="n60-grab"></div><div class="n60-bar"><button type="button" data-x>${C3('Отказ', 'Abbrechen', 'Cancel')}</button><b>${C3('В коя сметка?', 'In welches Konto?', 'Which account?')}</b><span></span></div><p class="n92-p">${C3(`„${esc(name)}“ вече я няма. Избери къде да се върнат парите.`, `„${esc(name)}“ gibt es nicht mehr. Wohin soll das Geld?`, `“${esc(name)}” is gone. Choose where the money goes.`)}</p><div class="n91-mo">${walletsInOrder(s).filter(w => !used.includes(w.id)).map(w => `<button type="button" data-w="${esc(w.id)}">${walSq(w.icon || '💳', walletColor(w), 38, 12)}<b>${esc(w.name)}</b><small>${fmtCur(w.balance, curOf(w))}</small></button>`).join('')}</div></div>`;
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; el.classList.remove('on'); if (!b.dataset.w) return; if (n92Back(id, { ...map, [gone]: b.dataset.w })) { n92Hide(); n92Draw(); toast(C3('Върнато', 'Wiederhergestellt', 'Restored'), 'success'); if (!n92Live(loadState()).length) closeSheet(); } };
+  el.classList.add('on');
+}
+// друг екран → лентата се скрива; записът вече е изтрит
+{
+  const _t = window.appShowTab; let tab = ''; window.appShowTab = function (t) { if (t !== tab) n92Hide(); tab = t; return _t.apply(this, arguments); };
+  const _o = openModal; openModal = function () { n92Hide(); return _o.apply(this, arguments); }; window.openModal = openModal;
+  const _s = window.openSheet; window.openSheet = function () { n92Hide(); return _s.apply(this, arguments); };
+  const _d = window.openDrawer; window.openDrawer = function () { n92Hide(); const x = _d.apply(this, arguments); requestAnimationFrame(() => n80Fit(document.querySelectorAll('#drawer .dr-mini>span:last-child,#drawer .dr-tile>span:last-child'), 2)); return x; };
+}
+
+// ---------- 2.92: актив в пая отваря същия екран, с ред колко е в този пай ----------
+window.n92Pie = (pid, tick) => {
+  const s = loadState(), T = s.t212 || [], p = T.find(x => x.k === 'pie' && String(x.id) === pid), i = p?.inst.find(x => x.t === tick); if (!i) return;
+  const pos = T.find(x => x.k === 'pos' && x.t === tick), base = t212Symbol(tick).base, a = (pos?.isin && s.assets.find(x => x.isin === pos.isin)) || s.assets.find(x => x.type !== 'crypto' && symBase(x.symbol) === base);
+  if (!a) return toast(C3(`${pos?.name || base} го няма в портфолиото. Първо натисни „Добави позициите“ по-долу.`, `${pos?.name || base} ist nicht im Portfolio. Tippe zuerst unten auf „Positionen übernehmen“.`, `${pos?.name || base} is not in the portfolio. First tap “Add positions” below.`), 'info');
+  openAssetDetails(a.id);
+  const all = p.inst.reduce((t, x) => t + x.share, 0) || 1, pc = i.share / all * 100, v = i.value || p.value * pc / 100, c = i.invested || 0, h = modalBody.firstElementChild;
+  h?.insertAdjacentHTML('afterend', `<div class="n92-pie"><span class="n69-ico gl91" style="--c:#8B5CF6">${n69Candles}</span><span><b>${C3('В', 'In', 'In')} „${esc(p.name)}“: ${n69M(v)}</b><small>${PRIV_MASK ? '••••' : fmtNum(i.q)} ${C3('бр.', 'St.', 'sh.')} · ${Math.round(pc)} % ${C3('от пая', 'vom Pie', 'of pie')}${c > 0 && !PRIV_MASK ? ` · <i style="color:${n70Col(v - c)}">${v >= c ? '▲' : '▼'} ${pfSgn(v - c)}</i>` : ''}</small></span></div>`);
+};
+
+// сумата под стойността: ако не се събира до бройките, слиза на свой ред
+function n92Wrap() { document.querySelectorAll('#n69 .n92-a').forEach(r => { r.classList.remove('wr'); const a = r.querySelector('small'), b = r.querySelector('.n70-w'); if (!a || !b || !r.offsetWidth) return; const g = document.createRange(); g.selectNodeContents(a); if (g.getBoundingClientRect().right + 6 > b.getBoundingClientRect().left) r.classList.add('wr'); }); }
+
+// ---------- 2.92: горна лента и горе в „Портфолио“ ----------
+const n92Btn = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const N92RF = n92Btn('M4 12a8 8 0 0 1 14-5.300L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.300L4 15M4 20v-5h5');
+function n92Head() {
+  const h = document.querySelector('header'); if (!h) return;
+  const i = h.querySelector('h1 .ico'); if (i) i.outerHTML = `<span class="n57-sq n92-lg" style="background:#7C5CFF;--sc:#7C5CFF">${a91('s_wal')}</span>`;
+  const d = n80el('drawerBtn'); if (d && !d.querySelector('svg')) d.innerHTML = n92Btn('M4 7h16M4 12h16M4 17h16');
+  const f = n80el('fetchPricesBtn'), t = document.querySelector('.pf-top'); if (!f || !t) return;
+  if (!t.querySelector('.n92-pi')) t.insertAdjacentHTML('afterbegin', `<span class="n57-sq n92-pi" style="background:#475569;--sc:#475569">${a91('s_chart')}</span>`);
+  if (!f.querySelector('svg')) f.innerHTML = N92RF;
+  const m = n80el('pfMore'); if (m && !m.querySelector('svg')) m.innerHTML = n92Btn('M5 12h.01M12 12h.01M19 12h.01');
+  const p = t.querySelector('.pf-add'); if (p && !p.querySelector('svg')) p.innerHTML = n92Btn('M12 5v14M5 12h14');
+}
+
+// ---------- 2.92: „Настройки“ — цветни икони на стъкло; нищо не е махнато, само е подредено по групи ----------
+const N92SET = [[/openThemeModal/, 's_theme', '#8B5CF6'], [/openIconPrefs/, 's_icons', '#475569'], [/openLangModal/, 's_lang', '#F59E0B'], [/openA11y/, 's_acc', '#22C55E'], [/openTabBar/, 's_bar', '#EC4899'], [/openHelp/, 's_help', '#0EA5E9'], [/showConsent/, 's_terms', '#64748B'], [/openCatManager/, 's_tags', '#14B8A6'], [/openCatRules/, 's_rules', '#6366F1'], [/openDebts/, 's_debts', '#A855F7'], [/openNotifySettings/, 's_bell', '#3B82F6'], [/openWatchCfg/, 's_watch', '#D946EF'],
+  [/openFsync/, 's_sync', '#6366F1'], [/openICloud/, 's_copy', '#0EA5E9'], [/openUmbrel/, 's_server', '#A855F7'], [/importFile/, 's_imp', '#F59E0B'], [/exportBtn/, 's_exp', '#0EA5E9'], [/openTaxReport/, 's_ctax', '#3B82F6'], [/openBrokers/, 's_brok', '#64748B'], [/layoutBtn/, 's_bar', '#14B8A6'], [/resetBtn/, 's_trash', '#475569'], [/n75Views/, 's_view', '#38BDF8'], [/^setBackTo\(openSettings\);$/, 's_ver', '#EC4899']];
+function n92Settings() {
+  const L = modalBody.querySelector('.set-list'); if (!L || L.classList.contains('n92-s') || !n80el('setSearch')) return;
+  L.classList.remove('n59-sg'); L.classList.add('n92-s');
+  const tic = document.querySelector('#modalTitle .n57-tic,#modalTitle .n57-sq'); if (tic) tic.outerHTML = nsq('@s_gear', '#6366F1', 32, 11);
+  L.querySelectorAll('.cc-i').forEach((e, i) => { e.innerHTML = a91p(['s_hide', 's_bell', 's_sound', 's_sync'][i], 38); });
+  const w = L.querySelector('.cc-wide>span'); if (w) w.innerHTML = a91p('s_text', 34) + C3('Размер на текста', 'Textgröße', 'Text size');
+  let g = null; [...L.children].forEach(e => {
+    if (!e.matches('button.set-item')) { g = null; const c = e.matches('label.set-item') && e.querySelector('.ic'); if (c) c.innerHTML = a91p('s_hide', 34); return; }
+    if (!g) { g = document.createElement('div'); g.className = 'n92-g'; e.before(g); }
+    const js = e.getAttribute('onclick') || '', m = N92SET.find(x => x[0].test(js)); if (m) e.querySelector('.ic').innerHTML = nsq('@' + m[1], m[2], 58, 18); g.append(e);
+    const n = e.lastElementChild.firstChild; if (n?.nodeType === 3) { const b = document.createElement('b'); b.textContent = n.nodeValue.trim(); n.replaceWith(b, ' '); }
+  });
+  const fit = () => n80Fit(L.querySelectorAll('.n92-g>.set-item>span:last-child>b'), 2, true); fit(); setTimeout(fit, 80);
+}
+{
+  const _o = window.openSettings; window.openSettings = async function () { const x = await _o.apply(this, arguments); try { n92Settings(); } catch (e) { console.error(e); } return x; };
+  const _f = window.setFilter; window.setFilter = q => {
+    const L = modalBody.querySelector('.set-list.n92-s'); if (!L) return _f(q);
+    q = (q || '').trim().toLowerCase(); let sep = null, any = false; const end = () => { if (sep) sep.style.display = !q || any ? '' : 'none'; };
+    [...L.children].forEach(e => {
+      if (e.classList.contains('set-sep')) { end(); sep = e; any = false; return; }
+      const K = e.matches('.n92-g,.cc-grid') ? [...e.children] : [e]; let ok = false; K.forEach(k => { const y = !q || k.textContent.toLowerCase().includes(q); k.style.display = y ? '' : 'none'; ok = ok || y; }); if (K[0] !== e) e.style.display = ok ? '' : 'none'; any = any || ok;
+    }); end();
+  };
+}
 
 if (n74Phone) {
   const silent = () => modal.classList.contains('qa-silent');
@@ -19222,12 +19515,12 @@ function n81Fit() {
 }
 function n80JFit() {
   n81Fit();
-  const ml = document.querySelector('#n59jt .n62-navl span'); if (ml) { n80Fit([ml], 38); if (parseFloat(ml.style.fontSize) < 13 && /^\S{5,} \d{4}$/.test(ml.textContent.trim())) { const [m, y] = ml.textContent.trim().split(' '); ml.textContent = m.slice(0, 3) + '. ' + y; n80Fit([ml], 38); } }
+  const ml = document.querySelector('#n59jt .n62-navl span'); if (ml) { n80Fit([ml], 38); if (parseFloat(ml.style.fontSize) < 13 && /^\S{5,} \d{4}$/.test(ml.textContent.trim())) { const [m, y] = ml.textContent.trim().split(' '); const i = [...Array(12)].findIndex((_, k) => n74MonY(+y, k + 1) === m + ' ' + y); ml.textContent = (i < 0 ? m : mon92(i, true)) + ' ' + y; n80Fit([ml], 38); } }
 }
 function n80JBar() {
   const top = n80el('n59jt'), nav = top?.querySelector('.n62-nav'); if (!nav || nav.querySelector('.n80-jq')) return;
   const on = !!(TXF.q || TXF.cat || TXF.wallet);
-  nav.insertAdjacentHTML('beforeend', `<button type="button" class="n80-jq${on ? ' on' : ''}" aria-label="${C3('Търсене и филтри', 'Suche und Filter', 'Search and filters')}" onclick="n80Find()"><span class="n80-i">${n80Sq}</span></button><button type="button" class="n80-jp" aria-label="${C3('Нов запис', 'Neuer Eintrag', 'New entry')}" onclick="openPlus()">${n80s('plus', 22)}</button>`);
+  nav.insertAdjacentHTML('beforeend', `<button type="button" class="n80-jq${on ? ' on' : ''}" aria-label="${C3('Търсене и филтри', 'Suche und Filter', 'Search and filters')}" onclick="n80Find()"><span class="n80-i">${n80Sq}</span></button>${n92TrBtn()}<button type="button" class="n80-jp" aria-label="${C3('Нов запис', 'Neuer Eintrag', 'New entry')}" onclick="openPlus()">${n80s('plus', 22)}</button>`);
   n80JFit();
   if (TXF.q) { let a = [...top.querySelectorAll('.n59-act')].find(x => x.querySelector('.n59-on')); if (!a) { a = document.createElement('div'); a.className = 'n59-act'; top.appendChild(a); } a.insertAdjacentHTML('beforeend', `<button type="button" class="n59-on" style="--c:#8b5cf6" onclick="n80FindQ('')">„${esc(TXF.q)}“ ✕</button>`); }
 }
@@ -19301,7 +19594,7 @@ function n81Cal(base, s, list) {
     btn = old.querySelector('.n75-vb')?.outerHTML || ''; const S = [...old.querySelectorAll('.n75-h small')], q = S.find(x => / % /.test(x.textContent)), u = S.find(x => x !== q);
     if (u) part = u.innerHTML;
     if (q) {   // кратки дати, за да се събере под сумата: 14–17.12
-      const a = arAddDays(from, -7), b = from <= T && to > T ? arAddDays(T, -7) : arAddDays(from, -1), f = (d, m) => LANG === 'en' ? new Date(d + 'T12:00').toLocaleDateString('en-GB', m ? { day: 'numeric', month: 'short' } : { day: 'numeric' }) : +d.slice(8) + (m ? '.' + +d.slice(5, 7) : '');
+      const a = arAddDays(from, -7), b = from <= T && to > T ? arAddDays(T, -7) : arAddDays(from, -1), f = (d, m) => LANG === 'en' ? (m ? mfmt(new Date(d + 'T12:00'), { day: 'numeric', month: 'short' }) : String(+d.slice(8))) : +d.slice(8) + (m ? '.' + +d.slice(5, 7) : '');
       cmp = `<i style="${q.getAttribute('style')}">${q.innerHTML.match(/^.*? % /)[0]}${C3('спрямо', 'zu', 'vs')} ${a === b ? f(b, 1) : f(a, a.slice(5, 7) !== b.slice(5, 7)) + '–' + f(b, 1)}</i>`;
     }
     const l = document.createElement('div'); l.className = 'n81-l'; g.append(...old.querySelectorAll('.n75-7,.n75-bar'), l, ...old.querySelectorAll('.n75-em')); l.append(...old.querySelectorAll('.n74-r,.n75-d'));
@@ -19316,7 +19609,7 @@ if (n74Phone) {
   const _tm = txCalHtml; txCalHtml = function (s, list) { try { return n81Cal(_tm, s, list); } catch (e) { console.error(e); return _tm.apply(this, arguments); } };
   const _rt = renderTransactions;
   renderTransactions = function (s) { const x = _rt.apply(this, arguments), L = n80el('transactionsList'); try { if (L && !L.children[1] && !L.querySelector('.tx-cal') && !(TXF.q || TXF.cat || TXF.wallet || TXF.cs)) { L.insertAdjacentHTML('afterbegin', txCalHtml(s || loadState(), [])); n75FitIn(L, '.tc-sum b'); } n80JBar(); n80JRows(); n66TxMarks(); n81Fit(); } catch (e) { console.error(e); } return x; };
-  const _js = window.appShowTab; window.appShowTab = function (t) { const x = _js.apply(this, arguments); if (t === 'journal') requestAnimationFrame(n80JFit); return x; };
+  const _js = window.appShowTab; window.appShowTab = function (t) { const x = _js.apply(this, arguments); if (t === 'invest') requestAnimationFrame(n92Wrap); if (t === 'journal') requestAnimationFrame(n80JFit); return x; };
   const _nj = n59Journal; n59Journal = function () { const x = _nj.apply(this, arguments); try { n80JBar(); } catch (e) { console.error(e); } return x; };
   const _ot = window.openTxModal, _dl = window.delAssetTx;
   const as = id => loadState().assetTxs?.find(x => 'at:' + x.id === id);
@@ -19467,7 +19760,7 @@ function n80WDraw() {
   let h = '';
   if (k === 'cats') {
     const on = n80WCats(s), short = t => (t = tr(t)).length <= 11 ? t : t.split(" ")[0];
-    h = n80Lb(C3('Твоите три на часовника', 'Deine drei auf der Uhr', 'Your three on the watch')) + `<div class="n80-wp">${[0, 1, 2].map(i => { const c = on[i] && catInfo(s, 'expense', on[i]); return c ? `<div style="--c:${c.color}"><span class="k">${a91p(a91key(c.icon) || 'other', 27)}</span><span>${esc(short(c.label))}</span></div>` : '<div class="e"></div>'; }).join('')}<div><span class="n80-i">${n57svg('tag', 26)}</span><span>${C3('Без', 'Ohne', 'None')}</span></div></div>`
+    h = n80Lb(C3('Твоите три на часовника', 'Deine drei auf der Uhr', 'Your three on the watch')) + `<div class="n80-wp">${[0, 1, 2].map(i => { const c = on[i] && catInfo(s, 'expense', on[i]); return c ? `<div style="--c:${c.color}"><span class="k">${a91p(a91key(c.icon) || 'other', 34)}</span><span>${esc(short(c.label))}</span></div>` : '<div class="e"></div>'; }).join('')}<div><span class="k">${a91p('notag', 34)}</span><span>${C3('Без', 'Ohne', 'None')}</span></div></div>`
       + n80Lb(C3('Избери три', 'Wähle drei', 'Pick three')) + `<div class="n80-wl">${n80Top(s).map(x => { const c = catInfo(s, 'expense', x), i = on.indexOf(x); return `<button type="button" aria-pressed="${i >= 0}" onclick="n80WCat(${n80q(x)})">${nsq(c.icon, c.color, 34, 11)}<b>${esc(c.label)}</b><i class="${i >= 0 ? 'on' : ''}">${i >= 0 ? i + 1 : ''}</i></button>`; }).join('')}</div>`;
   } else {
     const L = k === 'wallets' ? n80WWal(s).map(x => ({ id: x.id, n: x.w.name, v: x.v, ic: walSq(x.w.icon || '💳', walletColor(x.w), 34, 11) })) : n80WAs(s).map(x => ({ id: x.id, n: x.a.name || x.a.symbol, v: x.v, ic: `<span class="n80-wa" style="background:${n57col(x.a.symbol || x.a.name)}">${esc((x.a.symbol || x.a.name || '?').slice(0, 4))}</span>` }));
@@ -19780,6 +20073,11 @@ try { NEWS.unshift({ id: '2026-12-27a', items: {
   bg: ['64 нови цветни икони за категории и подкатегории; избират се по теми, старите се сменят сами', 'Обмяна във валута: Превод › „Лири“. Лирите стоят в „Кеш“, курсът е твоят, а при покупка пишеш лири и виждаш евро', 'Нова сметка: 12 икони само за сметки и ред за валутите; иконата идва от името', 'Активите са на стъкло, златото има своя рисунка', 'Записаното от часовника е със символ пред сметката; новите икони са и на часовника'],
   de: ['64 neue farbige Symbole für Kategorien und Unterkategorien, nach Themen sortiert; alte werden automatisch ersetzt', 'Währung tauschen: Umbuchung › „Lira“. Die Lira liegen im „Bargeld“, der Kurs ist deiner; beim Einkauf tippst du Lira und siehst Euro', 'Neues Konto: 12 Symbole nur für Konten und eine Zeile für Währungen; das Symbol kommt vom Namen', 'Anlagen auf Glas, Gold hat ein eigenes Bild', 'Einträge von der Uhr haben ein Zeichen vor dem Konto; die neuen Symbole gibt es auch auf der Uhr'],
   en: ['64 new colourful icons for categories and subcategories, sorted by theme; old ones are replaced automatically', 'Exchange currency: Transfer › “Lira”. The lira stay in your cash account at your own rate; when you buy, type lira and see euros', 'New account: 12 icons just for accounts and a row of currencies; the icon comes from the name', 'Assets on glass, gold has its own picture', 'Entries from the watch have a symbol before the account; the new icons are on the watch too']
+} }); } catch {}
+try { NEWS.unshift({ id: '2026-12-27b', items: {
+  bg: ['Търсачка за икони: пишеш „бензин“ или „cigari“ и излизат; нова икона за цигари', 'Изтриването брои 6, 5, 4…; кошчето в „Дневник“ пази изтритото 30 дни и го връща в същата сметка', 'Портфолио: печалба в евро при всеки актив, а активите в пая се отварят', 'Настройки, менюто, горната и долната лента са с цветните икони'],
+  de: ['Symbolsuche: Tippe „Benzin“ oder „Lidl“ und sie erscheinen; neues Symbol für Zigaretten', 'Beim Löschen läuft ein Zähler; der Papierkorb im Journal bewahrt Gelöschtes 30 Tage auf und bucht es aufs selbe Konto zurück', 'Portfolio: Gewinn in Euro bei jeder Anlage, und Anlagen im Pie lassen sich öffnen', 'Einstellungen, Menü, obere und untere Leiste mit farbigen Symbolen'],
+  en: ['Icon search: type “petrol” or “Lidl” and they appear; a new icon for cigarettes', 'Deleting shows a countdown; the bin in the journal keeps deleted entries for 30 days and restores them to the same account', 'Portfolio: gain in euros for every asset, and assets inside a pie open up', 'Settings, menu, top and bottom bars use the colourful icons']
 } }); } catch {}
 </script>
 </body>
