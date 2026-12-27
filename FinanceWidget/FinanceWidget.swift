@@ -135,16 +135,22 @@ struct FinanceWidgetView: View {
     private static let wPink = Color(red: 1, green: 0.22, blue: 0.37)
     private static let wGreen = Color(red: 0.19, green: 0.82, blue: 0.35)
     private static let wOrange = Color(red: 1, green: 0.62, blue: 0.04)
-    private func wAdd() -> some View {
-        ZStack {
-            Color.clear.finGlassCircle(Self.wPink)
-            Image(systemName: "plus").font(.system(size: 22, weight: .heavy)).foregroundStyle(.white)
+    private static let wViolet = Color(red: 0.72, green: 0.61, blue: 1)
+    /// 2.93: оригиналната иконка на приложението; на едноцветен циферблат — същата, в неговия цвят
+    @ViewBuilder
+    private func wIcon<S: Shape>(_ shape: S) -> some View {
+        if renderingMode == .fullColor {
+            Image("wicon").resizable().scaledToFit().clipShape(shape)
+        } else {
+            Image("wicon-mono").resizable().scaledToFit().background(shape.fill(Color.white.opacity(0.16))).clipShape(shape)
         }
-        .widgetAccentable()
+    }
+    private func wAdd() -> some View {
+        wIcon(Circle()).widgetAccentable().accessibilityLabel(L10n.t("Добави"))
     }
     private func wCorner() -> some View {
-        Image(systemName: "plus.circle.fill").font(.system(size: 26, weight: .bold)).foregroundStyle(Self.wPink)
-            .widgetLabel { Text(L10n.t("Добави")) }
+        wIcon(Circle()).widgetAccentable().accessibilityLabel(L10n.t("Добави"))
+            .widgetLabel { Text(L10n.t("Добави")).foregroundStyle(Self.wViolet) }
     }
     private func wInline(_ d: WidgetData) -> some View {
         Text(L10n.t("Портфолио") + " " + Fmt.short(d.invest)).privacySensitive()
@@ -152,7 +158,11 @@ struct FinanceWidgetView: View {
     private func wPortfolio(_ d: WidgetData) -> some View {
         let ch = d.investDay ?? d.investPnl ?? 0
         return VStack(alignment: .leading, spacing: 1) {
-            Label(L10n.t("Портфолио"), systemImage: "chart.line.uptrend.xyaxis").font(.system(size: 13, weight: .heavy)).foregroundStyle(Self.wOrange).widgetAccentable()
+            HStack(spacing: 5) {
+                wIcon(RoundedRectangle(cornerRadius: 5, style: .continuous)).frame(width: 18, height: 18)
+                Text(L10n.t("Портфолио")).font(.system(size: 13, weight: .heavy)).foregroundStyle(Self.wOrange).lineLimit(1)
+            }
+            .widgetAccentable()
             Text(Fmt.eur(d.invest)).font(.system(size: 22, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5).privacySensitive()
             if d.investDay != nil || d.investPnl != nil {
                 Text((ch >= 0 ? "▲ +" : "▼ −") + Fmt.eur(abs(ch)) + (d.investDay != nil ? " " + L10n.t("днес") : ""))

@@ -140,7 +140,7 @@ struct BottomBar: View {
             withAnimation(.snappy) { model.tab = .home }
         } label: {
             VStack(spacing: 0) {
-                AppTab.home.art(34)
+                AppTab.home.art(40)
                 Text(AppTab.home.title)
                     .font(.system(size: 10.5, weight: .heavy))
                     .lineLimit(1)
@@ -167,8 +167,8 @@ struct BottomBar: View {
             // и ако е отворено ☰: тапването затваря менюто и води към избрания раздел (таблото го прави)
             withAnimation(.snappy) { model.tab = tab }
         } label: {
-            VStack(spacing: 2) {
-                tab.art(27)
+            VStack(spacing: 0) {
+                tab.art(33)
                     .saturation(selected ? 1 : 0.75)
                     .opacity(selected ? 1 : 0.62)
                 Text(tab.title)

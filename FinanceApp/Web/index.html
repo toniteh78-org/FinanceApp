@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.92">
-<meta name="finance-build" content="202612270829">
+<meta name="finance-version" content="2.93">
+<meta name="finance-build" content="202612271156">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -5969,7 +5969,7 @@ const A91CSS = `
 /* 2.91: рисунка върху стъклена плочка; всичко е с готови картинки и преливания, без живо размазване */
 .a91,.a91p{display:block;font-style:normal;pointer-events:none}
 .a91{position:absolute!important;inset:0;border-radius:inherit;overflow:hidden;z-index:1;box-shadow:inset 0 0 6px rgba(255,255,255,.28),inset 0 -1px 2px rgba(255,255,255,.35);background:radial-gradient(75% 45% at 50% 108%,rgba(255,255,255,.55),rgba(255,255,255,0)),linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,0) 38%,rgba(10,15,30,.38))}
-.a91::before{content:'';position:absolute;inset:12%;background:var(--a) center/contain no-repeat;filter:drop-shadow(0 1.5px 1.5px rgba(5,10,25,.45))}
+.a91::before{content:'';position:absolute;inset:4.5%;background:var(--a) center/contain no-repeat;filter:drop-shadow(0 1.5px 1.5px rgba(5,10,25,.45))}
 .a91>x-g,.gl91::before{content:'';position:absolute!important;left:-12%!important;right:-12%!important;top:-34%!important;height:78%!important;border-radius:50%!important;background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.07) 88%,rgba(255,255,255,.16))!important;opacity:1;z-index:2;pointer-events:none}
 .a91::after,.gl91::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(150deg,rgba(255,255,255,.98),rgba(255,255,255,.12) 34%,rgba(255,255,255,.08) 62%,rgba(255,255,255,.75));-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);z-index:3;pointer-events:none}
 .a91p{flex:none;background:var(--a) center/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(5,10,25,.45))}
@@ -11745,7 +11745,7 @@ function privUpdate(s) {
   const eye = document.getElementById('eyeBtn');
   if (eye) {
     eye.hidden = PREVIEW || !privEnabled(s);
-    eye.innerHTML = a91p(PRIV_MASK ? 's_hide' : 's_eye', 22);
+    eye.innerHTML = a91p(PRIV_MASK ? 's_hide' : 's_eye', 25);
     eye.setAttribute('aria-label', PRIV_MASK ? C3('Покажи сумите', 'Beträge anzeigen', 'Show amounts') : C3('Скрий сумите', 'Beträge ausblenden', 'Hide amounts'));
     eye.onclick = () => { if (PRIV_MASK) privReveal(); else { PRIV_SHOW = false; render(); toast('🙈 ' + C3('Сумите са скрити', 'Beträge ausgeblendet', 'Amounts hidden'), 'success'); } };
   }
@@ -14321,7 +14321,7 @@ function n59Lone(root) {
 function n59Header() {
   const a = document.querySelector('header .actions'); if (!a) return;
   if (!document.getElementById('bellBtn')) {
-    a.insertAdjacentHTML('afterbegin', `<button id="bellBtn" type="button" class="n59-hb n59-keep" onclick="openNotifs()" aria-label="${C3('Известия', 'Mitteilungen', 'Notifications')}">${a91p('s_bell', 22)}<i id="bellN" hidden></i></button><button id="plusBtn" type="button" class="n59-hb n59-plus n59-keep" onclick="openPlus()" aria-label="${C3('Нов запис', 'Neuer Eintrag', 'New entry')}">${n57svg('plus', 20)}</button>`);
+    a.insertAdjacentHTML('afterbegin', `<button id="bellBtn" type="button" class="n59-hb n59-keep" onclick="openNotifs()" aria-label="${C3('Известия', 'Mitteilungen', 'Notifications')}">${a91p('s_bell', 25)}<i id="bellN" hidden></i></button><button id="plusBtn" type="button" class="n59-hb n59-plus n59-keep" onclick="openPlus()" aria-label="${C3('Нов запис', 'Neuer Eintrag', 'New entry')}">${n57svg('plus', 20)}</button>`);
   }
   const n = n59Alerts(loadState()).filter(x => x.hot).length, b = document.getElementById('bellN');
   if (b) { b.hidden = !n; b.textContent = n; }
@@ -14418,7 +14418,7 @@ window.openNotifs = () => {
   drBody = function (q) {
     if (q || DR_PAGE) return _drb(q);
     const E = drEntries();
-    const T = (ic, col, l, js) => { const m = DR92[ic] || [ic, col]; return `<button class="dr-item dr-tile" onclick="${js}">${nsq(m[0], m[1], 46, 15)}<span>${l}</span></button>`; };
+    const T = (ic, col, l, js) => { const m = DR92[ic] || [ic, col]; return `<button class="dr-item dr-tile" onclick="${js}">${nsq(m[0], m[1], 54, 17)}<span>${l}</span></button>`; };
     const G = (l, items) => `<div class="dr-hd">${l}</div><div class="dr-grid4">${items.join('')}</div>`;
     const known = /Семейство|Family|Familie|Статист|Statist|Внос|Import|Импорт|Бекъп|Backup|Синхрон|Sync|Доклад|Bericht|Report|Помощ|Hilfe|Help|Подредба|Anordnung|Layout/i;
     const extra = [...E.top, ...E.money].filter(e => !known.test(e.l));
@@ -14431,14 +14431,14 @@ window.openNotifs = () => {
         + G(C3('Имоти и хора', 'Besitz und Menschen', 'Things and people'), [T('car', '#0EA5E9', C3('Коли', 'Autos', 'Cars'), "closeDrawer();openArea('car')"), T('paw', '#F97316', C3('Любимци', 'Haustiere', 'Pets'), "closeDrawer();openArea('pet')"), T('users', '#D946EF', C3('Семейство', 'Familie', 'Family'), 'closeDrawer();openFamily()')])
         + G(C3('Още', 'Mehr', 'More'), [T('search', '#6366F1', C3('Търсене', 'Suche', 'Search'), 'closeDrawer();openSearch()'), T('report', '#EF4444', C3('Отчет', 'Bericht', 'Report'), 'closeDrawer();openExport()'), T('btc', '#F59E0B', C3('Биткойн', 'Bitcoin', 'Bitcoin'), "closeDrawer();goView('bitcoin')"), T('star', '#EAB308', C3('Желания', 'Wünsche', 'Wishes'), "closeDrawer();goTo('bitcoin','sec-wishlist')"), T('hour', '#14B8A6', C3('Месеци', 'Monate', 'Months'), 'closeDrawer();openRunway()'),
           ...extra.filter(e => !/Пътувания|Reisen|Trips/i.test(e.l)).map(e => { const [i, c] = icoFor(e.l); return T(i, c, esc(e.l.replace(N59_EMO_G, '')), e.js); })])
-        + `<div class="dr-bot">${[['gear', C3('Настройки', 'Einstellungen', 'Settings'), 'closeDrawer();openSettings()'], ['import', C3('Внос', 'Import', 'Import'), 'closeDrawer();openImportList()'], ['db', C3('Копия', 'Sicherungen', 'Backups'), 'closeDrawer();openCopies()'], ['help', C3('Помощ', 'Hilfe', 'Help'), 'closeDrawer();openHelp()'], ['report', C3('Доклад', 'Bericht', 'Report'), 'closeDrawer();openReport()']].map(([i, l, js]) => `<button class="dr-item dr-mini" onclick="${js}">${nsq(...(DR92['mini_' + i] || [i, '#6D4DF2']), 32, 10)}<span>${l}</span></button>`).join('')}</div>`;
+        + `<div class="dr-bot">${[['gear', C3('Настройки', 'Einstellungen', 'Settings'), 'closeDrawer();openSettings()'], ['import', C3('Внос', 'Import', 'Import'), 'closeDrawer();openImportList()'], ['db', C3('Копия', 'Sicherungen', 'Backups'), 'closeDrawer();openCopies()'], ['help', C3('Помощ', 'Hilfe', 'Help'), 'closeDrawer();openHelp()'], ['report', C3('Доклад', 'Bericht', 'Report'), 'closeDrawer();openReport()']].map(([i, l, js]) => `<button class="dr-item dr-mini" onclick="${js}">${nsq(...(DR92['mini_' + i] || [i, '#6D4DF2']), 41, 13)}<span>${l}</span></button>`).join('')}</div>`;
     }
     return G(C3('Пари', 'Geld', 'Money'), [T('wallet', '#14B8A6', C3('Сметки', 'Konten', 'Accounts'), "closeDrawer();goTo('money','sec-wallets')"), T('target', '#22C55E', C3('Бюджети', 'Budgets', 'Budgets'), 'closeDrawer();openBudgetsSheet()'), T('receipt', '#0EA5E9', C3('Договори', 'Verträge', 'Contracts'), "closeDrawer();goTo('money','sec-contracts')"), T('pig', '#F59E0B', C3('Джобове', 'Töpfe', 'Pots'), "closeDrawer();goTo('money','sec-pockets')")])
       + G(C3('Анализ', 'Analyse', 'Analysis'), [T('pie', '#EC4899', C3('Анализ', 'Analyse', 'Analysis'), "closeDrawer();goView('stats')"), T('journal', '#3B82F6', C3('Дневник', 'Journal', 'Journal'), "closeDrawer();goView('journal')"), T('search', '#6366F1', C3('Търсене', 'Suche', 'Search'), 'closeDrawer();openSearch()'), T('report', '#EF4444', C3('Отчет', 'Bericht', 'Report'), 'closeDrawer();openExport()')])
       + G(C3('Имоти и хора', 'Besitz und Menschen', 'Things and people'), [T('car', '#0EA5E9', C3('Коли', 'Autos', 'Cars'), "closeDrawer();openArea('car')"), T('paw', '#F97316', C3('Любимци', 'Haustiere', 'Pets'), "closeDrawer();openArea('pet')"), T('users', '#D946EF', C3('Семейство', 'Familie', 'Family'), 'closeDrawer();openFamily()'), T('swap', '#22C55E', C3('Дългове', 'Schulden', 'Debts'), 'closeDrawer();openDebts()')])
       + G(C3('Инвестиции', 'Investments', 'Investments'), [T('chart', '#8B5CF6', C3('Портфолио', 'Portfolio', 'Portfolio'), "closeDrawer();goView('invest')"), T('btc', '#F59E0B', C3('Биткойн', 'Bitcoin', 'Bitcoin'), "closeDrawer();goView('bitcoin')"), T('star', '#EAB308', C3('Желания', 'Wünsche', 'Wishes'), "closeDrawer();goTo('bitcoin','sec-wishlist')"), T('hour', '#14B8A6', C3('Месеци', 'Monate', 'Months'), 'closeDrawer();openRunway()')])
       + (extra.length ? G(C3('Още', 'Mehr', 'More'), extra.map(e => { const [i, c] = icoFor(e.l); return T(i, c, esc(e.l.replace(N59_EMO_G, '')), e.js); })) : '')
-      + `<div class="dr-bot">${[['gear', C3('Настройки', 'Einstellungen', 'Settings'), 'closeDrawer();openSettings()'], ['import', C3('Внос', 'Import', 'Import'), 'closeDrawer();openImportList()'], ['db', C3('Копия', 'Sicherungen', 'Backups'), 'closeDrawer();openCopies()'], ['help', C3('Помощ', 'Hilfe', 'Help'), 'closeDrawer();openHelp()'], ['report', C3('Доклад', 'Bericht', 'Report'), 'closeDrawer();openReport()']].map(([i, l, js]) => `<button class="dr-item dr-mini" onclick="${js}">${nsq(...(DR92['mini_' + i] || [i, '#6D4DF2']), 32, 10)}<span>${l}</span></button>`).join('')}</div>`;
+      + `<div class="dr-bot">${[['gear', C3('Настройки', 'Einstellungen', 'Settings'), 'closeDrawer();openSettings()'], ['import', C3('Внос', 'Import', 'Import'), 'closeDrawer();openImportList()'], ['db', C3('Копия', 'Sicherungen', 'Backups'), 'closeDrawer();openCopies()'], ['help', C3('Помощ', 'Hilfe', 'Help'), 'closeDrawer();openHelp()'], ['report', C3('Доклад', 'Bericht', 'Report'), 'closeDrawer();openReport()']].map(([i, l, js]) => `<button class="dr-item dr-mini" onclick="${js}">${nsq(...(DR92['mini_' + i] || [i, '#6D4DF2']), 41, 13)}<span>${l}</span></button>`).join('')}</div>`;
   };
 }
 
@@ -15563,7 +15563,7 @@ function n60ListDrag(box, sel, onDone) {
 function n60Header() {
   document.getElementById('plusBtn')?.remove();
   const a = document.querySelector('header .actions'), sb = document.getElementById('settingsBtn'); if (!a || !sb) return;
-  if (!sb.classList.contains('n60-set')) { sb.classList.add('n60-set', 'n59-hb', 'n59-keep'); sb.innerHTML = a91p('s_gear', 22); sb.setAttribute('aria-label', C3('Настройки', 'Einstellungen', 'Settings')); }
+  if (!sb.classList.contains('n60-set')) { sb.classList.add('n60-set', 'n59-hb', 'n59-keep'); sb.innerHTML = a91p('s_gear', 25); sb.setAttribute('aria-label', C3('Настройки', 'Einstellungen', 'Settings')); }
   const bell = document.getElementById('bellBtn'); if (bell && sb.previousElementSibling !== bell) bell.after(sb);
   if (typeof n92Head === 'function') n92Head();
 }
@@ -18899,6 +18899,9 @@ body :is(#anTiles .n80-par,#budgetsList .n80-par,#pocketsList.n80-par) .n80-lift
 </style>
 <style>
 /* ===== 2.92 ===== */
+/* 2.93: по-големи икони */
+.n74-r>.st-ico{width:35px!important;height:35px!important;border-radius:11px!important}#anTiles .sum-card .l>.n62-gi:has(>.a91){width:32px!important;height:32px!important;border-radius:10px!important}
+#drawer .dr-bot .dr-mini{padding-left:0!important;padding-right:0!important}
 :root{--gl92:linear-gradient(165deg,color-mix(in srgb,var(--text) 11%,transparent),color-mix(in srgb,var(--text) 4%,transparent) 60%);--gs92:inset 0 0 0 1px color-mix(in srgb,var(--text) 13%,transparent),inset 0 1px 0 color-mix(in srgb,var(--text) 22%,transparent)}
 .n92-q{display:flex;align-items:center;gap:9px;height:46px;border-radius:15px;padding:0 9px 0 13px;margin:0 0 12px!important;color:var(--muted);background:color-mix(in srgb,var(--text) 7%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 12%,transparent);cursor:text}.n92-q:focus-within{box-shadow:inset 0 0 0 1.5px var(--accent)}
 .n92-q svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;flex:none}.n92-q input{flex:1;min-width:0;height:44px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;outline:0!important;color:var(--text)!important;font:600 16px Inter,sans-serif!important;-webkit-appearance:none;appearance:none}.n92-q input::-webkit-search-cancel-button{display:none}
@@ -19030,12 +19033,18 @@ const n80s = (n, s = 20) => `<span class="n80-i">${n57svg(n, s)}</span>`;
 let N80 = null;
 // всеки надпис се събира: дължината се мери (word — най-дългата дума) и при нужда буквите стават по-малки
 let N80CX = null;
+const N93K = {};
+function n93K(c, f) {   // колко пъти буквите на екрана са по-широки от сметнатите
+  const k = c.fontWeight + '|' + Math.round(f) + '|' + c.fontFamily; if (N93K[k]) return N93K[k];
+  const t = 'Настройки Портфолио Дневник', e = document.createElement('span'); e.style.cssText = `position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;pointer-events:none`; e.style.setProperty('font', `${c.fontWeight} ${f}px ${c.fontFamily}`, 'important'); e.lang = document.documentElement.lang; e.textContent = t; document.body.append(e);
+  const w = e.offsetWidth; e.remove(); N80CX.font = `${c.fontWeight} ${f}px ${c.fontFamily}`; return N93K[k] = w ? Math.max(1, w / N80CX.measureText(t).width) : 1;
+}
 function n80Fit(els, pad = 4, word) {
   N80CX = N80CX || document.createElement('canvas').getContext('2d');
   els.forEach(e => {
     e.style.removeProperty('font-size'); const box = (e.tagName === 'SPAN' || e.tagName === 'B' ? e.parentElement : e).clientWidth - pad; if (box < 10) return;
     const c = getComputedStyle(e), f = parseFloat(c.fontSize), ls = parseFloat(c.letterSpacing) || 0; N80CX.font = `${c.fontWeight} ${f}px ${c.fontFamily}`;
-    const w = Math.max(...(word ? e.textContent.trim().split(/\s+/) : [e.textContent.trim()]).map(t => N80CX.measureText(t).width + ls * t.length)) * 1.02;
+    const w = Math.max(...(word ? e.textContent.trim().split(/\s+/) : [e.textContent.trim()]).map(t => N80CX.measureText(t).width + ls * t.length)) * 1.02 * n93K(c, f);
     if (w > box) e.style.setProperty('font-size', Math.max(7.5, Math.floor(f * box / w * 10) / 10) + 'px', 'important');
   });
 }
@@ -19424,7 +19433,7 @@ function n92Ask(id, map, gone, name) {
   const _t = window.appShowTab; let tab = ''; window.appShowTab = function (t) { if (t !== tab) n92Hide(); tab = t; return _t.apply(this, arguments); };
   const _o = openModal; openModal = function () { n92Hide(); return _o.apply(this, arguments); }; window.openModal = openModal;
   const _s = window.openSheet; window.openSheet = function () { n92Hide(); return _s.apply(this, arguments); };
-  const _d = window.openDrawer; window.openDrawer = function () { n92Hide(); const x = _d.apply(this, arguments); requestAnimationFrame(() => n80Fit(document.querySelectorAll('#drawer .dr-mini>span:last-child,#drawer .dr-tile>span:last-child'), 2)); return x; };
+  const _d = window.openDrawer; window.openDrawer = function () { n92Hide(); const x = _d.apply(this, arguments); requestAnimationFrame(() => n80Fit(document.querySelectorAll('#drawer .dr-mini>span:last-child,#drawer .dr-tile>span:last-child'), 5)); return x; };
 }
 
 // ---------- 2.92: актив в пая отваря същия екран, с ред колко е в този пай ----------
@@ -19461,10 +19470,10 @@ function n92Settings() {
   const L = modalBody.querySelector('.set-list'); if (!L || L.classList.contains('n92-s') || !n80el('setSearch')) return;
   L.classList.remove('n59-sg'); L.classList.add('n92-s');
   const tic = document.querySelector('#modalTitle .n57-tic,#modalTitle .n57-sq'); if (tic) tic.outerHTML = nsq('@s_gear', '#6366F1', 32, 11);
-  L.querySelectorAll('.cc-i').forEach((e, i) => { e.innerHTML = a91p(['s_hide', 's_bell', 's_sound', 's_sync'][i], 38); });
-  const w = L.querySelector('.cc-wide>span'); if (w) w.innerHTML = a91p('s_text', 34) + C3('Размер на текста', 'Textgröße', 'Text size');
+  L.querySelectorAll('.cc-i').forEach((e, i) => { e.innerHTML = a91p(['s_hide', 's_bell', 's_sound', 's_sync'][i], 44); });
+  const w = L.querySelector('.cc-wide>span'); if (w) w.innerHTML = a91p('s_text', 39) + C3('Размер на текста', 'Textgröße', 'Text size');
   let g = null; [...L.children].forEach(e => {
-    if (!e.matches('button.set-item')) { g = null; const c = e.matches('label.set-item') && e.querySelector('.ic'); if (c) c.innerHTML = a91p('s_hide', 34); return; }
+    if (!e.matches('button.set-item')) { g = null; const c = e.matches('label.set-item') && e.querySelector('.ic'); if (c) c.innerHTML = a91p('s_hide', 39); return; }
     if (!g) { g = document.createElement('div'); g.className = 'n92-g'; e.before(g); }
     const js = e.getAttribute('onclick') || '', m = N92SET.find(x => x[0].test(js)); if (m) e.querySelector('.ic').innerHTML = nsq('@' + m[1], m[2], 58, 18); g.append(e);
     const n = e.lastElementChild.firstChild; if (n?.nodeType === 3) { const b = document.createElement('b'); b.textContent = n.nodeValue.trim(); n.replaceWith(b, ' '); }
@@ -20079,6 +20088,11 @@ try { NEWS.unshift({ id: '2026-12-27b', items: {
   bg: ['Търсачка за икони: пишеш „бензин“ или „cigari“ и излизат; нова икона за цигари', 'Изтриването брои 6, 5, 4…; кошчето в „Дневник“ пази изтритото 30 дни и го връща в същата сметка', 'Портфолио: печалба в евро при всеки актив, а активите в пая се отварят', 'Настройки, менюто, горната и долната лента са с цветните икони'],
   de: ['Symbolsuche: Tippe „Benzin“ oder „Lidl“ und sie erscheinen; neues Symbol für Zigaretten', 'Beim Löschen läuft ein Zähler; der Papierkorb im Journal bewahrt Gelöschtes 30 Tage auf und bucht es aufs selbe Konto zurück', 'Portfolio: Gewinn in Euro bei jeder Anlage, und Anlagen im Pie lassen sich öffnen', 'Einstellungen, Menü, obere und untere Leiste mit farbigen Symbolen'],
   en: ['Icon search: type “petrol” or “Lidl” and they appear; a new icon for cigarettes', 'Deleting shows a countdown; the bin in the journal keeps deleted entries for 30 days and restores them to the same account', 'Portfolio: gain in euros for every asset, and assets inside a pie open up', 'Settings, menu, top and bottom bars use the colourful icons']
+} }); } catch {}
+try { NEWS.unshift({ id: '2026-12-27c', items: {
+  bg: ['Иконите са по-големи навсякъде', 'На часовника прекият път е с иконката на приложението вместо плюса', '„Настройки“ в менюто се вижда цяло'],
+  de: ['Die Symbole sind überall größer', 'Auf der Uhr zeigt die Komplikation das App-Symbol statt des Pluszeichens', '„Einstellungen“ im Menü ist ganz lesbar'],
+  en: ['Icons are larger everywhere', 'On the watch, the complication shows the app icon instead of the plus', '“Settings” in the menu is fully readable']
 } }); } catch {}
 </script>
 </body>
