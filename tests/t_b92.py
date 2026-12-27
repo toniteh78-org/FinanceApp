@@ -62,7 +62,7 @@ probe = r'''
     J("n92Open()"); w8(200); assert 'още 1 ден' in p.inner_text('#n92Tr') and J("loadState().trash.length") == 2; J("n92Kill('e')"); assert J("loadState().trash.map(x=>x.id)") == ['k']; J("n92Empty()"); assert J("loadState().trash.length") == 0 and J("!document.querySelector('.n92-tb u')")
     J("n92Open()"); w8(200); assert 'празно' in p.inner_text('#n92Tr'); J("closeSheet()"); w8(200)
     # лентата горе се събира при 375
-    r = J("()=>{const n=document.querySelector('#n59jt .n62-nav'),R=n.getBoundingClientRect();return [[...n.children].length,[...n.children].every(e=>e.getBoundingClientRect().right<=R.right+1),(s=>s.scrollWidth<=s.parentElement.clientWidth+1)(n.querySelector('.n62-navl span'))]}"); assert r == [6, True, True], r
+    r = J("()=>{const n=document.querySelector('#n59jt .n62-nav'),R=n.getBoundingClientRect();return [[...n.children].length,[...n.children].every(e=>e.getBoundingClientRect().right<=R.right+1),(s=>s.scrollWidth<=s.parentElement.clientWidth+1)(n.querySelector('.n62-navl span'))]}"); assert r == [5, True, True] and J("!!document.querySelector('#n59jt .n57-seg>.n92-tb')"), r   # 2.95: кошчето е до „Година“
     print('кошче ✓')
 
     # --- портфолио: актив в пая, евро, скрити суми
@@ -74,7 +74,7 @@ probe = r'''
     J("n70Sub('pie:t212-pie-1')"); w8(200); J("[...document.querySelectorAll('#n69 .n69-row')].find(r=>/Apple/.test(r.textContent)).click()"); w8(300); tx = p.inner_text('.n92-pie').replace('\xa0', ' '); assert 'В „Дългосрочен“: 424,00 €' in tx and '▲ +46,00 €' in tx and '2 бр.' in tx, tx
     J("closeModal()"); w8(200); J("[...document.querySelectorAll('#n69 .n69-row')].find(r=>/NVDA/.test(r.textContent)).click()"); w8(200); assert not J("modal.classList.contains('show')")   # няма го в портфолиото → само казва
     J("()=>{const s=loadState();PRIV_MASK=true;n69Portfolio()}"); tx = p.inner_text('#n69'); assert '441,60' not in tx and '46,00' not in tx and '▲ +' not in tx, tx; J("()=>{PRIV_MASK=false;render()}")
-    r = J("[...document.querySelectorAll('.pf-btns button')].map(b=>[b.id,!!b.querySelector('svg'),b.offsetWidth])"); assert len(r) == 3 and all(x[1] for x in r) and len({x[2] for x in r}) == 1, r
+    r = J("[...document.querySelectorAll('.pf-btns button')].map(b=>[b.id,!!b.querySelector('svg,.a91p'),b.offsetWidth])"); assert len(r) == 3 and all(x[1] for x in r) and len({x[2] for x in r}) == 1, r
     print('портфолио ✓')
 
     # --- „Настройки“: всичко старо е там, с рисунка; търсенето работи
@@ -90,7 +90,7 @@ probe = r'''
     print('настройки ✓')
 
     # --- месеците, датата до версията
-    J("()=>{appShowTab('journal');n57TxGo('week',n57Mon('2026-12-21'))}"); w8(300); l = J("(e=>[e.textContent,parseFloat(getComputedStyle(e).fontSize)])(document.querySelector('#n59jt .n62-navl span'))"); assert 'дек.' in l[0] and l[1] >= 10, l
+    J("()=>{appShowTab('journal');n57TxGo('week',n57Mon('2026-12-21'))}"); w8(300); l = J("(e=>[e.textContent,parseFloat(getComputedStyle(e).fontSize)])(document.querySelector('#n59jt .n62-navl span'))"); assert l[0] == '21 – 27 декември' and l[1] >= 10, l
     J("n57TxGo('month','2026-12')"); w8(200);    J("n74Journal()"); w8(200); assert J("[...document.querySelectorAll('.n74-ms button')].map(b=>b.textContent)")[:3] == ['Ян.', 'Февр.', 'Март']; J("document.querySelector('.n60-ov.on')?.classList.remove('on')")
     assert J("[...Array(12).keys()].map(i=>mon92(i))") == ['ян.', 'февр.', 'март', 'април', 'май', 'юни', 'юли', 'авг.', 'септ.', 'окт.', 'ноем.', 'дек.']
     assert J("mfmt(new Date('2026-12-05T12:00'),{day:'numeric',month:'short'})") == '5 дек.' and J("mon92(11,true)") == 'Дек.'

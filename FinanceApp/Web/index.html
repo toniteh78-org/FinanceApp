@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.94">
-<meta name="finance-build" content="202612271700">
+<meta name="finance-version" content="2.95">
+<meta name="finance-build" content="202612272033">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -1698,7 +1698,7 @@ function resolvedMode(t) {
 }
 function applyTheme(t = getTheme()) {
   const el = document.documentElement, mode = resolvedMode(t), rgb = (ACCENTS[t.accent] || ACCENTS.violet).rgb;
-  el.dataset.mode = mode;
+  el.dataset.mode = mode; el.dataset.accent = ACCENTS[t.accent] ? t.accent : 'violet';
   el.dataset.glass = t.glass ? 'on' : 'off';
   el.style.setProperty('--accent-rgb', rgb);
   el.style.setProperty('--accent', `rgb(${rgb})`);
@@ -1974,10 +1974,7 @@ matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => {
     </div>
     <div class="section-head">
       <h2>
-        <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="16" cy="16" r="16" fill="#f7931a"/>
-          <path fill="#fff" d="M22.5 14.1c.3-2.1-1.3-3.2-3.5-3.9l.7-2.8-1.8-.4-.7 2.7c-.5-.1-1-.2-1.5-.3l.7-2.7-1.8-.4-.7 2.8c-.4-.1-.8-.2-1.2-.3l-2.4-.6-.4 1.9s1.3.3 1.3.3c.7.2.9.7.8 1.1l-.8 3.4c.1 0 .1.1.2.1l-.3-.1-.9 3.7c-.1.2-.2.5-.7.4 0 0-1.3-.3-1.3-.3l-.8 2 2.3.6c.4.1.8.2 1.3.3l-.7 2.9 1.8.4.7-2.8c.5.1 1 .2 1.5.3l-.7 2.8 1.8.4.7-2.9c2.8.5 4.9.3 5.8-2.2.7-2-.1-3.1-1.5-3.8 1.1-.3 1.9-1 2.1-2.7zm-4.7 4.8c-.6 2.3-4.3 1.1-5.5.8l.9-3.8c1.2.3 5.1.9 4.6 3zm.6-4.7c-.5 2-3.9 1-4.9.7l.8-3.5c1 .2 4.6.8 4.1 2.8z"/>
-        </svg>
+        <span id="btc95"></span>
         Биткойн Стандарт
       </h2>
       <button class="btn-add" onclick="openWishModal()">+ Желание</button>
@@ -2080,10 +2077,11 @@ const LANG = detectLang();
 const LOC = () => I18N_META[LANG].loc;
 // 2.92: официалните съкращения на месеците; май, юни, юли… са кратки и се пишат цели
 const MON92 = { bg: 'ян.,февр.,март,април,май,юни,юли,авг.,септ.,окт.,ноем.,дек.', de: 'Jan.,Feb.,März,Apr.,Mai,Juni,Juli,Aug.,Sept.,Okt.,Nov.,Dez.', en: 'Jan.,Feb.,Mar.,Apr.,May,June,July,Aug.,Sept.,Oct.,Nov.,Dec.' };
+const mon95 = i => { const m = new Date(2026, i, 15).toLocaleDateString(LOC(), { month: 'long' }); return m[0].toUpperCase() + m.slice(1); };   // 2.95: цялото име на месеца
 const mon92 = (i, cap) => { const m = (MON92[LANG] || MON92.en).split(',')[i]; return cap ? m[0].toUpperCase() + m.slice(1) : m; };
 function mfmt(d, o) {   // d = Date; o както при toLocaleString с month:'short'
   const f = new Intl.DateTimeFormat(LOC(), { ...o, month: 'long' });
-  return f.formatToParts(d).map(p => p.type === 'month' ? mon92(d.getMonth()) : p.value).join('').replace(/\s*г\.(?=,|$)/, '').trim();
+  return f.formatToParts(d).map(p => p.type === 'month' ? mon92(d.getMonth()) : p.value).join('').replace(/\s+г\.(?=,|$)/, '').trim();
 }
 const NUMLOC = I18N_META[LANG].num;
 document.documentElement.lang = LANG;
@@ -3366,7 +3364,7 @@ function satsHeroHtml(s, px) {
   const big = PRIV_MASK ? '••••' : u === 'sats' ? nf.format(sats) : u === 'btc' ? qty.toFixed(4).replace('.', ',') + ' ₿' : fmtEur2(qty * px);
   const on = lsGet(SATS_B, '1') === '1', last = s.transactions.filter(x => x.type === 'expense' && !isSettle(x)).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
   return `<div class="sats-hero"><span class="st-ico" style="background:#F7931A;width:52px;height:52px;margin:0 auto">${cicoInner('₿')}</span>
-    <b>${big}</b><small>${u === 'sats' ? C3('сатоши', 'Sats', 'sats') + ' · ' : ''}${qty.toFixed(4).replace('.', ',')} ₿ · ${fmtEur2(qty * px)}</small>
+    <b>${big}</b><small>${u === 'sats' ? C3('сатоши', 'Sats', 'sats') + ' · ' : ''}${PRIV_MASK ? '••••' : qty.toFixed(4).replace('.', ',')} ₿ · ${fmtEur2(qty * px)}</small>
     <div class="seg" style="margin-top:12px">${[['sats', 'sats'], ['btc', '₿'], ['eur', '€']].map(([k, l]) => `<button type="button" class="${u === k ? 'on' : ''}" onclick="satsUnit('${k}')">${l}</button>`).join('')}</div></div>
     <label class="sats-sw n65-satsw">${n65sq('cart', '#F7931A', 36, 12)}<span><b>${C3('Покупки в сатоши', 'Einkäufe in Sats', 'Purchases in sats')}</b><small>${C3('Последните ти разходи, превърнати в сатоши', 'Deine letzten Ausgaben in Sats', 'Your latest spending in sats')}</small></span><input type="checkbox" class="n63-sw" ${on ? 'checked' : ''} onchange="satsBuys(this.checked)"></label>
     ${on && last.length ? `<div class="mt-grid">${last.map(x => { const ci = catInfo(s, 'expense', x.category); return `<div class="mtile" style="--cc:${ci.color}" role="button" tabindex="0" onclick="openTxModal('${x.id}')"><span class="st-ico" style="background:${ci.color}">${cicoInner(ci.icon)}</span><span class="ct-n">${esc(txTitle(x))}</span><b class="ct-a">${PRIV_MASK ? '••••' : nf.format(Math.round(x.amount / px * 1e8))}</b><span class="ct-s">${C3('сатоши', 'Sats', 'sats')} · ${fmtEur2(x.amount)}</span></div>`; }).join('')}</div>` : ''}`;
@@ -4381,7 +4379,7 @@ function taxLotsHtml(c, inModal = false) {
   };
   const shown = c.locked.slice(0, 5), rest = c.locked.slice(5);
   return `<div class="tax-coin"${inModal ? ' style="margin-bottom:20px"' : ''}>
-    <div class="tax-head"><span style="display:flex;align-items:center">${inModal ? '🧾 Данъчен срок' : assetIcon(c.asset) + esc(c.asset.name)}</span>
+    <div class="tax-head"><span style="display:flex;align-items:center">${inModal ? `${a91p('s_ctax', 26)}<span style="margin-left:8px">${C3('Данъчен срок', 'Steuerfrist', 'Tax holding period')}</span>` : assetIcon(c.asset) + esc(c.asset.name)}</span>
       <span style="font-size:12px;font-weight:500;text-align:right">
         <span style="color:var(--green)">✅ ${fmtNum(c.freeQty)}</span> · <span style="color:var(--yellow)">⏳ ${fmtNum(c.lockedQty)}</span></span></div>
     ${c.freeQty > 1e-12 ? `<div class="tax-lot"><span style="color:var(--green)">✅ Свободни от данък</span><b>${fmtNum(c.freeQty)} · ${price > 0 ? fmtEur(c.freeValue) : pfNo()}</b></div>` : ''}
@@ -4602,13 +4600,14 @@ window.openAssetDetails = (assetId) => {
 
   const txHtml = n77List('tx', txs, tx => {
     const w = s.wallets.find(x => x.id === tx.walletId), L = txLine(tx, a);
-    const money = tx.type === 'buy' || tx.type === 'sell' ? (w ? esc(w.icon + ' ' + w.name) : '📦 без сметка') : '';
+    const money = tx.type === 'buy' || tx.type === 'sell' ? (w ? esc(w.icon + ' ' + w.name) : C3('без сметка', 'ohne Konto', 'no account')) : '', sub = [money, L.sub].filter(Boolean).join(' · ');
     return `
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;">
-      <div>
-        <span style="color:${L.k.color};font-weight:600;">${L.title}</span>${tx.price ? ` · ${fmtPrice(tx.price)}` : ''} <span style="color:var(--muted)">(${fmtDate(tx.date)}${tx.time ? ' ' + tx.time.slice(0, 5) : ''})</span><br>
-        <span style="font-size:11px;color:var(--muted)">${[money, L.sub].filter(Boolean).join(' · ')}</span>
-        ${tx.note ? `<div style="font-size:11px;color:var(--muted2)">📝 ${esc(tx.note)}</div>` : ''}
+    <div class="tx95">
+      ${tl95(tx.type, 38)}<div class="tx95t">
+        <b style="color:${L.k.color}">${L.name}</b>
+        <small>${fmtDate(tx.date)}${tx.time ? ' ' + tx.time.slice(0, 5) : ''}${tx.price ? ` · ${C3('по', 'zu', 'at')} ${fmtPrice(tx.price)}` : ''}</small>
+        ${sub ? `<small>${sub}</small>` : ''}
+        ${tx.note ? `<small>📝 ${esc(tx.note)}</small>` : ''}
       </div>
       <div class="action-btns">
         <button class="icon-btn" aria-label="${C3('Промени', 'Ändern', 'Edit')}" onclick="openAssetTxModal('${assetId}', '${tx.id}')">${a91p('t_edit', 22)}</button>
@@ -4617,6 +4616,7 @@ window.openAssetDetails = (assetId) => {
     </div>
   `}) || '<div style="color:var(--muted);font-size:13px;">Няма сделки.</div>';
 
+  T95ICO = n65AssetIco(a, 32);
   openModal(a.name, `
     <div class="n70-dup" style="margin-bottom:20px; text-align:center;">
       <div style="font-size:12px; color:var(--muted)">Текуща цена</div>
@@ -4685,12 +4685,16 @@ function allPlaces(s) {
   const used = (s.assetTxs || []).flatMap(t => [t.place, t.toPlace]).filter(Boolean);
   return [...new Set([...used, ...PLACE_DEFAULTS])];
 }
+// 2.95: рисунка според вида на сделката
+const K95 = { buy: ['t_buy', '#22C55E'], sell: ['t_sell', '#EF4444'], move: ['t_swap', '#0EA5E9'], send: ['t_send', '#F59E0B'], receive: ['t_get', '#14B8A6'] };
+const tl95 = (t, z = 38) => { const [k, c] = K95[t] || K95.buy; return nsq('@' + k, c, z, 12); };
+const cx95 = t => (K95[t.type] || K95.buy)[1];
 function txLine(t, a) {
   const k = TX_KIND[t.type] || TX_KIND.buy, sym = esc(a ? (a.symbol || a.name) : '');
   const where = t.type === 'move' ? `${esc(t.place || '—')} → ${esc(t.toPlace || '—')}`
     : t.type === 'send' ? `${t.place ? esc(t.place) + ' → ' : ''}${esc(t.to || '?')}` : esc(t.place || '');
   const fee = t.fee ? `такса ${fmtEur2(t.fee)}` : t.feeQty ? `такса ${fmtNum(t.feeQty)} ${sym}` : '';
-  return { title: `${k.icon} <span>${k.label}</span> ${fmtNum(t.qty)} ${sym}`, sub: [where, fee].filter(Boolean).join(' · '), k };
+  return { title: `${k.icon} <span>${k.label}</span> ${fmtNum(t.qty)} ${sym}`, name: `<span>${k.label}</span> ${fmtNum(t.qty)} ${sym}`, sub: [where, fee].filter(Boolean).join(' · '), k };
 }
 
 // ========== 🧱 ПАРТИДИ (като UTXO): всяка покупка/получаване е партида с дата, цена и място ==========
@@ -4883,24 +4887,22 @@ window.openAssetTxModal = (assetId, editTxId = null) => {
   const v = (k, d = '') => esc(tx?.[k] ?? d);
   openModal(tx ? 'Редакция на сделка' : 'Нова сделка', `
     <datalist id="placeList">${allPlaces(s).map(p => `<option value="${esc(p)}">`).join('')}</datalist>
-    <div class="field-row">
-      <div class="field"><label>Тип</label>
-        <select id="txAssetType" onchange="txKindUi()">${Object.entries({ buy: 'Купи', sell: 'Продай', move: '🔀 Преместване', send: '📤 Изпратено', receive: '📥 Получено' })
+      <div class="field"><label>Тип</label><div class="k95" id="k95">${[['buy', C3('Купи', 'Kauf', 'Buy')], ['sell', C3('Продай', 'Verkauf', 'Sell')], ['move', C3('Премести', 'Umzug', 'Move')], ['send', C3('Изпрати', 'Senden', 'Send')], ['receive', C3('Получи', 'Erhalt', 'Receive')]].map(([k, l]) => `<button type="button" data-v="${k}">${tl95(k, 38)}<span>${l}</span></button>`).join('')}</div>
+        <select id="txAssetType" class="n57-sel" data-n57="1" data-n60w="1" data-keep hidden onchange="txKindUi()">${Object.entries({ buy: 'Купи', sell: 'Продай', move: '🔀 Преместване', send: '📤 Изпратено', receive: '📥 Получено' })
           .map(([k, l]) => `<option value="${k}" ${type === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
       <div class="field"><label>Дата</label><input type="date" id="txAssetDate" value="${v('date', todayStr())}"></div>
-    </div>
-    <div class="field-row">
+    <div class="field-row fr95">
       <div class="field"><label data-k="place">Къде (борса / портфейл)</label><input id="txPlace" list="placeList" value="${v('place')}" placeholder="напр. Bitget" oninput="txLotsPreview()">
         <div id="txFromBox" style="display:none">${txPlaceChoices(assetId, editTxId, tx ? (tx.place || '') : undefined)}</div></div>
       <div class="field" data-for="move"><label>Към</label><input id="txToPlace" list="placeList" value="${v('toPlace')}" placeholder="напр. Ledger"></div>
       <div class="field" data-for="send"><label>На кого</label><input id="txTo" value="${v('to')}" placeholder="напр. Иван"></div>
     </div>
     <div class="field" data-for="buy sell"><label>От/Към сметка</label><select id="txAssetWallet">${walletOptions}</select></div>
-    <div class="field-row">
+    <div class="field-row fr95">
       <div class="field"><label>Количество</label><input type="number" step="any" inputmode="decimal" id="txAssetQty" value="${v('qty')}" placeholder="0.00" oninput="txLotsPreview()"></div>
       <div class="field" data-for="buy sell receive"><label data-k="price">Цена за 1 бр. (€)</label><input type="number" step="any" inputmode="decimal" id="txAssetPrice" value="${v('price')}" placeholder="0.00"></div>
     </div>
-    <div class="field-row">
+    <div class="field-row fr95">
       <div class="field" data-for="buy sell"><label>Такса (€, по желание)</label><input type="number" step="any" inputmode="decimal" id="txFee" value="${v('fee')}" placeholder="0"></div>
       <div class="field" data-for="move send"><label>Такса в бройки (по желание)</label><input type="number" step="any" inputmode="decimal" id="txFeeQty" value="${v('feeQty')}" placeholder="0"></div>
     </div>
@@ -4909,9 +4911,16 @@ window.openAssetTxModal = (assetId, editTxId = null) => {
     <div id="txLotsBox" style="margin-bottom:10px"></div>
     <div class="modal-actions"><button class="btn-primary" onclick="saveAssetTx('${assetId}', '${editTxId || ''}')">Запази</button></div>`);
   TXLOTS = { assetId, skip: editTxId || null, manual: !!tx?.lots, pre: tx?.lots || null };
+  k95Wire();
   ['txAssetPrice', 'txFeeQty', 'txAssetDate'].forEach(id => document.getElementById(id)?.addEventListener('input', txLotsPreview));
   txKindUi();
 };
+function k95Wire() {   // петте вида са бутони; скритото поле остава и пази цялата логика
+  const sel = document.getElementById('txAssetType'), box = document.getElementById('k95'); if (!sel || !box) return;
+  const sync = () => box.querySelectorAll('button').forEach(b => { const on = b.dataset.v === sel.value; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  box.onclick = e => { const b = e.target.closest('button'); if (!b || sel.value === b.dataset.v) return; sel.value = b.dataset.v; sel.dispatchEvent(new Event('change', { bubbles: true })); try { sfx('tap'); } catch {} };
+  sel.addEventListener('change', sync); sync();
+}
 window.txKindUi = () => {
   const t = document.getElementById('txAssetType')?.value;
   if (!t) return;
@@ -5258,8 +5267,8 @@ window.openTxBulk = (scope, f = 'all') => {
       <span id="bulkCnt" style="margin-left:auto;font-size:12px;color:var(--muted)"></span></div>` : ''}
     <div style="max-height:300px;overflow-y:auto;margin:0 0 12px">
       ${shown.slice(0, 400).map(t => { const a = s.assets.find(x => x.id === t.assetId), L = txLine(t, a);
-        return `<label class="history-row" style="align-items:center;gap:8px;cursor:pointer"><input type="checkbox" class="bulkPick" value="${t.id}" data-type="${t.type}" onchange="bulkCount()" style="width:20px;height:20px;flex:none">
-          <span style="flex:1"><span style="color:${L.k.color}">${L.title}</span><br><small style="color:var(--muted)">${fmtDate(t.date)}${t.price ? ` · ${fmtPrice(t.price)}` : ''}${L.sub ? ' · ' + L.sub : ''}</small>
+        return `<label class="history-row" style="align-items:center;gap:8px;cursor:pointer"><input type="checkbox" class="bulkPick" value="${t.id}" data-type="${t.type}" onchange="bulkCount()" style="width:20px;height:20px;flex:none">${tl95(t.type, 36)}
+          <span style="flex:1;min-width:0"><span style="color:${L.k.color}">${L.name}</span><br><small style="color:var(--muted)">${fmtDate(t.date)}${t.price ? ` · ${fmtPrice(t.price)}` : ''}${L.sub ? ' · ' + L.sub : ''}</small>
           ${t.note ? `<br><small style="color:var(--muted2)">📝 ${esc(t.note)}</small>` : ''}</span></label>`; }).join('') || '<div class="st-empty">Няма такива сделки.</div>'}
     </div>
     ${shown.length ? `<div id="bulkActs" style="display:none">
@@ -5988,6 +5997,26 @@ t_subs:o=>o.r(4,5,56,17,6,o.g('#B79BFF','#6A34E8'))+o.r(16,26,44,15,6,o.g('#8FD8
 t_tour:o=>o.c(32,32,28,o.g('#EAF0F9','#8393B0'))+o.c(32,32,22,o.g('#33405E','#141B2E'))+o.p('M45 19 36 36 28 28z',o.g('#FF9AA8','#DB1D42'))+o.p('M19 45l9-17 8 8z','#F2F6FC')+o.c(32,32,2.600,'#FFE47A')
 };
 return Object.fromEntries(Object.entries(A).map(([k,f])=>[k,mk(f)])); })();
+/* 2.95: още рисунки */
+Object.assign(A91, {
+  "t_send": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><defs><linearGradient id=\"a\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#FFFFFF\"/><stop offset=\"1\" stop-color=\"#BCD3F5\"/></linearGradient><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#8FB8F0\"/><stop offset=\"1\" stop-color=\"#3F74C9\"/></linearGradient><linearGradient id=\"c\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#D9E8FF\"/><stop offset=\"1\" stop-color=\"#7FA6E3\"/></linearGradient></defs><path d=\"M4 30 60 6 25 38z\" fill=\"url(#a)\"/><path d=\"M60 6 48 55 29 41z\" fill=\"url(#c)\"/><path d=\"M60 6 25 38l1 18 8-11-5-4z\" fill=\"url(#b)\"/></svg>",
+  "t_get": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><defs><linearGradient id=\"a\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#FFD9A0\"/><stop offset=\"1\" stop-color=\"#D98A3A\"/></linearGradient><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#F2B566\"/><stop offset=\"1\" stop-color=\"#B4661C\"/></linearGradient><linearGradient id=\"c\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#8AF5A8\"/><stop offset=\"1\" stop-color=\"#0C8C42\"/></linearGradient></defs><path d=\"M6 32h52v22a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z\" fill=\"url(#a)\"/><path d=\"M6 32 14 23h36l8 9z\" fill=\"url(#b)\"/><rect x=\"16\" y=\"26\" width=\"32\" height=\"7\" rx=\"2\" fill=\"#7A3E0C\"/><path d=\"M27 3h10v17h9L32 35 18 20h9z\" fill=\"url(#c)\"/><rect x=\"24\" y=\"43\" width=\"16\" height=\"7\" rx=\"3\" fill=\"#fff\" opacity=\".55\"/></svg>",
+  "t_sync": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><defs><linearGradient id=\"a\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#8FD8FF\"/><stop offset=\"1\" stop-color=\"#1476E0\"/></linearGradient><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#8AF5A8\"/><stop offset=\"1\" stop-color=\"#0C8C42\"/></linearGradient></defs><path d=\"M12 33a20 20 0 0 1 33-15\" fill=\"none\" stroke=\"url(#a)\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M55 8v20H35z\" fill=\"url(#a)\" stroke=\"url(#a)\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M52 31a20 20 0 0 1-33 15\" fill=\"none\" stroke=\"url(#b)\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M9 56V36h20z\" fill=\"url(#b)\" stroke=\"url(#b)\" stroke-width=\"3\" stroke-linejoin=\"round\"/></svg>",
+  "t_more": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><defs><linearGradient id=\"a\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#CBB9FF\"/><stop offset=\"1\" stop-color=\"#7B4DF0\"/></linearGradient><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#8FD8FF\"/><stop offset=\"1\" stop-color=\"#1476E0\"/></linearGradient><linearGradient id=\"c\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#FFD98A\"/><stop offset=\"1\" stop-color=\"#F08A00\"/></linearGradient><linearGradient id=\"d\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#FFFFFF\"/><stop offset=\"1\" stop-color=\"#B9C6DD\"/></linearGradient></defs><rect x=\"6\" y=\"11\" width=\"52\" height=\"8\" rx=\"4\" fill=\"url(#d)\" opacity=\".55\"/><rect x=\"6\" y=\"28\" width=\"52\" height=\"8\" rx=\"4\" fill=\"url(#d)\" opacity=\".55\"/><rect x=\"6\" y=\"45\" width=\"52\" height=\"8\" rx=\"4\" fill=\"url(#d)\" opacity=\".55\"/><circle cx=\"42\" cy=\"15\" r=\"9\" fill=\"url(#a)\"/><circle cx=\"21\" cy=\"32\" r=\"9\" fill=\"url(#b)\"/><circle cx=\"46\" cy=\"49\" r=\"9\" fill=\"url(#c)\"/><g fill=\"#fff\" opacity=\".6\"><circle cx=\"39\" cy=\"12\" r=\"2.6\"/><circle cx=\"18\" cy=\"29\" r=\"2.6\"/><circle cx=\"43\" cy=\"46\" r=\"2.6\"/></g></svg>",
+  "t_plus": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><defs><linearGradient id=\"a\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#FFFFFF\"/><stop offset=\"1\" stop-color=\"#B9C6DD\"/></linearGradient></defs><path d=\"M25 8a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v17h17a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H39v17a4 4 0 0 1-4 4h-6a4 4 0 0 1-4-4V39H8a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4h17z\" fill=\"url(#a)\"/></svg>",
+  "t_minus": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><defs><linearGradient id=\"a\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#FFFFFF\"/><stop offset=\"1\" stop-color=\"#B9C6DD\"/></linearGradient></defs><rect x=\"4\" y=\"25\" width=\"56\" height=\"14\" rx=\"4.5\" fill=\"url(#a)\"/></svg>",
+  "t_info": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><defs><linearGradient id=\"a\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#8FD8FF\"/><stop offset=\"1\" stop-color=\"#1476E0\"/></linearGradient><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#FFFFFF\"/><stop offset=\"1\" stop-color=\"#B9C6DD\"/></linearGradient></defs><circle cx=\"32\" cy=\"32\" r=\"27\" fill=\"url(#a)\"/><circle cx=\"32\" cy=\"32\" r=\"24.500\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.800\" opacity=\".55\"/><circle cx=\"32\" cy=\"19\" r=\"4.600\" fill=\"#fff\"/><rect x=\"27.600\" y=\"27\" width=\"8.800\" height=\"22\" rx=\"4.400\" fill=\"#fff\"/></svg>",
+  "t_menu": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><defs><linearGradient id=\"a\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#CBB9FF\"/><stop offset=\"1\" stop-color=\"#7B4DF0\"/></linearGradient><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#8FD8FF\"/><stop offset=\"1\" stop-color=\"#1476E0\"/></linearGradient><linearGradient id=\"c\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#8AF5A8\"/><stop offset=\"1\" stop-color=\"#0C8C42\"/></linearGradient></defs><rect x=\"6\" y=\"10\" width=\"52\" height=\"11\" rx=\"5.500\" fill=\"url(#a)\"/><rect x=\"6\" y=\"27\" width=\"40\" height=\"11\" rx=\"5.500\" fill=\"url(#b)\"/><rect x=\"6\" y=\"44\" width=\"52\" height=\"11\" rx=\"5.500\" fill=\"url(#c)\"/></svg>",
+  "t_x": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><defs><linearGradient id=\"a\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#FFFFFF\"/><stop offset=\"1\" stop-color=\"#B9C6DD\"/></linearGradient></defs><path d=\"M14 14l36 36M50 14 14 50\" fill=\"none\" stroke=\"#E8EDF7\" stroke-width=\"11\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+  "t_mic": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><defs><linearGradient id=\"a\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#FF9AA8\"/><stop offset=\"1\" stop-color=\"#DB1D42\"/></linearGradient><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#FFFFFF\"/><stop offset=\"1\" stop-color=\"#B9C6DD\"/></linearGradient></defs><rect x=\"21\" y=\"3\" width=\"22\" height=\"36\" rx=\"11\" fill=\"url(#a)\"/><path d=\"M26 12h12M26 19h12M26 26h12\" stroke=\"#fff\" stroke-width=\"2.600\" stroke-linecap=\"round\" opacity=\".6\"/><path d=\"M12 29a20 20 0 0 0 40 0M32 49v8M21 59h22\" fill=\"none\" stroke=\"#C9D4E8\" stroke-width=\"5.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+  "t_bksp": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><defs><linearGradient id=\"a\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#FF9AA8\"/><stop offset=\"1\" stop-color=\"#DB1D42\"/></linearGradient></defs><path d=\"M22 11h32a7 7 0 0 1 7 7v28a7 7 0 0 1-7 7H22a7 7 0 0 1-5-2L3 35a4 4 0 0 1 0-6l14-16a7 7 0 0 1 5-2z\" fill=\"url(#a)\"/><path d=\"M31 24l16 16M47 24 31 40\" fill=\"none\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+  "t_box": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><defs><linearGradient id=\"a\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#F7CF93\"/><stop offset=\"1\" stop-color=\"#D08A3C\"/></linearGradient><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#E3A85B\"/><stop offset=\"1\" stop-color=\"#A9661F\"/></linearGradient></defs><path d=\"M32 4 59 17v30L32 60 5 47V17z\" fill=\"url(#a)\"/><path d=\"M32 30v30l27-13V17z\" fill=\"url(#b)\"/><path d=\"M18 11l27 13v11l-7 3V27L11 14z\" fill=\"#FFF0CF\" opacity=\".85\"/></svg>",
+  "t_note": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><defs><linearGradient id=\"a\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#FFE98F\"/><stop offset=\"1\" stop-color=\"#F2B01E\"/></linearGradient></defs><path d=\"M10 6h44a4 4 0 0 1 4 4v32L42 58H10a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4z\" fill=\"url(#a)\"/><path d=\"M58 42H46a4 4 0 0 0-4 4v12z\" fill=\"#C98610\"/><path d=\"M17 20h30M17 30h30M17 40h16\" fill=\"none\" stroke=\"#A56A00\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+  "t_down": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><defs><linearGradient id=\"a\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#E4D9FF\"/><stop offset=\"1\" stop-color=\"#A78BFA\"/></linearGradient></defs><path d=\"M12 23h40L32 45z\" fill=\"url(#a)\" stroke=\"url(#a)\" stroke-width=\"9\" stroke-linejoin=\"round\"/></svg>",
+  "t_up": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><defs><linearGradient id=\"a\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#E4D9FF\"/><stop offset=\"1\" stop-color=\"#A78BFA\"/></linearGradient></defs><path d=\"M12 43h40L32 21z\" fill=\"url(#a)\" stroke=\"url(#a)\" stroke-width=\"9\" stroke-linejoin=\"round\"/></svg>",
+  "t_right": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><defs><linearGradient id=\"a\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#E4D9FF\"/><stop offset=\"1\" stop-color=\"#A78BFA\"/></linearGradient></defs><path d=\"M23 12v40l22-20z\" fill=\"url(#a)\" stroke=\"url(#a)\" stroke-width=\"9\" stroke-linejoin=\"round\"/></svg>",
+  "t_left": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><defs><linearGradient id=\"a\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop stop-color=\"#E4D9FF\"/><stop offset=\"1\" stop-color=\"#A78BFA\"/></linearGradient></defs><path d=\"M43 12v40L21 32z\" fill=\"url(#a)\" stroke=\"url(#a)\" stroke-width=\"9\" stroke-linejoin=\"round\"/></svg>"
+  });
 const A91CSS = `
 /* 2.91: рисунка върху стъклена плочка; всичко е с готови картинки и преливания, без живо размазване */
 .a91,.a91p{display:block;font-style:normal;pointer-events:none}
@@ -6936,6 +6965,7 @@ const daysTo = d => Math.round((dayOnly(d) - dayOnly(new Date())) / 864e5);
 const dueText = d => { const n = daysTo(d); return n <= 0 ? 'днес' : n === 1 ? 'утре' : `след ${n} дни`; };
 const periodText = c => c.period === 'yearly' ? 'всяка година' : c.period === 'quarterly' ? 'на 3 месеца' : 'всеки месец';
 
+const sh95 = n => esc(n).replace(/([\p{L}]{5,}?)(versicherung|abonnement|vertrag|gebühr|beitrag)/giu, '$1&shy;$2');   // дългите немски думи се пренасят, където трябва
 function renderContracts(s) {
   const el = document.getElementById('contractsBox');
   if (!el) return;
@@ -6956,9 +6986,9 @@ function renderContracts(s) {
     const stt = contractStatus(s, c);
     return `<div class="ct-row" data-id="${c.id}" onclick="openContractModal('${c.id}')">
       <span class="st-ico" style="background:${info.color}">${cicoInner(info.icon)}</span>
-      <span class="n"><b>${esc(c.name)}${c.recurringId ? '<span class="badge auto">🔁 авто</span>' : ''}${change}${stt ? statusBadge(stt) : ''}</b>
+      <span class="n"><b>${sh95(c.name)}${c.recurringId ? '<span class="badge auto">🔁 авто</span>' : ''}${change}${stt ? statusBadge(stt) : ''}</b>
         <small>${esc(info.label)}${c.sub ? ' › ' + esc(c.sub) : ''} · ${periodText(c)}, на ${c.day}-о${w ? ' · ' + esc(w.name) : ''}</small>${contractShareLine(s, c, last)}${cancelLine(c)}</span>
-      <span class="r"><b>${fmtEur2(stt?.tx ? stt.tx.amount : c.amount)}</b><small>${stt?.st === 'paid' ? esc(stt.tx.date) : dueText(due)}</small>
+      <span class="r"><b>${fmtEur2(stt?.tx ? stt.tx.amount : c.amount)}</b><small>${stt?.st === 'paid' ? fmtDate(stt.tx.date) : dueText(due)}</small>
         ${stt && stt.st !== 'paid' ? `<button class="btn-sm pay-btn" onclick="event.stopPropagation();openPaidModal('${c.id}')">✓ ${C3('Платено', 'Bezahlt', 'Paid')}</button>` : ''}</span></div>`;
   };
   el.innerHTML = `
@@ -8864,12 +8894,12 @@ function tradeRows(s) {
 function tradeRow(s, tx) {
   const x = tx._trade, a = tx._asset, buy = x.type === 'buy', money = x.type === 'buy' || x.type === 'sell';
   const w = s.wallets.find(y => y.id === x.walletId), L = txLine(x, a);
-  return `<div class="tx-row">
+  return `<div class="tx-row" data-tk="${x.type}">
     <div class="tx-info">
-      <div class="tx-desc">${a?.icon && /^https?:/.test(a.icon) ? `<img src="${esc(a.icon)}" alt="" style="width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:4px">` : ''}${L.title}</div>
+      <div class="tx-desc">${a?.icon && /^https?:/.test(a.icon) ? `<img src="${esc(a.icon)}" alt="" style="width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:4px">` : ''}<span class="ti95">${L.k.icon} </span>${L.name}</div>
       <div class="tx-date">${[money ? (w ? `${buy ? 'от' : 'към'} ${esc(w.icon)} ${esc(w.name)}` : '📦 без сметка') : '', x.price ? `по ${fmtPrice(x.price)}` : '', L.sub].filter(Boolean).join(' · ')}</div>
       ${x.note ? `<div class="tx-date">📝 ${esc(x.note)}</div>` : ''}
-      <div class="tx-date">↔ инвестиция${money ? ` · не е ${buy ? 'разход' : 'приход'}` : ''}</div>
+      <div class="tx-date">${C3('инвестиция', 'Investition', 'investment')}${money ? ` · ${buy ? C3('не е разход', 'keine Ausgabe', 'not an expense') : C3('не е приход', 'keine Einnahme', 'not income')}` : ''}</div>
     </div>
     <div class="tx-right">
       <div class="tx-amount" style="color:var(--accent)">${money ? `${buy ? '→' : '←'} ${fmtEur2(tx.amount)}` : x.type === 'receive' && x.price ? `+ ${fmtEur2(tx.amount)}` : ''}</div>
@@ -9041,10 +9071,10 @@ window.openTaxReport = (year) => {
       ${freeGain ? `<div style="font-size:12px;color:var(--green);margin-top:4px">✅ Освободени (над 1 година): ${fmtEur2(freeGain)}</div>` : ''}</div>
     ${list.length ? list.map(x => `<div class="history-row" style="align-items:flex-start">
       <span>${fmtDate(x.sellDate)} · ${fmtNum(x.qty)} ${esc(x.asset.symbol || x.asset.name)}<br>
-        <small style="color:var(--muted)">${x.unknown ? '⚠️ няма покупка за това количество' : `купени ${fmtDate(x.buyDate)} · ${x.free ? '✅ над 1 година' : '⏳ в срок'}`}</small></span>
+        <small style="color:var(--muted)">${x.unknown ? '⚠️ няма покупка за това количество' : `купени ${fmtDate(x.buyDate)} · ${x.free ? `${a91p('t_check', 16).replace('style="', 'style="display:inline-block;vertical-align:-3px;')} ${C3('над 1 година', 'über 1 Jahr', 'over 1 year')}` : '⏳ в срок'}`}</small></span>
       <b style="text-align:right;color:${x.gain >= 0 ? 'var(--green)' : 'var(--red)'}">${x.gain >= 0 ? '+' : '−'}${fmtEur2(Math.abs(x.gain))}<br><small style="color:var(--muted);font-weight:500">${fmtEur2(x.sell)}</small></b></div>`).join('')
       : `<div class="st-empty">Няма продажби на крипто през ${y}.</div>`}
-    <div class="modal-actions"><button class="btn-primary" onclick="exportTaxCsv('${y}')" ${list.length ? '' : 'disabled'}>⬇️ CSV за ${y}</button></div>
+    <div class="modal-actions"><button class="btn-primary" onclick="exportTaxCsv('${y}')" ${list.length ? '' : 'disabled'}>${a91p('t_csv', 26)}<span>${C3('CSV за', 'CSV für', 'CSV for')} ${y}</span></button></div>
     <div style="font-size:11px;color:var(--muted2);margin-top:10px;line-height:1.5">По FIFO, само от сделките в приложението. Границата от 1000 € важи за всички частни продажби през годината. Само ориентир, не данъчен съвет.</div>`);
 };
 window.exportTaxCsv = y => {
@@ -12290,13 +12320,22 @@ const NEWS = [
     de: ['🙈 Beträge beim Öffnen ausgeblendet – Finger halten zum Anzeigen', '☰ Seitenmenü und frei wählbare untere Leiste, 🏠 Start in der Mitte', '💼 Schnell in einen Topf über ➕ und „Kurz“'],
     en: ['🙈 Amounts hidden on open – press and hold to show', '☰ Side menu and a customisable bottom bar, 🏠 Home in the middle', '💼 Quick to pot from ➕ and “At a glance”'] } }
 ];
+// 2.95: до датата стоят версията и номерът на билда; номерът идва от самото приложение и се помни за всяка версия
+const B95 = 'finance_builds';
+function build95(v) {
+  let m = {}; try { m = JSON.parse(localStorage.getItem(B95) || '{}') || {}; } catch {}
+  const now = String(window.FINANCE_BUILD_NO || '').replace(/\D/g, '');
+  if (now && FINANCE_VERSION && m[FINANCE_VERSION] !== now) { m[FINANCE_VERSION] = now; try { localStorage.setItem(B95, JSON.stringify(m)); } catch {} }
+  return m[v] || '';
+}
+const ver95 = n => { if (!n.v) return ''; const b = build95(n.v); return `<b class="v95">${C3('Версия', 'Version', 'Version')} ${esc(n.v)}${b ? ` · ${C3('билд', 'Build', 'build')} ${esc(b)}` : ''}</b> · `; };
 window.openNews = (force) => {
   const s = loadState(), latest = NEWS[0];
   if (!force && (s.newsSeen === latest.id || !s.tourSeen)) return;
   const list = force ? NEWS : NEWS.filter(n => !s.newsSeen || n.id > s.newsSeen);
   if (!list.length) return;
   if (s.newsSeen !== latest.id) { s.newsSeen = latest.id; saveState(s); }
-  openModal('✨ Какво ново', list.map(n => `<div style="font-size:12px;color:var(--muted);margin:6px 0 4px">${fmtDate(n.id.slice(0, 10))}</div>
+  openModal('✨ Какво ново', list.map(n => `<div style="font-size:12px;color:var(--muted);margin:6px 0 4px">${ver95(n)}${fmtDate(n.id.slice(0, 10))}</div>
     <ul class="news-ul">${L3(n.items).map(x => `<li translate="no">${esc(x)}</li>`).join('')}</ul>`).join(''));
 };
 // при пускане: обиколка (веднъж) или „Какво ново“
@@ -12623,6 +12662,7 @@ window.openWishDetails = (id) => {
   const ww = pct => pct == null ? '' : `<span class="n65-pill" style="--pc:${pct > 0.05 ? 'var(--red)' : pct < -0.05 ? 'var(--green)' : 'var(--muted)'}">${pct > 0.05 ? C3('поскъпва', 'teurer', 'pricier') : pct < -0.05 ? C3('поевтинява', 'günstiger', 'cheaper') : C3('без промяна', 'unverändert', 'no change')}</span>`;
   const tile = (t, v, sub, pill) => `<div class="n66-wst"><small>${t}</small><b>${v}</b>${sub ? `<em>${sub}</em>` : ''}${pill || ''}</div>`;
   const chg = ch ? ch.pct : null;
+  T95ICO = nsq(n64Auto(w.name) ? '@' + (a91key(n64Auto(w.name)) || 's_wish') : '@s_wish', '#F7931A', 32, 11);
   openModal(w.name, `
     <div class="n66-whero">${n65sq(n64Auto(w.name) || n65CatAuto(w.name) || '🎁', '#F7931A', 46, 15)}<div><b>${nf(now)} <i>sats</i></b><small>${(now / 1e8).toFixed(6).replace('.', ',')} BTC · ${PRIV_MASK ? '•••• €' : fmtEur2(w.priceEur)}</small>${wp(chg, true)}</div></div>
     <span id="wishDet" data-id="${w.id}" hidden></span>
@@ -12631,7 +12671,7 @@ window.openWishDetails = (id) => {
     <div class="n66-wsts">${tile(hc.cmp === 'added' ? C3('От деня на добавяне', 'Seit Hinzufügen', 'Since added') : C3('За периода', 'Im Zeitraum', 'This period'), chg == null ? '—' : (chg > 0 ? '+' : chg < 0 ? '−' : '') + Math.abs(chg).toFixed(1).replace('.', ',') + ' %', ch ? `${nf(ch.old)} → ${nf(ch.now)}` : '', ww(chg))}
       ${tile(C3('Откакто е добавено', 'Seit Hinzufügen', 'Since added'), sinceAdd == null ? '—' : (sinceAdd > 0 ? '+' : sinceAdd < 0 ? '−' : '') + Math.abs(sinceAdd).toFixed(1).replace('.', ',') + ' %', first ? C3('от ', 'seit ', 'since ') + fmtDate(first.date) : '', ww(sinceAdd))}
       ${mn && mx && pts.length > 1 ? tile(C3('Най-евтино', 'Am günstigsten', 'Cheapest'), nf(mn.v), fmtDate(mn.d)) + tile(C3('Най-скъпо', 'Am teuersten', 'Priciest'), nf(mx.v), fmtDate(mx.d)) : ''}</div>
-    <div class="n66-afford">${nring(Math.max(2, Math.min(100, cover)), '#F7931A', 76, 9, `<b style="font-size:16px">${cover.toFixed(0)} %</b>`)}<div><b>${C3('Мога ли да си го позволя?', 'Kann ich es mir leisten?', 'Can I afford it?')}</b><small>${C3('Имаш', 'Du hast', 'You have')} ${nf(ownSats)} sats · ${cover >= 100 ? C3('стига', 'reicht', 'enough') : C3('още', 'noch', 'still') + ' ' + nf(now - ownSats) + ' sats'}</small></div></div>
+    <div class="n66-afford">${nring(Math.max(2, Math.min(100, cover)), '#F7931A', 76, 9, `<b style="font-size:16px">${PRIV_MASK ? '••' : cover.toFixed(0)} %</b>`)}<div><b>${C3('Мога ли да си го позволя?', 'Kann ich es mir leisten?', 'Can I afford it?')}</b><small>${C3('Имаш', 'Du hast', 'You have')} ${PRIV_MASK ? '••••' : nf(ownSats)} sats · ${cover >= 100 ? C3('стига', 'reicht', 'enough') : C3('още', 'noch', 'still') + ' ' + (PRIV_MASK ? '••••' : nf(now - ownSats)) + ' sats'}</small></div></div>
     ${taxHtml}
     <div style="font-size:11px;color:var(--muted2);margin-top:8px">Цената в € е тази, която си въвел; в сатоши се мени с цената на биткойна.</div>
     <div class="modal-actions"><button class="btn-secondary n66-wtab" onclick="n66WishTable('${w.id}')">${C3('Таблица', 'Tabelle', 'Table')}</button><button class="btn-primary" onclick="openWishModal('${w.id}')">${C3('Редакция', 'Bearbeiten', 'Edit')}</button></div>`);
@@ -12714,13 +12754,14 @@ document.addEventListener('click', e => {
 function histPanel(place, cfg, o) {
   const chips = (key, list) => `<div class="chips">${list.map(k => `<button type="button" class="chip ${cfg[key] === k[0] ? 'on' : ''}" data-hs="${place}" data-hs-k="${key}" data-hs-v="${k[0]}">${k[1]}</button>`).join('')}</div>`;
   const sum = [HR_LBL[cfg.range], HS_LBL[cfg.step], (o.shows.find(x => x[0] === cfg.show) || [])[1]].filter(Boolean).join(' · ');
-  return `<details class="hist-cfg" data-hp="${place}" ${HOPEN[place] ? 'open' : ''}><summary>⚙️ История <small>${sum}</small></summary>
-    <div class="field"><label>Обхват</label>${chips('range', o.ranges.map(k => [k, HR_LBL[k]]))}</div>
+  const lb = (k, t) => `<label>${a91p(k, 19)}<span>${t}</span></label>`;
+  return `<details class="hist-cfg h95" data-hp="${place}" ${HOPEN[place] ? 'open' : ''}><summary>${nsq('@t_cal', '#8B5CF6', 42, 14)}<span class="tx"><b>История</b><small>${sum.replace('📅 ', '')}</small></span>${a91p('t_down', 15)}</summary>
+    <div class="field">${lb('t_cal', 'Обхват')}${chips('range', o.ranges.map(k => [k, HR_LBL[k]]))}</div>
     ${cfg.range === 'custom' ? `<div class="field-row"><div class="field"><label>От</label><input type="date" data-hs="${place}" data-hs-date="from" value="${cfg.from || ''}"></div>
       <div class="field"><label>До</label><input type="date" data-hs="${place}" data-hs-date="to" value="${cfg.to || ''}"></div></div>` : ''}
-    <div class="field"><label>Стъпка</label>${chips('step', Object.entries(HS_LBL))}</div>
-    <div class="field"><label>Показва</label>${chips('show', o.shows)}</div>
-    ${o.cmps ? `<div class="field"><label>Сравни с</label>${chips('cmp', o.cmps)}</div>` : ''}
+    <div class="field">${lb('s_chart', 'Стъпка')}${chips('step', Object.entries(HS_LBL))}</div>
+    <div class="field">${lb('s_eye', 'Показва')}${chips('show', o.shows)}</div>
+    ${o.cmps ? `<div class="field">${lb('t_swap', 'Сравни с')}${chips('cmp', o.cmps)}</div>` : ''}
     ${o.extra || ''}
   </details>`;
 }
@@ -13115,7 +13156,8 @@ function invHistHtml(s, range) {
       ${show === 'value' ? '' : '<span>Натисни стълб за сделките</span>'}</div>` : '';
   return panel + histBarsHtml('inv', bk, series, show === 'both') + meta + histTableHtml('inv', bk, series);
 }
-window.openPeriodTrades = (from, to, type = IT.type, assetId = null) => {
+window.openPeriodTrades = (from, to, type = from ? IT.type : 'all', assetId = null) => {
+  if (!from) { from = loadState().assetTxs.map(t => t.date).sort()[0] || todayStr(); to = todayStr(); }   // „Всички“ от Портфолио: от първата сделка до днес
   const s = loadState(), types = type === 'all' ? ['buy', 'sell'] : [type];
   const list = s.assetTxs.filter(t => types.includes(t.type) && t.date >= from && t.date <= to && (!assetId || t.assetId === assetId)).sort((a, b) => txOrder(b, a));
   const tot = list.reduce((a, t) => a + (t.type === 'sell' ? 1 : -1) * tradeEur(t), 0);
@@ -13124,7 +13166,7 @@ window.openPeriodTrades = (from, to, type = IT.type, assetId = null) => {
     <div class="st-total" style="font-size:22px;color:${tot < 0 ? 'var(--accent)' : 'var(--green)'}">${tot < 0 ? '−' : '+'}${fmtEur2(Math.abs(tot))}</div>
     <button class="btn-sm" style="width:100%;margin-bottom:10px" onclick="goJournal({from:'${from}',to:'${to}',cat:'${type === 'all' ? 'trade' : 'trade:' + type}',q:decodeURIComponent('${encodeURIComponent(a0 ? a0.name : '')}')})">📝 ${C3('Покажи в Дневник за този период', 'Im Journal für diesen Zeitraum', 'Show in journal for this period')}</button>
     <div class="history-list">${list.map(t => { const a = s.assets.find(x => x.id === t.assetId), L = txLine(t, a);
-      return `<div class="history-row" style="cursor:pointer" onclick="openAssetDetails('${t.assetId}')"><span><span style="color:${L.k.color};font-weight:600">${L.title}</span><br><small style="color:var(--muted)">${fmtDate(t.date)}${t.price ? ' · ' + fmtPrice(t.price) : ''}${L.sub ? ' · ' + L.sub : ''}</small></span>
+      return `<div class="history-row" style="cursor:pointer" onclick="openAssetDetails('${t.assetId}')">${tl95(t.type, 38)}<span style="flex:1;min-width:0;margin-left:10px"><span style="color:${L.k.color};font-weight:600">${L.name}</span><br><small style="color:var(--muted)">${fmtDate(t.date)}${t.price ? ' · ' + fmtPrice(t.price) : ''}${L.sub ? ' · ' + L.sub : ''}</small></span>
         <b style="color:${t.type === 'sell' ? 'var(--green)' : 'inherit'}">${t.type === 'sell' ? '+' : '−'}${fmtEur2(tradeEur(t))}</b></div>`; }).join('') || '<div class="st-empty">Няма записи.</div>'}</div>`);
 };
 function renderInvStats(s) {
@@ -13703,10 +13745,24 @@ function a91Title(rest, emo) {
   } catch (e) { console.error(e); }
   return null;
 }
+// 2.95: прозорец без знак в името → своята рисунка
+let T95ICO = null;
+const T95 = [
+  [/сделка$|Transaktion|\btrade$/i, 's_brok', '#6366F1', /^Редакция|bearbeiten|^Edit/i, 't_edit'], [/^(Премести|Übertragen|Verschieben|Move) /, 't_swap', '#0EA5E9'], [/^(Уреждане|Ausgleich|Settle)/, 's_debts', '#EF4444'], [/^(Записано|Gespeichert|Saved)$/, 't_check', '#0EA5E9'],
+  [/^(Записи|Месечен разход|Monatliche|Monthly)/, 't_out', '#F43F5E'], [/^(Месеци живот|Monate Reserve|Months of runway)$/, 's_hour', '#10B981'], [/^(Отчет|Bericht|Report)$/, 's_rep', '#EF4444'], [/^(Часовник|Uhr|Watch)( ·|$)/, 's_watch', '#6366F1'], [/^Umbrel$/, 's_server', '#A855F7'], [/^Strike$/, 'btc', '#F59E0B'],
+  [/^(Внос|Import)( ·|$)/, 's_imp', '#F59E0B'], [/^(Възстанови копие|Kopie einlesen|Restore a copy)$/, 's_copy', '#0EA5E9'], [/^(Покажи на другия|Dem anderen|Show to the other)/, 't_qr', '#8B5CF6'], [/^(Махни от|Aus der Familie|Remove from)/, 's_fam', '#EC4899'],
+  [/джоб$|Topf|\bpot$/i, 's_pig', '#EC4899'], [/желание$|Wunsch|\bwish$/i, 's_wish', '#F7931A'], [/сметка$|сметки$|Konto|Konten|account/i, 'bank', '#0EA5E9'], [/запис$|Eintrag|\bentry$/i, 's_jour', '#F59E0B'], [/бюджет$|Budget/i, 'target', '#10B981'], [/договор$|Vertrag|contract$/i, 's_cont', '#6366F1'],
+  [/актив$|Anlage|\basset$/i, 's_chart', '#6366F1'], [/^(Ново )?[Пп]ътуване|Reise|\btrip$/i, 'plane', '#0EA5E9'], [/^\d\d\.\d\d\.\d{4}( –|$)/, 's_brok', '#6366F1']
+];
+function tt95(h, t) {
+  const own = T95ICO; T95ICO = null; if (own) { h.insertAdjacentHTML('afterbegin', own); return; }
+  const done = /^[✓✔]\s/.test(t); if (done) h.textContent = t.replace(/^[✓✔]\s*/, '');
+  const m = done ? [0, 't_check', '#10B981'] : t[0] === '#' ? [0, 's_tags', '#EC4899'] : T95.find(x => x[0].test(t.trim())); if (m) h.insertAdjacentHTML('afterbegin', nsq('@' + (m[3]?.test(t) ? m[4] : m[1]), m[2], 32, 11));
+}
 function n57Title(title) {
   const h = document.getElementById('modalTitle'); if (!h) return;
   const t = String(title || ''), m = t.match(N57_EMO);
-  if (!m) { h.textContent = t; return; }
+  if (!m) { h.textContent = t; tt95(h, t); return; }
   const emo = m[1], rest = t.slice(m[0].length), k = emo.replace(/\uFE0F/g, ''), d = CICO[emo] || CICO[k] || CICO[k + '\uFE0F'], col = n57col(rest || emo);
   { const x = a91Title(rest, emo); if (x) { h.innerHTML = `<span class="n57-tic" style="background:${x[1]};--tc:${x[1]};--sc:${x[1]}">${x[0]}</span><span class="n57-em">${esc(emo)} </span>${esc(rest)}`; return; } }
   h.innerHTML = d ? `<span class="n57-tic" style="background:${col};--tc:${col}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></span><span class="n57-em">${esc(emo)} </span>${esc(rest)}`
@@ -14014,7 +14070,7 @@ function n57CalYear(s, list, y) {
   const tot = by.reduce((a, b) => a + b, 0), ti = inc.reduce((a, b) => a + b, 0), mx = Math.max(1, ...by), hot = by.indexOf(Math.max(...by));
   const heat = v => `rgba(var(--accent-rgb),${(0.1 + v / mx * 0.75).toFixed(2)})`;
   return `<div class="tx-cal n57-cal">${n57Seg('year')}<div class="n57-calhead"><button type="button" onclick="n57TxGo('year','${+y - 1}')" aria-label="‹">‹</button><div><small>${y} · ${C3('разходи', 'Ausgaben', 'expenses')}</small><b>−${fmtEur(tot)}</b>${ti ? `<small><span style="color:var(--green);font-weight:800">+${fmtEur(ti)}</span>${ti > tot ? ` · ${C3('спестени', 'gespart', 'saved')} ${Math.round((1 - tot / ti) * 100)}%` : ''}</small>` : ''}</div><button type="button" onclick="n57TxGo('year','${+y + 1}')" aria-label="›">›</button></div>
-    <div class="n57-yr">${by.map((v, i) => { const ym = `${y}-${String(i + 1).padStart(2, '0')}`; return `<button type="button" class="${i === hot && v > 0 ? 'hot' : ''}" style="background:${v ? heat(v) : 'transparent'}" onclick="n57TxGo('month','${ym}')"><small><span>${n57mon(ym)}</span></small><b>${v ? fmtEur(v) : '—'}</b></button>`; }).join('')}</div></div>`;
+    <div class="n57-yr">${by.map((v, i) => { const ym = `${y}-${String(i + 1).padStart(2, '0')}`; return `<button type="button" class="${i === hot && v > 0 ? 'hot' : v ? '' : 'z95'}" style="background:${v ? heat(v) : 'transparent'}" onclick="n57TxGo('month','${ym}')"><small><span>${mon95(i)}</span></small><b>${v ? fmtEur(v) : '—'}</b></button>`; }).join('')}</div></div>`;
 }
 function n57CalDay(s, list, d) {
   const L = list.filter(t => t.date === d && !isSettle(t)), out = sumAmt(L.filter(t => t.type === 'expense')), inc = sumAmt(L.filter(t => t.type === 'income'));
@@ -14167,7 +14223,7 @@ function n57ExData() {
 }
 const n57ExName = ext => { const [a, b] = n57ExRange(); return `finance-${N57EX === 'month' ? a.slice(0, 7) : N57EX === 'year' ? a.slice(0, 4) : N57EX === 'custom' ? a + '_' + b : 'all'}.${ext}`; };
 function n62ExTitle(D) {
-  if (N57EX === 'month') return new Date(D.a + 'T12:00').toLocaleDateString(LOC(), { month: 'long', year: 'numeric' });
+  if (N57EX === 'month') return n74MonY(+D.a.slice(0, 4), +D.a.slice(5, 7));
   if (N57EX === 'year') return D.a.slice(0, 4);
   return fmtDate(D.a === '1970-01-01' ? (D.L[0]?.date || D.b) : D.a) + ' – ' + fmtDate(D.b);
 }
@@ -14207,32 +14263,31 @@ window.n57ExXlsx = () => {
   if (IN_APP) return window.webkit.messageHandlers.finance.postMessage({ type: 'exportB64', name: n57ExName('xlsx'), b64 });
   const a = document.createElement('a'); a.href = 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' + b64; a.download = n57ExName('xlsx'); a.click();
 };
+const pi95 = (ci, z) => `<i style="display:inline-block;vertical-align:middle;margin-right:7px;width:${z}px;height:${z}px;border-radius:${z * .3}px;background:${ci.color};-webkit-print-color-adjust:exact"><img alt="" style="width:88%;height:88%;margin:6%;display:block" src="data:image/svg+xml,${encodeURIComponent(A91[a91key(ci.icon) || 'other'])}"></i>`;
 function n57ExHtml() {
   const D = n57ExData(), mx = Math.max(1, ...D.cats.map(c => c[1]));
   return `<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:-apple-system,Helvetica,sans-serif;color:#111;padding:28px}h1{font-size:22px;margin:0}small{color:#666}table{width:100%;border-collapse:collapse;font-size:11px;margin-top:16px}td,th{border-bottom:1px solid #ddd;padding:5px;text-align:left}td.r,th.r{text-align:right}.k{display:flex;gap:30px;margin:16px 0}.k b{font-size:20px;display:block}.bar{height:8px;border-radius:5px;background:#eee}.bar i{display:block;height:100%;border-radius:5px}</style></head><body>
     <h1>${C3('Финансов отчет', 'Finanzbericht', 'Financial report')}</h1><small>${fmtDate(D.a === '1970-01-01' ? (D.L[0]?.date || D.b) : D.a)} – ${fmtDate(D.b)}</small>
     <div class="k"><div><small>${C3('Разходи', 'Ausgaben', 'Expenses')}</small><b>−${fmtEur2(D.out)}</b></div><div><small>${C3('Приходи', 'Einnahmen', 'Income')}</small><b>+${fmtEur2(D.inc)}</b></div><div><small>${C3('Разлика', 'Differenz', 'Difference')}</small><b>${fmtEur2(D.inc - D.out)}</b></div></div>
-    <table>${D.cats.map(([k, v]) => { const ci = catInfo(D.s, 'expense', k); return `<tr><td style="width:30%">${esc(ci.label)}</td><td><div class="bar"><i style="width:${v / mx * 100}%;background:${ci.color}"></i></div></td><td class="r">${fmtEur2(v)}</td></tr>`; }).join('')}</table>
-    <table><tr>${n57ExRows()[0].map((h, i) => `<th${i === 5 ? ' class="r"' : ''}>${esc(h)}</th>`).join('')}</tr>${n57ExRows().slice(1).map(r => `<tr>${r.map((c, i) => `<td${i === 5 ? ' class="r"' : ''}>${esc(i === 5 ? fmtEur2(c) : i === 0 ? fmtDate(c) : c)}</td>`).join('')}</tr>`).join('')}</table></body></html>`;
+    <table>${D.cats.map(([k, v]) => { const ci = catInfo(D.s, 'expense', k); return `<tr><td style="width:30%">${pi95(ci, 22)}${esc(ci.label)}</td><td><div class="bar"><i style="width:${v / mx * 100}%;background:${ci.color}"></i></div></td><td class="r">${fmtEur2(v)}</td></tr>`; }).join('')}</table>
+    <table><tr>${n57ExRows()[0].map((h, i) => `<th${i === 5 ? ' class="r"' : ''}>${esc(h)}</th>`).join('')}</tr>${n57ExRows().slice(1).map((r, j) => `<tr>${r.map((c, i) => `<td${i === 5 ? ' class="r"' : ''}>${i === 2 && (D.L[j].type === 'expense' || D.L[j].type === 'income') ? pi95(catInfo(D.s, D.L[j].type, D.L[j].category), 16) : ''}${esc(i === 5 ? fmtEur2(c) : i === 0 ? fmtDate(c) : c)}</td>`).join('')}</tr>`).join('')}</table></body></html>`;
 }
 window.n57ExPdf = () => {
   const html = n57ExHtml();
   if (IN_APP) return window.webkit.messageHandlers.finance.postMessage({ type: 'pdf', name: n57ExName('pdf'), html });
   const w = window.open('', '_blank'); if (!w) return n57Send(n57ExName('html'), html, 'text/html'); w.document.write(html); w.document.close(); setTimeout(() => w.print(), 300);
 };
-window.n57ExPng = () => {
-  const D = n57ExData(), W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#2b1e7a'); bg.addColorStop(1, '#0a0d18'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#c9c1ff'; g.font = '700 40px -apple-system,Helvetica,sans-serif'; g.fillText(`${fmtDate(D.a === '1970-01-01' ? (D.L[0]?.date || D.b) : D.a)} – ${fmtDate(D.b)}`, 80, 140);
-  g.fillStyle = '#fff'; g.font = '800 120px -apple-system,Helvetica,sans-serif'; g.fillText('−' + fmtEur(D.out), 80, 290);
-  g.fillStyle = '#34d399'; g.font = '700 50px -apple-system,Helvetica,sans-serif'; g.fillText('+' + fmtEur(D.inc), 80, 370);
-  const mx = Math.max(1, ...D.cats.map(x => x[1]));
-  D.cats.slice(0, 7).forEach(([k, v], i) => { const ci = catInfo(D.s, 'expense', k), y = 480 + i * 115;
-    g.fillStyle = '#fff'; g.font = '700 40px -apple-system,Helvetica,sans-serif'; g.fillText(ci.label.slice(0, 22), 80, y);
-    g.textAlign = 'right'; g.fillText(fmtEur(v), W - 80, y); g.textAlign = 'left';
-    g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(80, y + 22, W - 160, 22); g.fillStyle = ci.color; g.fillRect(80, y + 22, (W - 160) * v / mx, 22); });
-  g.fillStyle = '#9aa0b4'; g.font = '600 32px -apple-system,Helvetica,sans-serif'; g.fillText(C3('Моите финанси', 'Meine Finanzen', 'My finances'), 80, H - 70);
-  const url = c.toDataURL('image/png');
+function n57ExCard() {
+  const D = n57ExData(), W = 1080, n = D.cats.length, H = 370 + (n ? n * 112 + 40 : 0) + 220, [c, g] = cv95(W, H);
+  g.textAlign = 'left'; g.fillStyle = '#c9c1ff'; g.font = `700 38px ${F95}`; g.fillText(`${fmtDate(D.a === '1970-01-01' ? (D.L[0]?.date || D.b) : D.a)} – ${fmtDate(D.b)}`, 70, 110);
+  [[C3('Разходи', 'Ausgaben', 'Expenses'), '−' + fmtEur2(D.out), '#fb7185', 't_out'], [C3('Приходи', 'Einnahmen', 'Income'), '+' + fmtEur2(D.inc), '#34d399', 't_in']].forEach(([t, v, col, k], i) => { const x = 60 + i * 490; box95(g, x, 150, 470, 190); if (IM95[k]) g.drawImage(IM95[k], x + 30, 176, 64, 64); g.fillStyle = 'rgba(255,255,255,.75)'; g.font = `700 32px ${F95}`; g.fillText(t, x + 110, 220); g.fillStyle = col; fit95(g, v, x + 30, 308, 410, 60, 800, 26); });
+  if (n) { box95(g, 60, 370, W - 120, n * 112 + 40); const mx = Math.max(1, ...D.cats.map(x => x[1]));
+    D.cats.forEach(([k, v], i) => { const ci = catInfo(D.s, 'expense', k), y = 390 + i * 112; tile95(g, a91key(ci.icon) || 'other', ci.color, 92, y + 16, 80); g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = `800 36px ${F95}`; const t = fmtEur2(v); g.fillText(t, W - 96, y + 52); const w = W - 320 - g.measureText(t).width; g.textAlign = 'left'; fit95(g, name95(ci.label), 196, y + 52, w, 36, 700, 24);
+      g.fillStyle = 'rgba(255,255,255,.12)'; rr95(g, 196, y + 72, W - 292, 16, 8); g.fill(); g.fillStyle = ci.color; rr95(g, 196, y + 72, Math.max(16, (W - 292) * v / mx), 16, 8); g.fill(); }); }
+  foot95(g, W, H); return c.toDataURL('image/png');
+}
+window.n57ExPng = async () => {
+  await pre95(); const url = n57ExCard();
   if (IN_APP) return window.webkit.messageHandlers.finance.postMessage({ type: 'shareImage', png: url.split(',')[1], name: n57ExName('png') });
   const a = document.createElement('a'); a.href = url; a.download = n57ExName('png'); a.click();
 };
@@ -14544,12 +14599,15 @@ function n59Portfolio() {
   el.innerHTML = `${n57h(C3('Разпределение', 'Verteilung', 'Allocation'))}<div class="n57-card" style="padding:14px;display:flex;gap:14px;align-items:center"><span class="n57-ring" style="width:132px;height:132px"><svg width="132" height="132" viewBox="0 0 42 42">${don}</svg><span><b style="font-size:16px">${items.length}</b><small style="font-size:10px;color:var(--muted)">${C3('актива', 'Anlagen', 'assets')}</small></span></span>
       <div style="flex:1;display:flex;flex-direction:column;gap:7px;font-size:13px">${items.slice(0, 6).map((x, i) => `<span style="display:flex;align-items:center;gap:8px"><i class="n57-dot" style="background:${PAL[i]};border-radius:3px"></i><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.a.name || x.a.symbol)}</span><b>${Math.round(x.v / tot * 100)}%</b></span>`).join('')}</div></div>
     ${n57h(C3('Активи', 'Anlagen', 'Assets'), '+ ' + C3('Добави', 'Neu', 'Add'), 'openAssetModal()')}<div class="mt-grid">${items.map((x, i) => { const sp = spark(x.a), up = x.pnl == null || x.pnl >= 0, c = up ? 'var(--green)' : 'var(--red)';
-      return `<button type="button" class="n59-at" onclick="openAssetDetails('${x.a.id}')"><span style="display:flex;align-items:center;gap:8px"><span class="n59-ab" style="background:${PAL[i % 8]}">${esc((x.a.symbol || x.a.name || '?')[0])}</span><span style="flex:1;min-width:0;text-align:left"><b>${esc(x.a.name || x.a.symbol)}</b><small>${x.q.toLocaleString(NUMLOC, { maximumFractionDigits: 6 })} ${esc(x.a.symbol || '')}</small></span></span>
+      return `<button type="button" class="n59-at" onclick="openAssetDetails('${x.a.id}')"><span style="display:flex;align-items:center;gap:8px"><span class="n59-ab" style="background:${PAL[i % 8]}">${esc((x.a.symbol || x.a.name || '?')[0])}</span><span style="flex:1;min-width:0;text-align:left"><b>${esc(x.a.name || x.a.symbol)}</b><small>${PRIV_MASK ? '••••' : x.q.toLocaleString(NUMLOC, { maximumFractionDigits: 6 })} ${esc(x.a.symbol || '')}</small></span></span>
         ${sp ? `<svg width="100%" height="30" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="${sp}" fill="none" stroke="${up ? '#34D399' : '#FB7185'}" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>` : '<span style="height:30px"></span>'}
         <span style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:16px">${fmtEur(x.v)}</b>${x.pnl != null ? `<small style="color:${c};font-weight:800">${x.pnl >= 0 ? '+' : ''}${x.pnl.toFixed(1)}%</small>` : ''}</span></button>`; }).join('')}</div>
     <div class="n70-tax">${tax && tax.coins.length ? n57h(C3('Крипто без данък', 'Krypto steuerfrei', 'Crypto tax-free')) + `<div class="n57-card" style="padding:14px;display:flex;gap:14px;align-items:center">${nx ? nring(Math.max(4, 100 - n57days(nx.next.free) / 3.65), '#F59E0B', 76, 9, `<b style="font-size:18px">${Math.max(0, n57days(nx.next.free))}</b><small style="font-size:10px;color:var(--muted)">${C3('дни', 'Tage', 'days')}</small>`) : nring(100, '#34D399', 76, 9, n57svg('check', 26).replace('<svg', '<svg style="fill:none;stroke:#34d399;stroke-width:2.6"'))}
-      <div style="flex:1;font-size:13px">${nx ? `<b>${nx.next.qty.toLocaleString(NUMLOC, { maximumFractionDigits: 8 })} ${esc(nx.asset.symbol || '')} ${C3('стават свободни', 'werden frei', 'become free')}</b><div style="color:var(--muted)">${fmtDate(nx.next.free)}</div>` : `<b>${C3('Всичко е свободно', 'Alles steuerfrei', 'All tax-free')}</b>`}${freeQ ? `<div style="color:var(--green);font-weight:700;margin-top:4px">${C3('вече свободни', 'schon frei', 'already free')}: ${fmtEur(tax.coins.reduce((t, c) => t + (c.freeValue || 0), 0))}</div>` : ''}</div></div>` : ''}</div><div class="n70-tr">
-    ${trades.length ? n57h(C3('Сделки', 'Trades', 'Trades'), C3('Всички', 'Alle', 'All'), 'openPeriodTrades?.()') + `<div class="n57-card">${trades.map(t => { const a = s.assets.find(x => x.id === t.assetId), buy = t.type === 'buy'; return n57row(`<span class="n59-ab" style="width:36px;height:36px;border-radius:12px;background:${buy ? 'rgba(34,197,94,.2)' : 'rgba(244,63,94,.2)'};color:${buy ? 'var(--green)' : 'var(--red)'}">${buy ? C3('К', 'K', 'B') : C3('П', 'V', 'S')}</span>`, `${buy ? C3('Купи', 'Kauf', 'Buy') : C3('Продай', 'Verkauf', 'Sell')} ${esc(a?.name || a?.symbol || '')}`, `${fmtDate(t.date)} · ${Number(t.qty).toLocaleString(NUMLOC, { maximumFractionDigits: 8 })}`, `<b>${buy ? '−' : '+'}${fmtEur2((t.qty || 0) * (t.price || 0))}</b>`, a ? `openAssetDetails('${a.id}')` : ''); }).join('')}</div>` : ''}</div>`;
+      <div style="flex:1;font-size:13px">${nx ? `<b>${PRIV_MASK ? '••••' : nx.next.qty.toLocaleString(NUMLOC, { maximumFractionDigits: 8 })} ${esc(nx.asset.symbol || '')} ${C3('стават свободни', 'werden frei', 'become free')}</b><div style="color:var(--muted)">${fmtDate(nx.next.free)}</div>` : `<b>${C3('Всичко е свободно', 'Alles steuerfrei', 'All tax-free')}</b>`}${freeQ ? `<div style="color:var(--green);font-weight:700;margin-top:4px">${C3('вече свободни', 'schon frei', 'already free')}: ${fmtEur(tax.coins.reduce((t, c) => t + (c.freeValue || 0), 0))}</div>` : ''}</div></div>` : ''}</div><div class="n70-tr">
+    ${trades.length ? n57h(C3('Сделки', 'Trades', 'Trades'), C3('Всички', 'Alle', 'All'), 'openPeriodTrades?.()') + `<div class="n57-card">${trades.map(t => { const a = s.assets.find(x => x.id === t.assetId), m = t.type === 'buy' || t.type === 'sell', nm = esc(a?.name || a?.symbol || '');
+      const L = { buy: C3('Купил', 'Gekauft', 'Bought'), sell: C3('Продал', 'Verkauft', 'Sold'), move: C3('Преместил', 'Verschoben', 'Moved'), send: C3('Изпратил', 'Gesendet', 'Sent'), receive: C3('Получил', 'Erhalten', 'Received') }[t.type] || '';
+      const sub = t.type === 'move' ? `${esc(t.place || '—')} → ${esc(t.toPlace || '—')}` : t.type === 'send' ? (t.to ? `${C3('към', 'an', 'to')} ${esc(t.to)}` : '') : t.type === 'receive' ? esc(t.place || '') : fmtNum(t.qty);
+      return n57row(tl95(t.type, 38), `${L} ${nm}`, fmtDate(t.date) + (sub ? ' · ' + sub : ''), m ? `<b>${t.type === 'buy' ? '−' : '+'}${fmtEur2((t.qty || 0) * (t.price || 0))}</b>` : `<b style="color:var(--muted)">${fmtNum(t.qty)} ${esc(a?.symbol || '')}</b>`, a ? `openAssetDetails('${a.id}')` : ''); }).join('')}</div>` : ''}</div>`;
   host.classList.add('n59-pfon');
 }
 
@@ -15333,9 +15391,9 @@ function n60HHelp() {
 // актив: видът като плочки с икони
 function n60HAssetType() {
   const t = n60$('aType'), box = t?.nextElementSibling; if (!t || !box?.classList.contains('n57-chips') || box.classList.contains('n60-at')) return;
-  const IC = { crypto: ['₿', '#F59E0B'], stock: ['📈', '#8B5CF6'], etf: ['📊', '#14B8A6'], commodity: ['🎯', '#EAB308'], gold: ['🎯', '#EAB308'], realestate: ['🏠', '#3B82F6'], other: ['📦', '#64748B'] };
+  const IC = { crypto: ['₿', '#F59E0B'], stock: ['📈', '#8B5CF6'], etf: ['@s_pie', '#14B8A6'], commodity: ['@gold', '#D9A514'], gold: ['@gold', '#D9A514'], realestate: ['🏠', '#3B82F6'], other: ['📦', '#64748B'] };
   box.classList.add('n60-at');
-  box.querySelectorAll('.n57-chip').forEach((b, i) => { const k = b.dataset.v, [e, c] = IC[k] || [['📦', '📈', '📊', '🎯', '🏠'][i % 5], N57PAL[i % N57PAL.length]]; b.insertAdjacentHTML('afterbegin', n60sq(e, c, 40)); });
+  box.querySelectorAll('.n57-chip').forEach((b, i) => { const k = b.dataset.v, [e, c] = IC[k] || [['📦', '📈', '📊', '🎯', '🏠'][i % 5], N57PAL[i % N57PAL.length]]; b.insertAdjacentHTML('afterbegin', e[0] === '@' ? nsq(e, c, 40, 13) : n60sq(e, c, 40)); });
 }
 // моя статистика: икона и цвят
 function n60HCustomStat() {
@@ -15515,47 +15573,70 @@ window.n60NewMemberSave = () => {
 }
 
 // ---------- 9) картата за дълга: цяла снимка, която кара човека да пита „какво е това приложение?“ ----------
+// 2.95: картичките се чертаят с рисунките на категориите; показват всяко плащане
+const IM95 = {}; let PRE95 = null;
+const pre95 = () => PRE95 || (PRE95 = Promise.all(Object.keys(A91).filter(k => !/^s_/.test(k) || k === 's_wal').map(k => new Promise(r => { const i = new Image(); i.onload = () => { IM95[k] = i; r(); }; i.onerror = r; i.src = 'data:image/svg+xml,' + encodeURIComponent(A91[k].replace(/<svg [^>]*>/, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">')); }))));
+setTimeout(pre95, 1500);
+const F95 = '-apple-system,"SF Pro Display","Segoe UI",Roboto,sans-serif';
+const rr95 = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+const mix95 = (c, w, t) => { const n = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), m = w ? 255 : 0; return `rgb(${n.map(v => Math.round(v + (m - v) * t)).join()})`; };
+function tile95(g, k, col, x, y, z) {
+  col = /^#[0-9a-f]{6}$/i.test(col || '') ? col : '#64748b';
+  const b = g.createLinearGradient(0, y, 0, y + z); b.addColorStop(0, mix95(col, 1, .42)); b.addColorStop(.5, col); b.addColorStop(1, mix95(col, 0, .28));
+  g.save(); g.shadowColor = col; g.shadowBlur = z * .3; g.shadowOffsetY = z * .06; g.fillStyle = b; rr95(g, x, y, z, z, z * .3); g.fill(); g.restore();
+  g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2; rr95(g, x + 1, y + 1, z - 2, z - 2, z * .29); g.stroke();
+  const im = IM95[k]; if (im) { g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = z * .09; g.shadowOffsetY = z * .03; g.drawImage(im, x + z * .09, y + z * .09, z * .82, z * .82); g.restore(); }
+}
+const fit95 = (g, t, x, y, w, fs, wt, min = 22) => { t = String(t); for (; fs > min; fs--) { g.font = `${wt} ${fs}px ${F95}`; if (g.measureText(t).width <= w) break; } g.font = `${wt} ${fs}px ${F95}`; const full = t; while (t.length > 2 && g.measureText(t + (t === full ? '' : '…')).width > w) t = t.slice(0, -1); g.fillText(t === full ? t : t.trimEnd() + '…', x, y); };
+function bg95(g, W, H) {
+  const b = g.createLinearGradient(0, 0, W, H); b.addColorStop(0, '#1b1150'); b.addColorStop(.55, '#0b0820'); b.addColorStop(1, '#04202e'); g.fillStyle = b; g.fillRect(0, 0, W, H);
+  [[180, 120, 620, 'rgba(124,92,255,.55)'], [W - 80, 620, 520, 'rgba(14,165,164,.35)'], [200, H - 140, 460, 'rgba(217,70,239,.30)']].forEach(([x, y, r, c]) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, c); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); });
+}
+function av95(g, m, x, y, r) {
+  g.beginPath(); g.arc(x, y, r + 7, 0, 7); g.fillStyle = '#fff'; g.fill(); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = m.color || '#8B5CF6'; g.fill();
+  const im = m.photo && N60AVI.get(m.photo); g.textAlign = 'center';
+  if (im && im.complete && im.naturalWidth) { g.save(); g.clip(); g.drawImage(im, x - r, y - r, 2 * r, 2 * r); g.restore(); }
+  else { g.fillStyle = '#fff'; g.font = `800 ${Math.round(r * .8)}px ${F95}`; g.textBaseline = 'middle'; g.fillText(initials(m.name || '?'), x, y + 3); g.textBaseline = 'alphabetic'; }
+  g.fillStyle = '#fff'; fit95(g, m.name || C3('Аз', 'Ich', 'Me'), x, y + r + 52, 290, 34, 700);
+}
+function pair95(g, a, b, W) { av95(g, a, W / 2 - 150, 150, 70); av95(g, b, W / 2 + 150, 150, 70); g.fillStyle = '#c9c1ff'; g.font = `800 60px ${F95}`; g.fillText('→', W / 2, 170); }
+function foot95(g, W, H) {
+  const y = H - 140; tile95(g, 's_wal', '#6d4df2', W / 2 - 215, y, 78);
+  g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = `800 40px ${F95}`; g.fillText(C3('Моите финанси', 'Meine Finanzen', 'My finances'), W / 2 - 115, y + 36);
+  g.fillStyle = 'rgba(255,255,255,.6)'; g.font = `500 26px ${F95}`; g.fillText(C3('сметките ни, подредени', 'unsere Ausgaben, geordnet', 'our shared costs, sorted'), W / 2 - 115, y + 72);
+}
+const box95 = (g, x, y, w, h) => { g.fillStyle = 'rgba(255,255,255,.07)'; rr95(g, x, y, w, h, 44); g.fill(); g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 2; g.stroke(); };
+const cv95 = (W, H) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); bg95(g, W, H); g.textBaseline = 'alphabetic'; return [c, g]; };
+const name95 = t => n60noEmo(t).trim() || t;
 function debtCardPng(s, o) {
   const d = debtData(s, o); if (!d) return null;
-  const e = ledger(s)[o], M = s.family?.members || [], other = M.find(x => x.id === o) || { name: memberName(o, s) }, me = M.find(x => x.id === ME()) || { name: '' };
-  const items = [...e.items].sort((x, y) => y.t.date.localeCompare(x.t.date)).slice(0, 6);
-  const W = 1080, rowH = 118, H = 1180 + items.length * rowH, c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d'), F = '-apple-system,"SF Pro Display","Segoe UI",Roboto,sans-serif';
-  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
-  const glow = (x, y, r, col) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
-  const ico = (path, x, y, s2, bg) => { g.fillStyle = bg; rr(x, y, s2, s2, s2 * .3); g.fill(); if (!path) return; g.save(); g.translate(x + s2 * .2, y + s2 * .2); g.scale(s2 * .6 / 24, s2 * .6 / 24); g.strokeStyle = '#fff'; g.lineWidth = 2.1; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(new Path2D(path)); g.restore(); };
-  const avatar = (m, x, y, r, col) => { g.save(); g.beginPath(); g.arc(x, y, r + 7, 0, 7); g.fillStyle = 'rgba(255,255,255,.95)'; g.fill(); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = m.color || col; g.fill();
-    const im = m.photo && N60AVI.get(m.photo); if (im && im.complete && im.naturalWidth) { g.clip(); g.drawImage(im, x - r, y - r, 2 * r, 2 * r); } else { g.fillStyle = '#fff'; g.font = `800 ${Math.round(r * .8)}px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(initials(m.name || '?'), x, y + 2); } g.restore(); };
-  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#1b1150'); bg.addColorStop(.55, '#0b0820'); bg.addColorStop(1, '#04202e'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  glow(180, 120, 620, 'rgba(124,92,255,.55)'); glow(W - 80, 620, 520, 'rgba(14,165,164,.35)'); glow(200, H - 140, 460, 'rgba(217,70,239,.30)');
-  g.strokeStyle = 'rgba(255,255,255,.035)'; g.lineWidth = 1; for (let x = 0; x < W; x += 54) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
-  const recv = e.net > 0, from = recv ? other : me, to = recv ? me : other;
-  avatar(from, W / 2 - 92, 210, 66, '#EC4899'); avatar(to, W / 2 + 92, 210, 66, '#8B5CF6');
-  g.textBaseline = 'alphabetic'; g.fillStyle = 'rgba(255,255,255,.75)'; g.font = `600 36px ${F}`; g.textAlign = 'center';
-  g.fillText(`${from.name || C3('Аз', 'Ich', 'Me')}  →  ${to.name || C3('Аз', 'Ich', 'Me')}`, W / 2, 352);
-  const ag = g.createLinearGradient(0, 380, 0, 520); ag.addColorStop(0, '#ffffff'); ag.addColorStop(1, '#c9c1ff');
-  g.fillStyle = ag; let fs = 168; g.font = `800 ${fs}px ${F}`; while (g.measureText(d.total).width > W - 140 && fs > 80) { fs -= 8; g.font = `800 ${fs}px ${F}`; } g.fillText(d.total, W / 2, 520);
-  g.fillStyle = '#a7f3d0'; g.font = `700 34px ${F}`; g.fillText(C3('за уреждане', 'offen', 'to settle'), W / 2, 582);
-  const top = 660, cardH = items.length * rowH + 60;
-  g.fillStyle = 'rgba(255,255,255,.07)'; rr(60, top, W - 120, cardH, 44); g.fill(); g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 2; g.stroke();
-  items.forEach((x, i) => {
-    const y = top + 30 + i * rowH, ci = x.t.type === 'transfer' ? { icon: '🔁', color: '#8B5CF6' } : catInfo(s, x.t.type, x.t.category);
-    ico(n60emoPath(ci.icon), 96, y + 14, 76, ci.color || '#64748b');
-    g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = `700 38px ${F}`;
-    const title = txTitle(x.t); let tt = title; while (tt.length > 2 && g.measureText(tt).width > 500) tt = tt.slice(0, -1); g.fillText(tt === title ? tt : tt.trimEnd() + '…', 196, y + 52);
-    g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `500 28px ${F}`; g.fillText(fmtDate(x.t.date) + (x.amt < x.full - 0.004 ? ' · ' + C3('от', 'von', 'of') + ' ' + fmtEur2(x.full) : ''), 196, y + 92);
-    g.textAlign = 'right'; g.fillStyle = x.sign > 0 ? '#fff' : '#86efac'; g.font = `800 40px ${F}`; g.fillText((x.sign > 0 ? '' : '−') + fmtEur2(x.amt), W - 100, y + 66);
-    if (i < items.length - 1) { g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(196, y + rowH - 2, W - 296, 2); }
-  });
-  if (e.items.length > items.length) { g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.5)'; g.font = `600 26px ${F}`; g.fillText(`+ ${e.items.length - items.length} ${C3('още', 'weitere', 'more')}`, W / 2, top + cardH - 14); }
-  const py = top + cardH + 50, pg = g.createLinearGradient(80, py, W - 80, py); pg.addColorStop(0, '#a594ff'); pg.addColorStop(1, '#6d4df2');
-  g.fillStyle = pg; rr(80, py, W - 160, 120, 60); g.fill();
-  g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = `700 36px ${F}`; g.fillText(d.totalLabel, 130, py + 74);
-  g.textAlign = 'right'; g.font = `800 52px ${F}`; g.fillText(d.total, W - 130, py + 78);
-  const ly = H - 150; ico(N57I.wallet, W / 2 - 210, ly, 70, '#6d4df2');
-  g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = `800 40px ${F}`; g.fillText(C3('Моите финанси', 'Meine Finanzen', 'My finances'), W / 2 - 120, ly + 34);
-  g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `500 26px ${F}`; g.fillText(C3('сметките ни — подредени', 'unsere Ausgaben — geordnet', 'our shared costs — sorted'), W / 2 - 120, ly + 70);
-  return c.toDataURL('image/png');
+  const e = ledger(s)[o], M = s.family?.members || [], ot = M.find(x => x.id === o) || { name: memberName(o, s), color: memberColor(o) }, me = M.find(x => x.id === ME()) || { name: C3('Аз', 'Ich', 'Me') }, recv = e.net > 0;
+  const L = [...e.items].sort((a, b) => b.t.date.localeCompare(a.t.date)), A = L.filter(x => x.sign > 0), B = L.filter(x => x.sign < 0); if (!L.length) return null;
+  const k = L.length > 60 ? .5 : 1, rh = L.length > 9 ? 92 : 112, z = L.length > 9 ? 66 : 80, W = 1080, sec = n => n ? n * rh + 126 : 0;   // k: много дълга картичка се смалява, за да я отвори телефонът
+  const H = 650 + sec(A.length) + sec(B.length) + (A.length && B.length ? 20 : 0) + 330, c = document.createElement('canvas'); c.width = W * k; c.height = H * k; const g = c.getContext('2d'); g.scale(k, k); bg95(g, W, H); g.textBaseline = 'alphabetic';
+  pair95(g, recv ? ot : me, recv ? me : ot, W);
+  g.fillStyle = 'rgba(255,255,255,.8)'; fit95(g, `${ot.name}, ${C3('остава да уредим', 'das ist noch offen', 'still to settle')}`, W / 2, 370, W - 140, 36, 600);
+  g.fillStyle = '#fff'; fit95(g, d.total, W / 2, 530, W - 140, 160, 800, 60);
+  const a = L[L.length - 1].t.date, b = L[0].t.date;
+  g.fillStyle = '#a7f3d0'; g.font = `700 32px ${F95}`; g.fillText(`${L.length} ${L.length === 1 ? C3('плащане', 'Zahlung', 'payment') : C3('плащания', 'Zahlungen', 'payments')} · ${fmtDate(a)}${a === b ? '' : ' – ' + fmtDate(b)}`, W / 2, 590);
+  let y = 650;
+  const grp = (R, t) => {
+    if (!R.length) return; box95(g, 60, y, W - 120, R.length * rh + 90); g.textAlign = 'left'; g.fillStyle = '#c9c1ff'; g.font = `700 30px ${F95}`; g.fillText(t, 100, y + 54); let q = y + 74;
+    R.forEach((x, i) => {
+      const ci = x.t.type === 'transfer' ? null : catInfo(s, x.t.type, x.t.category), m = q + rh / 2;
+      tile95(g, x.t.settle ? 't_check' : ci ? a91key(ci.icon) || 'other' : 't_swap', ci ? ci.color : '#8B5CF6', 96, q + (rh - z) / 2, z);
+      g.textAlign = 'right'; g.fillStyle = x.sign > 0 ? '#fff' : '#86efac'; g.font = `800 ${rh > 100 ? 40 : 36}px ${F95}`; const v = (x.sign > 0 ? '' : '−') + fmtEur2(x.amt); g.fillText(v, W - 100, m + 13); const w = W - 330 - g.measureText(v).width;
+      g.textAlign = 'left'; g.fillStyle = '#fff'; fit95(g, name95(txTitle(x.t)), 200, m - 4, w, rh > 100 ? 38 : 34, 700, 26);
+      g.fillStyle = 'rgba(255,255,255,.62)'; const half = Math.abs(x.amt * 2 - x.t.amount) < .02;
+      fit95(g, fmtDate(x.t.date) + (x.amt < x.t.amount - .004 ? ` · ${half ? C3('половината от', 'die Hälfte von', 'half of') : C3('от общо', 'von insgesamt', 'of')} ${fmtEur2(x.t.amount)}` : ''), 200, m + 34, w, rh > 100 ? 27 : 25, 500, 18);
+      if (i < R.length - 1) { g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(200, q + rh - 1, W - 300, 2); } q += rh;
+    });
+    y = q + 36;
+  };
+  grp(A, C3('Платих аз, твоят дял е:', 'Von mir bezahlt, dein Anteil:', 'I paid, your share is:')); if (A.length && B.length) y += 20; grp(B, recv ? C3('Платено от теб, приспада се:', 'Von dir bezahlt, wird abgezogen:', 'Paid by you, deducted:') : C3('Платено от теб, моят дял е:', 'Von dir bezahlt, mein Anteil:', 'Paid by you, my share is:'));
+  y += 14; const pg = g.createLinearGradient(80, 0, W - 80, 0); pg.addColorStop(0, '#a594ff'); pg.addColorStop(1, '#6d4df2'); g.fillStyle = pg; rr95(g, 60, y, W - 120, 120, 60); g.fill();
+  g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = `700 38px ${F95}`; g.fillText(C3('Общо за уреждане', 'Gesamt offen', 'Total to settle'), 110, y + 74); g.textAlign = 'right'; g.font = `800 52px ${F95}`; g.fillText(d.total, W - 110, y + 78);
+  foot95(g, W, H); return c.toDataURL('image/png');
 }
 const N60AVI = new Map();   // малките снимки на хората, заредени отрано за картата
 function n60PreloadAvatars() { try { (loadState().family?.members || []).forEach(m => { if (m.photo && !N60AVI.has(m.photo)) { const im = new Image(); im.src = m.photo; N60AVI.set(m.photo, im); } }); } catch {} }
@@ -15675,7 +15756,7 @@ function n60Portfolio() {
   if (leg && !leg.dataset.n60) { leg.dataset.n60 = '1'; leg.classList.add('n60-leg'); leg.innerHTML = items.slice(0, 4).map((x, i) => `<span><i class="n57-dot" style="background:${PAL[i]};border-radius:3px"></i><em>${esc(x.a.name || x.a.symbol)}</em><b>${Math.round(x.v / tot * 100)}%</b></span>`).join('') + (items.length > 4 ? `<small>+ ${C3('още', 'weitere', 'more')} ${items.length - 4}</small>` : ''); }
   const g = el.querySelector('.mt-grid');
   if (g) g.outerHTML = `<div class="n57-card n60-alist">${items.map((x, i) => { const up = x.pnl == null || x.pnl >= 0;
-    return `<div class="n57-row" role="button" tabindex="0" onclick="openAssetDetails('${x.a.id}')"><span class="n59-ab" style="width:40px;height:40px;background:${PAL[i % 8]}">${esc((x.a.symbol || x.a.name || '?')[0])}</span><span class="n57-t"><b>${esc(x.a.name || x.a.symbol)}</b><small>${x.q.toLocaleString(NUMLOC, { maximumFractionDigits: 6 })} ${esc(x.a.symbol || '')}</small></span><span class="n60-r"><b>${fmtEur(x.v)}</b>${x.pnl != null ? `<small style="color:${up ? 'var(--green)' : 'var(--red)'}">${x.pnl >= 0 ? '+' : ''}${x.pnl.toFixed(1)}%</small>` : ''}</span></div>`; }).join('')}</div>`;
+    return `<div class="n57-row" role="button" tabindex="0" onclick="openAssetDetails('${x.a.id}')"><span class="n59-ab" style="width:40px;height:40px;background:${PAL[i % 8]}">${esc((x.a.symbol || x.a.name || '?')[0])}</span><span class="n57-t"><b>${esc(x.a.name || x.a.symbol)}</b><small>${PRIV_MASK ? '••••' : x.q.toLocaleString(NUMLOC, { maximumFractionDigits: 6 })} ${esc(x.a.symbol || '')}</small></span><span class="n60-r"><b>${fmtEur(x.v)}</b>${x.pnl != null ? `<small style="color:${up ? 'var(--green)' : 'var(--red)'}">${x.pnl >= 0 ? '+' : ''}${x.pnl.toFixed(1)}%</small>` : ''}</span></div>`; }).join('')}</div>`;
 }
 
 // ---------- 15) страници: категория, таг, следващи плащания, моите статистики ----------
@@ -15922,7 +16003,7 @@ window.openDebts = () => {
       ${acts ? `<div class="n61-acts">${acts}</div>` : ''}${!e.items.length && !m.ext ? `<div class="z94">${a91p('t_check', 22)}<span><b>${C3('Няма какво да се урежда', 'Nichts auszugleichen', 'Nothing to settle')}</b>${C3('Появи ли се дълг, тук излиза „Уреди“.', 'Sobald es eine Schuld gibt, steht hier „Ausgleichen“.', 'When there is a debt, “Settle” appears here.')}</span></div>` : ''}
       ${settleGuesses(s, m.id, e).map(g => `<div class="n57-tip">${nsq('spark', '#F59E0B', 32)}<div style="flex:1;font-size:12.5px">${g.t.type === 'income' ? C3('Приход', 'Einnahme', 'Income') : C3('Разход', 'Ausgabe', 'Expense')} ${fmtEur2(g.t.amount)} ${C3('на', 'am', 'on')} ${fmtDate(g.t.date)}${g.t.name || g.t.tags?.length ? ` („${esc(txTitle(g.t))}“)` : ''} — ${g.partial ? C3('част от дълга?', 'Teil der Schuld?', 'part of the debt?') : C3('това ли е уреждането?', 'ist das die Begleichung?', 'is this the settle-up?')}</div><button type="button" class="btn-sm" onclick="acceptGuess('${m.id}','${g.t.id}')">${C3('Да', 'Ja', 'Yes')}</button></div>`).join('')}
       ${items.length ? `<div class="n61-dl">${(all ? items : items.slice(0, 4)).map(x => { const ci = x.t.type === 'transfer' ? { icon: '🔁', color: '#8B5CF6' } : catInfo(s, x.t.type, x.t.category);
-        return `<div class="n57-row" role="button" tabindex="0" onclick="openTxModal('${x.t.id}')">${n60sq(ci.icon, ci.color || '#64748B', 36)}<span class="n57-t"><b>${esc(n61Strip(txTitle(x.t)))}</b><small>${fmtDate(x.t.date)} · ${C3('платено от', 'bezahlt von', 'paid by')} ${esc(memberName(payerOf(x.t), s))}${x.amt < x.full - 0.004 ? ' · ' + C3('от', 'von', 'of') + ' ' + fmtEur2(x.full) : ''}</small></span><b style="color:${x.sign > 0 ? 'var(--green)' : 'var(--red)'}">${x.sign > 0 ? '+' : '−'}${fmtEur2(x.amt)}</b></div>`; }).join('')}
+        return `<div class="n57-row" role="button" tabindex="0" onclick="openTxModal('${x.t.id}')">${n60sq(ci.icon, ci.color || '#64748B', 36)}<span class="n57-t"><b>${sh95(n61Strip(txTitle(x.t)))}</b><small>${fmtDate(x.t.date)} · ${payerOf(x.t) === ME() ? C3('плати ти', 'von dir bezahlt', 'you paid') : `${C3('плати', 'bezahlt von', 'paid by')} ${esc(memberName(payerOf(x.t), s))}`}${x.amt < x.full - 0.004 ? '<br>' + C3('от', 'von', 'of') + ' ' + fmtEur2(x.full) : ''}</small></span><b style="color:${x.sign > 0 ? 'var(--green)' : 'var(--red)'}">${x.sign > 0 ? '+' : '−'}${fmtEur2(x.amt)}</b></div>`; }).join('')}
         ${items.length > 4 ? `<button type="button" class="n61-more" onclick="N61DB['${m.id}']=!N61DB['${m.id}'];openDebts()">${all ? C3('По-малко', 'Weniger', 'Less') : C3('Всички', 'Alle', 'All') + ' ' + items.length}</button>` : ''}</div>` : ''}
     </div>`;
   };
@@ -16125,7 +16206,7 @@ function n62Tiles() {
 // ---------- 3) Дневник: горният избор винаги показва периода; ‹ период › и календар ----------
 function n62JLabel(m) {
   const t = todayStr();
-  if (m === 'day') return new Date((TXRANGE?.from || t) + 'T12:00').toLocaleDateString(LOC(), { weekday: 'short', day: 'numeric', month: 'long' });
+  if (m === 'day') { const l = new Date((TXRANGE?.from || t) + 'T12:00').toLocaleDateString(LOC(), { weekday: 'short', day: 'numeric', month: 'long' }); return l[0].toUpperCase() + l.slice(1); }
   if (m === 'week') { const f = TXRANGE ? TXRANGE.from : n57Mon(t), e = arAddDays(f, 6), a = new Date(f + 'T12:00'), b = new Date(e + 'T12:00');
     return a.getMonth() === b.getMonth() ? `${a.getDate()} – ${b.toLocaleDateString(LOC(), { day: 'numeric', month: 'long' })}` : `${mfmt(a, { day: 'numeric', month: 'short' })} – ${mfmt(b, { day: 'numeric', month: 'short' })}`; }
   if (m === 'month') { const ym = n62JYm(); return n74MonY(+ym.slice(0, 4), +ym.slice(5, 7)); }
@@ -16384,7 +16465,7 @@ function n63Draw(keepInput) {
   const { cov } = n63Alloc(D.items, N63ST.sel, Math.min(N63ST.amt, D.total));
   const box = document.getElementById('n63Items');
   if (box) box.innerHTML = D.items.map(x => { const on = N63ST.sel.has(x.k), ci = catInfo(s, x.t.type, x.t.category), c = cov[x.k] || 0;
-    return `<button type="button" class="n63-it ${on ? 'on' : ''}" onclick="n63Sel('${x.k}')"><span class="n63-ck">${on ? n63s('check', 14) : ''}</span>${n63Ico(ci.icon, ci.color, 30, 9)}<span class="n63-tx"><b>${esc(n63Name(x.t))}</b><small>${fmtDate(x.t.date).slice(0, 5)}${x.full > x.amt + 0.004 ? ' · ' + C3('остатък', 'Rest', 'rest') : ''}</small></span><b class="n63-v">${fmtEur2(x.amt)}</b></button>`; }).join('') || `<div class="st-empty">${C3('Няма отделни записи', 'Keine einzelnen Einträge', 'No single entries')}</div>`;
+    return `<button type="button" class="n63-it ${on ? 'on' : ''}" onclick="n63Sel('${x.k}')"><span class="n63-ck">${on ? n63s('check', 14) : ''}</span>${n63Ico(ci.icon, ci.color, 30, 9)}<span class="n63-tx"><b>${sh95(n63Name(x.t))}</b><small>${fmtDate(x.t.date).slice(0, 5)}${x.full > x.amt + 0.004 ? ' · ' + C3('остатък', 'Rest', 'rest') : ''}</small></span><b class="n63-v">${fmtEur2(x.amt)}</b></button>`; }).join('') || `<div class="st-empty">${C3('Няма отделни записи', 'Keine einzelnen Einträge', 'No single entries')}</div>`;
   const L = document.getElementById('n63Left'), over = N63ST.amt > D.total + 0.004, rest = r2(D.total - N63ST.amt);
   if (L) {
     const open = D.items.filter(x => (cov[x.k] || 0) < x.amt - 0.004).map(x => n63Name(x.t));
@@ -16426,8 +16507,8 @@ function n63Done() {
     <b>${fmtEur2(R.amount)}</b><span>${R.rest > 0.004 ? `${C3('остават', 'offen', 'left')} ${fmtEur2(R.rest)}` : C3('уредено изцяло', 'vollständig ausgeglichen', 'fully settled')}</span>
     <img id="n63Prev" alt="" src="${n63CardPng(R)}">
     <div class="n63-txt">${esc(n63Text(R, nm))}</div></div>
-    <div class="modal-actions"><button class="btn-primary" onclick="n63Share('img')">${n57svg('share', 16)} ${C3('Прати картата', 'Karte senden', 'Send the card')}</button>
-      <button class="btn-secondary" onclick="n63Share('txt')">${C3('Само текст', 'Nur Text', 'Text only')}</button>
+    <div class="modal-actions"><button class="btn-primary" onclick="n63Share('img')">${a91p('t_img', 26)}<span>${C3('Прати картата', 'Karte senden', 'Send the card')}</span></button>
+      <button class="btn-secondary" onclick="n63Share('txt')">${a91p('s_cont', 24)}<span>${C3('Само текст', 'Nur Text', 'Text only')}</span></button>
       <button class="btn-sm" onclick="closeModal();openDebts()">${C3('Готово', 'Fertig', 'Done')}</button></div>`);
 }
 function n63Text(R, nm) {
@@ -16445,39 +16526,24 @@ window.n63Share = kind => {
   const a = document.createElement('a'); a.href = url; a.download = 'urejdane.png'; a.click();
 };
 function n63CardPng(R) {
-  const s = loadState(), M = s.family?.members || [], other = M.find(x => x.id === R.o) || { name: memberName(R.o, s) }, me = M.find(x => x.id === ME()) || { name: C3('Аз', 'Ich', 'Me') };
-  const rows = R.rows.slice(0, 6), W = 1080, rowH = 112, H = 1040 + rows.length * rowH + (R.rest > 0.004 ? 230 : 120);
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), F = '-apple-system,"SF Pro Display","Segoe UI",Roboto,sans-serif';
-  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
-  const glow = (x, y, r, col) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
-  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#1b1150'); bg.addColorStop(.55, '#0b0820'); bg.addColorStop(1, '#04202e'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  glow(200, 120, 620, 'rgba(124,92,255,.55)'); glow(W - 60, 640, 520, 'rgba(20,184,166,.32)');
-  const av = (m, x, y, r, col) => { g.beginPath(); g.arc(x, y, r + 8, 0, 7); g.fillStyle = '#fff'; g.fill(); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = m.color || col; g.fill();
-    const im = m.photo && typeof N60AVI !== 'undefined' && N60AVI.get(m.photo); if (im && im.complete && im.naturalWidth) { g.save(); g.clip(); g.drawImage(im, x - r, y - r, 2 * r, 2 * r); g.restore(); }
-    else { g.fillStyle = '#fff'; g.font = `800 ${Math.round(r * .8)}px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(initials(m.name || '?'), x, y + 3); } };
-  const from = R.recv ? other : me, to = R.recv ? me : other;
-  av(from, W / 2 - 110, 180, 70, '#22C55E'); av(to, W / 2 + 110, 180, 70, '#8B5CF6');
-  g.textBaseline = 'alphabetic'; g.textAlign = 'center'; g.fillStyle = '#c9c1ff'; g.font = `800 46px ${F}`; g.fillText('→', W / 2, 196);
-  g.font = `600 36px ${F}`; g.fillText(`${from.name || ''}  →  ${to.name || ''}  ·  ${fmtDate(R.date)}`, W / 2, 330);
-  g.fillStyle = '#a7f3d0'; g.font = `800 32px ${F}`; g.fillText(R.recv ? C3('ВЪРНАТИ', 'ZURÜCK', 'PAID BACK') : C3('ПЛАТЕНИ', 'BEZAHLT', 'PAID'), W / 2, 400);
-  g.fillStyle = '#fff'; let fs = 150; g.font = `800 ${fs}px ${F}`; while (g.measureText(fmtEur2(R.amount)).width > W - 160 && fs > 80) { fs -= 8; g.font = `800 ${fs}px ${F}`; } g.fillText(fmtEur2(R.amount), W / 2, 540);
-  const p = Math.min(1, R.amount / Math.max(R.total, 0.01)); g.fillStyle = 'rgba(255,255,255,.14)'; rr(100, 590, W - 200, 26, 13); g.fill();
-  const pg = g.createLinearGradient(100, 0, W - 100, 0); pg.addColorStop(0, '#34D399'); pg.addColorStop(1, '#22C55E'); g.fillStyle = pg; rr(100, 590, Math.max(26, (W - 200) * p), 26, 13); g.fill();
-  g.font = `700 30px ${F}`; g.textAlign = 'left'; g.fillStyle = '#86efac'; g.fillText(`${C3('уредено', 'ausgeglichen', 'settled')} ${fmtEur(R.amount)} ${C3('от', 'von', 'of')} ${fmtEur(R.total)}`, 100, 664);
-  g.textAlign = 'right'; g.fillStyle = '#fdba74'; g.fillText(Math.round(p * 100) + ' %', W - 100, 664);
-  const top = 720; g.fillStyle = 'rgba(255,255,255,.07)'; rr(80, top, W - 160, rows.length * rowH + 40, 44); g.fill(); g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 2; g.stroke();
-  rows.forEach((r, i) => { const y = top + 20 + i * rowH;
-    g.fillStyle = r.cat.color; rr(120, y + 20, 72, 72, 22); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; rr(132, y + 24, 48, 22, 11); g.fill();
-    g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = `700 38px ${F}`; g.fillText(r.name.slice(0, 22), 220, y + 58); g.fillStyle = '#a8a3c7'; g.font = `500 28px ${F}`; g.fillText(fmtDate(r.date).slice(0, 5), 220, y + 94);
-    g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = `700 36px ${F}`; g.fillText(fmtEur2(r.amt), W - 120, y + 58);
-    const st = r.left <= 0.004 ? [C3('уредено', 'ausgeglichen', 'settled'), '#86efac'] : r.paid > 0.004 ? [`${C3('частично · остават', 'teilweise · offen', 'partly · left')} ${fmtEur2(r.left)}`, '#fdba74'] : [C3('остава', 'offen', 'open'), '#fdba74'];
-    g.fillStyle = st[1]; g.font = `800 26px ${F}`; g.fillText(st[0], W - 120, y + 94); });
-  let y2 = top + rows.length * rowH + 80;
-  if (R.rest > 0.004) { const bx = g.createLinearGradient(0, y2, 0, y2 + 170); bx.addColorStop(0, 'rgba(251,146,60,.30)'); bx.addColorStop(1, 'rgba(251,146,60,.10)'); g.fillStyle = bx; rr(80, y2, W - 160, 170, 40); g.fill(); g.strokeStyle = 'rgba(251,146,60,.55)'; g.stroke();
-    g.textAlign = 'center'; g.fillStyle = '#fed7aa'; g.font = `700 30px ${F}`; g.fillText(C3('Остават още', 'Noch offen', 'Still left'), W / 2, y2 + 52); g.fillStyle = '#fff'; g.font = `800 66px ${F}`; g.fillText(fmtEur2(R.rest), W / 2, y2 + 128); y2 += 200; }
-  else { g.textAlign = 'center'; g.fillStyle = '#86efac'; g.font = `800 44px ${F}`; g.fillText(C3('Уредено изцяло', 'Alles ausgeglichen', 'All settled'), W / 2, y2 + 40); y2 += 80; }
-  g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.45)'; g.font = `600 26px ${F}`; g.fillText(C3('Финанси · направено с приложението', 'Finanzen · mit der App erstellt', 'Finance · made with the app'), W / 2, H - 40);
-  return c.toDataURL('image/png');
+  const s = loadState(), M = s.family?.members || [], ot = M.find(x => x.id === R.o) || { name: memberName(R.o, s) }, me = M.find(x => x.id === ME()) || { name: C3('Аз', 'Ich', 'Me') };
+  const L = R.rows, rh = L.length > 9 ? 92 : 112, z = rh > 100 ? 80 : 66, W = 1080, H = 700 + L.length * rh + (R.rest > .004 ? 200 : 110) + 215, [c, g] = cv95(W, H);
+  pair95(g, R.recv ? ot : me, R.recv ? me : ot, W);
+  g.fillStyle = '#a7f3d0'; g.font = `800 32px ${F95}`; g.fillText(`${R.recv ? C3('ВЪРНАТИ', 'ZURÜCK', 'PAID BACK') : C3('ПЛАТЕНИ', 'BEZAHLT', 'PAID')} · ${fmtDate(R.date)}`, W / 2, 350); g.fillStyle = '#fff'; fit95(g, fmtEur2(R.amount), W / 2, 490, W - 160, 140, 800, 60);
+  const p = Math.min(1, R.amount / Math.max(R.total, .01)); g.fillStyle = 'rgba(255,255,255,.14)'; rr95(g, 90, 540, W - 180, 26, 13); g.fill(); g.fillStyle = '#22C55E'; rr95(g, 90, 540, Math.max(26, (W - 180) * p), 26, 13); g.fill();
+  g.font = `700 30px ${F95}`; g.textAlign = 'left'; g.fillStyle = '#86efac'; g.fillText(`${C3('уредено', 'ausgeglichen', 'settled')} ${fmtEur2(R.amount)} ${C3('от', 'von', 'of')} ${fmtEur2(R.total)}`, 90, 612); g.textAlign = 'right'; g.fillStyle = '#fdba74'; g.fillText(Math.round(p * 100) + ' %', W - 90, 612);
+  let q = 665; box95(g, 60, 650, W - 120, L.length * rh + 30);
+  L.forEach((r, i) => {
+    const m = q + rh / 2; tile95(g, a91key(r.cat.icon) || 'other', r.cat.color, 96, q + (rh - z) / 2, z);
+    const st = r.left <= .004 ? [C3('уредено', 'ausgeglichen', 'settled'), '#86efac'] : r.paid > .004 ? [`${C3('остават', 'offen', 'left')} ${fmtEur2(r.left)}`, '#fdba74'] : [C3('остава', 'offen', 'open'), '#fdba74'];
+    g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = `800 38px ${F95}`; const v = fmtEur2(r.amt); g.fillText(v, W - 100, m - 2); let w = g.measureText(v).width; g.fillStyle = st[1]; g.font = `800 26px ${F95}`; g.fillText(st[0], W - 100, m + 34); w = W - 330 - Math.max(w, g.measureText(st[0]).width);
+    g.textAlign = 'left'; g.fillStyle = '#fff'; fit95(g, name95(r.name), 200, m - 2, w, 38, 700, 26); g.fillStyle = 'rgba(255,255,255,.62)'; g.font = `500 27px ${F95}`; g.fillText(fmtDate(r.date), 200, m + 34);
+    if (i < L.length - 1) { g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(200, q + rh - 1, W - 300, 2); } q += rh;
+  });
+  const y = q + 50;
+  if (R.rest > .004) { g.fillStyle = 'rgba(251,146,60,.2)'; rr95(g, 60, y, W - 120, 130, 44); g.fill(); g.strokeStyle = 'rgba(251,146,60,.55)'; g.lineWidth = 2; g.stroke(); g.textAlign = 'left'; g.fillStyle = '#fed7aa'; g.font = `700 38px ${F95}`; g.fillText(C3('Остават още', 'Noch offen', 'Still left'), 110, y + 78); g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = `800 54px ${F95}`; g.fillText(fmtEur2(R.rest), W - 110, y + 83); }
+  else { g.textAlign = 'center'; g.fillStyle = '#86efac'; g.font = `800 44px ${F95}`; g.fillText(C3('Уредено изцяло', 'Alles ausgeglichen', 'All settled'), W / 2, y + 50); }
+  foot95(g, W, H); return c.toDataURL('image/png');
 }
 
 // ---------- 2) семейство: махане на човек (записите остават) ----------
@@ -17153,7 +17219,7 @@ function n65Portfolio() {
   if (L) {
     const g = document.createElement('div'); g.className = 'n65-alist';
     g.innerHTML = items.map(x => { const sign = x.v - x.cost;
-      return `<button type="button" class="n65-at" onclick="openAssetDetails('${x.a.id}')">${n65AssetIco(x.a, 44)}<span class="n65-atn"><b>${esc(x.a.name || x.a.symbol)}</b><small>${x.q.toLocaleString(NUMLOC, { maximumFractionDigits: 8 })} ${esc(x.a.symbol || '')}</small></span>
+      return `<button type="button" class="n65-at" onclick="openAssetDetails('${x.a.id}')">${n65AssetIco(x.a, 44)}<span class="n65-atn"><b>${esc(x.a.name || x.a.symbol)}</b><small>${PRIV_MASK ? '••••' : x.q.toLocaleString(NUMLOC, { maximumFractionDigits: 8 })} ${esc(x.a.symbol || '')}</small></span>
         <span class="n65-atv"><b>${PRIV_MASK ? '•••• €' : fmtEur2(x.v)}</b>${x.pnl != null && !PRIV_MASK ? n65Pill(x.pnl, (sign >= 0 ? '+' : '−') + fmtEur2(Math.abs(sign))) : ''}</span></button>`; }).join('');
     L.replaceWith(g);
   }
@@ -17370,6 +17436,7 @@ window.n66Find = id => {
   const s = loadState(), tr = (s.trips || []).find(x => x.id === id); if (!tr) return;
   const L = s.transactions.filter(t => t.type === 'expense' && !isSettle(t) && t.date >= tr.from && t.date <= tr.to && (!t.trip || t.trip === id)).sort((a, b) => a.date.localeCompare(b.date));
   N66F = { id, sel: new Set(L.filter(t => t.trip === id || n66Pre(s, t)).map(t => t.id)), ids: L.map(t => t.id) };
+  T95ICO = nsq('@plane', '#0EA5E9', 32, 11);
   openModal(esc(tr.name), `<div class="n66-fhd">${nsq('search' in N57I ? 'search' : 'journal', '#8B5CF6', 38, 12)}<div><b id="n66FCnt"></b><small id="n66FSum"></small></div></div>
     <div class="n66-fq"><button type="button" onclick="n66FAll(1)">${C3('Всички', 'Alle', 'All')}</button><button type="button" onclick="n66FAll(2)">${C3('Само кола и пътуване', 'Nur Auto und Reise', 'Car and travel only')}</button><button type="button" onclick="n66FAll(0)">${C3('Нищо', 'Nichts', 'None')}</button></div>
     <div id="n66FL" class="n66-fl"></div>
@@ -17433,6 +17500,7 @@ window.openTrip = id => {
   } catch (e) { console.error(e); }
   const km = tripCarKm(s, tr);
   const ring = tr.budget > 0 ? nring(Math.max(2, Math.min(100, total / tr.budget * 100)), total > tr.budget ? '#FB7185' : '#34D399', 112, 11, `<b style="font-size:22px">${Math.round(total / tr.budget * 100)} %</b><small style="font-size:10.5px;color:var(--muted)">${C3('от бюджета', 'vom Budget', 'of budget')}</small>`) : nsq(tripIcon(tr), col, 64, 20);
+  T95ICO = nsq('@plane', '#0EA5E9', 32, 11);
   openModal(esc(tr.name), `
     <div class="n66-hero" style="--c:${col}"><div><b>${esc(tr.name)}</b><small>${fmtDate(tr.from)} – ${fmtDate(tr.to)} · ${on ? C3('ден', 'Tag', 'day') + ' ' + dayN + ' ' + C3('от', 'von', 'of') + ' ' + nd : past ? nd + ' ' + C3('дни', 'Tage', 'days') : C3('предстои', 'geplant', 'upcoming')}${car ? ' · ' + esc(carName(car)) : ''}</small></div>${nsq(tripIcon(tr), col, 42, 13)}</div>
     <div class="n66-sum">${ring}<div><small>${C3('ОБЩО ПОХАРЧЕНО', 'AUSGEGEBEN', 'TOTAL SPENT')}</small><b>${PRIV_MASK ? '•••• €' : fmtEur2(total)}</b><em>${tr.budget > 0 ? C3('от', 'von', 'of') + ' ' + fmtEur2(tr.budget) + ' · ' : ''}${fmtEur2(perDay)}/${C3('ден', 'Tag', 'day')}</em>${tr.budget > 0 ? `<span class="n65-pill" style="--pc:${total > tr.budget ? 'var(--red)' : '#FBBF24'}">${total > tr.budget ? C3('Над бюджета с', 'Über Budget um', 'Over budget by') + ' ' + fmtEur2(total - tr.budget) : C3('Остават', 'Übrig', 'Left') + ' ' + fmtEur2(tr.budget - total)}</span>` : ''}</div></div>
@@ -17533,15 +17601,14 @@ function n66TxMarks() {
 // ---------- желание: графика ----------
 function n66WishChart(pts, mn, mx) {
   if (!pts || pts.length < 2) return `<div class="n66-wch n66-wch0">${C3('Графиката се появява, когато има поне две цени.', 'Die Kurve erscheint ab zwei Preisen.', 'The chart appears once there are two prices.')}</div>`;
-  const W = 320, H = 120, lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v)), rg = hi - lo || 1;
-  const xy = pts.map((p, i) => [i / (pts.length - 1) * W, 10 + (1 - (p.v - lo) / rg) * (H - 28)]);
-  const line = xy.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
-  const li = pts.indexOf(mn), hi_ = pts.indexOf(mx), up = pts.at(-1).v >= pts[0].v, c = '#F7931A';
-  const lab = (i, t, col, dy) => i >= 0 ? `<circle cx="${xy[i][0]}" cy="${xy[i][1]}" r="5.5" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${Math.min(W - 30, Math.max(30, xy[i][0]))}" y="${xy[i][1] + dy}" fill="${col}" font-size="10.5" font-weight="800" text-anchor="middle">${t}</text>` : '';
-  const ticks = pts.length <= 12 ? pts.map((p, i) => `<text x="${xy[i][0]}" y="${H + 12}" fill="currentColor" opacity=".55" font-size="9.5" text-anchor="middle">${+p.d.slice(8, 10)}</text>`).join('') : '';
-  return `<div class="n66-wch"><svg viewBox="-6 0 ${W + 12} ${H + 16}" preserveAspectRatio="none"><defs><linearGradient id="n66wg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".42"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
-    <path d="M0,${H} L${line.replace(/ /g, ' L')} L${W},${H} Z" fill="url(#n66wg)"/><polyline points="${line}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 0 5px ${c})"/>
-    ${lab(hi_, C3('най-скъпо', 'am teuersten', 'priciest'), '#FB7185', -10)}${lab(li, C3('най-евтино', 'am günstigsten', 'cheapest'), '#34D399', 18)}${ticks}</svg></div>`;
+  const lo = Math.min(...pts.map(p => p.v)), rg = Math.max(...pts.map(p => p.v)) - lo || 1, c = '#F7931A', n = pts.length - 1;
+  const xy = pts.map((p, i) => [i / n * 100, (1 - (p.v - lo) / rg) * 98]), line = xy.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(1)}`).join(' ');
+  const L = x => `calc(18px + ${x.toFixed(2)}% - ${(x * .36).toFixed(2)}px)`;
+  const lab = (i, t, col, up) => { if (i < 0) return ''; const [x, y] = xy[i], pos = x > 76 ? 'right:14px' : x < 24 ? 'left:14px' : `left:${L(x)};transform:translateX(-50%)`; return `<i style="--c:${col};left:${L(x)};top:${(34 + y).toFixed(1)}px"></i><em style="--c:${col};${pos};top:${(34 + y + (up ? -26 : 11)).toFixed(1)}px">${t}</em>`; };
+  const ticks = pts.length <= 12 ? pts.map((p, i) => `<u style="left:${L(xy[i][0])}">${+p.d.slice(8, 10)}</u>`).join('') : '';
+  return `<div class="n66-wch w95"><svg viewBox="0 0 100 98" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="n66wg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".42"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
+    <path d="M0,98 L${line.replace(/ /g, ' L')} L100,98 Z" fill="url(#n66wg)"/><polyline points="${line}" fill="none" stroke="${c}" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    ${lab(pts.indexOf(mx), C3('най-скъпо', 'am teuersten', 'priciest'), '#FB7185', true)}${lab(pts.indexOf(mn), C3('най-евтино', 'am günstigsten', 'cheapest'), '#34D399', false)}${ticks}</div>`;
 }
 window.n66WishTable = id => {
   const s = loadState(), w = s.wishlist.find(x => x.id === id); if (!w) return;
@@ -17866,7 +17933,7 @@ function n69Portfolio() {
       if (it.length) body += n69Row(n69Ico('%', '#F59E0B'), C3('Лихви', 'Zinsen', 'Interest'), C3('получени', 'erhalten', 'received'), n69Cur(add(it), it[0].cur), '', `t212List('i')`);
     }
     const o = T.filter(x => x.k === 'o').sort((a, b) => b.date.localeCompare(a.date));
-    if (o.length) body += n69Row(nsq('down', '#F59E0B', 44, 14), C3('Сделки', 'Trades', 'Trades'), `${C3('последна', 'zuletzt', 'last')} ${fmtDate(o[0].date)}`, String(o.length), '', `t212List('o')`);
+    if (o.length) body += n69Row(nsq('@s_brok', '#F59E0B', 44, 14), C3('Сделки', 'Trades', 'Trades'), `${C3('последна', 'zuletzt', 'last')} ${fmtDate(o[0].date)}`, String(o.length), '', `t212List('o')`);
     if (miss) body += `<div class="n69-note">${C3('Ключът няма всички права — част от данните липсват. Направи нов ключ.', 'Dem Schlüssel fehlen Rechte – ein Teil der Daten fehlt. Erstelle einen neuen.', 'The key lacks permissions – some data is missing. Make a new one.')}</div>`;
     if (BROKERS_LOCAL) body += `${pos.some(p => !items.some(x => posOf(x.a) === p)) ? `<button type="button" class="n69-btn" onclick="t212AddAll()">${C3('Добави позициите в портфолиото', 'Positionen ins Portfolio übernehmen', 'Add positions to the portfolio')}</button>` : ''}
       <button type="button" class="n69-btn" onclick="${T.length ? 't212Refresh()' : 'openBrokers()'}">${T.length ? C3('Обнови от Trading 212', 'Von Trading 212 aktualisieren', 'Update from Trading 212') : C3('Свържи Trading 212', 'Trading 212 verbinden', 'Connect Trading 212')}</button>`;
@@ -17901,7 +17968,7 @@ function n69Portfolio() {
     if (own.length && !(stock && T.some(x => x.k === 'o'))) {
       const K = { buy: [C3('Купил', 'Gekauft', 'Bought'), 'down', '#22C55E'], sell: [C3('Продал', 'Verkauft', 'Sold'), 'up', '#EF4444'], move: [C3('Превод', 'Übertrag', 'Transfer'), 'up', '#0EA5E9'], send: [C3('Изпратено', 'Gesendet', 'Sent'), 'up', '#F59E0B'], receive: [C3('Получено', 'Erhalten', 'Received'), 'down', '#14B8A6'] };
       const rows = own.slice(0, N70_ALL ? 200 : 6).map(t => { const a = s.assets.find(y => y.id === t.assetId), [label, ic, col] = K[t.type] || K.buy, money = t.type === 'buy' || t.type === 'sell';
-        return n69Row(nsq(ic, col, 40, 13), `${label} ${a.name || a.symbol}`, fmtDate(t.date) + (t.type === 'move' && t.toPlace ? ` · ${t.place || '—'} → ${t.toPlace}` : ''), money ? n69M(t.qty * (t.price || 0)) : `${PRIV_MASK ? '••••' : t.qty.toLocaleString(NUMLOC, { maximumFractionDigits: 8 })} ${esc(a.symbol || '')}`, '', `openAssetDetails('${a.id}')`); }).join('');
+        return n69Row(tl95(t.type, 40), `${label} ${a.name || a.symbol}`, fmtDate(t.date) + (t.type === 'move' && t.toPlace ? ` · ${t.place || '—'} → ${t.toPlace}` : ''), money ? n69M(t.qty * (t.price || 0)) : `${PRIV_MASK ? '••••' : t.qty.toLocaleString(NUMLOC, { maximumFractionDigits: 8 })} ${esc(a.symbol || '')}`, '', `openAssetDetails('${a.id}')`); }).join('');
       tr.insertAdjacentHTML('afterend', `<div id="n70tr" class="n69-list">${head(g.k === 'crypto' ? C3('Сделки и преводи', 'Trades und Überträge', 'Trades and transfers') : C3('Сделки', 'Trades', 'Trades'))}${rows}${own.length > 6 ? `<button type="button" class="n69-btn" onclick="n70All()">${N70_ALL ? C3('По-малко', 'Weniger', 'Less') : C3('Всички', 'Alle', 'All') + ` (${own.length})`}</button>` : ''}</div>`);
     }
   }
@@ -18218,7 +18285,7 @@ function n74YM(y, m, fn = 'n74DateYM', lo = 0, max = '') {
   const now = +todayStr().slice(0, 4), a = lo || Math.min(y, now) - 25, b = max ? +max.slice(0, 4) : Math.max(y, now) + 15;
   const ys = [...Array(Math.max(1, b - a + 1))].map((_, i) => a + i);
   return `<div class="n74-ys">${ys.map(v => `<button type="button" class="${v === y ? 'on' : ''}" onclick="${fn}(${v},0)">${v}</button>`).join('')}</div>
-    <div class="n74-ms">${[...Array(12)].map((_, i) => `<button type="button" class="${i + 1 === m ? 'on' : ''}" ${max && `${y}-${String(i + 1).padStart(2, '0')}` > max ? 'disabled' : ''} onclick="${fn}(${y},${i + 1})">${esc(mon92(i, true))}</button>`).join('')}</div>`;
+    <div class="n74-ms">${[...Array(12)].map((_, i) => `<button type="button" class="${i + 1 === m ? 'on' : ''}" ${max && `${y}-${String(i + 1).padStart(2, '0')}` > max ? 'disabled' : ''} onclick="${fn}(${y},${i + 1})">${esc(mon95(i))}</button>`).join('')}</div>`;
 }
 function n74Center(el) { const r = el.querySelector('.n74-ys'), o = r?.querySelector('.on'); if (o) r.scrollLeft = o.offsetLeft - r.offsetLeft - (r.clientWidth - o.offsetWidth) / 2; }
 // долната лента на телефона се скрива, докато календарът е отворен
@@ -18295,7 +18362,7 @@ function n74Range(k, o) {
   const cut = !o && k !== 'day' && b > t; if (cut) pb = sameDay(a, b, pa, pb);   // честно: същите дни от миналия период
   const f = (d, op) => new Date(d + 'T12:00').toLocaleDateString(LOC(), op);
   const label = k === 'day' ? (o ? cap(f(a, { weekday: 'short', day: 'numeric', month: 'long' })) : C3('Днес', 'Heute', 'Today'))
-    : k === 'week' ? `${a.slice(5, 7) === b.slice(5, 7) ? f(a, { day: 'numeric' }) : mfmt(new Date(a + 'T12:00'), { day: 'numeric', month: 'short' })} – ${mfmt(new Date(b + 'T12:00'), { day: 'numeric', month: 'short' })}`
+    : k === 'week' ? (a.slice(5, 7) === b.slice(5, 7) ? `${+a.slice(8)} – ${f(b, { day: 'numeric', month: 'long' })}` : `${mfmt(new Date(a + 'T12:00'), { day: 'numeric', month: 'short' })} – ${mfmt(new Date(b + 'T12:00'), { day: 'numeric', month: 'short' })}`)
       : k === 'year' ? a.slice(0, 4) : n74MonY(+a.slice(0, 4), +a.slice(5, 7));
   const short = k === 'day' ? (o ? C3('ден преди', 'Vortag', 'day before') : C3('вчера', 'gestern', 'yesterday')) : k === 'week' ? C3('преди', 'vorher', 'before') : k === 'year' ? pa.slice(0, 4) : f(pa, { month: 'long' });
   const prev = k === 'day' ? (o ? C3('предния ден', 'Vortag', 'day before') : C3('вчера', 'gestern', 'yesterday')) : cut ? spanLabel(pa, pb) : k === 'week' ? C3('предната седмица', 'Vorwoche', 'week before') : k === 'year' ? pa.slice(0, 4) : f(pa, { month: 'long' });
@@ -19459,7 +19526,7 @@ function n92Drag(b) {   // плъзгане надолу скрива лента
   const end = e => { if (y == null) return; const d = (e.changedTouches?.[0]?.clientY ?? y) - y; y = null; b.style.transition = b.style.transform = ''; if (d > 26) n92Hide(); };
   b.addEventListener('touchend', end); b.addEventListener('touchcancel', end);
 }
-function n92TrBtn() { const n = n92Live(loadState()).length, l = C3('Наскоро изтрити', 'Zuletzt gelöscht', 'Recently deleted'); return `<button type="button" class="n92-tb" aria-label="${l}${n ? ': ' + n : ''}" onclick="n92Open()"><span class="n80-i">${n92Trs}</span>${n ? `<u>${n > 99 ? '99+' : n}</u>` : ''}</button>`; }
+function n92TrBtn() { const n = n92Live(loadState()).length, l = C3('Наскоро изтрити', 'Zuletzt gelöscht', 'Recently deleted'); return `<button type="button" class="n92-tb" aria-label="${l}${n ? ': ' + n : ''}" onclick="n92Open()"><span class="n80-i">${a91p('s_trash', 23)}</span>${n ? `<u>${n > 99 ? '99+' : n}</u>` : ''}</button>`; }
 const n92Left = x => Math.max(1, Math.ceil((x.at + N92DAYS * 864e5 - Date.now()) / 864e5));
 function n92Html() {
   const s = loadState(), L = n92Live(s), wn = (x, id) => s.wallets.find(w => w.id === id)?.name || x.w?.[id] || '';
@@ -19508,12 +19575,12 @@ const N92RF = n92Btn('M4 12a8 8 0 0 1 14-5.300L20 9M20 4v5h-5M20 12a8 8 0 0 1-14
 function n92Head() {
   const h = document.querySelector('header'); if (!h) return;
   const i = h.querySelector('h1 .ico'); if (i) i.outerHTML = `<span class="n57-sq n92-lg" style="background:#7C5CFF;--sc:#7C5CFF">${a91('s_wal')}</span>`;
-  const d = n80el('drawerBtn'); if (d && !d.querySelector('svg')) d.innerHTML = n92Btn('M4 7h16M4 12h16M4 17h16');
+  const d = n80el('drawerBtn'); if (d && !d.querySelector('svg,.a91p')) d.innerHTML = n92Btn('M4 7h16M4 12h16M4 17h16');
   const f = n80el('fetchPricesBtn'), t = document.querySelector('.pf-top'); if (!f || !t) return;
   if (!t.querySelector('.n92-pi')) t.insertAdjacentHTML('afterbegin', `<span class="n57-sq n92-pi" style="background:#475569;--sc:#475569">${a91('s_chart')}</span>`);
-  if (!f.querySelector('svg')) f.innerHTML = N92RF;
-  const m = n80el('pfMore'); if (m && !m.querySelector('svg')) m.innerHTML = n92Btn('M5 12h.01M12 12h.01M19 12h.01');
-  const p = t.querySelector('.pf-add'); if (p && !p.querySelector('svg')) p.innerHTML = n92Btn('M12 5v14M5 12h14');
+  if (!f.querySelector('svg,.a91p')) f.innerHTML = N92RF;
+  const m = n80el('pfMore'); if (m && !m.querySelector('svg,.a91p')) m.innerHTML = n92Btn('M5 12h.01M12 12h.01M19 12h.01');
+  const p = t.querySelector('.pf-add'); if (p && !p.querySelector('svg,.a91p')) p.innerHTML = n92Btn('M12 5v14M5 12h14');
 }
 
 // ---------- 2.92: „Настройки“ — цветни икони на стъкло; нищо не е махнато, само е подредено по групи ----------
@@ -19577,13 +19644,14 @@ function n81Fit() {
 }
 function n80JFit() {
   n81Fit();
-  const ml = document.querySelector('#n59jt .n62-navl span'); if (ml) { n80Fit([ml], 38); if (parseFloat(ml.style.fontSize) < 13 && /^\S{5,} \d{4}$/.test(ml.textContent.trim())) { const [m, y] = ml.textContent.trim().split(' '); const i = [...Array(12)].findIndex((_, k) => n74MonY(+y, k + 1) === m + ' ' + y); ml.textContent = (i < 0 ? m : mon92(i, true)) + ' ' + y; n80Fit([ml], 38); }
-    else if (parseFloat(ml.style.fontSize) < 13) { for (let i = 0; i < 12; i++) ml.textContent = ml.textContent.replace(new Date(2026, i, 15).toLocaleDateString(LOC(), { month: 'long' }), mon92(i)); n80Fit([ml], 38); } }
+  const ml = document.querySelector('#n59jt .n62-navl span'); if (ml) { n80Fit([ml], 26); if (parseFloat(ml.style.fontSize) < 13 && /^\S{5,} \d{4}$/.test(ml.textContent.trim())) { const [m, y] = ml.textContent.trim().split(' '); const i = [...Array(12)].findIndex((_, k) => n74MonY(+y, k + 1) === m + ' ' + y); ml.textContent = (i < 0 ? m : mon92(i, true)) + ' ' + y; n80Fit([ml], 26); }
+    else if (parseFloat(ml.style.fontSize) < 13) { for (let i = 0; i < 12; i++) ml.textContent = ml.textContent.replace(new Date(2026, i, 15).toLocaleDateString(LOC(), { month: 'long' }), mon92(i)); n80Fit([ml], 26); } }
 }
 function n80JBar() {
   const top = n80el('n59jt'), nav = top?.querySelector('.n62-nav'); if (!nav || nav.querySelector('.n80-jq')) return;
   const on = !!(TXF.q || TXF.cat || TXF.wallet);
-  nav.insertAdjacentHTML('beforeend', `<button type="button" class="n80-jq${on ? ' on' : ''}" aria-label="${C3('Търсене и филтри', 'Suche und Filter', 'Search and filters')}" onclick="n80Find()"><span class="n80-i">${n80Sq}</span></button>${n92TrBtn()}<button type="button" class="n80-jp" aria-label="${C3('Нов запис', 'Neuer Eintrag', 'New entry')}" onclick="openPlus()">${n80s('plus', 22)}</button>`);
+  nav.insertAdjacentHTML('beforeend', `<button type="button" class="n80-jq${on ? ' on' : ''}" aria-label="${C3('Търсене и филтри', 'Suche und Filter', 'Search and filters')}" onclick="n80Find()"><span class="n80-i">${n80Sq}</span></button><button type="button" class="n80-jp" aria-label="${C3('Нов запис', 'Neuer Eintrag', 'New entry')}" onclick="openPlus()">${n80s('plus', 22)}</button>`);
+  const sg = top.querySelector('.n57-seg'); if (sg && !sg.querySelector('.n92-tb')) { sg.classList.add('s95'); sg.insertAdjacentHTML('beforeend', n92TrBtn()); }   // 2.95: кошчето е до „Година“, за да се събере месецът
   n80JFit();
   if (TXF.q) { let a = [...top.querySelectorAll('.n59-act')].find(x => x.querySelector('.n59-on')); if (!a) { a = document.createElement('div'); a.className = 'n59-act'; top.appendChild(a); } a.insertAdjacentHTML('beforeend', `<button type="button" class="n59-on" style="--c:#8b5cf6" onclick="n80FindQ('')">„${esc(TXF.q)}“ ✕</button>`); }
 }
@@ -19602,12 +19670,12 @@ function n80JRows() {
 function n80Row(r, s, byId, wn) {
   const js = r.querySelector('.action-btns .icon-btn:last-child')?.getAttribute('onclick') || '', desc = r.querySelector('.tx-desc'), date = r.querySelector('.tx-date'); r.removeAttribute('style'); r.tabIndex = 0; r.setAttribute('role', 'button');
   const at = js.match(/delAssetTx\('([^']+)','([^']+)'\)/), id = r.dataset.txid || js.match(/delTx\('([^']+)'\)/)?.[1];
-  const ico = (n, c) => { desc.querySelector('.st-mark')?.remove(); desc.insertAdjacentHTML('afterbegin', `<span class="st-mark n62-tm" style="background:${c};--sc:${c}">${n57svg(n, 17)}</span>`); };
-  if (at) { r.dataset.txid = 'at:' + at[1]; r.dataset.as = at[2]; ico('chart', '#8B5CF6'); return; }
+  const ico = (n, c) => { desc.querySelector('.st-mark')?.remove(); desc.insertAdjacentHTML('afterbegin', `<span class="st-mark n62-tm" style="background:${c};--sc:${c}">${a91(n)}</span>`); };
+  if (at) { r.dataset.txid = 'at:' + at[1]; r.dataset.as = at[2]; desc.querySelector('.ti95')?.remove(); ico(...(K95[r.dataset.tk] || ['s_chart', '#8B5CF6'])); return; }
   const t = byId.get(id); if (!t) return; r.dataset.txid = id;
   if (t.type === 'transfer') {
     const own = t.name && !/^(Вътрешен трансфер|Interne Umbuchung|Internal transfer|Трансфер)$/i.test(t.name) ? t.name : '';
-    desc.textContent = `${C3('Към', 'Nach', 'To')} ${wn(t.toWalletId) || t.toLabel || '—'}`; ico('swap', '#8B5CF6');
+    desc.textContent = `${C3('Към', 'Nach', 'To')} ${wn(t.toWalletId) || t.toLabel || '—'}`; ico('t_swap', '#8B5CF6');
     if (t.fx) { const b = t.fx.q < 0, pl = b ? r2(t.amount + t.fx.c) : 0; desc.lastChild.nodeValue = b ? C3(`${n91Name(t.fx.cur)} в евро`, `${n91Name(t.fx.cur)} in Euro`, `${n91Name(t.fx.cur)} to euros`) : C3(`Обмяна в ${n91Low(t.fx.cur)}`, `Wechsel in ${n91Name(t.fx.cur)}`, `Exchange to ${n91Low(t.fx.cur)}`);
       date.textContent = [n91Fmt(Math.abs(t.fx.q), t.fx.cur), pl ? `${pl < 0 ? C3('загуба', 'Verlust', 'loss') : C3('печалба', 'Gewinn', 'gain')} ${fmtEur2(Math.abs(pl))}` : '', wn(t.fx.w)].filter(Boolean).join(' · '); return; }
     date.textContent = [`${C3('от', 'von', 'from')} ${wn(t.fromWalletId) || t.fromLabel || '—'}`, own].filter(Boolean).join(' · ');
@@ -20152,6 +20220,11 @@ try { NEWS.unshift({ id: '2026-12-27d', items: {
   de: ['Die farbigen Symbole sind jetzt in allen Fenstern', 'Eine Suche: Das Feld oben im Menü findet Einträge, Bereiche und Einstellungen', 'Titel sind deckend, Namen vollständig, der graue Balken rechts ist weg', '„Schulden“ sagt, wann „Ausgleichen“ erscheint'],
   en: ['The colourful icons are now in every window', 'One search: the field at the top of the menu finds entries, sections and settings', 'Titles are solid, names are complete, the grey bar on the right is gone', '“Debts” says when “Settle” appears']
 } }); } catch {}
+try { NEWS.unshift({ id: '2026-12-27e', v: '2.95', items: {
+    bg: ['Новият календар навсякъде: цели имена на месеците и лилаво стъкло вместо черното. Кошчето е до „Година“', 'Картичките за дълг и за връщане показват всяко плащане, с рисунки', 'Сделките с активи имат рисунка за всеки вид; „Премести“, „Изпрати“ и „Получи“ вече не пишат „Продай“', '„История“, бутоните и заглавията са в един стил във всички прозорци', 'При скрити суми се крие и количеството биткойн', 'На циферблата е иконката на приложението'],
+    de: ['Der neue Kalender überall: volle Monatsnamen und violettes Glas statt Schwarz. Der Papierkorb steht neben „Jahr“', 'Die Karten für Schulden und Rückzahlungen zeigen jede Zahlung, mit Bildern', 'Trades haben ein Bild je Art; Übertragen, Senden und Erhalten heißen nicht mehr „Verkauf“', '„Verlauf“, Tasten und Titel haben überall denselben Stil', 'Bei verborgenen Beträgen ist auch die Bitcoin-Menge verborgen', 'Auf dem Zifferblatt ist das Symbol der App'],
+    en: ['The new calendar everywhere: full month names and violet glass instead of black. The bin sits next to “Year”', 'Cards for debts and paybacks show every payment, with pictures', 'Trades have a picture for each kind; moves, sends and receipts no longer say “Sell”', '“History”, buttons and titles share one style in every window', 'With amounts hidden, the bitcoin quantity is hidden too', 'The watch face shows the app icon']
+} }); } catch {}
 // ========== 2.94: рисунките във всички прозорци ==========
 const M94={wallet:'s_wal',pie:'s_pie',chart:'s_chart',journal:'s_jour',car:'car',paw:'pets',btc:'btc',users:'s_fam',target:'target',tag:'s_tags',receipt:'s_cont',import:'s_imp',report:'s_rep',gear:'s_gear',shield:'insure',help:'s_help',sync:'s_sync',plus:null,minus:null,swap:'t_swap',edit:'t_edit',camera:'t_cam',bell:'s_bell',spark:'t_spark',check:'t_check',lock:'t_lock',gift:'gift',bank:'bank',file:'s_cont',db:'s_copy',gauge:'t_gauge',eye:'s_hide',home:'home',mail:'s_talk',wrench:'tools',pig:'s_pig',star:'s_wish',hour:'s_hour',search:'s_find',globe:'s_lang',palette:'s_theme',cal:'t_cal',bolt:'bolt',house:'home',repeat:'subs',type:'s_text',watch:'s_watch',wifi:'wifi',key:'key',pocket:'s_pig',tax:'s_ctax',image:'t_img',phone:'phone',film:'movie',tyre:'tyre'};
 const N94H = { start: 'home', wallets: 'bank', pockets: 's_pig', contracts: 's_cont', budgets: 'target', stats: 's_pie', invstats: 's_chart', assets: 's_brok', bitcoin: 'btc', journal: 's_jour', debts: 's_debts', csv: 's_imp', privacy: 's_hide', family: 's_fam', tax: 's_ctax' };
@@ -20192,7 +20265,7 @@ function n94Extra() {
   qa('section.card').forEach(x => n94Gly(x, true));
   if (S) {
     S.querySelectorAll('.btn-sm .a91p').forEach(a => { if (a.style.width !== '26px') a.style.cssText = 'width:26px;height:26px'; });
-    const add = S.querySelector('.sec-actions .btn-add'); if (add && !add.querySelector('svg')) add.innerHTML = n92Btn('M12 5v14M5 12h14') + `<span>${esc(add.textContent.replace(/^[+＋\s]+/, ''))}</span>`;
+    const add = S.querySelector('.sec-actions .btn-add'); if (add && !add.querySelector('svg,.a91p')) add.innerHTML = n92Btn('M12 5v14M5 12h14') + `<span>${esc(add.textContent.replace(/^[+＋\s]+/, ''))}</span>`;
   }
   qa('#modalBody .cd-row').forEach(r => { const k = L94[r.querySelector('.cd-n>b')?.textContent.trim()], ic = r.querySelector('.cd-ic'); if (k && ic && !ic.querySelector('.a91-' + k)) ic.innerHTML = nsq('@' + k, k === 'car' ? '#0EA5E9' : C94[k] || '#6D4DF2', 36, 12); });
   qa('.section-head .mini-gear').forEach(g => { if (!g.querySelector(':scope>.a91p')) g.innerHTML = a91p('s_gear', 24); });
@@ -20213,6 +20286,33 @@ function n94Extra() {
     run([...L].map(e => e.closest('button,.n57-row,.set-item') || e.closest('.n57-tic,.n57-sq,.n60-sq,.st-ico,.ico,.ic')?.parentElement || e)); mo.takeRecords();
   });
   run([document.querySelector('main') || document.body, document.body]); mo.observe(document.body, { childList: true, subtree: true });
+}
+// ========== 2.95: знаците с чертички стават рисунки, навсякъде ==========
+{ const b = n80el('btc95'); if (b) b.outerHTML = nsq('@btc', '#F7931A', 36, 12); }
+const M95 = [['M11 4a7 7 0 1','s_find'], ['M10.5 4a6.5','s_find'], ['M6 9l6 6 6-6','t_down'], ['M12 5v14M5 12h14','t_plus'], ['M5 12h14','t_minus'], ['M4 7h16M4 12h16M4 17h16','t_menu'], ['M9 6l6 6-6 6','t_right'], ['M9 5l7 7-7 7','t_right'], ['M15 6l-6 6 6 6','t_left'], ['M6 15l6-6 6 6','t_up'], ['M12 15V3M7 8l5-5','t_send'], ['M4 19h16M5 15l4-5','s_chart'], ['M4 7h16M9 7V4','s_trash'], ['M4 6h16v14H4z','t_cal'], ['M12 3l1.8 5.2','t_spark'], ['M4 12a8 8','t_sync'], ['M6 6l12 12M18 6','t_x'], ['M4 20h16M7 16v-5','s_chart'], ['M12 3a3 3 0 0 1 3 3v6','t_mic'], ['M4 8h3l2-3','t_cam'], ['M7 4 3 8l4 4','t_swap'], ['M7 4v16M4 7l3','t_swap'], ['M5 12h.01','t_more'], ['M9 5h11v14H9','t_bksp'], ['M6 11h12v9','t_lock'], ['M4 20h4L19','t_edit'], ['M7 3h10M7 21','s_hour'], ['M12 3c1.5 1 2 2','money'], ['M3 12s3.5-6','s_hide'], ['M3.5 12V4.5','s_tags'], ['M12 4v12M7 11','t_csv'], ['M6 3h12v18l-3-2','s_ctax'], ['M3 7.5 12 3l9','t_box'], ['M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M12 2.5','s_gear'], ['M7 3h11a2 2','s_jour'], ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7.5','target'], ['M12 3l7 3v5','insure'], ['M4 6h16v12H4zM4 7','t_mail'], ['M12 3c4.4 0 8','s_copy'], ['M12 16V4M7 9','t_csv'], ['M4 11l8-7','home'], ['M6 3h11a1','s_jour'], ['M8 3h8a1','s_bar'], ['M6 16v-5a6','s_bell'], ['M6 3h8l4 4','s_cont'], ['M3 7h18v10H3zM15','money'], ['M3 6h18v12H3z','s_wal'], ['M9 18h6','t_spark'], ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M9.5','t_info'], ['M3 8h18v11','work'], ['M3 10l9-6','bank'], ['M3 9l9-5','bank'], ['circle16|M22.5','btc']];
+const G95 = { 'ⓘ': 't_info', '×': 't_x', '✕': 't_x', '☰': 't_menu', '⋯': 't_more', '›': 't_right', '‹': 't_left', '▾': 't_down', '▴': 't_up', '▶': 't_right' };
+const N95 = { t_x: C3('Затвори', 'Schließen', 'Close'), t_info: C3('Помощ', 'Hilfe', 'Help'), t_menu: C3('Меню', 'Menü', 'Menu'), t_more: C3('Още', 'Mehr', 'More'), t_right: C3('Напред', 'Weiter', 'Next'), t_left: C3('Назад', 'Zurück', 'Back'), t_down: C3('Надолу', 'Nach unten', 'Down'), t_up: C3('Нагоре', 'Nach oben', 'Up') };
+const SK95 = '.a91,.a91p,.w91,.wi94,.asset-logo,.n69-ico,#nbar,.lp-bar,.keep95,script,style,textarea,option';
+const el95 = (k, z) => { const t = document.createElement('template'); t.innerHTML = a91p(k, Math.round(z)); const x = t.content.firstChild; x.classList.add('g95'); return x; };
+function n95Ico(root) {
+  const S = []; (root.matches?.('svg') ? [root] : [...root.querySelectorAll('svg')]).forEach(v => {
+    if (!v.isConnected || v.closest(SK95) || v.querySelector('.wi94')) return;
+    const d = [...v.querySelectorAll('path,circle,line,polyline,rect')].map(e => e.getAttribute('d') || e.tagName + (e.getAttribute('r') || '')).join('|').replace(/\s+/g, ' '), m = M95.find(x => d.startsWith(x[0])); if (!m) return;
+    const c = getComputedStyle(v); if (c.display === 'none') return; const back = v.closest('.n62-nav>button:first-child') && m[1] === 't_right', w = parseFloat(c.width) || parseFloat(v.getAttribute('width')) || 18; if (w < 6 || w > 60) return;
+    let z = w * (/^t_(down|right|left|up)$/.test(m[1]) ? .82 : /^t_(plus|x|minus)$/.test(m[1]) ? .8 : m[1] === 't_menu' ? 1.08 : 1.22); if (z < 15 && !/^t_(down|right|left|up|plus|x|minus)$/.test(m[1])) z = 17;
+    S.push([v, back ? 't_left' : m[1], z, c.marginRight, c.marginLeft, back ? 'none' : c.transform, c.position === 'absolute' ? v.getAttribute('class') : '', c.flexShrink]);
+  });
+  S.forEach(([v, k, z, mr, ml, tf, cls]) => { const x = el95(k, z); if (parseFloat(mr)) x.style.marginRight = mr; if (parseFloat(ml)) x.style.marginLeft = ml; if (tf !== 'none' && !v.closest('[aria-expanded],details')) x.style.transform = tf; if (cls) x.className += ' ' + cls; v.replaceWith(x); });
+  const w = document.createTreeWalker(root, 4), L = []; while (w.nextNode()) { const n = w.currentNode; if (n.data.length < 12 && G95[n.data.trim()] && n.parentElement && !n.parentElement.closest(SK95)) L.push(n); }
+  L.map(n => { const p = n.parentElement, k = G95[n.data.trim()], c = getComputedStyle(p), pw = parseFloat(c.width) || 0; return [n, k, Math.min(26, k === 't_info' ? (pw > 12 ? pw * .78 : 18) : Math.max(8, parseFloat(c.fontSize) * (k === 't_x' ? .8 : .6)))]; }).forEach(([n, k, z]) => { const b = n.parentElement?.closest('button,[role=button]'); if (b && !b.hasAttribute('aria-label') && b.textContent.trim() === n.data.trim()) b.setAttribute('aria-label', N95[k] || ''); n.replaceWith(el95(k, z)); });   // бутон само със знак си пази името за VoiceOver
+}
+{
+  const run = L => { try { L.forEach(e => e.isConnected && n95Ico(e)); } catch (e) { console.error(e); } };
+  const mo = new MutationObserver(R => {
+    const L = new Set(); R.forEach(r => { if (r.type === 'characterData') { if (r.target.parentElement) L.add(r.target.parentElement); } else if ([...r.addedNodes].some(n => n.nodeType === 1 || G95[String(n.data || '').trim()])) L.add(r.target); }); if (!L.size) return;
+    [...L].forEach(e => { let p = e.parentElement; while (p) { if (L.has(p)) { L.delete(e); break; } p = p.parentElement; } }); run([...L]); mo.takeRecords();
+  });
+  run([document.body]); mo.observe(document.body, { childList: true, subtree: true });
 }
 </script>
 <style>
@@ -20266,6 +20366,55 @@ button.fi94{display:flex;align-items:center;gap:10px;text-align:left;color:var(-
 #modalBody input[type=range]:not(.n65-range)::-webkit-slider-runnable-track{height:10px;border-radius:6px;background:color-mix(in srgb,var(--text) 18%,transparent)}
 #modalBody input[type=range]:not(.n65-range)::-webkit-slider-thumb{-webkit-appearance:none;margin-top:-9px;width:28px;height:28px;border-radius:50%;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 60%,#fff),var(--accent) 55%,color-mix(in srgb,var(--accent) 78%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 10px rgba(0,0,0,.5)}
 #modalBody .pv94 b{font-size:15px}
+/* ========== 2.95 ========== */
+.g95{display:inline-block;vertical-align:-.22em;flex:none}
+/* сделки */
+.k95{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.k95 button{display:grid;justify-items:center;gap:6px;min-width:0;padding:9px 0 8px;border-radius:16px;border:0;color:var(--text);font:inherit;font-weight:700;font-size:11px;letter-spacing:-.03em;cursor:pointer;background:var(--gl92);box-shadow:var(--gs92)}.k95 button.on{background:linear-gradient(160deg,var(--g1),var(--g2));color:#fff}
+#modalBody .field-row.fr95{display:flex;gap:10px}#modalBody .field-row.fr95>.field{flex:1 1 0;min-width:0}
+.tx95{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}.tx95t{flex:1;min-width:0}.tx95t b{display:block;font-size:14px;line-height:1.25}.tx95t small{display:block;color:var(--muted);font-size:12px;line-height:1.4;overflow-wrap:anywhere}.tx95 .action-btns{flex:none}
+#modalBody .history-row>.n57-sq{flex:none}
+body.n80j #sec-transactions .tx-row :is(.tx-desc,.tx-date){white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+/* дългове */
+.n63-tx b{white-space:normal;overflow:visible;line-height:1.2;overflow-wrap:anywhere}
+#modalBody .n61-ab{font-size:11px;letter-spacing:-.035em;padding-left:0;padding-right:0;min-width:0}#modalBody .n61-acts:has(>:nth-child(5)){gap:6px}#modalBody .n61-acts:has(>:nth-child(5)) .n61-ab{font-size:10px}
+#modalBody .n61-dl .n57-t :is(b,small){white-space:normal;overflow:visible;overflow-wrap:anywhere}
+#modalBody .modal-actions button:has(>.a91p){display:inline-flex;align-items:center;justify-content:center;gap:8px}
+/* договори: цели имена и статусът отдолу */
+#sec-contracts .ct-row .n b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2;letter-spacing:-.02em;overflow-wrap:anywhere;hyphens:manual}#sec-contracts .ct-grid .ct-row .n .badge,#sec-contracts .ct-grid .ct-row .n .badge.auto{display:table;margin:3px 0 0}
+/* хапчета и превключватели: стъкло навсякъде */
+.chip:not(.on):not(.preset),.btn-sm:not(.on):not(.active):not(.chip-on):not(.btn-danger),.n57-chip:not(.on),.a91t button:not(.on),.n76-ch button:not(.on),.n76-qa button:not(.on),.filter-btn:not(.active):not(#sec-assets *){background:linear-gradient(180deg,color-mix(in srgb,var(--text) 15%,transparent),color-mix(in srgb,var(--text) 5%,transparent) 55%,color-mix(in srgb,var(--text) 8%,transparent))!important;border:0!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.24),inset 0 0 0 1px color-mix(in srgb,var(--text) 11%,transparent),inset 0 -4px 8px rgba(0,0,0,.16),0 5px 12px -7px rgba(0,0,0,.6)!important}
+.chip.on:not(.preset):not(.n64-chip),.btn-sm.chip-on,.filter-btn.active,.seg button.on{background:linear-gradient(180deg,var(--g1),var(--g2) 60%,color-mix(in srgb,var(--g2) 88%,#000))!important;color:#fff!important;border:0!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.18),inset 0 -5px 10px rgba(0,0,0,.18),0 8px 18px -8px var(--g2)!important}
+.seg{border-radius:16px;padding:4px;background:color-mix(in srgb,var(--text) 6%,transparent)!important;border:1px solid color-mix(in srgb,var(--text) 9%,transparent)}.seg button{border-radius:12px}
+/* История */
+details.h95{border:0;border-radius:22px;padding:12px!important;background:linear-gradient(180deg,color-mix(in srgb,var(--text) 9%,transparent),color-mix(in srgb,var(--text) 4%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px color-mix(in srgb,var(--text) 9%,transparent)}
+details.h95>summary{display:flex!important;align-items:center;gap:12px;padding:0!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+.h95>summary>.tx{flex:1;min-width:0}.h95>summary b{display:block;font-size:16px;font-weight:800}.h95>summary small{display:block;margin:1px 0 0;font-size:12.5px;line-height:1.3;color:var(--muted)}.h95[open]>summary>.a91p{transform:rotate(180deg)}
+.h95 .field{padding:0!important;margin:14px 0 0!important}.h95 .field-row{padding:0!important;margin-top:4px}.h95 .field>label:has(.a91p){display:flex;align-items:center;gap:7px;margin:0 0 8px!important;font-size:13px;letter-spacing:0;text-transform:none;font-weight:800;color:var(--text)!important}
+.h95 .chips{display:flex;gap:7px!important}.h95 .chip{flex:1 1 auto;padding:9px 11px!important;border-radius:13px;font-weight:700;text-align:center;font-size:13px}.h95 .sw-row{margin:12px 0 0!important}
+/* Биткойн Стандарт */
+#sec-wishlist .section-head{gap:9px}#sec-wishlist .section-head h2{gap:9px;align-items:center;font-size:15.5px;line-height:1.2;min-width:0}#sec-wishlist .section-head>.btn-add{padding-left:13px;padding-right:13px;flex:none}
+.n66-wch.w95{position:relative;height:172px;padding:0;display:block}.w95 svg{position:absolute;left:18px;top:34px;width:calc(100% - 36px);height:98px;overflow:visible}.w95 i{position:absolute;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;border:2px solid #fff;background:var(--c);box-shadow:0 0 9px var(--c)}.w95 em{position:absolute;font-style:normal;font-weight:800;font-size:12px;color:var(--c);white-space:nowrap}.w95 u{position:absolute;bottom:10px;transform:translateX(-50%);font-size:11px;font-weight:700;color:var(--muted);text-decoration:none}
+.v95{color:var(--text);font-weight:800}
+/* календарът: лилаво стъкло; навсякъде, където се избира ден, месец или година */
+html{--c95:linear-gradient(180deg,#4d3d86,#35295f 58%,#3d3070);--s95:inset 0 1.5px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(203,185,255,.16),0 6px 14px -8px rgba(0,0,0,.6);--p95:linear-gradient(160deg,#4a3b83,#33285f 45%,#2a2253);--q95:linear-gradient(180deg,#3b2f6d,#2a2253 55%,#241d48);--b95:linear-gradient(180deg,#4d3d86,#3a2f69);--l95:#2b2350;--e95:rgba(203,185,255,.10);--t95:#CFC6EE;--k95:#E4D9FF}
+html[data-accent]:not([data-accent="violet"]){--c95:linear-gradient(180deg,color-mix(in srgb,var(--g2) 46%,#1c1a2e),color-mix(in srgb,var(--g2) 24%,#1a182a) 58%,color-mix(in srgb,var(--g2) 32%,#1b192c));--p95:linear-gradient(160deg,color-mix(in srgb,var(--g2) 42%,#1c1a2e),color-mix(in srgb,var(--g2) 24%,#1a182a) 45%,color-mix(in srgb,var(--g2) 16%,#191727));--q95:linear-gradient(180deg,color-mix(in srgb,var(--g2) 32%,#1c1a2e),color-mix(in srgb,var(--g2) 15%,#191727));--b95:linear-gradient(180deg,color-mix(in srgb,var(--g2) 44%,#1c1a2e),color-mix(in srgb,var(--g2) 28%,#1a182a));--l95:color-mix(in srgb,var(--g2) 15%,#191727);--e95:color-mix(in srgb,var(--g1) 11%,transparent);--t95:color-mix(in srgb,var(--g1) 30%,#d6dae6);--k95:color-mix(in srgb,var(--g1) 40%,#fff)}
+html[data-mode="light"]{--c95:linear-gradient(180deg,#fff,color-mix(in srgb,var(--g2) 13%,#fff));--s95:inset 0 0 0 1px color-mix(in srgb,var(--g2) 24%,transparent);--p95:linear-gradient(160deg,#fff,color-mix(in srgb,var(--g2) 9%,#fff));--q95:linear-gradient(180deg,#fff,color-mix(in srgb,var(--g2) 8%,#fff));--b95:linear-gradient(180deg,#fff,color-mix(in srgb,var(--g2) 13%,#fff));--l95:#fff;--e95:color-mix(in srgb,var(--g2) 9%,transparent);--t95:color-mix(in srgb,var(--g2) 55%,#334155);--k95:var(--g2)}
+body.n80j #n59jt .n62-nav>button:not(.n80-jp),.n62-nav>button,.n74-nav>button,.st-nav>button{background:var(--c95)!important;border:0!important;box-shadow:var(--s95)!important}
+body.n80j #n59jt .n62-nav>button:disabled{opacity:.45}
+#n59jt .n62-navl{padding:0 5px!important;gap:5px;justify-content:center}#n59jt .n62-navl span{letter-spacing:-.015em}
+#n59jt .n57-seg.s95{position:relative;margin-right:51px!important;overflow:visible}#n59jt .n57-seg.s95>button:not(.n92-tb){padding-left:1px;padding-right:1px}
+#n59jt .n57-seg.s95>.n92-tb{position:absolute;left:calc(100% + 7px);top:0;bottom:0;width:44px;height:auto;padding:0;flex:none;overflow:visible;display:grid;place-items:center;border:0;border-radius:16px;background:var(--c95);box-shadow:var(--s95)}
+.n81-g{background:var(--p95);box-shadow:inset 0 0 0 1px rgba(203,185,255,.18),inset 0 1.5px 0 rgba(255,255,255,.34),0 14px 28px -14px rgba(20,8,60,.8)}
+.tc-h{color:var(--t95)}
+body.n80j .tx-cal .tc-d{border:0;background:var(--e95)}body.n80j .tx-cal .tc-d:not(.tc-max) .tc-f{background:linear-gradient(180deg,color-mix(in srgb,var(--g1) 92%,#fff),var(--g2))}body.n80j .tx-cal .tc-d.tc-today:not(.tc-sel){box-shadow:inset 0 0 0 2px var(--k95)}
+.n81-g .n57-yr button:not(.hot){border:0;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(203,185,255,.12)!important}.n81-g .n57-yr button.z95{background:var(--e95)!important;box-shadow:none!important}.n81-g .n57-yr button.z95::before,.n81-g .n57-yr button.z95::after{display:none!important}
+.n75-7 button.em{border:0;background:var(--e95);opacity:1;color:var(--t95)}
+body.n80j .n80-ls,body.n80j .n80-ls .tx-row{background:var(--l95)!important}body.n80j .n80-ls{border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(203,185,255,.10)}
+:is(#n60dp,#n74pk) .n60-sheet{background:var(--q95);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3)}
+.n74-ms button:not(.on),.n74-ys button:not(.on),.n74-rg,#n60dp .n60-seg3 button:not(.on){border:0;background:var(--b95);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.24),inset 0 0 0 1px rgba(203,185,255,.12)}
+:is(#n60dp,#n74pk) .n60-sheet button.on{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 8px 18px -10px var(--g2)}
+#n60dp .n60-dw{color:var(--t95)}
+.n60-days button:not(.on){background:var(--b95);border:0;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(203,185,255,.12)}
 </style>
 </body>
 </html>

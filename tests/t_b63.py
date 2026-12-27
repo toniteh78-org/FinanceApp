@@ -50,7 +50,7 @@ with sync_playwright() as pw:
     p.evaluate("goView('money');n73Open('wallets')"); p.wait_for_timeout(250); R['g_mt']=p.evaluate(G,'.mtile.wallet-card')
     p.evaluate("goView('journal')"); p.wait_for_timeout(250); R['g_add']=p.evaluate(G,'.btn-add')
     p.evaluate("n57TxGo('year')"); p.wait_for_timeout(300)
-    R['g_yr']=p.evaluate(G,'.n57-yr button')
+    R['g_yr']=p.evaluate(G,'.n57-yr button:not(.z95)')
     R['months']=p.evaluate("[...document.querySelectorAll('.n57-yr button small')].map(x=>x.textContent.trim())")
     # --- подкатегории: иконка и цвят, в Дневник
     p.evaluate("n57TxGo('month');openSubManager('expense','food')"); p.wait_for_timeout(250)
@@ -99,7 +99,7 @@ assert A['img']>2000 and 'Остават още' in (A['txt'] or ''), A
 assert R['famclick'] and R['delbtn'] and R['noself'], R
 assert R['removed']==[False,True], R['removed']
 for k in ('g_wc','g_mt','g_add','g_yr'): assert (R[k] or k=='g_add') and all(R[k]), (k,R[k])
-assert len(R['months'])==12 and R['months']==['Ян.','Февр.','Март','Април','Май','Юни','Юли','Авг.','Септ.','Окт.','Ноем.','Дек.'], R['months']
+assert len(R['months'])==12 and R['months']==['Януари','Февруари','Март','Април','Май','Юни','Юли','Август','Септември','Октомври','Ноември','Декември'], R['months']
 assert R['subrows']==2, R['subrows']
 assert R['subtx'] in ('rgb(236, 79, 134)',), R['subtx']
 assert R['wcrows']>=4 and R['wset'], R

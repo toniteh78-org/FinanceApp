@@ -14,7 +14,9 @@ struct FinanceWebView: UIViewRepresentable {
         let ucc = config.userContentController
         ucc.add(context.coordinator, name: "finance")
         ucc.addScriptMessageHandler(NetBridge(), contentWorld: .page, name: "net")
-        ucc.addUserScript(WKUserScript(source: "window.FINANCE_APP = true; window.FINANCE_GUARD = 1;",
+        // 2.95: номерът на билда за „Какво ново“
+        let buildNo = (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "").filter(\.isNumber)
+        ucc.addUserScript(WKUserScript(source: "window.FINANCE_APP = true; window.FINANCE_GUARD = 1; window.FINANCE_BUILD_NO = \"\(buildNo)\";",
                                        injectionTime: .atDocumentStart, forMainFrameOnly: true))
         // 📱 Само телефон (Finance Dev): режимът и записаното копие на данните
         if LocalStore.enabled {

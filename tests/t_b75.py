@@ -64,7 +64,7 @@ probe = r'''
     p.evaluate("appShowTab('stats')"); p.wait_for_timeout(400)
     for v in ['b', 'a']:
         p.evaluate(f"n75Set('an','{v}')"); p.wait_for_timeout(300)
-        r = p.evaluate("[...document.querySelectorAll('#anTiles .sum-card')].map(c=>[c.querySelector('.nm')?.textContent,c.querySelectorAll('.l svg,.l .a91').length,[...c.querySelectorAll('.nm,.v')].every(e=>e.scrollWidth<=e.clientWidth+1)])")
+        r = p.evaluate("[...document.querySelectorAll('#anTiles .sum-card')].map(c=>[c.querySelector('.nm')?.textContent,c.querySelectorAll('.l svg,.l .a91,.l .a91p').length,[...c.querySelectorAll('.nm,.v')].every(e=>e.scrollWidth<=e.clientWidth+1)])")
         assert all(x[0] and x[1] == 1 and x[2] for x in r) and 'Айра' in [x[0] for x in r], r
     # --- Дневник · Седмица: двата изгледа, без втори стрелки
     p.evaluate("appShowTab('journal');n57TxGo('week')"); p.wait_for_timeout(400)
