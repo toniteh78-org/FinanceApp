@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
 <meta name="finance-version" content="2.95">
-<meta name="finance-build" content="202612272033">
+<meta name="finance-build" content="202612272059">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -13749,9 +13749,9 @@ function a91Title(rest, emo) {
 let T95ICO = null;
 const T95 = [
   [/сделка$|Transaktion|\btrade$/i, 's_brok', '#6366F1', /^Редакция|bearbeiten|^Edit/i, 't_edit'], [/^(Премести|Übertragen|Verschieben|Move) /, 't_swap', '#0EA5E9'], [/^(Уреждане|Ausgleich|Settle)/, 's_debts', '#EF4444'], [/^(Записано|Gespeichert|Saved)$/, 't_check', '#0EA5E9'],
-  [/^(Записи|Месечен разход|Monatliche|Monthly)/, 't_out', '#F43F5E'], [/^(Месеци живот|Monate Reserve|Months of runway)$/, 's_hour', '#10B981'], [/^(Отчет|Bericht|Report)$/, 's_rep', '#EF4444'], [/^(Часовник|Uhr|Watch)( ·|$)/, 's_watch', '#6366F1'], [/^Umbrel$/, 's_server', '#A855F7'], [/^Strike$/, 'btc', '#F59E0B'],
+  [/^(Записи|Месечен разход|Monatliche|Monthly)/, 't_out', '#F43F5E'], [/^(Месеци живот|Monate Reserve|Months of runway)$/, 's_hour', '#10B981'], [/^(Отчет|Bericht|Report)$/, 's_rep', '#EF4444'], [/^(Часовник|Uhr|Watch)( ·|$)/, 's_watch', '#6366F1'], [/^Umbrel$/, 'bank', '#8B5CF6'], [/^Strike$/, 'btc', '#F59E0B'],
   [/^(Внос|Import)( ·|$)/, 's_imp', '#F59E0B'], [/^(Възстанови копие|Kopie einlesen|Restore a copy)$/, 's_copy', '#0EA5E9'], [/^(Покажи на другия|Dem anderen|Show to the other)/, 't_qr', '#8B5CF6'], [/^(Махни от|Aus der Familie|Remove from)/, 's_fam', '#EC4899'],
-  [/джоб$|Topf|\bpot$/i, 's_pig', '#EC4899'], [/желание$|Wunsch|\bwish$/i, 's_wish', '#F7931A'], [/сметка$|сметки$|Konto|Konten|account/i, 'bank', '#0EA5E9'], [/запис$|Eintrag|\bentry$/i, 's_jour', '#F59E0B'], [/бюджет$|Budget/i, 'target', '#10B981'], [/договор$|Vertrag|contract$/i, 's_cont', '#6366F1'],
+  [/джоб$|Topf|\bpot$/i, 's_pig', '#EC4899'], [/желание$|Wunsch|\bwish$/i, 'gift', '#F7931A'], [/сметка$|сметки$|Konto|Konten|account/i, 'bank', '#0EA5E9'], [/запис$|Eintrag|\bentry$/i, 's_jour', '#F59E0B'], [/бюджет$|Budget/i, 'target', '#10B981'], [/договор$|Vertrag|contract$/i, 's_cont', '#6366F1'],
   [/актив$|Anlage|\basset$/i, 's_chart', '#6366F1'], [/^(Ново )?[Пп]ътуване|Reise|\btrip$/i, 'plane', '#0EA5E9'], [/^\d\d\.\d\d\.\d{4}( –|$)/, 's_brok', '#6366F1']
 ];
 function tt95(h, t) {
