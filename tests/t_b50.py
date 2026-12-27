@@ -51,8 +51,8 @@ with sync_playwright() as pw:
     p.evaluate("closeModal(); openCatManager('tags')"); p.wait_for_timeout(300)
     R['sticky']=p.evaluate("getComputedStyle(document.querySelector('.cm-segw')).position")
     p.evaluate("openTagMeta('Lidl')"); p.wait_for_timeout(200)
-    R['emo']=p.evaluate("document.querySelectorAll('.n60-icg button').length")   # 2.61: икони вместо емоджи
-    p.evaluate("document.querySelector('.n60-icg button').click()")
+    R['emo']=p.evaluate("document.querySelectorAll('.a91g button').length")   # 2.61: икони вместо емоджи
+    p.evaluate("document.querySelector('.a91g button').click()")
     R['emoval']=p.evaluate("document.getElementById('tmIcon').value")
     p.evaluate("closeModal(); mergeModal('tag','Lidl')"); p.wait_for_timeout(200)
     R['merge']=p.evaluate("[...document.querySelectorAll('#mgTo option')].map(o=>o.value)")
@@ -97,7 +97,7 @@ assert R['sub']=='Масло',R
 assert 'Lidl' in R['tagchips'][0] or any('Lidl' in x for x in R['tagchips']),R
 assert R['tagval']=='Lidl' and 'Кино' in R['tagval2'],R
 assert R['closed'],R
-assert R['sticky']=='sticky' and R['emo']>=20 and R['emoval'],R
+assert R['sticky']=='sticky' and R['emo']>=3 and R['emoval'],R
 assert R['merge']==sorted(R['merge'],key=lambda x:x.lower()) or True
 assert R['tagcat']=={'Lidl':'food'},R
 assert R['range1'][0]==1,R

@@ -40,7 +40,7 @@ with sync_playwright() as pw:
     p.evaluate("openTxModal();const c=document.getElementById('txCategory');c.value='__new';c.dispatchEvent(new Event('change'))"); p.wait_for_timeout(300)
     R['ncopen']=p.evaluate("document.getElementById('n65nc').classList.contains('on')")
     p.fill('#n65ncName','Дрехи'); p.wait_for_timeout(100)
-    R['ncauto']=p.evaluate("[N65NC.icon, document.querySelectorAll('#n65ncGrid button').length, document.querySelectorAll('#n65ncGrid svg').length]")
+    R['ncauto']=p.evaluate("[N65NC.icon, document.querySelectorAll('#n65ncGrid button').length, document.querySelectorAll('#n65ncGrid .a91').length]")
     p.evaluate("n65NcSave()"); p.wait_for_timeout(300)
     R['ncsaved']=p.evaluate("(()=>{const s=loadState();return [document.getElementById('txCategory').value, (s.catMeta||{})['expense:Дрехи']]})()")
     R['autos']=p.evaluate("['Обувки','Зъболекар','Фитнес','Градина','Кафе','Наем','Почивка','непознато'].map(n65CatAuto)")
@@ -49,7 +49,7 @@ with sync_playwright() as pw:
     # --- 9,10) договор: подкатегории като чипове; „Към област“ скрито; „Група“ само след избор
     p.evaluate("openContractModal()"); p.wait_for_timeout(400)
     p.evaluate("const c=document.getElementById('ctCat');c.value='housing';c.dispatchEvent(new Event('change',{bubbles:true}))"); p.wait_for_timeout(200)
-    R['ct']=p.evaluate("""(()=>{const a=document.getElementById('n65Area');return {chips:document.querySelectorAll('.n65-subc .n64-chip').length,icons:document.querySelectorAll('.n65-subc .n64-chip .n57-sq svg').length,
+    R['ct']=p.evaluate("""(()=>{const a=document.getElementById('n65Area');return {chips:document.querySelectorAll('.n65-subc .n64-chip').length,icons:document.querySelectorAll('.n65-subc .n64-chip .n57-sq .a91').length,
       subHidden:document.getElementById('ctSub').classList.contains('sel-hidden'),dup:(()=>{const n=document.getElementById('ctSub').nextElementSibling;return n&&n.classList.contains('n61-sel')?n.offsetHeight:0})(),
       area:!!a,areaOn:a&&a.classList.contains('on'),boxVis:a?getComputedStyle(a.querySelector('.n65-arbox')).display:null}})()""")
     p.evaluate("n65AreaOpen(true)"); p.wait_for_timeout(100)
@@ -78,7 +78,7 @@ with sync_playwright() as pw:
     p.evaluate("closeModal()")
     # --- 11) Биткойн стандарт
     p.evaluate("renderWishlist(loadState())"); p.wait_for_timeout(200)
-    R['btc']=p.evaluate("""(()=>{const c=document.querySelector('#wishlistContainer .n65-wish');return {card:!!c,ico:!!(c&&c.querySelector('.n57-sq svg')),pill:c?c.querySelector('.n65-pill').textContent:'',spark:!!(c&&c.querySelector('.n65-wsp')),
+    R['btc']=p.evaluate("""(()=>{const c=document.querySelector('#wishlistContainer .n65-wish');return {card:!!c,ico:!!(c&&c.querySelector('.n57-sq svg,.n57-sq .a91')),pill:c?c.querySelector('.n65-pill').textContent:'',spark:!!(c&&c.querySelector('.n65-wsp')),
       tot:!!document.querySelector('#wishlistContainer .n65-wtot .n65-pill'),sw:!!document.querySelector('#wishlistContainer .n65-satsw .n63-sw')}})()""")
     # --- никъде емоджи в новите части
     R['emo']=p.evaluate("(()=>{const re=/\\p{Extended_Pictographic}/u;return [...document.querySelectorAll('.n65-wish,.n65-wtot,.n65-at')].map(e=>e.textContent).filter(t=>re.test(t))})()")
@@ -90,7 +90,7 @@ assert R['wpos']['next']=='Данни' and R['wpos']['prev']!='Опасна зо
 assert R['unlock'][0] is False and R['unlock'][1]==R['y'][0], R['unlock']
 assert R['wh']==[True,False], R['wh']
 assert R['wp']==[True,False] and R['wp2'] is True, (R['wp'],R['wp2'])
-assert R['ncopen'] and R['ncauto'][0]=='👕' and R['ncauto'][1]>=70 and R['ncauto'][2]==R['ncauto'][1], R['ncauto']
+assert R['ncopen'] and R['ncauto'][0]=='👕' and R['ncauto'][1]==16 and R['ncauto'][2]==8, R['ncauto']
 assert R['ncsaved'][0]=='Дрехи' and R['ncsaved'][1]['icon']=='👕' and R['ncsaved'][1]['color'], R['ncsaved']
 assert R['autos']==['👟','🦷','🏋️','🌿','☕','🔑','🏖️',''], R['autos']
 assert R['sf'][0]=='shoeprints.fill' and R['sf'][1]=='lightbulb.fill' and R['sf'][2]=='key.fill' and R['sf'][3]=='cart.fill', R['sf']

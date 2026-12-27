@@ -203,11 +203,12 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
         var d = WidgetData()
         d.accent = UserDefaults.standard.string(forKey: "accent")
         d.invest = 8145.32; d.investDay = 42.18; d.pfSpark = [70, 68, 72, 78, 77, 86, 84, 83, 92, 94, 99]
-        d.quick = [QuickCat(key: "food", name: "Хранителни", color: "#5fb0e0", ico: "cart.fill"), QuickCat(key: "fun", name: "Забавления", color: "#ec4899", ico: "cup.and.saucer.fill"), QuickCat(key: "car", name: "Автомобил", color: "#d4a72c", ico: "car.fill")]
+        d.quick = [QuickCat(key: "food", name: "Хранителни", color: "#5fb0e0", ico: "cart.fill", art: "groc"), QuickCat(key: "fun", name: "Забавления", color: "#ec4899", ico: "cup.and.saucer.fill", art: "beer"), QuickCat(key: "car", name: "Автомобил", color: "#d4a72c", ico: "car.fill", art: "car")]
         let w: [(String, String, Double)] = [("Виза златна", "#f5a524", 765.43), ("Таргобанк", "#f4603a", 4321.09), ("Спестявания", "#2dd4bf", 12345.67), ("Револют", "#5b9dff", 310.2), ("В брой", "#2fc07f", 150)]
         d.wallets = w.map { WalletItem(id: $0.0, name: $0.0, color: $0.1, bal: $0.2) }
         let a: [(String, String, String, Double, Double)] = [("Bitcoin", "BTC", "#f7931a", 4310, 18.2), ("ETF Свят", "ETF", "#3b82f6", 1790, 9.1), ("Ethereum", "ETH", "#627eea", 1145, -3.4), ("Злато", "GOLD", "#d9a514", 420, 6), ("ICP", "ICP", "#a855f7", 210, -12.1), ("USDC", "USDC", "#2775ca", 150, 0), ("LUNC", "LUNC", "#0f9d8a", 120, -8.5), ("Apple", "AAPL", "#64748b", 96, 4.1), ("Solana", "SOL", "#14b8a6", 88, 2.2), ("XRP", "XRP", "#475569", 61, -1.8), ("Cardano", "ADA", "#3b82f6", 40, 0.9)]
-        d.pfAssets = a.map { PfAsset(name: $0.0, sym: $0.1, value: $0.3, price: 60000, qty: 0.0718, pnl: $0.4, color: $0.2, freeDate: "2027-01-05") }
+        let coins: [String: String] = ["ETF": "#10B981", "GOLD": "gold"]
+        d.pfAssets = a.map { PfAsset(name: $0.0, sym: $0.1, value: $0.3, price: 60000, qty: 0.0718, pnl: $0.4, color: $0.2, freeDate: "2027-01-05", coin: coins[$0.1]) }
         return d
     }
     #endif
@@ -307,6 +308,32 @@ struct Vivid<S: InsettableShape>: ViewModifier {
                 }
                 .shadow(color: tone.glow.opacity(0.45), radius: 3.5, x: 0, y: 2)
             )
+    }
+}
+/// 2.91: рисунките от телефона (същите 64); без рисунка — старият знак
+struct Art: View {
+    let key: String?
+    let sym: String
+    let s: CGFloat
+    var body: some View {
+        if let k = key, UIImage(named: "art-" + k) != nil {
+            Image("art-" + k).resizable().interpolation(.high).scaledToFit().frame(width: s, height: s)
+                .shadow(color: Color(red: 0.02, green: 0.04, blue: 0.1).opacity(0.45), radius: 1.5, x: 0, y: 1.5)
+        } else {
+            Image(systemName: sym).font(.system(size: s * 0.6, weight: .semibold)).frame(width: s, height: s)
+        }
+    }
+}
+/// отблясък като на телефона: дъга светлина в горната част
+struct Gloss: View {
+    var body: some View {
+        GeometryReader { g in
+            Ellipse()
+                .fill(LinearGradient(colors: [.white.opacity(0.5), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom))
+                .frame(width: g.size.width * 1.24, height: g.size.height * 0.76)
+                .offset(x: -g.size.width * 0.12, y: -g.size.height * 0.36)
+        }
+        .allowsHitTesting(false)
     }
 }
 extension View {
@@ -585,12 +612,13 @@ struct CatStep: View {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: gap), GridItem(.flexible())], spacing: gap) {
                 ForEach(Array(cells.enumerated()), id: \.offset) { i, c in
                     Button { pick(c) } label: {
-                        VStack(spacing: hh * 0.07) {
-                            Image(systemName: c.map { CatSym.of($0) } ?? "tag").font(.system(size: hh * 0.34, weight: .semibold))
+                        VStack(spacing: hh * 0.02) {
+                            Art(key: c == nil ? "notag" : c?.art, sym: c.map { CatSym.of($0) } ?? "tag", s: hh * 0.55)
                             Text(c.map { CatSym.short($0.name) } ?? L10n.t("Без")).font(.system(size: s.width * 0.069, weight: .bold))
                                 .lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 5)
                         }
                         .frame(maxWidth: .infinity).frame(height: hh)
+                        .background(Gloss().clipShape(RoundedRectangle(cornerRadius: hh * 0.27, style: .continuous)))
                         .vivid(c.map { Tone(hex: $0.color, or: d.tone) } ?? d.tone, hh * 0.27)
                         .contentShape(Rectangle())
                     }
@@ -682,10 +710,17 @@ struct Coin: View {
     let s: CGFloat
     var body: some View {
         let sym = a.sym.isEmpty ? a.name : a.sym
+        let gold = a.coin == "gold"
+        let col = gold ? Color(red: 0.706, green: 0.475, blue: 0.059) : Color(hex: a.coin ?? a.color) ?? .orange
         ZStack {
-            Circle().fill(LinearGradient(colors: [(Color(hex: a.color) ?? .orange).opacity(1), (Color(hex: a.color) ?? .orange).opacity(0.72)], startPoint: .top, endPoint: .bottom))
-            Circle().strokeBorder(Color.white.opacity(0.88), lineWidth: max(1, s * 0.045))
-            if sym.uppercased() == "BTC" { Image(systemName: "bitcoinsign").font(.system(size: s * 0.56, weight: .heavy)) }
+            // 2.91: стъкло като на телефона
+            Circle().fill(col)
+            Circle().fill(LinearGradient(stops: [.init(color: .white.opacity(0.28), location: 0), .init(color: .white.opacity(0), location: 0.38), .init(color: .black.opacity(0.32), location: 1)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            Circle().fill(RadialGradient(colors: [.white.opacity(0.5), .white.opacity(0)], center: UnitPoint(x: 0.5, y: 1.05), startRadius: 0, endRadius: s * 0.45))
+            Gloss().clipShape(Circle())
+            Circle().strokeBorder(LinearGradient(colors: [.white.opacity(0.95), .white.opacity(0.25), .white.opacity(0.75)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: max(1, s * 0.035))
+            if gold { Art(key: "gold", sym: "circle.hexagongrid.fill", s: s * 0.74) }
+            else if sym.uppercased() == "BTC" { Image(systemName: "bitcoinsign").font(.system(size: s * 0.56, weight: .heavy)) }
             else { Text(String(sym.prefix(sym.count > 4 ? 2 : 4))).font(.system(size: s * (sym.count > 2 && sym.count < 5 ? 0.31 : 0.42), weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5).padding(1) }
         }
         .foregroundStyle(.white)

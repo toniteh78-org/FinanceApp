@@ -9,7 +9,7 @@ probe = r'''
     p.evaluate("n86Save()"); assert p.evaluate("loadState().pockets.length") == 1   # без сума не се записва
     p.evaluate("['8','0','0',',','5'].forEach(k=>n86Key(k));n86Save()"); assert p.evaluate("loadState().pockets.length") == 1   # без категория също
     p.evaluate("n86Cat('housing')"); p.wait_for_timeout(100)
-    assert p.locator('#n86Sub .n80-c.ic svg').count() == 2 and p.locator('#n86Tags svg').count() == 0   # икони само в подкатегориите
+    assert p.locator('#n86Sub .n80-c.ic .a91').count() == 2 and p.locator('#n86Tags svg').count() == 0   # икони само в подкатегориите
     p.fill('#n86Nm', 'ТВ'); assert p.evaluate("n86Icon(loadState())") == '📺'
     p.fill('#n86Nm', 'Баня'); assert p.evaluate("n86Icon(loadState())") == '🛁'
     p.fill('#n86Nm', 'ТВ'); p.evaluate("n86SubPick('Ремонт');n86NewTag()"); p.fill('#n86TagQ', 'хол'); p.evaluate("n86TagOk();n86DlSet('2028-01-05');n86Save()")

@@ -56,7 +56,7 @@ with sync_playwright() as pw:
     p.evaluate("TXF.cat='';renderTransactions(loadState())")
     # 7) знак на магазин
     R['mark']=p.evaluate("document.querySelectorAll('#transactionsList .st-mark').length")
-    R['mark62']=p.evaluate("[...document.querySelectorAll('#transactionsList .st-mark')].every(m=>m.classList.contains('n62-tm')&&m.querySelector('svg'))")   # 2.62: всеки ред — стъклена иконка на категорията
+    R['mark62']=p.evaluate("[...document.querySelectorAll('#transactionsList .st-mark')].every(m=>m.classList.contains('n62-tm')&&m.querySelector('svg,.a91'))")   # 2.62: всеки ред — стъклена иконка на категорията
     # 5) страница на категория
     p.evaluate("openCatManager('expense')"); p.wait_for_timeout(250)
     R['rows']=p.evaluate("document.querySelectorAll('#modalBody .cm-tap').length")

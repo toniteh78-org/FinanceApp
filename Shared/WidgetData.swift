@@ -15,7 +15,7 @@ struct Holding: Codable, Equatable {
 }
 
 struct BudgetItem: Codable, Equatable, Hashable { var name: String; var color: String; var pct: Double }
-struct QuickCat: Codable, Equatable, Hashable { var key: String; var name: String; var color: String; var ico: String? = nil }
+struct QuickCat: Codable, Equatable, Hashable { var key: String; var name: String; var color: String; var ico: String? = nil; var art: String? = nil }
 /// 2.57: сметките (за избор от часовника) и честите разходи (един клик)
 struct WalletItem: Codable, Equatable, Hashable { var id: String; var name: String; var color: String; var bal: Double }
 struct FreqItem: Codable, Equatable, Hashable { var name: String; var cat: String; var color: String; var amount: Double; var wallet: String }
@@ -23,6 +23,7 @@ struct FreqItem: Codable, Equatable, Hashable { var name: String; var cat: Strin
 struct PfAsset: Codable, Equatable, Hashable, Identifiable {
     var name: String; var sym: String; var value: Double; var price: Double; var qty: Double
     var pnl: Double? = nil; var color: String; var freeDate: String? = nil
+    var coin: String? = nil           // 2.91: цветът на кръгчето („#10B981“) или „gold“ за рисунката на златото
     var id: String { sym + "|" + name }
 }
 

@@ -38,7 +38,7 @@ with sync_playwright() as pw:
     # икона и цвят на сметка
     p.evaluate("openWalletModal()"); p.wait_for_timeout(200)
     p.fill('#wName','Revolut'); p.fill('#wBalance','96')
-    p.evaluate("document.querySelector('#modalBody .n60-icg button[data-e=\"🏦\"]').click(); document.querySelectorAll('#wCol button')[3].click()")
+    p.evaluate("document.querySelector('#modalBody .n60-icp [data-w=bank]').click(); document.querySelectorAll('#wCol button')[3].click()")
     R['wcard']=p.evaluate("document.querySelector('#modalBody .n60-wcard').innerText.replace(/\\s+/g,' ').trim()")
     p.evaluate("document.getElementById('n60Save').click()"); p.wait_for_timeout(250)
     R['wallet saved']=p.evaluate("(()=>{const w=loadState().wallets.find(x=>x.name==='Revolut');return w?[w.icon,w.color]:null})()")
