@@ -50,15 +50,15 @@ probe = r'''
     p.evaluate("asOf('car').ent='all';asOf('car').period='year';anOpen('sec-cars')"); p.wait_for_timeout(400)
     q = tx('#anBody'); assert all(x in q for x in ['Всички', 'Peugeot 508', 'Neti', '432,30 €', '300,30 €', '69 %', '31 %', 'Гориво', 'Ремонти']), q
     p.locator('#anBody .n75-k', has_text='Neti').click(); p.wait_for_timeout(300)
-    assert tx('#anFull .n75-hd b') == 'Neti' and p.locator('#anFull .n75-hd .o').count() == 2 and '300,30 €' in tx('#anBody .n75-g')
-    p.locator('#anBody .n74-nav button').first.click(); p.wait_for_timeout(200); assert '2025' in tx('#anBody .n74-nav') and '150,30 €' in tx('#anBody .n75-g')
-    p.locator('#anBody .n74-nav .t').click(); p.wait_for_timeout(200); p.locator('#n74pk .n74-ms button', has_text='2026').click(); p.wait_for_timeout(200); assert '300,30 €' in tx('#anBody .n75-g')
+    assert tx('#anFull .n75-hd b') == 'Neti' and p.locator('#anFull .n75-hd .o').count() == 2 and '300,30 €' in tx('#anBody .y98')
+    p.locator('#anBody .n74-nav button').first.click(); p.wait_for_timeout(200); assert '2025' in tx('#anBody .n74-nav') and '150,30 €' in tx('#anBody .y98')
+    p.locator('#anBody .n74-nav .t').click(); p.wait_for_timeout(200); p.locator('#n74pk .n74-ms button', has_text='2026').click(); p.wait_for_timeout(200); assert '300,30 €' in tx('#anBody .y98')
     for k in ['month', '3m', 'all']: p.evaluate(f"n75Area('car','per','{k}')"); p.wait_for_timeout(80)
-    assert '450,60 €' in tx('#anBody .n75-g') and p.locator('#anBody .n74-nav').count() == 0
+    assert '450,60 €' in tx('#anBody .y98') and p.locator('#anBody .n74-nav').count() == 0
     p.evaluate("n75Area('car','per','year')")
     p.locator('#anFull .n75-hd .n75-vb').click(); p.wait_for_timeout(300); assert p.locator('#n75pk .n75-2>div').count() == 2
     p.locator('#n75pk .n75-2>div').nth(1).click(); p.wait_for_timeout(300)
-    assert p.locator('#anBody .n75-g').count() == 0 and '+100 % спрямо 1 ян. – 22 дек. 2025' in tx('#anBody .n75-h'), tx('#anBody')
+    assert p.locator('#anBody .bar98').count() == 1 and '+150,00 € спрямо 1 ян. – 22 дек. 2025' in tx('#anBody .y98'), tx('#anBody')
     p.evaluate("n75Close()")
     # --- Анализ: цели думи, една икона, списък
     p.evaluate("appShowTab('stats')"); p.wait_for_timeout(400)

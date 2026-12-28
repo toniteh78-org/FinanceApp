@@ -87,8 +87,8 @@ with sync_playwright() as pw:
     p.fill('#mName','Ема'); p.evaluate("n60NewMemberSave()"); p.wait_for_timeout(300)
     R['kid']=p.evaluate("(()=>{const m=loadState().family.members.find(x=>x.name==='Ема');return m?m.role:null})()")
     # кола: голямата снимка отгоре
-    p.evaluate("closeModal();openAreaForm('car')"); p.wait_for_timeout(200)
-    R['car photo']=p.evaluate("!!document.querySelector('#modalBody .n60-phz .add')")
+    p.evaluate("closeModal();openAreaForm('car');set98f('open',true)"); p.wait_for_timeout(200)
+    R['car photo']=p.evaluate("!!document.querySelector(`#modalBody [onclick='newP98()']`)")
     # картата за дълга
     R['debt']=p.evaluate("""(()=>{const s=loadState(),o=Object.keys(ledger(s))[0]; if(!o) return 'no debt'; const u=debtCardPng(s,o), m=debtMessage(s,o); return [u.startsWith('data:image/png'), m.includes('Моите финанси')]})()""")
     # подреждане с пръст: бързо плъзгане = превъртане; задържане = вдига плочката

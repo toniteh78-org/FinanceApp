@@ -48,7 +48,7 @@ with sync_playwright() as pw:
     p.evaluate("document.getElementById('mName').value='Ани Б'; n59MemberSave('m2')"); p.wait_for_timeout(300)
     R['mem']=p.evaluate("loadState().family.members[1].name")
     p.evaluate("closeModal();openArea('car')"); p.wait_for_timeout(200)
-    R['cars']=p.evaluate("document.querySelectorAll('#modalBody .n59-ec').length")
+    R['cars']=p.evaluate("document.querySelectorAll('#anBody .n75-c .n75-k:not(.w)').length"); p.evaluate('n75Close()')
     p.screenshot(path='/tmp/t59_cars.png')
     p.evaluate("closeModal();openCopies()"); p.wait_for_timeout(150)
     R['copies']=p.evaluate("document.querySelectorAll('#modalBody .n57-row').length")

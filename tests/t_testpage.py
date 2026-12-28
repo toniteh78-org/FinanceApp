@@ -45,7 +45,7 @@ with sync_playwright() as pw:
         if js.split('(')[0] not in ('openICloud', 'openUmbrel', 'openCopies', 'FIN_TEST.info'): assert 'само в приложението' in tip(), js
     assert p.evaluate("document.getElementById('tstNav').classList.contains('hide')"); p.evaluate("closeModal()"); p.wait_for_timeout(300); assert not p.evaluate("document.getElementById('tstNav').classList.contains('hide')")
     # износът се казва TEST-…, за да не се обърка с истинско копие
-    with p.expect_download() as d: p.evaluate("navigator.canShare=undefined;document.getElementById('exportBtn').click()")
+    with p.expect_download() as d: p.evaluate("navigator.canShare=undefined;document.getElementById('exportBtn').click();backupGo98()")
     assert d.value.suggested_filename.startswith('TEST-finance-')
     # внасяне на копие → „твоите данни“, остава и след презареждане
     p.wait_for_timeout(4000); st = p.evaluate("loadState()"); st.pop('testDemo'); st['wallets'][0]['balance'] = 4242.42

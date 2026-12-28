@@ -107,6 +107,11 @@ struct FinanceWebView: UIViewRepresentable {
                 if let b64 = body["b64"] as? String, let data = Data(base64Encoded: b64), data.count < 30_000_000 { shareImage(data, name: (body["name"] as? String) ?? "finance.xlsx") }
             case "pdf":         // 2.57: отчет като PDF (прави се в телефона)
                 if let html = body["html"] as? String, html.count < 8_000_000 { shareImage(Self.pdf(from: html), name: (body["name"] as? String) ?? "finance.pdf") }
+            case "carReport":   // 2.98: отчет за колата с фактурите: PDF или печат
+                carReport(body)
+            case "backupAll":   // 2.98: едно копие с всичко, и с фактурите
+                guard let name = body["name"] as? String, let json = body["json"] as? String else { return }
+                backupAll(name: name, json: json, ids: body["ids"] as? [String] ?? [])
             case "persist":
                 if let s = body["data"] as? String { LocalStore.save(s) }
             case "icloud":
@@ -216,6 +221,47 @@ struct FinanceWebView: UIViewRepresentable {
             }
             UIGraphicsEndPDFContext()
             return data as Data
+        }
+
+        /// 2.98: отчетът и след него всяка фактура цяла, на страница A4, в същия ред
+        private func carReport(_ body: [String: Any]) {
+            guard let html = body["html"] as? String, html.count < 4_000_000 else { return }
+            let files: [(id: String, cap: String, title: String)] = (body["files"] as? [[String: Any]] ?? []).compactMap { d -> (id: String, cap: String, title: String)? in
+                guard let id = d["id"] as? String, Receipts.validId(id) else { return nil }
+                return (id: id, cap: (d["cap"] as? String) ?? "", title: (d["title"] as? String) ?? "")
+            }
+            let name = (body["name"] as? String) ?? "report.pdf", toPrint = (body["print"] as? Bool) ?? false
+            let first = Self.pdf(from: html)
+            Task { @MainActor [weak self] in
+                let data = await Task.detached(priority: .userInitiated) { Receipts.report(first, files: files) }.value
+                if toPrint {
+                    let info = UIPrintInfo(dictionary: nil)
+                    info.outputType = .general
+                    info.jobName = name
+                    let c = UIPrintInteractionController.shared
+                    c.printInfo = info
+                    c.printingItem = data
+                    c.present(animated: true, completionHandler: nil)
+                } else {
+                    self?.shareImage(data, name: name)
+                }
+            }
+        }
+
+        private func backupAll(name: String, json: String, ids: [String]) {
+            Task { @MainActor [weak self] in
+                let url = await Task.detached(priority: .userInitiated) { Receipts.backupFile(name: name, json: json, ids: ids) }.value
+                if let url { self?.shareFile(url) }
+            }
+        }
+
+        private func shareFile(_ url: URL) {
+            let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+            if let pop = sheet.popoverPresentationController, let v = webView {
+                pop.sourceView = v
+                pop.sourceRect = CGRect(x: v.bounds.midX, y: 80, width: 1, height: 1)
+            }
+            Self.present(sheet)
         }
 
         private func share(name: String, text: String) {
