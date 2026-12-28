@@ -13,7 +13,7 @@ probe = r'''
     assert len(seen) == 1, seen
     # процентите: всеки под своята сума, без нищо отрязано
     p.evaluate("(()=>{const s=loadState(),w=s.wallets[0].id,f=n57Mon(todayStr());s.transactions.push({id:'w1a',type:'expense',amount:40,name:'сега',category:'food',date:f,walletId:w},{id:'w1b',type:'expense',amount:9000,name:'преди',category:'food',date:arAddDays(f,-7),walletId:w},{id:'w1c',type:'income',amount:98765.43,name:'приход',category:'salary',date:f,walletId:w});saveState(s);n57TxGo('week')})()"); p.wait_for_timeout(500)
-    I = p.evaluate("[...document.querySelectorAll('.n81 .tc-sum>div')].map(d=>d.querySelector('.n81-i').innerText)"); assert ' % спрямо ' in I[0] and I[1].startswith('спестени'), I
+    I = p.evaluate("[...document.querySelectorAll('.n81 .tc-sum>button')].map(d=>d.querySelector('.n81-i').innerText)"); assert ' % спрямо ' in I[0] and I[1].startswith('спестени'), I
     assert p.evaluate("[...document.querySelectorAll('.n81-i')].every(e=>e.scrollWidth<=e.clientWidth+1)") and p.locator('.n81>.n75-vb').count() == 1
     assert p.evaluate("[...document.querySelectorAll('#transactionsList details.grp>summary>span:first-child')].every(e=>e.scrollWidth<=e.clientWidth+1)")
     # Ден: целият месец, избраният ден е отбелязан, сумата е само за него

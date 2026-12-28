@@ -15,13 +15,13 @@ probe = r'''
     tx = lambda sel: N(p.locator(sel).first.inner_text())
     toast = lambda: p.evaluate("document.getElementById('toast').textContent")
     # --- Нето: никога под 24 и никога извън мястото си, при всеки размер на текста и при скрити → показани суми
-    net = "(()=>{const e=document.querySelector('.n59-hh>div:not(.n57-ring)>b'),r=document.createRange();r.selectNodeContents(e);const h=e.closest('.n59-hh').getBoundingClientRect(),t=e.getBoundingClientRect(),g=document.querySelector('.n59-hh .n57-ring').getBoundingClientRect();return [parseFloat(getComputedStyle(e).fontSize),e.scrollWidth<=e.clientWidth+1]})()"
+    net = "(()=>{const e=document.querySelector('.n59-hh>div:not(.n57-ring)>b'),r=document.createRange();r.selectNodeContents(e);const h=e.closest('.n59-hh').getBoundingClientRect(),t=e.getBoundingClientRect();return [parseFloat(getComputedStyle(e).fontSize),e.scrollWidth<=e.clientWidth+1]})()"
     for z in (85, 100, 110, 125, 150):
         for bal in (120.5, 34907.42, 1234567.89):
             p.evaluate(f"(()=>{{const s=loadState();s.wallets[0].balance={bal};saveState(s);document.documentElement.style.setProperty('--uiz','{z/100}');appShowTab('money');appShowTab('home');render()}})()"); p.wait_for_timeout(120)
             r = p.evaluate(net); assert r[0] >= 24 and r[1], (z, bal, r)
     p.evaluate("document.documentElement.style.setProperty('--uiz','1');(()=>{const s=loadState();s.wallets[0].balance=34907.42;saveState(s);render()})()"); p.wait_for_timeout(200)
-    assert p.evaluate(net)[0] == 34
+    assert p.evaluate(net)[0] == 27
     # --- актив: четири реда, нищо съкратено, дребните цени не са 0,00
     p.evaluate("openAssetDetails('a1')"); p.wait_for_timeout(500); q = tx('#modalBody .n76-as')
     assert all(x in q for x in ['0,16345678 BTC', '13.722,78 €', '83.953,59 €', '98.765,43 €']), q

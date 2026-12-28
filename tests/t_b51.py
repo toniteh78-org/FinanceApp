@@ -13,7 +13,7 @@ st={"version":16,"consent":{"v":"L4","at":"x"},"newsSeen":"2099","tourSeen":1,"p
     "assets":[{"id":"a1","name":"Bitcoin","type":"crypto","symbol":"BTC","currentPrice":6400},{"id":"a2","name":"Ethereum","type":"crypto","symbol":"ETH","currentPrice":300}],
     "assetTxs":[{"id":"x1","assetId":"a1","type":"buy","date":d,"qty":1,"price":6000,"walletId":"w1"},{"id":"x2","assetId":"a2","type":"buy","date":d,"qty":2,"price":250,"walletId":"w1"}],
     "history":[],"recurring":[],"wishlist":[],
-    "contracts":[{"id":"k1","name":"Интернет","category":"bills","amount":30,"period":"monthly","day":5,"walletId":"w1","active":True,"start":d},{"id":"k2","name":"Ток","category":"bills","amount":60,"period":"monthly","day":9,"walletId":"w1","active":True,"start":d}],
+    "contracts":[{"id":"k1","name":"Интернет","category":"bills","amount":30,"period":"monthly","day":5,"walletId":"w1","active":True,"start":d},{"id":"k2","name":"Ток","category":"housing","amount":60,"period":"monthly","day":9,"walletId":"w1","active":True,"start":d}],
     "transactions":[{"id":"t1","type":"expense","name":"Lidl","category":"food","amount":23.5,"date":d,"walletId":"w1","tags":["Lidl"],"note":"бележка"}]}
 R={}
 with sync_playwright() as pw:

@@ -14,7 +14,7 @@ probe = r'''
     # Начало: периоди, без „Накратко“, без стълбове
     p.evaluate("appShowTab('home')"); p.wait_for_timeout(300)
     h = p.locator('.n74-h').inner_text().replace('\xa0', ' ')
-    assert '+2.000,00 €' in h and '−200,00 €' in h and '1.800,00 €' in h and '90 %' in h and '75 %' in h and '−50 %' in h, h
+    assert '+2.000,00 €' in h and '−200,00 €' in h and '1.800,00 €' in h and '90 %' in h and 'Спестени' in h and 'Уреди' in h and 'Автомобил' in h and '−50 %' in h, h
     assert not p.locator('#sec-summary').is_visible() and p.locator('.n59-wb').count() == 0
     p.evaluate("n74HomeSet('step',-1)"); assert '−400,00 €' in p.locator('.n74-h').inner_text().replace('\xa0', ' ')
     p.evaluate("n74HomePick()"); p.wait_for_timeout(200)
@@ -25,8 +25,8 @@ probe = r'''
     for k in ['day', 'week', 'year', 'month']:
         p.evaluate(f"n74HomeSet('k','{k}')"); assert '+2.000,00 €' in p.locator('.n74-h').inner_text().replace('\xa0', ' '), k
     # категорията отваря Дневник със същия период
-    p.locator('.n74-h [data-c]').first.click(); p.wait_for_timeout(500)
-    assert p.evaluate("[document.body.dataset.tab, TXF.cat]") == ['journal', 'expense:food']
+    p.locator('.n74-h .n74-io').nth(1).click(); p.wait_for_timeout(500)
+    assert p.evaluate("[document.body.dataset.tab, TXIO]") == ['journal', 'expense']
     # Дневник: име на месеца → година и месец
     p.evaluate("appShowTab('journal');n57TxGo('month')"); p.wait_for_timeout(300)
     p.locator('#n59jt .n62-navl').click(); p.wait_for_timeout(200)

@@ -53,7 +53,7 @@ with sync_playwright() as pw:
     R['black']=p.evaluate("[document.documentElement.dataset.tiles, getComputedStyle(document.querySelector('#summaryBox .sum-card')).backgroundImage.includes('gradient')]")
     p.evaluate("n62SetTiles('color')")
     # кръгът в Начало е цял
-    R['ring']=p.evaluate("""(()=>{const h=document.querySelector('.n59-hh'),s=h.querySelector('.n57-ring svg'),r=s.getBoundingClientRect(),c=h.getBoundingClientRect(),vb=s.getAttribute('viewBox');return [!!vb, r.left>=c.left-1&&r.right<=c.right+1&&r.top>=c.top-1&&r.bottom<=c.bottom+1]})()""")
+    R['ring']=p.evaluate("""(()=>{const h=document.querySelector('.n59-hh'),s=h.querySelector('svg.sp');if(!s)return [!h.querySelector('.n57-ring'),true];const r=s.getBoundingClientRect(),c=h.getBoundingClientRect(),vb=s.getAttribute('viewBox');return [!!vb, r.left>=c.left-1&&r.right<=c.right+1&&r.top>=c.top-1&&r.bottom<=c.bottom+1]})()""")
     # Дневник: превключвателят горе следва периода; ‹ › мести
     p.evaluate("goView('journal')"); p.wait_for_timeout(300)
     J={}

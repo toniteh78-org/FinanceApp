@@ -30,7 +30,7 @@ with sync_playwright() as pw:
     p.evaluate("n63Amt('500')"); R['over']=p.evaluate("[document.getElementById('n63Go').disabled, document.getElementById('n63Left').textContent]")
     p.evaluate("n63Amt('30')")
     w0=p.evaluate("(()=>{const s=loadState(),w=s.wallets.find(x=>x.id==='w2');return [w.id,wEur(w,s)]})()")
-    p.evaluate(f"n63Wal('{w0[0]}')"); R['btn']=p.evaluate("document.getElementById('n63Go').textContent")
+    p.evaluate(f"n63Wal('{w0[0]}');stl96Set(todayStr())"); R['btn']=p.evaluate("document.getElementById('n63Go').textContent")
     p.evaluate("doSettle('m2')"); p.wait_for_timeout(400)
     R['after']=p.evaluate("""(()=>{const s=loadState(),L=ledger(s).m2,it=Object.fromEntries(L.items.map(x=>[x.t.id,x.amt])),w=s.wallets.find(x=>x.id==='w2');return {net:L.net,it,w:wEur(w,s),last:s.lastSettleW,img:(document.getElementById('n63Prev')?.src||'').length,txt:document.querySelector('.n63-txt')?.textContent}})()""")
     R['w0']=w0

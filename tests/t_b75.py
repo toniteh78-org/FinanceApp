@@ -26,7 +26,7 @@ probe = r'''
     p.evaluate("appShowTab('home')"); p.wait_for_timeout(300)
     mine = 100.5 + 30.25 + 70.4 + 45.5; pr = 100.5 + 20.25; pct = round((mine / pr - 1) * 100)
     h = tx('.n74-h')
-    assert '−246,65 €' in h and f'+{pct} %' in h and 'ноември: 120,75 €' in h and '+10 %' in h and '1–22 декември спрямо 1–22 ноември' in h and '−500,50 €' in h, (h, pct)
+    assert '−246,65 €' in h and f'+{pct} %' in h and 'ноември: 120,75 €' in h and '+10 %' in h and '1–22 декември спрямо 1–22 ноември' in h and p.locator('.sn96 input').input_value().replace('\xa0', ' ') == '500,50 €', (h, pct)
     # миналият месец: цял срещу цял
     p.evaluate("n74HomeSet('step',-1)"); assert '−1.021,25 €' in tx('.n74-h') and '1–22' not in tx('.n74-h'); p.evaluate("n74HomeSet('step',1)")
     # Статистика и Категории показват същото
@@ -69,7 +69,7 @@ probe = r'''
     # --- Дневник · Седмица: двата изгледа, без втори стрелки
     p.evaluate("appShowTab('journal');n57TxGo('week')"); p.wait_for_timeout(400)
     assert p.locator('#transactionsList .n75-7 button').count() == 7 and p.locator('#transactionsList .n57-calhead').count() == 0
-    assert '−60,25 €' in tx('#transactionsList .tc-sum') and '60 €' in tx('#transactionsList .n75-7 .hot')
+    assert '−30,25 €' in tx('#transactionsList .tc-sum') and '30 €' in tx('#transactionsList .n75-7 .hot')
     assert p.evaluate("new Set([...document.querySelectorAll('#transactionsList .n75-7 b')].map(b=>Math.round(b.getBoundingClientRect().top))).size") == 1
     p.locator('#transactionsList .n75-vb').click(); p.wait_for_timeout(200); p.locator('#n75pk [data-v=b]').click(); p.wait_for_timeout(300)
     assert p.locator('#transactionsList .n75-d').count() == 1 and p.locator('#transactionsList .n75-em button').count() == 6

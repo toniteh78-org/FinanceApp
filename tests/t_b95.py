@@ -12,9 +12,9 @@ probe = r'''
     J("()=>{const a=a11yGet();a.zoom=110;localStorage.setItem(A11Y_KEY,JSON.stringify(a));a11yApply();MODAL_LOCK=false;closeModal()}"); w8(300)
     FULL = ['Януари','Февруари','Март','Април','Май','Юни','Юли','Август','Септември','Октомври','Ноември','Декември']
     # „Какво ново“: версия и билд, само от 2.95 нататък; номерът се помни за следващите версии
-    J("window.FINANCE_BUILD_NO='147';openNews(true)"); w8(200); H = J("[...document.querySelectorAll('#modalBody .v95')].map(e=>e.textContent)"); assert H and H[-1] == 'Версия 2.95 · билд 147', H
+    J("window.FINANCE_BUILD_NO='147';openNews(true)"); w8(200); H = J("[...document.querySelectorAll('#modalBody .v95')].map(e=>e.textContent)"); assert H == ['Версия 2.96 · билд 147', 'Версия 2.95'], H
     assert J("NEWS.filter(n=>n.v).every(n=>parseFloat(n.v)>=2.95)") and J("NEWS[0].v===FINANCE_VERSION")
-    J("window.FINANCE_BUILD_NO=undefined"); assert J("build95('2.95')") == '147'
+    J("window.FINANCE_BUILD_NO=undefined"); assert J("build95('2.96')") == '147'
     # Дневник: цяло име на месеца, кошчето до „Година“, работи
     J("closeModal();appShowTab('journal');n57TxGo('month','2026-09')"); w8(500)
     assert J("document.querySelector('#n59jt .n62-navl span').textContent") == 'Септември 2026'
@@ -55,7 +55,7 @@ probe = r'''
     C = "async n=>{await pre95();const s=loadState(),o=s.family.members.find(m=>m.id!==ME()).id;s.transactions=s.transactions.filter(t=>!/^q/.test(t.id));for(let i=0;i<n;i++)s.transactions.push({id:'q'+i,type:'expense',name:'Плащане '+i,category:'food',amount:20,walletId:s.wallets[0].id,date:'2026-11-'+String(1+i%28).padStart(2,'0'),split:{[ME()]:10,[o]:10}});saveState(s);const i=new Image();i.src=debtCardPng(s,o);await i.decode();const items=ledger(s)[o].items.length;return [i.width,i.height,items]}"
     a = J(C, 10); b = J(C, 30); c = J(C, 90); assert b[1] - a[1] == 20 * 92 and c[0] == 540 and c[1] * c[0] < 16e6, (a, b, c)
     # отчет: всички категории
-    assert J("async()=>{await pre95();const n=n57ExData().cats.length,i=new Image();i.src=n57ExCard();await i.decode();return [n,i.height===370+(n?n*112+40:0)+220]}")[1]
+    assert J("async()=>{await pre95();const n=n57ExData().cats.length,i=new Image();i.src=n57ExCard();await i.decode();return [n,i.height===370+130+(n?n*112+40:0)+220]}")[1]
     # всеки прозорец има рисунка до името; нито един знак с чертички при основните бутони
     for f in ('openAssetModal()', 'openWalletModal()', 'openBudgetModal()', 'openContractModal()', 'openExport()', 'openRunway()', 'openWatchCfg()', 'openBalancesModal()', 'openWishModal()'):
         J("f=>{MODAL_LOCK=false;closeModal();return eval(f)}", f); w8(300); assert J("!!document.querySelector('#modalTitle :is(.n57-tic,.n57-sq,.n65-coin)')"), f
