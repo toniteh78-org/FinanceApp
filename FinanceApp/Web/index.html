@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.96">
-<meta name="finance-build" content="202612281300">
+<meta name="finance-version" content="2.97">
+<meta name="finance-build" content="202612282030">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -2040,13 +2040,80 @@ function bar96(text, fn) {
   b.innerHTML = `<button type="button" class="n92-ok" onclick="n92Hide()" aria-label="${esc(text)}"><span class="n92-r"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.5"/><circle class="p" cx="16" cy="16" r="13.5" pathLength="100"/></svg><i>6</i></span>${esc(text)}</button><button type="button" class="n92-un" onclick="n80Undo()">${C3('Върни', 'Rückgängig', 'Undo')}</button>`; b.classList.add('on'); n92Drag(b);
   const end = Date.now() + 6000; N80U = { fn, tm: setTimeout(n92Hide, 6000), iv: setInterval(() => { const x = b.querySelector('.n92-r i'); if (x) x.textContent = Math.max(1, Math.ceil((end - Date.now()) / 1000)); }, 200) };
 }
+// ========== 2.97: Договори — „За какво“ и „Вид“ ==========
+const G97 = { home: ['housing', () => C3('Къща', 'Haus', 'Home')], car: ['car', () => C3('Кола', 'Auto', 'Car')], pet: ['pets', () => C3('Любимец', 'Haustier', 'Pet')], subs: ['subs', () => C3('Абонаменти', 'Abos', 'Subscriptions')], other: ['other', () => C3('Друго', 'Sonstiges', 'Other')] };
+const T97 = { bills: ['housing', () => C3('Сметки', 'Rechnungen', 'Bills')], ins: ['insurance', () => C3('Застраховки', 'Versicherungen', 'Insurance')], subs: ['subs', () => C3('Абонаменти', 'Abos', 'Subscriptions')], other: ['other', () => C3('Друго', 'Sonstiges', 'Other')] };
+const RX97 = {
+  pet: /hund|katze|haustier|tierarzt|tierversicher|куче|котка|любимец|любимци|🐾|🐶|🐱|🐕/i, car: /kasko|kfz|adac|\bauto(\b|versich|haft|kredit|leasing)|автомоб|(^|[\s,.])(кола|коли)([\s,.]|$)|винетка|vignette|\btüv\b|гараж|garage|🚗/i,
+  home: /наем|къща|жилищ|miete|wohn|strom|(^|[\s,.])(ток|вода|газ|парно)([\s,.]|$)|wasser|heiz|\bgas\b|internet|интернет|\bwlan\b|\bdsl\b|hausrat|имущество|rundfunk|\bgez\b|🏠/i,
+  subs: /абонам|subscri|\babo|apple|icloud|netflix|spotify|disney|youtube|\bprime\b|\badac\b|mitglied|членств|fitness|фитнес|🔁|📆/i,
+  ins: /versicher|haftpflicht|kasko|rechtsschutz|hausrat|застрахов|осигуров|гражданска отг|insurance|🛡/i };
+const txt97 = (s, c) => { const i = catInfo(s, 'expense', c.category); return { n: `${c.name || ''} ${c.sub || ''}`, k: `${i.label} ${s.catMeta?.['expense:' + c.category]?.icon || CATEGORIES[c.category]?.icon || ''}` }; };
+function autoFor97(s, c) {   // първо връзката и категорията, после името
+  if (c.area?.type === 'car' || c.area?.type === 'pet') return c.area.type;
+  const { n, k } = txt97(s, c), is = t => ['pet', 'car', 'home'].find(q => RX97[q].test(t));
+  if (c.category === 'car') return 'car'; if (c.category === 'pets') return 'pet';
+  return is(n) || is(k) || (c.category === 'bills' ? 'home' : RX97.subs.test(n) || RX97.subs.test(k) ? 'subs' : 'other');
+}
+function autoTyp97(s, c) { const { n, k } = txt97(s, c); return RX97.ins.test(n) || (c.category === 'insurance') ? 'ins' : RX97.subs.test(n) ? 'subs' : for97(s, c) === 'home' ? 'bills' : RX97.ins.test(k) ? 'ins' : RX97.subs.test(k) || for97(s, c) === 'subs' ? 'subs' : 'other'; }
+const for97 = (s, c) => G97[c.grp] ? c.grp : autoFor97(s, c), typ97 = (s, c) => T97[c.typ] ? c.typ : autoTyp97(s, c);
+const ico97 = k => { const i = k === 'subs' ? { icon: '📆', color: '#8b5cf6' } : catInfo({ catMeta: {} }, 'expense', k); return `<span class="st-ico" style="background:${i.color};--sc:${i.color}">${cicoInner(i.icon)}</span>`; };
+// плащане на договора: по връзката; без връзка — най-близкият по сума договор от същата категория
+function own97(s, t) {
+  const L = s.contracts || []; if (!L.length || t.type !== 'expense') return null;
+  if (t.contractId) return L.find(c => c.id === t.contractId) || null;
+  const p = L.find(c => c.paid && Object.values(c.paid).includes(t.id)); if (p) return p;
+  const x = { ...t, amount: t._full ?? t.amount };
+  return L.filter(c => c.active !== false && matchesContract(c, x) && (!c.sub || c.sub === t.sub)).sort((a, b) => Math.abs(a.amount - x.amount) - Math.abs(b.amount - x.amount))[0] || null;
+}
+function spend97(s, g, a, b) {   // всички разходи за къщата, колата или любимеца: твоят дял, до днес
+  const v = shareView(s, 'mine'), T = todayStr(), L = g === 'home' ? v.transactions.filter(t => t.type === 'expense' && (['housing', 'bills'].includes(t.category) || RX97.home.test(catInfo(s, 'expense', t.category).label) || (x => x && for97(s, x) === 'home')(own97(s, t)))) : areaTxs(v, AREAS[g], 'all').map(x => x.t);
+  return L.filter(t => t.date >= a && t.date <= b && t.date <= T).sort((x, y) => y.date.localeCompare(x.date));
+}
+window.spend97Open = g => {
+  if (AREAS[g] && entsOf(loadState(), AREAS[g]).length) return openArea(g);
+  const s = loadState(), m = thisYm(), L = spend97(s, g, m + '-01', m + '-31');
+  openModal(G97[g][1](), `<div class="c7"><div class="tt">${C3('Всички разходи', 'Alle Ausgaben', 'All expenses')}<span>${mn97()}</span></div><div class="two"><span><b>${fmtEur2(sumAmt(L))}</b></span></div></div>${L.length ? `<div class="n57-card">${L.map(t => { const c = catInfo(s, 'expense', t.category); return n57row(ico97(t.category), esc(txTitle(t)), fmtDate(t.date) + ' · ' + esc(tr(c.label)), `<b>${fmtEur2(t.amount)}</b>`, '', `openTxModal('${t.id}')`); }).join('')}</div>` : `<div class="st-empty">${C3('Няма разходи този месец.', 'Keine Ausgaben in diesem Monat.', 'No expenses this month.')}</div>`}`);
+};
+const mn97 = () => new Date().toLocaleDateString(LOC(), { month: 'long' });
+let BY97 = 'g', OP97 = new Set();
+window.by97 = k => { BY97 = k; try { sfx('tap'); } catch {} renderContracts(loadState()); };
+window.op97 = k => { OP97.has(k) ? OP97.delete(k) : OP97.add(k); try { sfx('tap'); } catch {} renderContracts(loadState()); };
+function list97(s) {
+  const L = contractsSorted(s), today = todayStr(), X = L.map(c => { const st = contractStatus(s, c); return { c, st, k: !st ? 'next' : st.st === 'paid' ? 'paid' : st.due <= today ? 'due' : 'next' }; });
+  const now = X.filter(x => x.st), P = now.filter(x => x.k === 'paid'), pd = sumAmt(P.map(x => x.st.tx)), left = sumAmt(now.filter(x => x.k !== 'paid').map(x => x.c));
+  const tot = r2(L.reduce((a, c) => a + monthlyOf(c), 0)), my = r2(L.reduce((a, c) => a + monthlyOf(c) * myPctOf(c), 0)), M = new Date(), end = `${new Date(M.getFullYear(), M.getMonth() + 1, 0).getDate()}.${String(M.getMonth() + 1).padStart(2, '0')}`;
+  const q = (l, v, c) => `<span><small>${l}</small><b class="${c || ''}">${fmtEur2(v)}</b></span>`, wn = c => s.wallets.find(w => w.id === c.walletId)?.name || C3('без сметка', 'ohne Konto', 'no account');
+  const row = ({ c, st, k }) => {
+    const nd = nextDue(c), d = st && k !== 'paid' ? new Date(st.due + 'T12:00') : nd, y = c.period && c.period !== 'monthly' ? ' · ' + tr(periodText(c)) : '', last = lastPaid(s, c), up = last && k !== 'paid' && Math.abs(last.amount - c.amount) / c.amount > .02;
+    const sub = k === 'paid' ? wn(c) + y : k === 'due' ? (st.st === 'late' ? C3('закъсняло от ', 'überfällig seit ', 'overdue since ') + fmtDate(st.due).slice(0, 5) : C3('днес', 'heute', 'today')) + y : dl96(localDate(d)) + y;
+    return `<div class="r7" data-id="${c.id}">${ico97(c.category)}<button type="button" class="q" onclick="openContractModal('${c.id}')">${sh95(c.name)}${c.recurringId ? ` <em>${C3('авто', 'auto', 'auto')}</em>` : ''}<small class="${k === 'due' ? 'y' : ''}">${esc(sub)}</small>${up ? `<small class="y">${last.amount > c.amount ? '▲' : '▼'} ${C3('последно', 'zuletzt', 'last')} ${fmtEur2(last.amount)}</small>` : ''}${contractShareLine(s, c, st?.tx || last).replace(' · ', '</small><small>')}${cancelLine(c).replace('⏰ прекрати до', C3('прекрати до', 'kündigen bis', 'cancel by')).replace('⏰ договорът свършва', C3('договорът свършва', 'Vertrag endet am', 'contract ends'))}</button>${k === 'due' ? `<span class="p7">${inp96(c.id, c.amount, 'amt96')}<button type="button" class="ok96" aria-label="${C3('Платено', 'Bezahlt', 'Paid')}: ${esc(c.name)}" onclick="pay96(['${c.id}'])">${ck96(18)}</button></span>`
+      : `<span class="z"><b>${fmtEur2(k === 'paid' ? st.tx.amount : c.amount)}</b><small class="${k === 'paid' ? 'g' : ''}">${k === 'paid' ? `${C3('платено', 'bezahlt', 'paid')} ${fmtDate(st.tx.date).slice(0, 5)}` : tr(dueText(d))}</small></span>`}</div>`; };
+  const D = BY97 === 'g' ? G97 : T97, of = BY97 === 'g' ? for97 : typ97, ym = thisYm();
+  const grp = Object.keys(D).map(g => { const Y = X.filter(x => of(s, x.c) === g); if (!Y.length) return ''; const W = Y.filter(x => x.k === 'due'), key = BY97 + g, op = OP97.has(key), all = op && BY97 === 'g' && ['home', 'car', 'pet'].includes(g);
+    return `<div class="g7${op ? ' op' : ''}${W.length ? ' w' : ''}" data-g="${g}"><button type="button" class="top" aria-expanded="${op}" onclick="op97('${key}')">${ico97(D[g][0])}<span class="t"><b>${D[g][1]()}</b>${W.length ? `<small class="y">${W.length === 1 ? C3('1 чака', '1 offen', '1 waiting') : W.length + ' ' + C3('чакат', 'offen', 'waiting')} · ${fmtEur2(sumAmt(W.map(x => x.c)))}</small>` : `<small>${Y.length} ${Y.length === 1 ? C3('договор', 'Vertrag', 'contract') : C3('договора', 'Verträge', 'contracts')}</small>`}</span><span class="s"><b>${fmtEur2(r2(Y.reduce((a, x) => a + monthlyOf(x.c), 0)))}</b><small>${C3('на месец', 'pro Monat', 'per month')}</small></span><span class="v">${n60s('chevd', 18)}</span></button>
+      ${op ? `<div class="in gl97">${all ? `<button type="button" class="a7" style="--c:${{ home: '#2f6fd0', car: '#6366F1', pet: '#a855f7' }[g]}" onclick="spend97Open('${g}')"><span>${C3('Всички разходи', 'Alle Ausgaben', 'All expenses')}<small>${{ home: C3('за къщата', 'fürs Haus', 'for the home'), car: C3('за колата', 'fürs Auto', 'for the car'), pet: C3('за любимеца', 'fürs Haustier', 'for the pet') }[g]} · ${mn97()}</small></span><b>${fmtEur2(sumAmt(spend97(s, g, ym + '-01', ym + '-31')))} ›</b></button>` : ''}${Y.map(row).join('')}${W.length ? `<button type="button" class="n73-paid all96" onclick="pay96(${esc(JSON.stringify(W.map(x => x.c.id)))})">${ck96(17)}${W.length > 1 ? C3('Платено всички', 'Alle bezahlt', 'All paid') : C3('Платено', 'Bezahlt', 'Paid')}</button>` : ''}</div>` : ''}</div>`; }).join('');
+  requestAnimationFrame(fit97);
+  return `<div class="c7"><div class="tt">${up96(mn97())}<span>${P.length} ${C3('от', 'von', 'of')} ${now.length} ${C3('платени', 'bezahlt', 'paid')}</span></div><div class="two">${q(C3('Платено', 'Bezahlt', 'Paid'), pd, 'g')}${q(C3('Остава до', 'Offen bis', 'Left until') + ' ' + end, left, left ? 'y' : '')}</div><div class="bar"><i style="width:${pd + left > 0 ? pd / (pd + left) * 100 : 0}%"></i></div></div>
+    <div class="c7"><div class="tt">${C3('Всички договори', 'Alle Verträge', 'All contracts')}<span>${L.length} · ${C3('на месец', 'pro Monat', 'per month')}</span></div><div class="two">${q(C3('Общо', 'Gesamt', 'Total'), tot)}${q(C3('Моята част', 'Mein Anteil', 'My share'), my, 'm')}</div></div>
+    <div class="n57-seg by97"><button type="button" class="${BY97 === 'g' ? 'on' : ''}" onclick="by97('g')">${C3('За какво', 'Wofür', 'What for')}</button><button type="button" class="${BY97 === 't' ? 'on' : ''}" onclick="by97('t')">${C3('Вид', 'Art', 'Type')}</button></div>${grp}`;
+}
+const fit97 = () => document.querySelectorAll('#contractsBox .c7 .two b,#contractsBox .g7 .t b').forEach(e => { if (!e.offsetWidth) return; e.style.fontSize = ''; e.style.whiteSpace = 'nowrap'; let f = parseFloat(getComputedStyle(e).fontSize); const p = e.parentElement; while (e.scrollWidth > p.clientWidth + 1 && f > 11) e.style.fontSize = (f -= .5) + 'px'; });
+// платеното се помни в договора, преди да смениш категорията или сумата му
+function keep97(id) {
+  const s = loadState(), c = s.contracts?.find(x => x.id === id); if (!c) return; let on = false;
+  for (const ym of [thisYm(), localDate(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1)).slice(0, 7)]) { const t = !c.paid?.[ym] && paidTx(s, c, ym); if (t) { (c.paid ||= {})[ym] = t.id; on = true; } }
+  if (on) saveState(s);
+}
+const pick97 = (s, c) => { const o = (D, v, a) => `<option value="">${C3('Автоматично', 'Automatisch', 'Automatic')}${a ? ` (${D[a][1]()})` : ''}</option>${Object.keys(D).map(k => `<option value="${k}" ${v === k ? 'selected' : ''}>${D[k][1]()}</option>`).join('')}`;
+  return `<div class="field-row"><div class="field"><label>${C3('За какво', 'Wofür', 'What for')}</label><select id="ctGrp">${o(G97, c?.grp, c && autoFor97(s, c))}</select></div><div class="field"><label>${C3('Вид', 'Art', 'Type')}</label><select id="ctTyp">${o(T97, c?.typ, c && autoTyp97(s, c))}</select></div></div>`; };
+
 // ---------- договори ----------
-const owe96 = (s, c) => { const st = contractStatus(s, c); return st ? st.st !== 'paid' : false; };
 window.pay96 = ids => {
   const s = loadState(), C = ids.map(i => s.contracts.find(c => c.id === i)).filter(Boolean), ok = C.filter(c => c.amount > 0 && s.wallets.some(w => w.id === c.walletId)), bad = C.filter(c => !ok.includes(c));
   if (!ok.length) return C[0] && openPaidModal(C[0].id);   // без сметка: пълният прозорец
   if (bad.length) toast(`${C3('Без сметка', 'Ohne Konto', 'No account')}: ${bad.map(c => c.name).join(', ')}`, 'error');
-  ask96(C3('Кога е платено?', 'Wann bezahlt?', 'When was it paid?'), ok.length > 1 ? `${tr(catInfo(s, 'expense', ok[0].category).label)}, ${ok.length} ${C3('договора', 'Verträge', 'contracts')}` : ok[0].name, sumAmt(ok), d => pay96Do(ok.map(c => c.id), d));
+  ask96(C3('Кога е платено?', 'Wann bezahlt?', 'When was it paid?'), ok.length > 1 ? `${ok.every(c => for97(s, c) === for97(s, ok[0])) ? G97[for97(s, ok[0])][1]() + ', ' : ''}${ok.length} ${C3('договора', 'Verträge', 'contracts')}` : ok[0].name, sumAmt(ok), d => pay96Do(ok.map(c => c.id), d));
 };
 function pay96Do(ids, date) {
   const s = loadState(), done = [];
@@ -2067,26 +2134,25 @@ function pay96Do(ids, date) {
 const w96 = t => Math.max(84, Math.round(t.length * 8.6 + 22)), G96O = new Set(), num96 = v => r2(parseFloat(String(v).replace(/[\s€]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')) || 0), in96 = v => v.toFixed(2).replace('.', ',');
 const inp96 = (id, v, fn) => `<input class="a" type="text" inputmode="decimal" autocomplete="off" value="${esc(fmtEur2(v))}" data-v="${v}" style="width:${w96(fmtEur2(v))}px" ${PRIV_MASK ? 'readonly' : ''} aria-label="${C3('Сума', 'Betrag', 'Amount')}" onclick="event.stopPropagation()" onfocus="if(!this.readOnly){this.value=in96(+this.dataset.v);this.select()}" onkeydown="if(event.key==='Enter')this.blur()" onblur="${fn}('${id}',this)">`;
 const ck96 = z => `<svg class="keep95" width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>`;
-// няколко договора от един вид = един ред; стрелката го отваря
-function grp96(s, cat, ids, o = {}) {
-  const C = ids.map(i => s.contracts.find(c => c.id === i)).filter(Boolean), due = o.box ? C.filter(c => owe96(s, c)) : C, sum = due.length ? due : C, op = G96O.has(cat), ci = catInfo(s, 'expense', cat), wn = c => s.wallets.find(w => w.id === c.walletId)?.name || C3('без сметка', 'ohne Konto', 'no account');
-  const late = c => contractStatus(s, c)?.st === 'late', wh = c => late(c) ? C3('закъсняло', 'überfällig', 'overdue') : dueText(nextDue(c));
-  const when = o.when || (due.length ? (due.some(late) ? C3('закъсняло', 'überfällig', 'overdue') : wh([...due].sort((a, b) => nextDue(a) - nextDue(b))[0])) : C3('платени', 'bezahlt', 'paid'));
-  const row = c => { const st = contractStatus(s, c), pd = o.box && st?.st === 'paid', last = o.box && lastPaid(s, c), up = last && Math.abs(last.amount - c.amount) / c.amount > .02;
-    return `<div><button type="button" class="q" onclick="openContractModal('${c.id}')">${sh95(c.name)}<small>${[esc(wn(c)), o.box && c.period && c.period !== 'monthly' ? esc(tr(periodText(c))) : '', o.box && !pd && wh(c) !== when ? esc(wh(c)) : ''].filter(Boolean).join(' · ')}</small>${up ? `<small class="w">${last.amount > c.amount ? '▲' : '▼'} ${C3('последно', 'zuletzt', 'last')} ${fmtEur2(last.amount)}</small>` : ''}${o.box ? contractShareLine(s, c, last) + cancelLine(c) : ''}</button>${pd ? `<span class="p">${fmtEur2(st.tx.amount)}<small>${C3('платено', 'bezahlt', 'paid')} ${fmtDate(st.tx.date).slice(0, 5)}</small></span>` : inp96(c.id, c.amount, 'amt96') + (!o.box || owe96(s, c) ? `<button type="button" class="ok96" aria-label="${C3('Платено', 'Bezahlt', 'Paid')}: ${esc(c.name)}" onclick="event.stopPropagation();pay96(['${c.id}'])">${ck96(18)}</button>` : '')}</div>`; };
+// 2.97: всичко за плащане е един ред; стрелката го отваря
+function grp96(s, ids, o = {}) {
+  const C = ids.map(i => s.contracts.find(c => c.id === i)).filter(Boolean), op = G96O.has('due');
+  const row = c => { const st = contractStatus(s, c), late = st?.st === 'late', w = late ? C3('закъсняло от ', 'überfällig seit ', 'overdue since ') + fmtDate(st.due).slice(0, 5) : tr(dueText(st && st.st !== 'paid' ? new Date(st.due + 'T12:00') : nextDue(c)));
+    return `<div><button type="button" class="q" onclick="openContractModal('${c.id}')">${sh95(c.name)}<small class="l${late ? ' w' : ''}">${esc(w)}</small></button><span class="p7">${inp96(c.id, c.amount, 'amt96')}<button type="button" class="ok96" aria-label="${C3('Платено', 'Bezahlt', 'Paid')}: ${esc(c.name)}" onclick="event.stopPropagation();pay96(['${c.id}'])">${ck96(18)}</button></span></div>`; };
   requestAnimationFrame(fitG96);
-  return `<div class="${o.box ? 'ct-row' : `attn attn-${o.lvl}`} gr96${op ? ' op' : ''}" data-g="${esc(cat)}"><button type="button" class="top" aria-expanded="${op}" onclick="grp96Go('${esc(cat)}')">${o.box ? `<span class="st-ico" style="background:${ci.color};--sc:${ci.color}">${cicoInner(ci.icon)}</span>` : `<span class="attn-i">${n94At('📅')}</span>`}<span class="t"><b>${esc(tr(ci.label))}</b><small>${C.length} ${C3('договора', 'Verträge', 'contracts')} · ${esc(when)}</small></span><span class="s">${fmtEur2(sumAmt(sum))}</span><span class="v">${n60s('chevd', 18)}</span></button>
-    ${op ? `<div class="gl96">${C.map(row).join('')}</div>` : ''}${due.length ? `<button type="button" class="n73-paid all96" onclick="event.stopPropagation();pay96(${esc(JSON.stringify(due.map(c => c.id)))})">${ck96(17)}${op && due.length > 1 ? C3('Платено всички', 'Alle bezahlt', 'All paid') : C3('Платено', 'Bezahlt', 'Paid')}</button>` : ''}</div>`;
+  return `<div class="attn attn-${o.lvl} gr96${op ? ' op' : ''}"><button type="button" class="top" aria-expanded="${op}" onclick="grp96Go('due')"><span class="attn-i">${n94At('📅')}</span><span class="t"><b>${C3('За плащане', 'Zu zahlen', 'To pay')}</b><small>${C.length} ${C3('договора', 'Verträge', 'contracts')}</small></span><span class="s">${fmtEur2(sumAmt(C))}</span><span class="v">${n60s('chevd', 18)}</span></button>
+    ${op ? `<div class="gl96">${C.map(row).join('')}</div>` : ''}<button type="button" class="n73-paid all96" onclick="event.stopPropagation();pay96(${esc(JSON.stringify(ids))})">${ck96(17)}${op ? C3('Платено всички', 'Alle bezahlt', 'All paid') : C3('Платено', 'Bezahlt', 'Paid')}</button></div>`;
 }
 const fitG96 = () => document.querySelectorAll('.gr96 .top .t b').forEach(e => { if (!e.clientWidth) return; e.style.cssText = 'white-space:nowrap;font-size:'; let f = parseFloat(getComputedStyle(e).fontSize); while (e.scrollWidth > e.clientWidth && f > 10.5) e.style.fontSize = (f -= .5) + 'px'; });
-window.grp96Go = k => { G96O.has(k) ? G96O.delete(k) : G96O.add(k); try { sfx('tap'); } catch {} const s = loadState(); renderAttn(s); renderContracts(s); };
+window.grp96Go = k => { G96O.has(k) ? G96O.delete(k) : G96O.add(k); try { sfx('tap'); } catch {} renderAttn(loadState()); };
 let rr96T = 0;
-const later96 = () => { clearTimeout(rr96T); rr96T = setTimeout(() => { if (document.activeElement?.matches?.('.gl96 input') || modal.classList.contains('show')) return later96(); render(); }, 700); };
+const later96 = () => { clearTimeout(rr96T); rr96T = setTimeout(() => { if (document.activeElement?.matches?.('.gl96 input,.gl97 input') || modal.classList.contains('show')) return later96(); render(); }, 700); };
 window.amt96 = (id, e) => {   // сменената сума се помни в договора
   const v = num96(e.value), s = loadState(), c = s.contracts.find(x => x.id === id); if (e.readOnly || !c) return;
   if (v > 0 && Math.abs(v - c.amount) > .004) {
+    { const ym = thisYm(), t = !c.paid?.[ym] && paidTx(s, c, ym); if (t) (c.paid ||= {})[ym] = t.id; }
     c.amount = v; c.key = contractKey(c.category, v); const r = c.recurringId && s.recurring.find(x => x.id === c.recurringId); if (r) r.amount = v;
-    saveState(s); e.dataset.v = v; const g = e.closest('.gr96'), own = [...g.querySelectorAll('input.a')].map(x => x.closest('div').querySelector('.ok96') ? +x.dataset.v : 0); g.querySelector('.s').textContent = fmtEur2(own.reduce((a, b) => a + b, 0)); later96();
+    saveState(s); e.dataset.v = v; const g = e.closest('.gr96'); if (g) g.querySelector('.s').textContent = fmtEur2([...g.querySelectorAll('input.a')].reduce((a, x) => a + +x.dataset.v, 0)); later96();
   }
   e.value = fmtEur2(+e.dataset.v); e.style.width = w96(e.value) + 'px';
 };
@@ -7082,15 +7148,16 @@ function dueInMonth(c, ym) {   // датата на падежа в този м�
   const [y, m] = ym.split('-').map(Number), step = c.period === 'yearly' ? 12 : c.period === 'quarterly' ? 3 : 1;
   const a = new Date((c.start || todayStr()) + 'T12:00');
   const diff = (y - a.getFullYear()) * 12 + (m - 1 - a.getMonth());
-  if (((diff % step) + step) % step) return null;
+  if (diff < 0 || ((diff % step) + step) % step) return null;   // 2.97: преди началото не се дължи нищо
   return localDate(new Date(y, m - 1, Math.min(c.day || 1, new Date(y, m, 0).getDate())));
 }
 function paidTx(s, c, ym) {
   const id = c.paid?.[ym], tx = id && s.transactions.find(x => x.id === id);
-  return tx || s.transactions.find(x => matchesContract(c, x) && (!x.contractId || x.contractId === c.id) && (!c.sub || x.sub === c.sub) && x.date.slice(0, 7) === ym) || null;
+  return tx || s.transactions.find(x => matchesContract(c, x) && (!x.contractId || x.contractId === c.id) && (!c.sub || x.sub === c.sub) && x.date.slice(0, 7) === ym && !(s.contracts || []).some(o => o.id !== c.id && o.paid && Object.values(o.paid).includes(x.id))) || null;
 }
 function contractStatus(s, c, ym = thisYm()) {   // {st:'paid'|'late'|'soon', due, tx}
-  const due = dueInMonth(c, ym); if (!due) return null;
+  const due = dueInMonth(c, ym);
+  if (!due) { const x = paidTx(s, c, ym), tx = x && (c.paid?.[ym] === x.id || x.contractId === c.id || x.name === c.name) ? x : null; return tx ? { st: 'paid', due: tx.date, tx } : null; }   // 2.97: „следващо плащане“ е по-нататък, но този месец вече е платен
   const tx = paidTx(s, c, ym);
   return tx ? { st: 'paid', due, tx } : { st: due < todayStr() ? 'late' : 'soon', due };
 }
@@ -7154,26 +7221,8 @@ function renderContracts(s) {
   const suggestions = detectContracts(s).filter(d => !ignored.has(d.key) && !known.has(d.key)
     && !list.some(c => c.category === d.category && Math.abs(c.amount - d.amount) / c.amount <= 0.07));
   const loose = (s.recurring || []).filter(r => !r.contractId && r.type !== 'transfer');
-  const monthly = list.reduce((a, c) => a + monthlyOf(c), 0);
-  const mineMonthly = list.reduce((a, c) => a + monthlyOf(c) * myPctOf(c), 0);
-
-  const row = c => {
-    const info = catInfo(s, 'expense', c.category), due = nextDue(c), last = lastPaid(s, c);
-    const w = s.wallets.find(x => x.id === c.walletId);
-    const change = last && Math.abs(last.amount - c.amount) / c.amount > 0.02
-      ? `<span class="badge warn">${last.amount > c.amount ? '▲' : '▼'} последно ${fmtEur2(last.amount)}</span>` : '';
-    const stt = contractStatus(s, c);
-    return `<div class="ct-row" data-id="${c.id}" onclick="openContractModal('${c.id}')">
-      <span class="st-ico" style="background:${info.color}">${cicoInner(info.icon)}</span>
-      <span class="n"><b>${sh95(c.name)}${c.recurringId ? '<span class="badge auto">🔁 авто</span>' : ''}${change}${stt ? statusBadge(stt) : ''}</b>
-        <small>${esc(info.label)}${c.sub ? ' › ' + esc(c.sub) : ''} · ${periodText(c)}, на ${c.day}-о${w ? ' · ' + esc(w.name) : ''}</small>${contractShareLine(s, c, last)}${cancelLine(c)}</span>
-      <span class="r"><b>${fmtEur2(stt?.tx ? stt.tx.amount : c.amount)}</b><small>${stt?.st === 'paid' ? fmtDate(stt.tx.date) : dueText(due)}</small>
-        ${stt && stt.st !== 'paid' ? `<button class="btn-sm pay-btn" onclick="event.stopPropagation();pay96(['${c.id}'])">✓ ${C3('Платено', 'Bezahlt', 'Paid')}</button>` : ''}</span></div>`;
-  };
   el.innerHTML = `
-    ${list.length ? `<div class="ct-total"><div><div style="font-size:12px;color:var(--muted)">Фиксирани разходи</div><b>${fmtEur2(monthly)} <span style="font-size:14px;color:var(--muted);font-weight:600">/мес</span></b></div>
-      <div style="font-size:13px;color:var(--muted);text-align:right">${Math.abs(mineMonthly - monthly) > 0.004 ? `твоят дял <b style="color:var(--text)">${fmtEur2(mineMonthly)}</b>` : `${fmtEur(monthly * 12)} /год`}<br>${list.length} ${list.length === 1 ? 'договор' : 'договора'}</div></div>` : ''}
-    <div class="ct-grid">${(L => { const G = {}; L.forEach(c => (G[c.category] ||= []).push(c)); return L.map(c => G[c.category].length < 2 ? row(c) : G[c.category][0] === c ? grp96(s, c.category, G[c.category].map(x => x.id), { box: 1 }) : '').join(''); })(contractsSorted(s))}</div>
+    ${list.length ? list97(s) : ''}
     ${loose.map(r => `<div class="ct-row" onclick="contractFromRecurring('${r.id}')">
       <span class="st-ico" style="background:${catInfo(s, r.type, r.category).color}">${cicoInner(catInfo(s, r.type, r.category).icon)}</span>
       <span class="n"><b>${esc(r.name || catInfo(s, r.type, r.category).label)}<span class="badge auto">🔁 авто</span></b><small>${r.type === 'income' ? 'Приход' : 'Повтарящ се запис'} · следващ ${esc(r.next)}</small></span>
@@ -7235,6 +7284,7 @@ window.openContractModal = (id = null) => {
     </div>
     <div class="field"><label>Категория</label><select id="ctCat">${cats}</select></div>
     <div class="field"><label>${C3('Подкатегория', 'Unterkategorie', 'Subcategory')}</label><select id="ctSub"></select></div>
+    ${pick97(s, c)}
     <div class="field-row">
       <div class="field"><label>Договорът е до (по желание)</label><input type="date" id="ctEnd" value="${esc(c?.endDate || '')}"></div>
       <div class="field"><label>Предизвестие</label><select id="ctNotice">${[[1, '1 месец'], [2, '2 месеца'], [3, '3 месеца'], [6, '6 месеца'], [0, 'без']].map(([v, l]) => `<option value="${v}" ${(c?.noticeMonths ?? 1) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
@@ -7250,13 +7300,14 @@ window.openContractModal = (id = null) => {
     <div class="modal-actions">
       <button class="btn-primary" onclick="saveContract('${c?.id || ''}')">Запази</button>
       ${c ? `<button class="btn-sm" onclick="closeModal();openPaidModal('${c.id}')">✓ ${C3('Платено', 'Bezahlt', 'Paid')}</button>` : ''}
-      ${c ? `<button class="btn-danger" onclick="stopContract('${c.id}')">Спри</button>` : ''}
+      ${c ? `<button class="btn-danger" onclick="stopContract('${c.id}')">${C3('Изтрий договора', 'Vertrag löschen', 'Delete contract')}</button>` : ''}
     </div>`);
   if (c) document.getElementById('ctCat').value = c.category;
   watchNewCat(document.getElementById('ctCat'), 'expense');
   wireSub(document.getElementById('ctCat'), document.getElementById('ctSub'), () => 'expense', c?.sub);
 };
 window.saveContract = id => {
+  if (id) keep97(id);
   const s = loadState();
   const v = idn => document.getElementById(idn).value;
   const amount = parseFloat(v('ctAmount')), day = Math.min(31, Math.max(1, parseInt(v('ctDay')) || 1));
@@ -7270,6 +7321,7 @@ window.saveContract = id => {
   if (document.querySelector('[data-ct-split]')) { const sp = readContractSplit(); if (sp && Object.values(sp).reduce((a, p) => a + p, 0) > 100) return toast('Деловете са над 100%', 'error'); if (sp) c.split = sp; else delete c.split; }
   c.key = contractKey(c.category, c.amount);
   contractAreaRead(c);
+  { const g = v('ctGrp'), t = v('ctTyp'); if (g) c.grp = g; else delete c.grp; if (t) c.typ = t; else delete c.typ; }
   if (endDate) { c.endDate = endDate; c.noticeMonths = Number(v('ctNotice')); c.renewMonths = Number(v('ctRenew')); }
   else { delete c.endDate; delete c.noticeMonths; delete c.renewMonths; }
   const auto = document.getElementById('ctAuto').checked;
@@ -7284,12 +7336,12 @@ window.saveContract = id => {
   saveState(s); closeModal(); render(); toast('Договорът е запазен', 'success');
 };
 window.stopContract = id => {
-  if (!confirm('Да спра ли този договор? Записите в дневника остават.')) return;
   const s = loadState(), c = s.contracts.find(x => x.id === id);
+  if (!confirm(C3(`Да изтрия ли договора „${c?.name || ''}“?\nПлащанията в Дневника и салдата остават същите.`, `Vertrag „${c?.name || ''}“ löschen?\nDie Zahlungen im Journal und die Kontostände bleiben gleich.`, `Delete the contract “${c?.name || ''}”?\nPayments in the journal and balances stay the same.`))) return;
   if (c?.recurringId) s.recurring = s.recurring.filter(x => x.id !== c.recurringId);
   s.contracts = s.contracts.filter(x => x.id !== id);
   if (c) (s.contractIgnore ||= []).push(c.key);
-  saveState(s); closeModal(); render(); toast('Спрян', 'success');
+  saveState(s); closeModal(); render(); toast(C3('Договорът е изтрит', 'Vertrag gelöscht', 'Contract deleted'), 'success');
 };
 
 // ========== 🏠 НАКРАТКО ==========
@@ -10810,12 +10862,12 @@ function carPeriod(p) {
 }
 // Разходите на областта: с категорията ѝ + плащанията по договори, свързани с нея
 function areaTxs(s, A, entId) {
-  const links = (s.contracts || []).filter(c => c.area?.type === A.type && (entId === 'all' || c.area.id === entId));
+  const one = entsOf(s, A).length < 2, links = (s.contracts || []).filter(c => c.area?.type === A.type ? entId === 'all' || c.area.id === entId : !c.area && for97(s, c) === A.type && (entId === 'all' || one));   // 2.97: и договорите от „Кола“ и „Любимец“
   return s.transactions.filter(t => t.type === 'expense').map(t => {
     if (t.category === A.cat && (entId === 'all' || t[A.tx]?.id === entId)) return { t, kind: t[A.tx]?.kind && A.groups[t[A.tx].kind] ? t[A.tx].kind : 'other', ent: t[A.tx]?.id };
     if (t[A.tx] || t.category === A.cat) return null;
-    const c = links.find(c => matchesContract(c, t));
-    return c ? { t, kind: A.groups[c.area.kind] ? c.area.kind : 'other', ent: c.area.id } : null;
+    const o = links.length ? own97(s, t) : null, c = o && links.includes(o) ? o : null;
+    return c ? { t, kind: A.groups[c.area?.kind] ? c.area.kind : typ97(s, c) === 'ins' && A.groups.insurance ? 'insurance' : 'other', ent: c.area?.id || entsOf(s, A)[0]?.id } : null;
   }).filter(Boolean);
 }
 function areaCalc(s, A, from, to, entId) {
@@ -11697,14 +11749,14 @@ function addSortButtons() {
 function attnItems(s) {
   const out = [], today = todayStr();
   try { const seenW = new Set(); contractShortfalls(s).filter(x => !seenW.has(x.w.id) && seenW.add(x.w.id)).slice(0, 3).forEach(x => out.push({ lvl: 'red', ic: '⚠️', t: `${x.w.name}: ${C3('не стигат', 'reicht nicht', 'not enough')} ${fmtEur2(ceil2(x.missing))}`, sub: `${x.c.name} · ${fmtDate(x.date)}`, go: `appNotifGo('wallet:${x.w.id}')` })); } catch (e) {}
-  const due96 = {};
+  let due96 = null;
   try { (s.contracts || []).filter(c => c.active !== false).forEach(c => {   // 2.73: с бутон „Платено“
     const st = contractStatus(s, c); if (st?.st === 'paid') return;
     const d = daysTo(nextDue(c)), late = st?.st === 'late', soon = st && daysTo(new Date(st.due + 'T12:00')) <= 2;
     if (!late && !soon && !(d >= 0 && d <= 2)) return;
     const when = late ? C3('не е платено', 'nicht bezahlt', 'not paid') : d === 0 ? C3('днес', 'heute', 'today') : d === 1 ? C3('утре', 'morgen', 'tomorrow') : C3('след 2 дни', 'in 2 Tagen', 'in 2 days');
-    const G = due96[c.category]; if (G) { G.grp.push(c.id); if (late) Object.assign(G, { lvl: 'red', when }); return; }   // 2.96
-    out.push(due96[c.category] = { lvl: late ? 'red' : 'amber', ic: '📅', t: c.name, sub: `${fmtEur2(c.amount)} · ${when}`, paid: c.id, when, grp: [c.id], cat: c.category, go: `appNotifGo('contract:${c.id}')` }); }); } catch {}
+    const G = due96; if (G) { G.grp.push(c.id); if (late) Object.assign(G, { lvl: 'red', when }); return; }   // 2.96
+    out.push(due96 = { lvl: late ? 'red' : 'amber', ic: '📅', t: c.name, sub: `${fmtEur2(c.amount)} · ${when}`, paid: c.id, when, grp: [c.id], cat: c.category, go: `appNotifGo('contract:${c.id}')` }); }); } catch {}
   try { Object.entries(s.budgets || {}).forEach(([k, b]) => { const sp = sumAmt(s.transactions.filter(t => t.type === 'expense' && t.category === k && t.date >= getPeriodStart(b.period))), p = b.amount ? sp / b.amount * 100 : 0; if (p >= 80) out.push({ lvl: p >= 100 ? 'red' : 'amber', ic: '🎯', t: `${tr(catInfo(s, 'expense', k).label)} ${Math.round(p)}%`, sub: `${fmtEur(sp)} / ${fmtEur(b.amount)}`, go: 'openBudgetsSheet()' }); }); } catch (e) {}
   try { Object.values(AREAS).forEach(A => entsOf(s, A).forEach(e => { const nd = areaNextDue(s, A, e.id); if (nd && (nd.level === 'late' || nd.level === 'soon')) out.push({ lvl: nd.level === 'late' ? 'red' : 'amber', ic: A.icon, t: `${entName(A, e)}: ${nd.r.title.replace(/^\S+\s/, '')}`, sub: remindText(nd).split(' · ')[0], go: `openArea('${A.type}')` }); })); } catch (e) {}
   try { const L = ledger(s), owed = Object.values(L).reduce((a, e) => a + (e.net > 0 ? e.net : 0), 0); if (owed > 0.5) out.push({ lvl: 'ok', ic: '🤝', t: `${C3('Дължат ти', 'Man schuldet dir', 'You are owed')} ${fmtEur2(owed)}`, sub: C3('уреди', 'ausgleichen', 'settle'), go: 'openDebtsSheet()' }); } catch (e) {}
@@ -11713,7 +11765,7 @@ function attnItems(s) {
 function renderAttn(s) {
   const el = document.getElementById('attnBox'); if (!el) return;
   const L = attnItems(s);
-  el.innerHTML = L.length ? L.map(x => x.grp?.length > 1 ? grp96(s, x.cat, x.grp, { lvl: x.lvl, when: x.when }) : x.paid ? `<div class="attn attn-${x.lvl} n73-due"><button type="button" class="n73-go" onclick="${x.go}"><span class="attn-i">${n94At(x.ic)}</span><span class="attn-t"><b>${esc(x.t)}</b><small>${esc(x.sub || '')}</small></span></button><button type="button" class="n73-paid" onclick="pay96(['${x.paid}'])">${n57svg('check', 15)}${C3('Платено', 'Bezahlt', 'Paid')}</button></div>` : `<button type="button" class="attn attn-${x.lvl}" onclick="${x.go}"><span class="attn-i">${n94At(x.ic)}</span><span class="attn-t"><b>${esc(x.t)}</b><small>${esc(x.sub || '')}</small></span><span class="attn-c">›</span></button>`).join('')
+  el.innerHTML = L.length ? L.map(x => x.grp?.length > 1 ? grp96(s, x.grp, { lvl: x.lvl }) : x.paid ? `<div class="attn attn-${x.lvl} n73-due"><button type="button" class="n73-go" onclick="${x.go}"><span class="attn-i">${n94At(x.ic)}</span><span class="attn-t"><b>${esc(x.t)}</b><small>${esc(x.sub || '')}</small></span></button><button type="button" class="n73-paid" onclick="pay96(['${x.paid}'])">${n57svg('check', 15)}${C3('Платено', 'Bezahlt', 'Paid')}</button></div>` : `<button type="button" class="attn attn-${x.lvl}" onclick="${x.go}"><span class="attn-i">${n94At(x.ic)}</span><span class="attn-t"><b>${esc(x.t)}</b><small>${esc(x.sub || '')}</small></span><span class="attn-c">›</span></button>`).join('')
     : `<div class="attn attn-ok" style="cursor:default"><span class="attn-i">${n94At('✨')}</span><span class="attn-t"><b>${C3('Всичко е наред', 'Alles in Ordnung', 'All good')}</b><small>${C3('няма нищо спешно', 'nichts Dringendes', 'nothing urgent')}</small></span></div>`;
 }
 let QA = { type: 'expense', cat: '', wal: '', amt: '' };
@@ -18243,7 +18295,7 @@ function n73Data(s) {
   const acc = s.wallets.reduce((a, w) => a + wEur(w, s), 0);
   const P = s.pockets || [], pk = P.reduce((a, p) => a + (p.balance || 0), 0), G = P.filter(p => p.target > 0);
   const goal = G.reduce((a, p) => a + p.target, 0), saved = G.reduce((a, p) => a + Math.min(p.balance || 0, p.target), 0);
-  const C = (s.contracts || []).filter(c => c.active !== false), ct = C.reduce((a, c) => a + monthlyOf(c) * myPctOf(c), 0);
+  const C = (s.contracts || []).filter(c => c.active !== false), ct = C.reduce((a, c) => a + monthlyOf(c), 0);   // 2.97: като „Общо“ вътре
   const B = Object.entries(s.budgets || {}), free = B.reduce((a, [k, b]) => a + (b.amount - sumAmt(s.transactions.filter(t => t.type === 'expense' && t.category === k && t.date >= getPeriodStart(b.period)))), 0);
   const T = typeof tripsOf === 'function' ? tripsOf(s) : [], tr = T.find(t => tripOn(t)) || T.find(t => t.from > todayStr());
   return {
@@ -20437,6 +20489,11 @@ try { NEWS.unshift({ id: '2026-12-28a', v: '2.96', items: {
     de: ['Journal: „Ausgaben“ und „Einnahmen“ sind Karten. Tippe eine an, und nur ihre Einträge bleiben', 'Überall dieselben Zahlen: nur dein Anteil, nur bis heute. „Gespart“ oder „Mehr ausgegeben“ statt „Übrig“', 'Start: Tippe auf „Netto“ für die Grafik. „Ausgleichen“ und „Auto“ mit Beträgen für den gewählten Zeitraum', '„Bezahlt“ fragt nur, wann. Verträge einer Art sind eine Zeile, der Betrag wird direkt geändert', 'Ein Eintrag mit künftigem Datum geht erst bei „Bezahlt“ vom Konto', '„Ausgleichen“ fragt, wann das Geld ankam; die Karte ist eine Bestätigung', 'Portfolio: Die Steuerfrist steht an einer Stelle, unter „Krypto steuerfrei“'],
     en: ['Journal: “Expenses” and “Income” are cards. Tap one and only its entries remain', 'The same numbers everywhere: only your share, only up to today. “Saved” or “Overspent” instead of “Left”', 'Home: tap “Net” for the chart. “Settle” and “Car” show amounts for the chosen period', '“Paid” only asks when. Contracts of one kind are one row, and the amount is changed in place', 'An entry with a future date leaves the account only when you tap “Paid”', '“Settle” asks when the money arrived; the card is a confirmation', 'Portfolio: the tax period is in one place, under “Crypto tax-free”']
 } }); } catch {}
+try { NEWS.unshift({ id: '2026-12-28b', v: '2.97', items: {
+    bg: ['Договори: горе са платено, остава до края на месеца, общо и моята част', '„За какво“: Къща, Кола, Любимец, Абонаменти. Докосни и излиза всичко за него', '„Вид“: всички застраховки, сметки или абонаменти с обща сума', 'Къща, Кола и Любимец показват и всички разходи за месеца', 'Начало: всичко за плащане е в един ред', 'Договор се изтрива и редактира, без да пипа салдата', 'Поправено: договор, който още не е започнал, не се брои за дължим'],
+    de: ['Verträge: oben stehen bezahlt, offen bis Monatsende, gesamt und mein Anteil', '„Wofür“: Haus, Auto, Haustier, Abos. Antippen zeigt alles dazu', '„Art“: alle Versicherungen, Rechnungen oder Abos mit Summe', 'Haus, Auto und Haustier zeigen auch alle Ausgaben des Monats', 'Start: alles zu Zahlende steht in einer Zeile', 'Verträge löschen und bearbeiten, ohne die Kontostände zu ändern', 'Behoben: Ein Vertrag, der noch nicht begonnen hat, gilt nicht als fällig'],
+    en: ['Contracts: paid, left until month end, total and my share are at the top', '“What for”: Home, Car, Pet, Subscriptions. Tap to see everything for it', '“Type”: all insurance, bills or subscriptions with a total', 'Home, Car and Pet also show all expenses for the month', 'Home screen: everything to pay is in one row', 'Delete and edit contracts without touching balances', 'Fixed: a contract that has not started yet is no longer due']
+} }); } catch {}
 // ========== 2.94: рисунките във всички прозорци ==========
 const M94={wallet:'s_wal',pie:'s_pie',chart:'s_chart',journal:'s_jour',car:'car',paw:'pets',btc:'btc',users:'s_fam',target:'target',tag:'s_tags',receipt:'s_cont',import:'s_imp',report:'s_rep',gear:'s_gear',shield:'insure',help:'s_help',sync:'s_sync',plus:null,minus:null,swap:'t_swap',edit:'t_edit',camera:'t_cam',bell:'s_bell',spark:'t_spark',check:'t_check',lock:'t_lock',gift:'gift',bank:'bank',file:'s_cont',db:'s_copy',gauge:'t_gauge',eye:'s_hide',home:'home',mail:'s_talk',wrench:'tools',pig:'s_pig',star:'s_wish',hour:'s_hour',search:'s_find',globe:'s_lang',palette:'s_theme',cal:'t_cal',bolt:'bolt',house:'home',repeat:'subs',type:'s_text',watch:'s_watch',wifi:'wifi',key:'key',pocket:'s_pig',tax:'s_ctax',image:'t_img',phone:'phone',film:'movie',tyre:'tyre'};
 const N94H = { start: 'home', wallets: 'bank', pockets: 's_pig', contracts: 's_cont', budgets: 'target', stats: 's_pie', invstats: 's_chart', assets: 's_brok', bitcoin: 'btc', journal: 's_jour', debts: 's_debts', csv: 's_imp', privacy: 's_hide', family: 's_fam', tax: 's_ctax' };
@@ -20519,7 +20576,7 @@ function n94Extra() {
   const _nd = n63Draw;
   n63Draw = function () { const x = _nd.apply(this, arguments), b = document.getElementById('n63Go'), no = !document.getElementById('stlDate')?.value; if (b) { b.classList.toggle('off96', no); if (no) b.textContent = C3('Избери кога', 'Wähle, wann', 'Pick when'); } return x; };
 }
-['appShowTab', 'n73Open', 'goTo'].forEach(k => { const f = window[k]; if (typeof f === 'function') window[k] = function () { const x = f.apply(this, arguments); requestAnimationFrame(fitG96); setTimeout(fitG96, 350); return x; }; });
+['appShowTab', 'n73Open', 'goTo'].forEach(k => { const f = window[k]; if (typeof f === 'function') window[k] = function () { const x = f.apply(this, arguments); requestAnimationFrame(fitG96); setTimeout(fitG96, 350); requestAnimationFrame(fit97); setTimeout(fit97, 350); return x; }; });
 // ========== 2.95: знаците с чертички стават рисунки, навсякъде ==========
 { const b = n80el('btc95'); if (b) b.outerHTML = nsq('@btc', '#F7931A', 36, 12); }
 const M95 = [['M11 4a7 7 0 1','s_find'], ['M10.5 4a6.5','s_find'], ['M6 9l6 6 6-6','t_down'], ['M12 5v14M5 12h14','t_plus'], ['M5 12h14','t_minus'], ['M4 7h16M4 12h16M4 17h16','t_menu'], ['M9 6l6 6-6 6','t_right'], ['M9 5l7 7-7 7','t_right'], ['M15 6l-6 6 6 6','t_left'], ['M6 15l6-6 6 6','t_up'], ['M12 15V3M7 8l5-5','t_send'], ['M4 19h16M5 15l4-5','s_chart'], ['M4 7h16M9 7V4','s_trash'], ['M4 6h16v14H4z','t_cal'], ['M12 3l1.8 5.2','t_spark'], ['M4 12a8 8','t_sync'], ['M6 6l12 12M18 6','t_x'], ['M4 20h16M7 16v-5','s_chart'], ['M12 3a3 3 0 0 1 3 3v6','t_mic'], ['M4 8h3l2-3','t_cam'], ['M7 4 3 8l4 4','t_swap'], ['M7 4v16M4 7l3','t_swap'], ['M5 12h.01','t_more'], ['M9 5h11v14H9','t_bksp'], ['M6 11h12v9','t_lock'], ['M4 20h4L19','t_edit'], ['M7 3h10M7 21','s_hour'], ['M12 3c1.5 1 2 2','money'], ['M3 12s3.5-6','s_hide'], ['M3.5 12V4.5','s_tags'], ['M12 4v12M7 11','t_csv'], ['M6 3h12v18l-3-2','s_ctax'], ['M3 7.5 12 3l9','t_box'], ['M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M12 2.5','s_gear'], ['M7 3h11a2 2','s_jour'], ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7.5','target'], ['M12 3l7 3v5','insure'], ['M4 6h16v12H4zM4 7','t_mail'], ['M12 3c4.4 0 8','s_copy'], ['M12 16V4M7 9','t_csv'], ['M4 11l8-7','home'], ['M6 3h11a1','s_jour'], ['M8 3h8a1','s_bar'], ['M6 16v-5a6','s_bell'], ['M6 3h8l4 4','s_cont'], ['M3 7h18v10H3zM15','money'], ['M3 6h18v12H3z','s_wal'], ['M9 18h6','t_spark'], ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M9.5','t_info'], ['M3 8h18v11','work'], ['M3 10l9-6','bank'], ['M3 9l9-5','bank'], ['circle16|M22.5','btc']];
@@ -20696,6 +20753,23 @@ body.n80j .io-income .tc-d .tc-f{background:#10b981!important}body.n80j .io-inco
 .tx96 .h{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px}.tx96 .h>span:nth-child(2){flex:1;min-width:0}.tx96 .h small{font-size:12.5px;font-weight:800}
 .tx96 .r{display:flex;justify-content:space-between;gap:10px;padding:8px 0 0 48px;font-size:12px;line-height:1.35}.tx96 .r>span:last-child{text-align:right}.tx96 .r>span:first-child{white-space:nowrap}.tx96 .r small{display:block;color:var(--muted);font-size:11.5px}.tx96 .r b{white-space:nowrap}
 .tx96f{margin-top:10px;padding:13px 14px!important;font-size:12.5px}.tx96f .t{display:flex;justify-content:space-between;gap:10px;font-weight:700}.tx96f .t b{white-space:nowrap}.tx96f p{margin:10px 0 0;font-size:11px;line-height:1.5;color:var(--muted)}
+/* ========== 2.97: Договори ========== */
+.c7{border-radius:20px;padding:13px 14px;margin:0 0 10px;background:color-mix(in srgb,var(--text) 5%,transparent);border:1px solid color-mix(in srgb,var(--text) 11%,transparent)}
+.c7 .tt{font-size:15px;font-weight:800;margin-bottom:9px;display:flex;justify-content:space-between;gap:8px}.c7 .tt span{color:var(--muted);font-weight:700;font-size:13.5px;white-space:nowrap}
+.c7 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.c7 .two small{display:block;font-size:13.5px;font-weight:700;color:color-mix(in srgb,var(--text) 78%,transparent)}.c7 .two b{font-size:22px;letter-spacing:-.02em;white-space:nowrap}
+.c7 .bar{height:9px;border-radius:9px;background:color-mix(in srgb,var(--text) 13%,transparent);overflow:hidden;margin:10px 0 0}.c7 .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#34d399,#10b981)}
+.by97{margin:4px 0 11px}
+.g7{border-radius:20px;margin:0 0 9px;padding:0 13px;background:color-mix(in srgb,var(--text) 5%,transparent);border:1px solid color-mix(in srgb,var(--text) 11%,transparent)}.g7.w{border-color:color-mix(in srgb,#f59e0b 60%,transparent)}
+.g7 .top{display:flex;align-items:center;gap:11px;width:100%;padding:11px 0;border:0;background:none;color:inherit;font-family:inherit;text-align:left;cursor:pointer}.g7 .top .st-ico{width:42px!important;height:42px!important;margin:0!important;flex:none}.g7 .t{flex:1;min-width:0}.g7 .t b{display:block;font-size:17px;font-weight:800;line-height:1.2}.g7 .t small{display:block;font-size:13.5px;font-weight:600;color:var(--muted);margin-top:2px}.g7 .t small.y{color:var(--y7);font-weight:700}
+.g7 .s{text-align:right;white-space:nowrap}.g7 .s b{font-size:19px;letter-spacing:-.02em}.g7 .s small{display:block;font-size:12.5px;font-weight:600;color:var(--muted)}.g7 .v{color:var(--muted);display:grid}.g7.op .v{transform:rotate(180deg)}
+.g7 .in{border-top:1px solid color-mix(in srgb,var(--text) 13%,transparent);padding-bottom:4px}.g7 .in .all96{margin:4px 0 9px}
+.a7{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;box-sizing:border-box;border-radius:14px;padding:9px 11px;margin:10px 0 3px;font:800 14.5px Inter,-apple-system,sans-serif;color:var(--text);text-align:left;cursor:pointer;background:color-mix(in srgb,var(--c) 18%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}.a7 small{display:block;font-size:12.5px;font-weight:600;color:var(--muted)}.a7 b{font-size:18px;white-space:nowrap}
+.r7{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--text) 9%,transparent)}.r7:last-child{border:0}.r7 .st-ico{width:38px!important;height:38px!important;margin:0!important;flex:none}
+.r7 .q{flex:1;min-width:0;border:0;background:none;padding:0;color:inherit;font-family:inherit;text-align:left;cursor:pointer;font-size:15px;font-weight:800;letter-spacing:-.01em;line-height:1.2;overflow-wrap:break-word}.r7 .q small{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-top:2px;letter-spacing:0}.r7 .q small.y{color:var(--y7);font-weight:700}.r7 .q em{font-style:normal;font-size:12px;font-weight:700;color:var(--muted)}
+.r7 .z{text-align:right;white-space:nowrap}.r7 .z b{font-size:16.5px;letter-spacing:-.02em}.r7 .z small{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-top:2px}.r7 .z .g{color:var(--green)}
+.gl97 input.a{flex:none;box-sizing:border-box;text-align:right;padding:7px 9px!important;min-height:0;height:36px;border-radius:11px!important;font:800 15px Inter,-apple-system,sans-serif!important;color:var(--text)!important;background:color-mix(in srgb,var(--text) 10%,transparent)!important;border:1px solid color-mix(in srgb,var(--text) 18%,transparent)!important;box-shadow:none!important;outline:0!important}.gl97 input.a:focus{border:2px solid var(--accent)!important;background:color-mix(in srgb,var(--accent) 22%,transparent)!important}
+#contractsBox{--y7:#fbbf24;--m7:#c4b5fd}html[data-mode=light] #contractsBox{--y7:#b45309;--m7:#6d28d9}.c7 b.g{color:var(--green)}.c7 b.y{color:var(--y7)}.c7 b.m{color:var(--m7)}
+.p7{display:flex;align-items:center;gap:8px;margin-left:auto}.r7:has(.p7),.gl96>div:has(.p7){flex-wrap:wrap}.r7:has(.p7) .q,.gl96>div:has(.p7) .q{flex:1 1 88px}
 </style>
 </body>
 </html>

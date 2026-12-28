@@ -27,7 +27,7 @@ with sync_playwright() as pw:
     p.evaluate("document.querySelectorAll('#assetsList details.grp').forEach(d=>d.open=true)"); p.wait_for_timeout(200)
     R['assets']=p.evaluate("[document.querySelectorAll('#assetsList .asset-card').length, getComputedStyle(document.querySelector('#assetsList details.grp')).display, Math.round(document.querySelector('#assetsList .asset-card').getBoundingClientRect().width)]")
     p.evaluate("goView('money')"); p.wait_for_timeout(300)
-    R['ct']=p.evaluate("[document.querySelectorAll('.ct-grid .ct-row').length, getComputedStyle(document.querySelector('.ct-grid')).display, Math.round(document.querySelector('.ct-grid .ct-row').getBoundingClientRect().width)]")
+    R['ct']=p.evaluate("[document.querySelectorAll('#contractsBox .g7').length, getComputedStyle(document.querySelector('.g7 .top')).display, Math.round(document.querySelector('#contractsBox .g7').getBoundingClientRect().width)]")
     p.evaluate("openBudgetsSheet()"); p.wait_for_timeout(300)
     R['bud']=p.evaluate("[document.getElementById('sheetRoot').classList.contains('show'), document.querySelectorAll('#shBody .n57-btile').length]")
     p.evaluate("closeSheet(); openNextDue()"); p.wait_for_timeout(300)
@@ -50,7 +50,7 @@ with sync_playwright() as pw:
     br.close()
 print(json.dumps(R,ensure_ascii=False))
 assert R['assets'][0]==2 and R['assets'][1]=='grid' and R['assets'][2]<190,R
-assert R['ct'][0]==2 and R['ct'][1]=='grid' and R['ct'][2]<190,R
+assert R['ct'][0]>=1 and R['ct'][1]=='flex',R   # 2.97: групи на цял ред вместо малки карти
 assert R['bud'][0] and R['bud'][1]==1,R
 assert R['next'][0] and R['next'][1]==2,R
 assert R['debt'],R

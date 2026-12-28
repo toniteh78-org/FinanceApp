@@ -41,7 +41,7 @@ with sync_playwright() as pw:
     # статус на договорите
     R['status']=p.evaluate("(()=>{const s=loadState(); return s.contracts.map(c=>{const x=contractStatus(s,c); return x&&x.st})})()")
     p.evaluate("render()"); p.wait_for_timeout(200)
-    R['badges']=p.evaluate("document.querySelectorAll('#contractsBox .gr96').length===1&&/2 договора · (закъсняло|днес|утре|след)/.test(document.querySelector('#contractsBox .gr96').textContent)")
+    R['badges']=p.evaluate("document.querySelectorAll('#contractsBox .g7').length>=1&&/(1 чака|2 чакат|2 договора)/.test(document.querySelector('#contractsBox').textContent)")
     # „Платено“ без категория/подкатегория е невъзможно; после платено
     p.evaluate("openPaidModal('c1')"); p.wait_for_timeout(150)
     p.evaluate("document.getElementById('pdAmount').value='43.5'; document.getElementById('pdSub').value=''; savePaid('c1')"); p.wait_for_timeout(200)
@@ -60,7 +60,7 @@ assert R['tx sub']==['Наем'],R
 assert 'Ремонти' in R['subs'],R
 assert R['renamed']==['Квартира','Квартира'],R['renamed']
 assert R['status'][0] in ('soon','late') and R['status'][1] in ('soon','late'),R['status']
-assert R['badges'] is True,R   # 2.96: два договора от един вид са един ред
+assert R['badges'] is True,R   # 2.97: договорите са в групи „За какво“
 assert R['need sub']==0,R
 assert R['paid'][:4]==[43.5,'Интернет','housing','paid'] and abs(R['paid'][4]-(1000-50-43.5))<0.01,R['paid']
 assert R['card'] and 'платено вече' in R['card'] and '43,50' in R['card'],R['card']

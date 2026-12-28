@@ -34,7 +34,7 @@ probe = r'''
     assert J(B)[:2] == [W0[0] - 32.5, W0[1] - 30] and J("loadState().contracts.every(c=>contractStatus(loadState(),c).st==='paid')")
     p.click('.n92-un'); w8(200); assert J(B) == W0 and J("loadState().transactions.length") == 3 and J("loadState().contracts.every(c=>contractStatus(loadState(),c).st!=='paid')")
     J("pay96(['k2'])"); w8(200); J("ask96Set(TD)"); w8(200); assert J("loadState().contracts.map(c=>contractStatus(loadState(),c).st==='paid')") == [False, True, False], 'платеният не маркира другите'
-    J("goTo('money','sec-contracts')"); w8(300); assert J("document.querySelectorAll('#contractsBox .gr96').length") == 1 and J("document.querySelectorAll('#contractsBox .gl96 .p').length") == 1 and J("document.querySelectorAll('#contractsBox .ok96').length") == 2
+    J("goTo('money','sec-contracts')"); w8(300); assert J("Object.keys(G97).forEach(g=>OP97.add('g'+g));renderContracts(loadState());1") and J("document.querySelectorAll('#contractsBox .z .g').length") == 1 and J("document.querySelectorAll('#contractsBox .ok96').length") == 2
     # --- запис с бъдеща дата: сметката чака „Платено“
     W1 = J(B); N = J("loadState().transactions.length")
     J("""()=>{openTxModal();txAmount.value='120';txCategory.value='health';txDate.value=NX;txName.value='Зъболекар';txWalletPocket.value='w_'+loadState().wallets[0].id;saveTx('')}"""); w8(300)

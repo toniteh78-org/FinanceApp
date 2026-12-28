@@ -24,8 +24,8 @@ with sync_playwright() as pw:
     R['oil no default']=p.evaluate("REMIND_PRESETS.car.find(x=>x.kind==='oil').km||0")
     R['tuv']=p.evaluate("REMIND_PRESETS.car.find(x=>x.kind==='tuv').months")
     # ред на договор
-    p.evaluate("render();goView('money');n73Open('contracts')"); p.wait_for_timeout(600)
-    R['row']=p.evaluate("(()=>{const r=document.querySelector('#contractsBox .ct-row'); const n=r.querySelector('.n').getBoundingClientRect(), rr=r.querySelector('.r').getBoundingClientRect(); return [n.width|0, rr.width|0, !!r.querySelector('.pay-btn')]})()")
+    p.evaluate("render();goView('money');n73Open('contracts');op97(document.querySelector('.g7').dataset.g.replace(/^/,'g'))"); p.wait_for_timeout(600)
+    R['row']=p.evaluate("(()=>{const r=document.querySelector('#contractsBox .r7'); const n=r.querySelector('.q').getBoundingClientRect(), rr=(r.querySelector('.ok96')||r.querySelector('.z')).getBoundingClientRect(); return [n.width|0, rr.width|0, !!r.querySelector('.ok96')]})()")
     # прозорец „Карти“
     p.evaluate("openCards()"); p.wait_for_timeout(200)
     R['cards']=p.evaluate("(()=>{const r=document.querySelector('.cd-row'); const rr=r.getBoundingClientRect(); const sw=r.querySelector('.sw').getBoundingClientRect(); return [rr.height|0, sw.right<=rr.right+1]})()")
