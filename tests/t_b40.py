@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     p.evaluate("st=>{localStorage.setItem('finance_lang','bg'); localStorage.setItem('finance_dashboard_v16', JSON.stringify(st))}", st)
     p.reload(); p.wait_for_timeout(1300); p.evaluate("closeModal()")
     R['no qa']=p.evaluate("[typeof openQA, typeof QA_GROUPS, !!document.getElementById('qaBack')]")
-    R['km']=p.evaluate("(()=>{const h=document.createElement('div'); h.innerHTML=kmSelect('k',0); document.body.appendChild(h); const o=[...h.querySelectorAll('option')].map(x=>x.value); h.remove(); return [o[0],o[1],o[2],o.length]})()")
+    R['km']=p.evaluate("(()=>{const h=document.createElement('div'); h.innerHTML=kmSelect('k',0); document.body.appendChild(h); const o=h.querySelector('input'); const r=[o.value,o.type,o.max,o.min]; h.remove(); return r})()")
     R['oil no default']=p.evaluate("REMIND_PRESETS.car.find(x=>x.kind==='oil').km||0")
     R['tuv']=p.evaluate("REMIND_PRESETS.car.find(x=>x.kind==='tuv').months")
     # ред на договор
@@ -38,7 +38,7 @@ with sync_playwright() as pw:
     br.close()
 print(json.dumps(R,ensure_ascii=False))
 assert R['no qa']==['undefined','undefined',False],R
-assert R['km'][0]=='' and R['km'][1]=='10000' and R['km'][2]=='11000' and R['km'][3]==92,R['km']
+assert R['km']==['','number','','0'],R['km']
 assert R['oil no default']==0 and R['tuv']==24,R
 assert R['row'][0]>120 and R['row'][2],R['row']
 assert R['cards'][0]<90 and R['cards'][1],R['cards']
