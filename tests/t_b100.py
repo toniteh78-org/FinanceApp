@@ -17,7 +17,7 @@ probe = r'''
     ROWS = lambda: sorted(J("[...document.querySelectorAll('#transactionsList .tx-row')].map(e=>e.dataset.txid)")); CHIP = lambda: J("document.querySelector('.n59-on')?.innerText.trim()||''")
     Y98 = lambda: ' '.join(J("document.querySelector('#anBody .y98').innerText").split())
     # 1. плочките: Neti показва платеното, „Без избрана кола“ е бутон, сумата горе е само твоят дял
-    OPEN(); n = TI('Neti'); assert '15,00 €' in n[1] and 'за сметка на Ани' in n[1] and '%' not in n[1], n
+    OPEN(); n = TI('Neti'); assert '15,00 €' in n[1] and 'Ани дължи още 15,00 €' in n[1] and '%' not in n[1], n
     g = TI('VW Golf'); assert '520,00 €' in g[1] and '%' in g[1], g   # 50/50 остава твоят дял
     u = TI('Без избрана кола'); assert u[0] == 'BUTTON' and '224,77' in u[1], u
     assert '744,77 €' in Y98()
@@ -46,8 +46,8 @@ probe = r'''
     OPEN(); GO('Без избрана кола'); J("openTxModal('no2')"); w8(200); J("()=>{n80Set('arSel','k1');n80Draw();saveTx('no2')}"); w8(400); assert ROWS() == ['gone', 'no1'], ROWS()
     J(SEED)
     # 5–6. прозорецът на Neti
-    OPEN(); J("n75Area('car','ent','n')"); w8(200); y = Y98(); assert all(x in y for x in ('Платено за', '15,00 €', 'твой дял 0,00 €', 'за сметка на Ани 15,00 €')), y; assert '100 %' in TI('Ремонти')[1]
-    J("tab98('own')"); w8(150); y = Y98(); assert all(x in y for x in ('Платено от', '15,00 €', 'твой дял 0,00 €', 'за сметка на Ани 15,00 €')), y
+    OPEN(); J("n75Area('car','ent','n')"); w8(200); y = Y98(); assert all(x in y for x in ('Платено за', '15,00 €', 'твой дял 0,00 €', 'Ани дължи още 15,00 €')), y; assert '100 %' in TI('Ремонти')[1]
+    J("tab98('own')"); w8(150); y = Y98(); assert all(x in y for x in ('Платено от', '15,00 €', 'твой дял 0,00 €', 'Ани дължи още 15,00 €')), y
     J("tab98('cost')"); J("n75Area('car','ent','k1')"); w8(150); y = Y98(); assert '520,00 €' in y and 'Разходи за' in y and 'твой дял' not in y, y
     assert J("cost98(loadState(),loadState().cars[1]).total") == 0   # другите сметки остават твоят дял
     # част за теб, част за друг
@@ -56,7 +56,7 @@ probe = r'''
     OPEN('pet'); GO('Без избран любимец'); assert ROWS() == ['pn']; OPEN('pet'); GO('Айра'); assert ROWS() == ['pf'] and 'Айра' in CHIP(); J(SEED)
     # скрити суми и немски
     J("PRIV_MASK=true"); OPEN(); assert '15,00' not in TI('Neti')[1]; J("PRIV_MASK=false")
-    J("localStorage.setItem('finance_lang','de')"); p.reload(); w8(3500); J("()=>{MODAL_LOCK=false;closeModal()}"); OPEN(); x = J("document.querySelector('#anBody .n75-c').innerText"); J("[...document.querySelectorAll('#anBody .t98')].find(e=>/440/.test(e.innerText)).click()"); w8(200); y = CHIP(); J("localStorage.setItem('finance_lang','bg')"); assert 'für Ани' in x and 'Ohne Zuordnung' in x and 'Reifen' in y and not __import__('re').search('[а-я]', y), (x, y)
+    J("localStorage.setItem('finance_lang','de')"); p.reload(); w8(3500); J("()=>{MODAL_LOCK=false;closeModal()}"); OPEN(); x = J("document.querySelector('#anBody .n75-c').innerText"); J("[...document.querySelectorAll('#anBody .t98')].find(e=>/440/.test(e.innerText)).click()"); w8(200); y = CHIP(); J("localStorage.setItem('finance_lang','bg')"); assert 'Ани schuldet noch' in x and 'Ohne Zuordnung' in x and 'Reifen' in y and not __import__('re').search('[а-я]', y), (x, y)
     J("n75Close()")
 '''
 exec(pre + probe + '\n    assert not errs, errs\n', {'__file__': os.path.join(T, 't_b63.py'), '__name__': 't_b100'})

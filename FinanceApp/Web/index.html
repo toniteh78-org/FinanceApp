@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="3.00">
-<meta name="finance-build" content="202612291130">
+<meta name="finance-version" content="3.01">
+<meta name="finance-build" content="202612291400">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -2254,7 +2254,7 @@ const INCOME_CATEGORIES = {
   other: { label: 'Други', icon: '📦' }
 };
 const ASSET_TYPES = {
-  crypto: { label: 'Крипто', icon: '<img src="https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/svg/color/btc.svg" alt="BTC">' },
+  crypto: { label: 'Крипто', icon: '₿' },
   stock: { label: 'Акции', icon: '📈' },
   etf: { label: 'ETF', icon: '📊' },
   gold: { label: 'Злато/Петрол', icon: '🥇' }
@@ -2731,10 +2731,10 @@ const pfSgn = v => (v >= 0 ? '+' : '−') + fmtEur2(Math.abs(v));
 const pfNo = () => C3('няма цена', 'kein Preis', 'no price');
 const pfCol = v => Math.abs(v) < 0.005 ? 'var(--muted)' : v > 0 ? 'var(--green)' : 'var(--red)';
 // „Нереализирана“ и „Реализирана“ една до друга; js = натискане на втората
-const pfTwo = (g, js, none) => { const t = (n, v, sub, c, k) => `<div class="n89-g${k ? ' go' : ''}"${k ? ` role="button" tabindex="0" onclick="${k}"` : ''} style="--c:${c}"><span><b>${n}</b>${k ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>' : ''}</span><strong>${v}</strong><small>${sub}</small></div>`;
-  return `<div class="n89-2">${t(C3('Нереализирана', 'Nicht realisiert', 'Unrealised'), Math.abs(g.unreal) < 0.005 ? fmtEur2(0) : pfSgn(g.unreal), none || C3('още не си продал', 'noch nicht verkauft', 'not sold yet'), pfCol(g.unreal))}${t(C3('Реализирана', 'Realisiert', 'Realised'), g.sold ? pfSgn(g.real) : fmtEur2(0), g.sold ? C3('вече си продал', 'schon verkauft', 'already sold') : C3('няма продажби', 'keine Verkäufe', 'no sales'), g.sold ? pfCol(g.real) : 'var(--muted)', g.sold ? js : '')}</div>`; };
+const pfTwo = (g, js, none, js0) => { const t = (n, v, sub, c, k) => `<div class="n89-g${k ? ' go' : ''}"${k ? ` role="button" tabindex="0" onclick="${k}"` : ''} style="--c:${c}"><span><b>${n}</b>${k ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>' : ''}</span><strong>${v}</strong><small>${sub}</small></div>`;
+  return `<div class="n89-2">${t(C3('Нереализирана', 'Nicht realisiert', 'Unrealised'), Math.abs(g.unreal) < 0.005 ? fmtEur2(0) : pfSgn(g.unreal), none || C3('още не си продал', 'noch nicht verkauft', 'not sold yet'), pfCol(g.unreal), none ? '' : js0)}${t(C3('Реализирана', 'Realisiert', 'Realised'), g.sold ? pfSgn(g.real) : fmtEur2(0), g.sold ? C3('вече си продал', 'schon verkauft', 'already sold') : C3('няма продажби', 'keine Verkäufe', 'no sales'), g.sold ? pfCol(g.real) : 'var(--muted)', g.sold ? js : '')}</div>`; };
 const pfWord = (g, per) => { const up = g.total >= 0, p = g.base > 0 ? g.total / g.base * 100 : null;
-  return `${up ? '▲' : '▼'} ${pfSgn(g.total)} ${up ? C3('печалба', 'Gewinn', 'gain') : C3('загуба', 'Verlust', 'loss')} ${per}${p == null ? '' : ` · ${p >= 0 ? '+' : '−'}${Math.abs(p).toFixed(1).replace('.', ',')}%`}`; };
+  return `${up ? '▲' : '▼'} ${pfSgn(g.total)} ${up ? C3('печалба', 'Gewinn', 'gain') : C3('загуба', 'Verlust', 'loss')} ${per}${p == null ? '' : ` · ${p >= 0 ? '+' : '−'}${Math.abs(p).toFixed(1).replace('.', ',')} %`}`; };
 
 // ===== Валути на сметките: наличността е във валутата на сметката, сборовете — в евро =====
 const CURRENCIES = { EUR: '€', USD: '$', USDC: 'USDC', GBP: '£', CHF: 'CHF', BTC: '₿' };
@@ -3152,7 +3152,7 @@ function renderStatistics(s) {
     expLegend.innerHTML = expData.map((d, i) => `
       <div data-i="${i}" style="display:flex;justify-content:space-between;margin-bottom:6px;cursor:pointer;">
         <span>${d.icon} ${d.label}</span>
-        <span style="font-weight:600">${fmtEur(d.value)} <span style="color:var(--muted);font-size:11px">(${(d.value/totalExp*100).toFixed(1)}%)</span></span>
+        <span style="font-weight:600">${fmtEur(d.value)} <span style="color:var(--muted);font-size:11px">(${p1_101(d.value/totalExp*100)})</span></span>
       </div>
     `).join('');
     expLegend.querySelectorAll('[data-i]').forEach(el => el.onclick = () => openCatModal('expense', expData[el.dataset.i].key));
@@ -3195,7 +3195,7 @@ function renderStatistics(s) {
     incLegend.innerHTML = incData.map((d, i) => `
       <div data-i="${i}" style="display:flex;justify-content:space-between;margin-bottom:6px;cursor:pointer;">
         <span>${d.icon} ${d.label}</span>
-        <span style="font-weight:600">${fmtEur(d.value)} <span style="color:var(--muted);font-size:11px">(${(d.value/totalInc*100).toFixed(1)}%)</span></span>
+        <span style="font-weight:600">${fmtEur(d.value)} <span style="color:var(--muted);font-size:11px">(${p1_101(d.value/totalInc*100)})</span></span>
       </div>
     `).join('');
     incLegend.querySelectorAll('[data-i]').forEach(el => el.onclick = () => openCatModal('income', incData[el.dataset.i].key));
@@ -3322,10 +3322,10 @@ function renderAssets(s, details, totalNW, mExp) {
         valueHtml = `
           <div class="asset-total">${fmtEur2(d.currentValue)}</div>
           <div class="asset-pnl" style="${pnlClass}">
-            ${d.pnl >= 0 ? '▲' : '▼'} ${fmtEur2(Math.abs(d.pnl))} (${d.pnlPct.toFixed(1)}%)
+            ${d.pnl >= 0 ? '▲' : '▼'} ${fmtEur2(Math.abs(d.pnl))} (${d.pnlPct < 0 ? '−' : ''}${p1_101(d.pnlPct)})
           </div>
-          <div style="font-size:11px; color:var(--muted); margin-top:2px;">${pctOfPortfolio.toFixed(1)}% от порт.</div>
-          <div style="font-size:11px; color:var(--accent); font-weight:600; margin-top:2px;">⏳ ~${assetMonths.toFixed(1)} мес.</div>
+          <div style="font-size:11px; color:var(--muted); margin-top:2px;">${p1_101(pctOfPortfolio)} от порт.</div>
+          <div style="font-size:11px; color:var(--accent); font-weight:600; margin-top:2px;">⏳ ~${assetMonths.toFixed(1).replace('.', ',')} мес.</div>
         `;
       }
       
@@ -3411,17 +3411,18 @@ function renderAllocationChart(s, details, totalAssetValue) {
   // 2.89: общата печалба за периода и от какво е; няма ли снимки за периода — от самото начало
   const g89 = pfGain(s, PF_PER === 'all' ? null : hist, { details, totalAssetValue }), late = g89.start && daysUntil(g89.start) - daysUntil(from) > 3;
   const per89 = !g89.start ? C3('общо', 'gesamt', 'overall') : late ? C3('от', 'seit', 'since') + ' ' + fmtDate(g89.start) : { week: C3('за 1 седмица', 'in 1 Woche', 'in 1 week'), month: C3('за 1 месец', 'in 1 Monat', 'in 1 month'), year: C3('за 1 година', 'in 1 Jahr', 'in 1 year') }[PF_PER];
+  SV101.pf = { g: g89, per: per89 };
   const pts = hist.concat([{ invest: totalAssetValue }]), mxv = Math.max(...pts.map(x => x.invest)), mnv = Math.min(...pts.map(x => x.invest)), rg = mxv - mnv || 1;
   const line = pts.length > 2 ? n69Line(pts.map((x, i) => ({ d: x.date || todayStr(), v: x.invest }))) : '';
   const pc = g89.total >= 0 ? 'var(--green)' : 'var(--red)';
-  const hero = `<div class="pf-hero"><b>${fmtEur2(totalAssetValue)}</b><span class="pf-chg" style="color:${pc};background:color-mix(in srgb,${pc} 14%,transparent)">${pfWord(g89, per89)}</span>${pfTwo(g89, `n89Sold('${g89.start ? addDays(g89.start, 1) : ''}')`)}
+  const hero = `<div class="pf-hero"><b>${fmtEur2(totalAssetValue)}</b><span class="pf-chg" style="color:${pc};background:color-mix(in srgb,${pc} 14%,transparent)">${pfWord(g89, per89)}</span>${pfTwo(g89, `n89Sold('${g89.start ? addDays(g89.start, 1) : ''}')`, '', totalAssetValue > 0 ? 'unr101()' : '')}
     <div class="seg pf-seg">${[['week', '1С'], ['month', '1М'], ['year', '1Г'], ['all', C3('Всичко', 'Alles', 'All')]].map(([k, l]) => `<button type="button" class="${PF_PER === k ? 'on' : ''}" onclick="PF_PER='${k}';render()">${l}</button>`).join('')}</div>
     ${line}</div>`;
   box.innerHTML = hero + `<div class="pf-tot">${d
-      ? `<span>${esc(d.name)}:</span>${fmtEur2(d.value)} <span style="margin:0 0 0 6px">${(d.value / totalAssetValue * 100).toFixed(1)}%</span>`
+      ? `<span>${esc(d.name)}:</span>${fmtEur2(d.value)} <span style="margin:0 0 0 6px">${p1_101(d.value / totalAssetValue * 100)}</span>`
       : `<span style="font-size:12px">${esc(C3('Тапни цвят в лентата за актив', 'Tippe eine Farbe für ein Asset', 'Tap a colour for an asset'))}</span>`}</div>
     <div class="pf-bar${d ? ' sel' : ''}">${data.map((x, i) => `<i class="${x.name === allocSel ? 'on' : ''}" style="width:${(x.value / totalAssetValue * 100).toFixed(2)}%;background:${colors[i % colors.length]}" title="${esc(x.name)}: ${(x.value / totalAssetValue * 100).toFixed(1)}%" onclick="pickAlloc(${i})"></i>`).join('')}</div>`;
-  try { if (box.offsetWidth) n75FitIn(box, '.n89-g strong'); } catch {}
+  try { if (box.offsetWidth) n75FitIn(box, '.n89-g strong,.n89-g b'); } catch {}
 }
 // натискане на „Реализирана“: продажбите за същия период
 window.n89Sold = from => { const S = loadState().assetTxs.filter(t => t.type === 'sell').map(t => t.date).sort(); if (S.length) openPeriodTrades(from || S[0], todayStr(), 'sell'); };
@@ -3473,7 +3474,7 @@ function renderTransactions(s) {
     if (cb) { cb.innerHTML = `<span>${esc(lab(catSel, '🗂 ' + C3('Всички категории', 'Alle Kategorien', 'All categories')))}</span>`; cb.classList.toggle('on', !!catSel.value); }
     if (wb) { wb.innerHTML = `<span>${esc(lab(walSel, '💳 ' + C3('Всички сметки', 'Alle Konten', 'All accounts')))}</span>`; wb.classList.toggle('on', !!walSel.value); } }
 
-  const q = TXF.q.trim().toLowerCase(), ar = TXF.ar ? ar100(s) : null;
+  const q = TXF.q.trim().toLowerCase(), ar = TXF.ar ? (TXF.ar.t === 'trip' ? trip101(s) : ar100(s)) : null;
   TXHIT0 = t => {
     if (ar && !ar.has(t.id)) return false;
     if (TXF.cat === 'trade') { if (t.type !== 'trade') return false; }
@@ -3632,7 +3633,7 @@ function renderWishlist(s) {
     let changeHtml = '';
     const pc = wishChange(s, w);
     if (pc && Math.round(pc.now) !== Math.round(pc.old)) {
-      changeHtml = `<div class="wish-change" style="color:${pc.pct < 0 ? 'var(--green)' : 'var(--red)'}">${pc.pct < 0 ? '▼' : '▲'} ${new Intl.NumberFormat(NUMLOC).format(Math.abs(Math.round(pc.now - pc.old)))} sats (${Math.abs(pc.pct).toFixed(1)}%) ${pc.pct < 0 ? 'поевтинява' : 'поскъпва'}</div>`;
+      changeHtml = `<div class="wish-change" style="color:${pc.pct < 0 ? 'var(--green)' : 'var(--red)'}">${pc.pct < 0 ? '▼' : '▲'} ${new Intl.NumberFormat(NUMLOC).format(Math.abs(Math.round(pc.now - pc.old)))} sats (${p1_101(pc.pct)}) ${pc.pct < 0 ? 'поевтинява' : 'поскъпва'}</div>`;
     } else if (pc) {
       changeHtml = `<div class="wish-change" style="color:var(--muted)">— без промяна</div>`;
     } else if (w.history && w.history.length > 1) {
@@ -3640,9 +3641,9 @@ function renderWishlist(s) {
       const diff = sats - prevSats;
       const pct = (diff / prevSats) * 100;
       if (diff < 0) {
-        changeHtml = `<div class="wish-change" style="color:var(--green)">▼ ${new Intl.NumberFormat(NUMLOC).format(Math.abs(Math.round(diff)))} sats (${Math.abs(pct).toFixed(1)}%) поевтинява</div>`;
+        changeHtml = `<div class="wish-change" style="color:var(--green)">▼ ${new Intl.NumberFormat(NUMLOC).format(Math.abs(Math.round(diff)))} sats (${p1_101(pct)}) поевтинява</div>`;
       } else if (diff > 0) {
-        changeHtml = `<div class="wish-change" style="color:var(--red)">▲ ${new Intl.NumberFormat(NUMLOC).format(Math.round(diff))} sats (${pct.toFixed(1)}%) поскъпва</div>`;
+        changeHtml = `<div class="wish-change" style="color:var(--red)">▲ ${new Intl.NumberFormat(NUMLOC).format(Math.round(diff))} sats (${p1_101(pct)}) поскъпва</div>`;
       } else {
         changeHtml = `<div class="wish-change" style="color:var(--muted)">— без промяна</div>`;
       }
@@ -6703,16 +6704,16 @@ function catTilesHtml(s, type, f, e, pick) {
     <div class="ctile-grid">${rows.map(r => { const pct = tot ? Math.round(r.sum / tot * 100) : 0, pv = prev[r.k], d = pv ? Math.round((upTo(r) - pv) / pv * 100) : null;
       return `<button type="button" class="ctile" style="--cc:${r.info.color}" onclick="${pick(r.k)}"><span class="st-ico" style="background:${r.info.color}">${cicoInner(r.info.icon)}</span>
         <span class="ct-n">${esc(r.info.label)}</span><b class="ct-a">${fmtEur2(r.sum)}</b><span class="ct-b"><i style="width:${Math.max(3, pct)}%"></i></span>
-        <span class="ct-p"><span>${pct}% · ${r.l.length}</span>${d == null ? '' : `<span style="color:${(d > 0) === (type === 'expense') ? 'var(--red)' : 'var(--green)'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)}%</span>`}</span></button>`; }).join('')}</div>`;
+        <span class="ct-p"><span>${pct} % · ${r.l.length}</span>${d == null ? '' : `<span style="color:${!d ? 'var(--muted)' : (d > 0) === (type === 'expense') ? 'var(--red)' : 'var(--green)'}">${ch101(upTo(r), pv)}</span>`}</span></button>`; }).join('')}</div>`;
 }
 function catsScreen() {
   const sA = shareView(viewOf(loadState()), 'mine'), s = toDate(sA, stRange()), [f, e] = stRange().map(localDate);
   const per = [['week', C3('Седмица', 'Woche', 'Week')], ['month', C3('Месец', 'Monat', 'Month')], ['year', C3('Година', 'Jahr', 'Year')]];
   return `<div class="seg" style="margin-bottom:10px">${[['expense', C3('Разходи', 'Ausgaben', 'Expenses')], ['income', C3('Приходи', 'Einnahmen', 'Income')]].map(([k, l]) => `<button class="${ST.type === k ? 'on' : ''}" onclick="ST.type='${k}';anRefresh()">${l}</button>`).join('')}</div>
     <div class="filters" style="justify-content:center">${per.map(([k, l]) => `<button class="filter-btn ${ST.period === k ? 'active' : ''}" onclick="ST.period='${k}';ST.anchor=new Date();anRefresh()">${l}</button>`).join('')}</div>
-    <div class="st-nav"><button onclick="Object.assign(ST,stShifted(-1));anRefresh()" aria-label="‹">‹</button><div class="st-label">${stLabel(stRange())}</div><button onclick="Object.assign(ST,stShifted(1));anRefresh()" aria-label="›">›</button></div>
-    ${(() => { const rows = catRows(s, ST.type, f, e), tot = rows.reduce((x, r) => x + r.sum, 0), [pf, pe] = stCmpRange(stRange()).map(localDate), prev = catRows(s, ST.type, pf, pe).reduce((x, r) => x + r.sum, 0), days = Math.max(1, Math.round((Math.min(new Date(e + 'T12:00'), new Date()) - new Date(f + 'T12:00')) / 864e5) + 1), d = prev ? Math.round((catRows(s, ST.type, f, cmpCut(stRange()) ? todayStr() : e).reduce((x, r) => x + r.sum, 0) - prev) / prev * 100) : null, vs = spanVs(stRange(), [pf, pe]), ex = ST.type === 'expense';
-      return `<div class="cats-total"><b style="color:${ex ? 'var(--red)' : 'var(--green)'}">${ex ? '−' : '+'}${fmtEur2(tot)}</b><small>${d == null ? '' : `${d >= 0 ? '▲' : '▼'} ${Math.abs(d)}% ${vs} (${fmtEur(prev)}) · `}Ø ${fmtEur2(tot / days)} ${C3('на ден', 'pro Tag', 'per day')}</small></div>${soonRow(sA, stRange(), ST.type)}`; })()}
+    ${nav101('onclick="Object.assign(ST,stShifted(-1));anRefresh()"', 'onclick="Object.assign(ST,stShifted(1));anRefresh()"', stLabel(stRange()), localDate(stRange(stShifted(1))[0]) > todayStr())}
+    ${(() => { const rows = catRows(s, ST.type, f, e), tot = rows.reduce((x, r) => x + r.sum, 0), [pf, pe] = stCmpRange(stRange()).map(localDate), prev = catRows(s, ST.type, pf, pe).reduce((x, r) => x + r.sum, 0), days = Math.max(1, Math.round((Math.min(new Date(e + 'T12:00'), new Date()) - new Date(f + 'T12:00')) / 864e5) + 1), curC = catRows(s, ST.type, f, cmpCut(stRange()) ? todayStr() : e).reduce((x, r) => x + r.sum, 0), d = prev ? Math.round((curC - prev) / prev * 100) : null, vs = spanVs(stRange(), [pf, pe]), ex = ST.type === 'expense';
+      return `<div class="cats-total"><b style="color:${ex ? 'var(--red)' : 'var(--green)'}">${ex ? '−' : '+'}${fmtEur2(tot)}</b><small>${d == null ? '' : `${ch101(curC, prev)} ${vs} (${fmtEur(prev)}) · `}Ø ${fmtEur2(tot / days)} ${C3('на ден', 'pro Tag', 'per day')}</small></div>${soonRow(sA, stRange(), ST.type)}`; })()}
     ${catTilesHtml(s, ST.type, f, e, k => `anOpen('x:cat:${ST.type}:'+decodeURIComponent('${encodeURIComponent(k)}'))`)}`;
 }
 function catScreen(type, key) {
@@ -6727,7 +6728,7 @@ function catScreen(type, key) {
   const subs = by(t => [t.sub]), tags = by(t => t.tags || []), enc = encodeURIComponent;
   const go = extra => `goJournal({from:'${f}',to:'${e}',cat:'${type}:'+decodeURIComponent('${enc(key)}')${extra || ''}})`;
   return `<div class="cat-hero" style="--cc:${info.color}"><span class="st-ico" style="background:${info.color}">${cicoInner(info.icon)}</span>
-      <div><small>${esc(stLabel(stRange()))}</small><b>${sg}${fmtEur2(tot)}</b><small>${prev ? `${totC >= prev ? '▲' : '▼'} ${Math.abs(Math.round((totC - prev) / prev * 100))}% ${spanVs(stRange(), [pf, pe])} (${fmtEur(prev)})` : `${list.length} ${C3('записа', 'Einträge', 'entries')}`}</small></div></div>${soonRow(sA, stRange(), type, key)}
+      <div><small>${esc(stLabel(stRange()))}</small><b>${sg}${fmtEur2(tot)}</b><small>${prev ? `${ch101(totC, prev)} ${spanVs(stRange(), [pf, pe])} (${fmtEur(prev)})` : `${list.length} ${C3('записа', 'Einträge', 'entries')}`}</small></div></div>${soonRow(sA, stRange(), type, key)}
     <div class="g2"><div class="mini-k"><small>Ø ${C3('на месец', 'pro Monat', 'per month')}</small><b>${fmtEur2(avg)}</b></div>
       <div class="mini-k" ${b ? '' : `onclick="anClose();anClose();goTo('money','sec-budgets')" role="button"`}><small>${C3('Бюджет', 'Budget', 'Budget')}</small><b>${b ? `${fmtEur(spent)} / ${fmtEur(b.amount)}` : '＋'}</b></div></div>
     <div class="mini-k"><small>${C3('Последните 12 месеца', 'Letzte 12 Monate', 'Last 12 months')}</small><div class="cat-bars">${mv.map((v, i) => `<i title="${months[i]}" style="height:${Math.max(3, v / mx * 100)}%;background:${info.color};opacity:${i === 11 ? 1 : .55}" onclick="goJournal({from:'${months[i]}-01',to:'${months[i]}-31',cat:'${type}:'+decodeURIComponent('${enc(key)}')})"></i>`).join('')}</div></div>
@@ -6825,8 +6826,8 @@ function renderStats(s0) {
 
   const delta = (cur, old) => {
     if (!old) return '';
-    const p = (cur - old) / old * 100, up = p >= 0, good = isExp ? !up : up;
-    return `<span class="st-delta" style="color:${good ? 'var(--green)' : 'var(--red)'}">${up ? '▲' : '▼'} ${Math.abs(p).toFixed(0)}%</span>`;
+    const n = Math.round((cur - old) / Math.abs(old) * 100), up = n > 0, good = isExp ? !up : up;
+    return `<span class="st-delta" style="color:${!n ? 'var(--muted)' : good ? 'var(--green)' : 'var(--red)'}">${ch101(cur, old)}</span>`;
   };
 
   // Графика за 12 месеца, до края на периода
@@ -6847,7 +6848,7 @@ function renderStats(s0) {
     const spent = sumAmt(sAll.transactions.filter(t => t.type === 'expense' && t.category === key && !t.cap && t.date >= getPeriodStart(b.period)));
     const pct = spent / b.amount * 100, cls = pct >= 100 ? 'bg-red' : pct >= 80 ? 'bg-yellow' : 'bg-green';
     const lbl = b.period === 'weekly' ? 'седмица' : b.period === 'monthly' ? 'месец' : 'година';
-    return `<div class="st-meta"><span>🎯 Бюджет (${lbl}): ${fmtEur(spent)} / ${fmtEur(b.amount)}</span><span>${pct.toFixed(0)}%</span></div>
+    return `<div class="st-meta"><span>🎯 Бюджет (${lbl}): ${fmtEur(spent)} / ${fmtEur(b.amount)}</span><span>${pct.toFixed(0)} %</span></div>
       <div class="budget-bar" style="height:6px;margin-top:4px"><div class="budget-fill ${cls}" style="width:${Math.min(pct, 100)}%"></div></div>`;
   };
 
@@ -6871,16 +6872,16 @@ function renderStats(s0) {
 </div>${soonRow(sAll, range, ST.type)}`;
   const anCats = `    <div class="st-list">
   ${rows.length ? groups.map(([gid, gic, glbl, gl]) => { const gt = sumAmt(gl), gr = mkRows(gl), gkk = `stg:${ST.type}:${gid}`;
-    return `<details class="grp" data-k="${gkk}" ${openAttr(gkk, true)}>
-    <summary><span><span class="chev">▶</span>${gic} <span>${glbl}</span><span class="cnt">${gr.length}</span></span>
-      <span class="sum">${fmtEur2(gt)} <small style="color:var(--muted)">${total ? Math.round(gt / total * 100) : 0}%</small></span></summary>
+    return `<details class="grp g101" data-k="${gkk}" ${openAttr(gkk, true)}>
+    <summary>${gh101(gic, { fixed: '#7C5CF5', other: '#0EA5E9' }[gid] || '#22C55E', glbl, gr.length)}
+      <span class="sum">${fmtEur2(gt)} <small style="color:var(--muted)">${total ? Math.round(gt / total * 100) : 0} %</small></span>${gt101()}</summary>
     ${gr.map(r => {
     const k = `s:st:${ST.type}:${gid}:${r.key}`;
     return `<details class="st-cat" data-k="${esc(k)}" ${openAttr(k)}>
       <summary>
         <span class="st-ico" style="background:${r.info.color}">${cicoInner(r.info.icon)}</span>
         <span class="st-name"><span>${esc(r.info.label)}</span><small>${r.txs.length} ${r.txs.length === 1 ? 'запис' : 'записа'} ${delta(sumAmt(upTo(r.txs)), prevByCat[r.key])}</small></span>
-        <span class="st-pct">${total ? Math.round(r.total / total * 100) : 0}%</span>
+        <span class="st-pct">${total ? Math.round(r.total / total * 100) : 0} %</span>
         <span class="st-amt">${fmtEur2(r.total)}</span>
       </summary>
       <div class="st-body">
@@ -6906,11 +6907,7 @@ function renderStats(s0) {
     ${ST.period === 'custom' ? `<div class="field-row">
       <div class="field"><label>От</label><input type="date" id="stFrom" value="${from}"></div>
       <div class="field"><label>До</label><input type="date" id="stTo" value="${to}"></div></div>` : ''}
-    <div class="st-nav">
-      <button data-st-shift="-1" aria-label="Предишен">‹</button>
-      <div class="st-label">${stLabel(range)}</div>
-      <button data-st-shift="1" aria-label="Следващ" ${nextDisabled ? 'disabled' : ''}>›</button>
-    </div>
+    ${nav101('data-st-shift="-1"', 'data-st-shift="1"', stLabel(range), nextDisabled)}
     ${X.cards}
     ${anDist}
     ${X.bars}
@@ -7425,7 +7422,7 @@ function renderSummary(s) {
   // 📈 Инвестиции: на плюс или минус
   { const det = Object.values(calcPortfolio(s).details).filter(d => d.qty > 0 && !d.noPrice);
     const cost = det.reduce((t, d) => t + d.totalCost, 0), pnl = det.reduce((t, d) => t + d.pnl, 0);
-    if (cost > 0) cards.push(['invest', 'sec-assets', '📈 Инвестиции', `${pnl >= 0 ? '+' : '−'}${fmtEur2(Math.abs(pnl))}`, `${pnl >= 0 ? '+' : '−'}${Math.abs(pnl / cost * 100).toFixed(1)}% · ${fmtEur2(cost + pnl)}`]); }
+    if (cost > 0) cards.push(['invest', 'sec-assets', '📈 Инвестиции', `${pnl >= 0 ? '+' : '−'}${fmtEur2(Math.abs(pnl))}`, `${pnl >= 0 ? '+' : '−'}${p1_101(pnl / cost * 100)} · ${fmtEur2(cost + pnl)}`]); }
   // 💼 Джобовете: малка карта с общата сума (2.35)
   { const P = s.pockets || [];
     if (P.length) { const bal = P.reduce((t, p) => t + Number(p.balance || 0), 0), tg = P.reduce((t, p) => t + Number(p.target || 0), 0);
@@ -10082,6 +10079,15 @@ if (UB_WEB || UB_APP) {
 // Данни: s.cars / s.pets, s.carDefault / s.petDefault, разход → tx.car / tx.pet = { id, kind, … },
 // договор → c.area = { type, id, kind }, напомняния → s.reminders = [{ id, area, ent, kind, title, months, km, last, lastKm }].
 const C3 = LX;
+// 3.01: проценти, редът за месеца и заглавията на групите
+const SV101 = {};   // числата зад картите „Как се получава“
+function p1_101(v) { return Math.abs(v).toFixed(1).replace('.', ',') + ' %'; }
+// промяна спрямо преди: до 200 % е процент, над това — сумата; 0 е „без промяна“
+function ch101(c, o) { const n = Math.round((c - o) / Math.abs(o) * 100), a = n > 0 ? '▲' : '▼'; return !n ? C3('без промяна', 'unverändert', 'no change') : Math.abs(n) > 200 ? `${a} ${c > o ? '+' : '−'}${fmtEur2(Math.abs(c - o))}` : `${a} ${Math.abs(n)} %`; }
+function nav101(a, b, l, off) { let i = () => ''; try { n60s('back'); i = (n, z) => n60s(n, z); } catch {}   // при първото зареждане знаците още ги няма
+  return `<div class="n74-nav nv101"><button type="button" ${a} aria-label="${C3('Назад', 'Zurück', 'Back')}">${i('back', 20)}</button><button type="button" class="t">${esc(String(l).replace(/\s*г\.$/, ''))}${i('chevd', 16)}</button><button type="button" ${b} aria-label="${C3('Напред', 'Weiter', 'Next')}" ${off ? 'disabled' : ''}>${i('chev', 20)}</button></div>`; }
+function gh101(ic, c, l, n) { let q = ''; try { q = nsq(ic, c, 38, 13); } catch {} return `<span class="gh101">${q}<span><span>${l}</span> <em>· ${n}</em></span></span>`; }
+function gt101() { let i = () => ''; try { n60s('back'); i = n => n60s(n, 14); } catch {} return `<span class="gt101"><span class="a">${C3('Скрий', 'Ausblenden', 'Hide')}${i('chevu')}</span><span class="b">${C3('Детайли', 'Details', 'Details')}${i('chevd')}</span></span>`; }
 const CAR_GROUPS = {
   fuel: ['⛽', 'Гориво', 'Kraftstoff', 'Fuel'],
   repair: ['🔧', 'Ремонти и сервиз', 'Reparatur & Service', 'Repairs & service'],
@@ -11117,7 +11123,7 @@ const MINI_DEFS = {
       const sorted = d.filter(([, r]) => r.totalCost > 0).sort((a, b) => b[1].pnlPct - a[1].pnlPct);
       let realized = null; try { const y = todayStr().slice(0, 4); realized = invRealized(s, y + '-01-01', todayStr()); realized = typeof realized === 'number' ? realized : realized?.total ?? null; } catch {}
       return {
-        value: () => '📈 ' + fmtEur(val), pnl: () => (pnl >= 0 ? '▲ +' : '▼ −') + fmtEur(Math.abs(pnl)), pnlPct: () => cost ? (pnl >= 0 ? '+' : '') + (pnl / cost * 100).toFixed(1) + '%' : null,
+        value: () => '📈 ' + fmtEur(val), pnl: () => (pnl >= 0 ? '▲ +' : '▼ −') + fmtEur(Math.abs(pnl)), pnlPct: () => cost ? (pnl >= 0 ? '+' : '−') + p1_101(pnl / cost * 100) : null,
         realized: () => realized != null ? '💶 ' + fmtEur(realized) + ' ' + C3('реализ.') : null,
         best: () => sorted[0] ? '🏆 ' + name(sorted[0][0]) + ' ' + (sorted[0][1].pnlPct >= 0 ? '+' : '') + sorted[0][1].pnlPct.toFixed(0) + '%' : null,
         worst: () => sorted.length > 1 ? '🐌 ' + name(sorted[sorted.length - 1][0]) + ' ' + sorted[sorted.length - 1][1].pnlPct.toFixed(0) + '%' : null
@@ -11634,7 +11640,7 @@ function pocketsSorted(s) {
 function pnlTag(pnl, cost) {
   if (!(cost > 0)) return '';
   const pct = pnl / cost * 100, up = pnl >= 0;
-  return `<span class="pnl-tag ${up ? 'up' : 'down'}">${up ? '▲ +' : '▼ −'}${fmtEur2(Math.abs(pnl))} (${up ? '+' : '−'}${Math.abs(pct).toFixed(1)}%)</span>`;
+  return `<span class="pnl-tag ${up ? 'up' : 'down'}">${up ? '▲ +' : '▼ −'}${fmtEur2(Math.abs(pnl))} (${up ? '+' : '−'}${p1_101(pct)})</span>`;
 }
 function pocketDeadlineBadge(p) {
   if (!p.deadline || p.balance >= p.target) return '';
@@ -12704,11 +12710,7 @@ function periodBar(ns, st, opts = {}) {
     ${st.period === 'custom' ? `<div class="field-row">
       <div class="field"><label>От</label><input type="date" data-pb="${ns}" data-pb-from="1" value="${localDate(range[0])}"></div>
       <div class="field"><label>До</label><input type="date" data-pb="${ns}" data-pb-to="1" value="${localDate(range[1])}"></div></div>` : ''}
-    <div class="st-nav">
-      <button data-pb="${ns}" data-pb-shift="-1" aria-label="Предишен">‹</button>
-      <div class="st-label">${stLabel(range, st)}</div>
-      <button data-pb="${ns}" data-pb-shift="1" aria-label="Следващ" ${nextOff ? 'disabled' : ''}>›</button>
-    </div>`;
+    ${nav101(`data-pb="${ns}" data-pb-shift="-1"`, `data-pb="${ns}" data-pb-shift="1"`, stLabel(range, st), nextOff)}`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-pb]');
@@ -12753,13 +12755,14 @@ function statsExtraHtml(s, list, range, prevRange, fixedOut = () => false) {
   const pExp = sumAmt(s.transactions.filter(t => t.type === 'expense' && inR(t, pf, pt)));
   const lim = cmpCut(range) ? todayStr() : to, incC = sumAmt(s.transactions.filter(t => t.type === 'income' && inR(t, from, lim))), expC = sumAmt(s.transactions.filter(t => t.type === 'expense' && inR(t, from, lim)));
   const net = inc - exp, pNet = pInc - pExp, rate = inc > 0 ? net / inc * 100 : null, rateC = incC > 0 ? (incC - expC) / incC * 100 : null, pRate = pInc > 0 ? pNet / pInc * 100 : null;
-  const dlt = (c, o, goodUp = true) => !o ? '' : (() => { const p = (c - o) / Math.abs(o) * 100, up = p >= 0; return `<small style="color:${up === goodUp ? 'var(--green)' : 'var(--red)'}">${up ? '▲' : '▼'} ${Math.abs(p).toFixed(0)}%</small>`; })();
-  const card = (k, l, v, col, d) => `<button class="st-card ${k && ST.type === k ? 'on' : ''}" ${k ? `data-st-type="${k}"` : ''}><span>${l}</span><b style="color:${col}">${v}</b>${d || ''}</button>`;
+  const dlt = (c, o, goodUp = true) => !o ? '' : (() => { const n = Math.round((c - o) / Math.abs(o) * 100); return `<small style="color:${!n ? 'var(--muted)' : n > 0 === goodUp ? 'var(--green)' : 'var(--red)'}">${ch101(c, o)}</small>`; })();
+  const card = (k, l, v, col, d) => `<button class="st-card ${k && ST.type === k ? 'on' : ''}" ${k ? `data-st-type="${k}"` : `onclick="sav101('st')"`}><span>${l}</span><b style="color:${col}">${v}</b>${d || ''}</button>`;
+  SV101.st = { n: net, inc, exp, pInc, pExp, lab: stLabel(range), prev: spanLabel(pf, pt), mine: hasSplits(loadState()) ? (ST.share || 'mine') : '' };
   const cards = `<div class="st-cards">
     ${card('income', 'Приходи', '+' + fmtEur2(inc), 'var(--green)', dlt(incC, pInc))}
     ${card('expense', 'Разходи', '−' + fmtEur2(exp), 'var(--red)', dlt(expC, pExp, false))}
     ${card('', net >= 0 ? C3('Спестени', 'Gespart', 'Saved') : C3('Преразход', 'Mehr ausgegeben', 'Overspent'), (net >= 0 ? '+' : '−') + fmtEur2(Math.abs(net)), net >= 0 ? 'var(--green)' : 'var(--red)', dlt(incC - expC, pNet))}
-    ${card('', '% спестени', rate == null ? '—' : rate.toFixed(0) + '%', rate == null ? 'var(--muted)' : rate >= 0 ? 'var(--green)' : 'var(--red)', rateC != null && pRate != null ? `<small style="color:${rateC >= pRate ? 'var(--green)' : 'var(--red)'}">${rateC >= pRate ? '▲' : '▼'} ${Math.abs(rateC - pRate).toFixed(0)} п.п.</small>` : '')}
+    ${card('', '% спестени', rate == null ? '—' : rate.toFixed(0) + ' %', rate == null ? 'var(--muted)' : rate >= 0 ? 'var(--green)' : 'var(--red)', rateC != null && pRate != null ? `<small style="color:${rateC >= pRate ? 'var(--green)' : 'var(--red)'}">${rateC >= pRate ? '▲' : '▼'} ${Math.abs(rateC - pRate).toFixed(0)} п.п.</small>` : '')}
   </div>`;
   // стълбове във времето — обхват, стъпка и вид избираш в ⚙️ История
   const bars = statsHistHtml(s, range, fixedOut);
@@ -13456,14 +13459,15 @@ function renderInvStats(s) {
   const buy = sumTr(s.assetTxs.filter(t => t.type === 'buy' && inR(t, from, to))), sell = sumTr(s.assetTxs.filter(t => t.type === 'sell' && inR(t, from, to)));
   const pBuy = sumTr(s.assetTxs.filter(t => t.type === 'buy' && inR(t, pf, pt))), pSell = sumTr(s.assetTxs.filter(t => t.type === 'sell' && inR(t, pf, pt)));
   const rz = invRealized(s, from, to), pRz = invRealized(s, pf, pt);
-  const dlt = (c, o, goodUp = true) => !o ? '' : (() => { const p = (c - o) / Math.abs(o) * 100, up = p >= 0; return `<small style="color:${up === goodUp ? 'var(--green)' : 'var(--red)'}">${up ? '▲' : '▼'} ${Math.abs(p).toFixed(0)}%</small>`; })();
-  const card = (k, l, v, col, d) => `<button class="st-card ${k && IT.type === k ? 'on' : ''}" ${k ? `data-it-type="${k}"` : ''}><span>${l}</span><b style="color:${col}">${v}</b>${d || ''}</button>`;
+  const dlt = (c, o, goodUp = true) => !o ? '' : (() => { const n = Math.round((c - o) / Math.abs(o) * 100); return `<small style="color:${!n ? 'var(--muted)' : n > 0 === goodUp ? 'var(--green)' : 'var(--red)'}">${ch101(c, o)}</small>`; })();
+  const card = (k, l, v, col, d, js) => `<button class="st-card ${k && IT.type === k ? 'on' : ''}" ${k ? `data-it-type="${k}"` : `onclick="${js}"`}><span>${l}</span><b style="color:${col}">${v}</b>${d || ''}</button>`;
   const netI = buy - sell;
+  SV101.inv = { buy, sell, pBuy, pSell, n: s.assetTxs.filter(t => (t.type === 'buy' || t.type === 'sell') && inR(t, from, to)).length, from, to, pf, pt, lab: stLabel(range, IT), prev: spanLabel(pf, pt) };
   const cards = `<div class="st-cards">
     ${card('buy', 'Вложено', fmtEur2(buy), 'var(--accent)', dlt(buy, pBuy))}
     ${card('sell', 'Продадено', fmtEur2(sell), 'var(--green)', dlt(sell, pSell))}
-    ${card('', 'Нетно вложено', (netI < 0 ? '−' : '') + fmtEur2(Math.abs(netI)), 'var(--text)', dlt(netI, pBuy - pSell))}
-    ${card('', 'Печалба от продажби', rz.cost ? `${rz.gain >= 0 ? '+' : '−'}${fmtEur2(Math.abs(rz.gain))}` : '—', rz.gain >= 0 ? 'var(--green)' : 'var(--red)', rz.cost ? `<small style="color:var(--muted)">${rz.pct >= 0 ? '+' : '−'}${Math.abs(rz.pct).toFixed(1)}%${pRz.cost ? ' · ' + (pRz.gain >= 0 ? '+' : '−') + fmtEur(Math.abs(pRz.gain)) : ''}</small>` : '')}
+    ${card('', 'Нетно вложено', (netI < 0 ? '−' : '') + fmtEur2(Math.abs(netI)), 'var(--text)', dlt(netI, pBuy - pSell), 'net101()')}
+    ${card('', 'Печалба от продажби', rz.cost ? `${rz.gain >= 0 ? '+' : '−'}${fmtEur2(Math.abs(rz.gain))}` : '—', rz.gain >= 0 ? 'var(--green)' : 'var(--red)', rz.cost ? `<small style="color:var(--muted)">${rz.pct >= 0 ? '+' : '−'}${p1_101(rz.pct)}${pRz.cost ? ' · ' + (pRz.gain >= 0 ? '+' : '−') + fmtEur(Math.abs(pRz.gain)) : ''}</small>` : '', 'gain101()')}
   </div>`;
   // по активи
   const byA = {}, prevByA = {};
@@ -13478,8 +13482,8 @@ function renderInvStats(s) {
   const monthsIn = Math.max(1, Math.ceil(days / 30.44));
   const delta = (cur, old) => {
     if (!old) return '';
-    const p = (cur - old) / old * 100, up = p >= 0;
-    return `<span class="st-delta" style="color:${up ? 'var(--green)' : 'var(--red)'}">${up ? '▲' : '▼'} ${Math.abs(p).toFixed(0)}%</span>`;
+    const n = Math.round((cur - old) / Math.abs(old) * 100);
+    return `<span class="st-delta" style="color:${!n ? 'var(--muted)' : n > 0 ? 'var(--green)' : 'var(--red)'}">${ch101(cur, old)}</span>`;
   };
   const months = [];
   for (let i = 11; i >= 0; i--) months.push(localDate(new Date(range[1].getFullYear(), range[1].getMonth() - i, 1)).slice(0, 7));
@@ -13498,7 +13502,7 @@ function renderInvStats(s) {
       <div class="st-row"><span class="t">Бройки</span><b>${fmtNum(r.qty)} ${esc(r.a.symbol || '')}</b></div>
       ${isBtc(r.a) ? `<div class="st-row"><span class="t">₿ ${isBuy ? 'Натрупани' : 'Продадени'} sats</span><b>${PRIV_MASK ? '••••' : new Intl.NumberFormat(NUMLOC).format(Math.round(r.qty * 1e8))}</b></div>` : ''}
       <div class="st-row"><span class="t">Средна цена за периода</span><b>${fmtPrice(avg)}</b></div>
-      <div class="st-row"><span class="t">Сега</span><b>${fmtPrice(cur)}${diff != null ? ` <small style="color:${diff >= 0 ? 'var(--green)' : 'var(--red)'}">${diff >= 0 ? '▲' : '▼'} ${Math.abs(diff).toFixed(1)}%</small>` : ''}</b></div>
+      <div class="st-row"><span class="t">Сега</span><b>${fmtPrice(cur)}${diff != null ? ` <small style="color:${diff >= 0 ? 'var(--green)' : 'var(--red)'}">${diff >= 0 ? '▲' : '▼'} ${p1_101(diff)}</small>` : ''}</b></div>
       ${isBuy ? `<div class="st-row"><span class="t">Ø на покупка</span><b>${fmtEur2(r.total / r.txs.length)}</b></div>` : ''}
       <div class="st-meta"><button class="btn-sm" onclick="openPeriodTrades('${from}','${to}','${IT.type}','${r.id}')">📋 Сделките</button><button class="btn-sm" onclick="openAssetDetails('${r.id}')">${esc(r.a.name)} →</button></div>`;
   };
@@ -13507,7 +13511,7 @@ function renderInvStats(s) {
     const m = {};
     list.forEach(t => { const k = key(t) || ''; m[k] = (m[k] || 0) + tradeEur(t); });
     const rr = Object.entries(m).sort((a, b) => b[1] - a[1]);
-    return rr.length > 1 ? rr.map(([k, v]) => `<div class="st-row"><span class="t">${name(k)}</span><b>${fmtEur2(v)} <small style="color:var(--muted)">${total ? Math.round(v / total * 100) : 0}%</small></b></div>`).join('') : '';
+    return rr.length > 1 ? rr.map(([k, v]) => `<div class="st-row"><span class="t">${name(k)}</span><b>${fmtEur2(v)} <small style="color:var(--muted)">${total ? Math.round(v / total * 100) : 0} %</small></b></div>`).join('') : '';
   };
   const pl = by(t => t.place, k => k ? `📍 ${esc(k)}` : '<span style="color:var(--muted)">— без място</span>');
   const kd = by(t => (s.assets.find(a => a.id === t.assetId) || {}).type, k => ASSET_TYPES[k] ? `<span>${ASSET_TYPES[k].label}</span>` : '—');
@@ -13521,11 +13525,7 @@ function renderInvStats(s) {
     ${IT.period === 'custom' ? `<div class="field-row">
       <div class="field"><label>От</label><input type="date" id="itFrom" value="${from}"></div>
       <div class="field"><label>До</label><input type="date" id="itTo" value="${to}"></div></div>` : ''}
-    <div class="st-nav">
-      <button data-it-shift="-1" aria-label="Предишен">‹</button>
-      <div class="st-label">${stLabel(range, IT)}</div>
-      <button data-it-shift="1" aria-label="Следващ" ${nextDisabled ? 'disabled' : ''}>›</button>
-    </div>
+    ${nav101('data-it-shift="-1"', 'data-it-shift="1"', stLabel(range, IT), nextDisabled)}
     ${cards}
     <div class="st-bar">${rows.map(r => `<i title="${esc(r.a.name)}" style="flex:${r.total} 0 0;background:${r.color}"></i>`).join('')}</div>
     <div class="st-total" style="color:${isBuy ? 'var(--accent)' : 'var(--green)'}">${fmtEur2(total)}</div>
@@ -13539,16 +13539,16 @@ function renderInvStats(s) {
     <div class="st-list">
       ${rows.length ? Object.keys(ASSET_TYPES).concat('other').map(ty => [ty, rows.filter(r => (ASSET_TYPES[r.a.type] ? r.a.type : 'other') === ty)]).filter(([, gr]) => gr.length).map(([ty, gr]) => {
         const gt = gr.reduce((a, r) => a + r.total, 0), gkk = `itg:${IT.type}:${ty}`, tm = ASSET_TYPES[ty] || { label: 'Други', icon: '📦' };
-        return `<details class="grp" data-k="${gkk}" ${openAttr(gkk, true)}>
-        <summary><span><span class="chev">▶</span><span class="asset-group-icon">${tm.icon}</span> <span>${tm.label}</span><span class="cnt">${gr.length}</span></span>
-          <span class="sum">${fmtEur2(gt)} <small style="color:var(--muted)">${total ? Math.round(gt / total * 100) : 0}% · ${gr.reduce((a, r) => a + r.txs.length, 0)} <span>${gr.reduce((a, r) => a + r.txs.length, 0) === 1 ? 'сделка' : 'сделки'}</span></small></span></summary>
+        return `<details class="grp g101" data-k="${gkk}" ${openAttr(gkk, true)}>
+        <summary>${gh101(...({ crypto: ['@btc', '#F7931A'], etf: ['🧩', '#14B8A6'], stock: ['📈', '#8B5CF6'], gold: ['🥇', '#EAB308'] }[ty] || ['📦', '#64748B']), tm.label, gr.length)}
+          <span class="sum">${fmtEur2(gt)} <small style="color:var(--muted)">${total ? Math.round(gt / total * 100) : 0} % · ${gr.reduce((a, r) => a + r.txs.length, 0)} <span>${gr.reduce((a, r) => a + r.txs.length, 0) === 1 ? 'сделка' : 'сделки'}</span></small></span>${gt101()}</summary>
         ${gr.map(r => {
         const k = `s:it:${IT.type}:${r.id}`;
         return `<details class="st-cat" data-k="${esc(k)}" ${openAttr(k)}>
           <summary>
             <span class="st-ico" style="background:${r.color}">${r.a.type === 'crypto' ? '₿' : r.a.type === 'etf' ? '🧺' : '📈'}</span>
             <span class="st-name"><span>${esc(r.a.name)}</span><small>${r.txs.length} ${r.txs.length === 1 ? 'сделка' : 'сделки'} ${delta(r.total, prevByA[r.id])}</small></span>
-            <span class="st-pct">${total ? Math.round(r.total / total * 100) : 0}%</span>
+            <span class="st-pct">${total ? Math.round(r.total / total * 100) : 0} %</span>
             <span class="st-amt">${fmtEur2(r.total)}</span>
           </summary>
           <div class="st-body">${body(r)}</div>
@@ -14835,7 +14835,7 @@ function n59Journal() {
   let top = document.getElementById('n59jt');
   if (!top) { top = document.createElement('div'); top.id = 'n59jt'; box.parentNode.insertBefore(top, box); }
   const m = n57TxMode(), s = loadState();
-  const kd = TXF.cat.startsWith('kind:') && TX_KINDS[TXF.cat.slice(5)], fc = TXF.ar ? { color: catInfo(s, 'expense', AREAS[TXF.ar.t].cat).color, label: arL100(s) } : !TXF.cat ? null : /^trade/.test(TXF.cat) ? { color: '#8B5CF6', label: C3('Сделки', 'Trades', 'Trades') } : kd ? { color: '#8B5CF6', label: kd.l() } : catInfo(s, 'expense', TXF.cat), fw = TXF.wallet ? s.wallets.find(w => w.id === TXF.wallet) : null;
+  const kd = TXF.cat.startsWith('kind:') && TX_KINDS[TXF.cat.slice(5)], fc = TXF.ar ? TXF.ar.t === 'trip' ? tripL101(s) : { color: catInfo(s, 'expense', AREAS[TXF.ar.t].cat).color, label: arL100(s) } : !TXF.cat ? null : /^trade/.test(TXF.cat) ? { color: '#8B5CF6', label: C3('Сделки', 'Trades', 'Trades') } : kd ? { color: '#8B5CF6', label: kd.l() } : catInfo(s, 'expense', TXF.cat), fw = TXF.wallet ? s.wallets.find(w => w.id === TXF.wallet) : null;
   const ch = (ic, col, l, js) => `<button type="button" class="n59-fc" onclick="${js}">${nsq(ic, col, 24, 8)}<span>${l}</span>${n57svg('chev', 13)}</button>`;
   top.innerHTML = n57Seg(m === 'range' || m === 'all' ? '' : m) + `<div class="n59-act">${ch('tag', '#8B5CF6', C3('Категории', 'Kategorien', 'Categories'), "openTxFilter('cat')")}${ch('wallet', '#14B8A6', C3('Сметки', 'Konten', 'Accounts'), "openTxFilter('wallet')")}<button type="button" class="n59-fc" onclick="openTxRange()">${nsq('cal', '#0EA5E9', 24, 8)}<span>${C3('Период', 'Zeitraum', 'Period')}</span></button></div>
     ${fc || fw ? `<div class="n59-act">${fc ? `<button type="button" class="n59-on" style="--c:${fc.color}" onclick="const e=document.getElementById('txCatF');e.value='';e.dispatchEvent(new Event('change'))">${esc(fc.label)} ✕</button>` : ''}${fw ? `<button type="button" class="n59-on" style="--c:${walletColor(fw)}" onclick="const e=document.getElementById('txWalletF');e.value='';e.dispatchEvent(new Event('change'))">${esc(fw.name)} ✕</button>` : ''}</div>` : ''}`;
@@ -14881,7 +14881,7 @@ function n59Portfolio() {
     ${n57h(C3('Активи', 'Anlagen', 'Assets'), '+ ' + C3('Добави', 'Neu', 'Add'), 'openAssetModal()')}<div class="mt-grid">${items.map((x, i) => { const sp = spark(x.a), up = x.pnl == null || x.pnl >= 0, c = up ? 'var(--green)' : 'var(--red)';
       return `<button type="button" class="n59-at" onclick="openAssetDetails('${x.a.id}')"><span style="display:flex;align-items:center;gap:8px"><span class="n59-ab" style="background:${PAL[i % 8]}">${esc((x.a.symbol || x.a.name || '?')[0])}</span><span style="flex:1;min-width:0;text-align:left"><b>${esc(x.a.name || x.a.symbol)}</b><small>${PRIV_MASK ? '••••' : x.q.toLocaleString(NUMLOC, { maximumFractionDigits: 6 })} ${esc(x.a.symbol || '')}</small></span></span>
         ${sp ? `<svg width="100%" height="30" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="${sp}" fill="none" stroke="${up ? '#34D399' : '#FB7185'}" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>` : '<span style="height:30px"></span>'}
-        <span style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:16px">${fmtEur(x.v)}</b>${x.pnl != null ? `<small style="color:${c};font-weight:800">${x.pnl >= 0 ? '+' : ''}${x.pnl.toFixed(1)}%</small>` : ''}</span></button>`; }).join('')}</div>
+        <span style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:16px">${fmtEur(x.v)}</b>${x.pnl != null ? `<small style="color:${c};font-weight:800">${x.pnl >= 0 ? '+' : '−'}${p1_101(x.pnl)}</small>` : ''}</span></button>`; }).join('')}</div>
     <div class="n70-tax">${tax96Card(s, tax)}</div><div class="n70-tr">
     ${trades.length ? n57h(C3('Сделки', 'Trades', 'Trades'), C3('Всички', 'Alle', 'All'), 'openPeriodTrades?.()') + `<div class="n57-card">${trades.map(t => { const a = s.assets.find(x => x.id === t.assetId), m = t.type === 'buy' || t.type === 'sell', nm = esc(a?.name || a?.symbol || '');
       const L = { buy: C3('Купил', 'Gekauft', 'Bought'), sell: C3('Продал', 'Verkauft', 'Sold'), move: C3('Преместил', 'Verschoben', 'Moved'), send: C3('Изпратил', 'Gesendet', 'Sent'), receive: C3('Получил', 'Erhalten', 'Received') }[t.type] || '';
@@ -14900,7 +14900,7 @@ function n59Portfolio() {
       const d = calcPortfolio(s).details[id] || {}, v = (d.qty || 0) * (a.currentPrice || 0), cost = d.totalCost || 0, np = d.noPrice, R = invRealized({ ...s, assetTxs: s.assetTxs.filter(t => t.assetId === id) }, '0000', todayStr());
       const g = { unreal: d.pnl || 0, real: R.gain, sold: R.n, total: (d.pnl || 0) + R.gain, base: cost + R.cost }, show = !np && (cost > 0 || R.n);
       modalBody.insertAdjacentHTML('afterbegin', `<div style="display:flex;align-items:center;gap:12px;margin:2px 0 12px"><span class="n59-ab" style="width:52px;height:52px;font-size:22px;background:#F59E0B">${esc((a.symbol || a.name || '?')[0])}</span><div><b style="font-size:28px;letter-spacing:-.03em${np ? ';color:var(--muted)' : ''}">${np ? pfNo() : fmtEur(v)}</b>${np ? `<div style="font-size:13px;font-weight:800;color:var(--muted)">${C3('не влиза в печалбата', 'zählt nicht zum Gewinn', 'not counted in the gain')}</div>` : show ? `<div style="font-size:13px;font-weight:800;color:${g.total >= 0 ? 'var(--green)' : 'var(--red)'}">${pfWord(g, C3('общо', 'gesamt', 'overall'))}</div>` : ''}</div></div>
-        ${show ? pfTwo(g, '', d.qty > 0 ? '' : C3('нямаш бройки', 'kein Bestand', 'none left')) : ''}
+        ${show ? pfTwo(g, `gain101('${id}')`, d.qty > 0 ? '' : C3('нямаш бройки', 'kein Bestand', 'none left'), `unr101('${id}')`) : ''}
         <div class="n76-as">${[[C3('Имаш', 'Bestand', 'Holding'), PRIV_MASK ? '••••' : `${(d.qty || 0).toLocaleString(NUMLOC, { maximumFractionDigits: 8 })} ${esc(a.symbol || '')}`], [C3('Купено за', 'Gekauft für', 'Bought for'), cost > 0 ? fmtEur(cost) : '—'], [C3('Средна цена', 'Ø Preis', 'Avg price'), d.qty > 0 && cost > 0 ? PRIV_MASK ? '•••• €' : fmtPrice(cost / d.qty) : '—'], [C3('В момента', 'Aktuell', 'Right now'), np ? pfNo() : PRIV_MASK ? '•••• €' : fmtPrice(a.currentPrice || 0)]].map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>
         <div class="n57-acts" style="margin-bottom:12px"><button type="button" style="background:linear-gradient(150deg,#22c55e,#15803d)" onclick="closeModal();openAssetTxModal('${id}')">${a91p('t_buy', 26)}${C3('Купи', 'Kaufen', 'Buy')}</button><button type="button" style="background:linear-gradient(150deg,#f43f5e,#be123c)" onclick="n76Sell('${id}')">${a91p('t_sell', 26)}${C3('Продай', 'Verkaufen', 'Sell')}</button></div>`);
     } catch (e) { console.error(e); }
@@ -14946,7 +14946,7 @@ function n59Portfolio() {
       if (!rows.length) return;
       const body = document.getElementById('anBody'); if (!body) return;
       const up = rows.filter(r => r.d > 10).sort((p, q) => q.a - p.a)[0];
-      body.insertAdjacentHTML('beforeend', `<div class="n59-chg">${n57h(C3('Какво се промени спрямо', 'Was sich verändert hat ggü.', 'What changed vs') + ' ' + (y - 1))}<div class="n57-card">${rows.map(r => { const ci = catInfo(s, 'expense', r.k); return n57row(`<span class="st-ico" style="background:${ci.color};width:36px;height:36px">${cicoInner(ci.icon)}</span>`, esc(ci.label), 'Ø ' + fmtEur(r.a) + ' / ' + C3('месец', 'Monat', 'month'), `<b style="color:${r.d > 0 ? 'var(--red)' : 'var(--green)'}">${r.d > 0 ? '+' : ''}${Math.round(r.d)}%</b>`); }).join('')}</div>
+      body.insertAdjacentHTML('beforeend', `<div class="n59-chg">${n57h(C3('Какво се промени спрямо', 'Was sich verändert hat ggü.', 'What changed vs') + ' ' + (y - 1))}<div class="n57-card">${rows.map(r => { const ci = catInfo(s, 'expense', r.k); return n57row(`<span class="st-ico" style="background:${ci.color};width:36px;height:36px">${cicoInner(ci.icon)}</span>`, esc(ci.label), 'Ø ' + fmtEur(r.a) + ' / ' + C3('месец', 'Monat', 'month'), `<b style="color:${r.d > 0 ? 'var(--red)' : 'var(--green)'}">${Math.round(r.d) > 200 ? '+' + fmtEur(r.a - r.a / (1 + r.d / 100)) : (r.d > 0 ? '+' : r.d < 0 ? '−' : '') + Math.abs(Math.round(r.d)) + ' %'}</b>`); }).join('')}</div>
         ${up ? `<div class="n57-tip">${nsq('spark', '#8B5CF6', 38)}<div style="flex:1">${C3(`Ако „${esc(catInfo(s, 'expense', up.k).label)}“ се върне на нивото от ${y - 1}, спестяваш ~${fmtEur((up.a - (B[up.k] || 0) / months) * 12)} годишно.`, `Wenn „${esc(catInfo(s, 'expense', up.k).label)}“ auf das Niveau von ${y - 1} zurückgeht, sparst du ~${fmtEur((up.a - (B[up.k] || 0) / months) * 12)} im Jahr.`, `If “${esc(catInfo(s, 'expense', up.k).label)}” goes back to ${y - 1} levels, you save ~${fmtEur((up.a - (B[up.k] || 0) / months) * 12)} a year.`)}</div></div>` : ''}</div>`);
     } catch (e) { console.error(e); }
   };
@@ -16035,7 +16035,7 @@ function n60Portfolio() {
   if (leg && !leg.dataset.n60) { leg.dataset.n60 = '1'; leg.classList.add('n60-leg'); leg.innerHTML = items.slice(0, 4).map((x, i) => `<span><i class="n57-dot" style="background:${PAL[i]};border-radius:3px"></i><em>${esc(x.a.name || x.a.symbol)}</em><b>${Math.round(x.v / tot * 100)}%</b></span>`).join('') + (items.length > 4 ? `<small>+ ${C3('още', 'weitere', 'more')} ${items.length - 4}</small>` : ''); }
   const g = el.querySelector('.mt-grid');
   if (g) g.outerHTML = `<div class="n57-card n60-alist">${items.map((x, i) => { const up = x.pnl == null || x.pnl >= 0;
-    return `<div class="n57-row" role="button" tabindex="0" onclick="openAssetDetails('${x.a.id}')"><span class="n59-ab" style="width:40px;height:40px;background:${PAL[i % 8]}">${esc((x.a.symbol || x.a.name || '?')[0])}</span><span class="n57-t"><b>${esc(x.a.name || x.a.symbol)}</b><small>${PRIV_MASK ? '••••' : x.q.toLocaleString(NUMLOC, { maximumFractionDigits: 6 })} ${esc(x.a.symbol || '')}</small></span><span class="n60-r"><b>${fmtEur(x.v)}</b>${x.pnl != null ? `<small style="color:${up ? 'var(--green)' : 'var(--red)'}">${x.pnl >= 0 ? '+' : ''}${x.pnl.toFixed(1)}%</small>` : ''}</span></div>`; }).join('')}</div>`;
+    return `<div class="n57-row" role="button" tabindex="0" onclick="openAssetDetails('${x.a.id}')"><span class="n59-ab" style="width:40px;height:40px;background:${PAL[i % 8]}">${esc((x.a.symbol || x.a.name || '?')[0])}</span><span class="n57-t"><b>${esc(x.a.name || x.a.symbol)}</b><small>${PRIV_MASK ? '••••' : x.q.toLocaleString(NUMLOC, { maximumFractionDigits: 6 })} ${esc(x.a.symbol || '')}</small></span><span class="n60-r"><b>${fmtEur(x.v)}</b>${x.pnl != null ? `<small style="color:${up ? 'var(--green)' : 'var(--red)'}">${x.pnl >= 0 ? '+' : '−'}${p1_101(x.pnl)}</small>` : ''}</span></div>`; }).join('')}</div>`;
 }
 
 // ---------- 15) страници: категория, таг, следващи плащания, моите статистики ----------
@@ -16084,7 +16084,7 @@ window.openStatsManager = () => {
   const s = loadState(), L = s.customStats || [], tod = todayStr(), m0 = tod.slice(0, 7) + '-01', pm = (() => { const d = new Date(); d.setMonth(d.getMonth() - 1, 1); return localDate(d).slice(0, 7); })();
   openSheet(`<div class="csh-h" style="margin-top:0">${C3('Моите статистики', 'Meine Statistiken', 'My statistics')}</div>
     <div class="n60-stg">${L.map((c, i) => { const v = csSum(s, c, m0, tod), p = csSum(s, c, pm + '-01', pm + '-31'), ch = p ? Math.round((v - p) / p * 100) : null, col = c.color || N57PAL[i % N57PAL.length];
-      return `<div class="n60-stt" style="--c:${col}" role="button" tabindex="0" onclick="closeSheet();anOpen('cs:${esc(c.id)}')">${c.ico && N57I[c.ico] ? nsq(c.ico, col, 34) : n60sq(c.icon || '📊', col, 34)}<small>${esc(c.name)}</small><b>−${fmtEur(v)}</b>${ch != null ? `<i class="${ch <= 0 ? 'dn' : 'up'}">${ch <= 0 ? '▼' : '▲'} ${Math.abs(ch)}%</i>` : '<i></i>'}<button type="button" class="ed" onclick="event.stopPropagation();closeSheet();openCustomStat('${esc(c.id)}')" aria-label="${C3('Промени', 'Ändern', 'Edit')}">${n60s('edit', 14)}</button></div>`; }).join('')}
+      return `<div class="n60-stt" style="--c:${col}" role="button" tabindex="0" onclick="closeSheet();anOpen('cs:${esc(c.id)}')">${c.ico && N57I[c.ico] ? nsq(c.ico, col, 34) : n60sq(c.icon || '📊', col, 34)}<small>${esc(c.name)}</small><b>−${fmtEur(v)}</b>${ch != null ? `<i class="${ch <= 0 ? 'dn' : 'up'}">${ch101(v, p)}</i>` : '<i></i>'}<button type="button" class="ed" onclick="event.stopPropagation();closeSheet();openCustomStat('${esc(c.id)}')" aria-label="${C3('Промени', 'Ändern', 'Edit')}">${n60s('edit', 14)}</button></div>`; }).join('')}
       <button type="button" class="n60-stt add" onclick="closeSheet();openCustomStat()">${n60s('plus', 22, '#C9C1FF', 2.4)}<b>${C3('Нова', 'Neu', 'New')}</b></button></div>
     <div style="font-size:12px;color:var(--muted);text-align:center;margin:10px 0 4px">${C3('Всяка се показва като плочка в Анализ', 'Jede erscheint als Kachel in der Analyse', 'Each shows as a tile in Analysis')}</div>
     <div class="n60-who" style="grid-template-columns:1fr 1fr;margin-top:8px"><button type="button" style="--c:#0EA5E9" onclick="closeSheet();openArea('car')">${n60sq('🚗', '#0EA5E9', 40)}<b>${C3('Коли', 'Autos', 'Cars')}</b></button><button type="button" style="--c:#D946EF" onclick="closeSheet();openArea('pet')">${n60sq('🐾', '#D946EF', 40)}<b>${C3('Любимци', 'Haustiere', 'Pets')}</b></button></div>`);
@@ -17751,34 +17751,33 @@ window.n66FSave = () => {
 // ---------- страницата на пътуването ----------
 window.openTrip = id => {
   const s = loadState(), tr = (s.trips || []).find(x => x.id === id); if (!tr) return;
-  const { L, total, carSum } = tripSum(s, tr), col = tr.color || '#14B8A6', today = todayStr();
+  const { L, total, carSum } = tripSum(s, tr), mine = sumAmt(L.map(t => ({ amount: myAmount(t) }))), ds = L.map(t => t.date).sort(), ra = ds[0] < tr.from ? ds[0] : tr.from, rb = ds.at(-1) > tr.to ? ds.at(-1) : tr.to, go = (x, a = ra, b = rb) => `closeModal();goJournal({from:'${a}',to:'${b}',ar:{t:'trip',id:'${tr.id}'${x}}})`, col = tr.color || '#14B8A6', today = todayStr();
   const past = tr.to < today, on = tripOn(tr), nd = tripDays(tr);
   const dayN = on ? Math.round((new Date(today + 'T12:00') - new Date(tr.from + 'T12:00')) / 864e5) + 1 : past ? nd : 0;
   const perDay = total / Math.max(1, dayN || nd), car = tr.car ? (s.cars || []).find(c => c.id === tr.car) : null;
   // по отделно: колата по групи, останалото по категории
-  const G = {};
-  L.forEach(t => { const k = t.car ? 'car:' + (t.car.kind || 'other') : 'cat:' + t.category; G[k] = (G[k] || 0) + t.amount; });
+  const G = {}, GM = {};
+  L.forEach(t => { const k = tk101(t); G[k] = (G[k] || 0) + t.amount; GM[k] = (GM[k] || 0) + myAmount(t); });
   const tiles = Object.entries(G).sort((a, b) => b[1] - a[1]).map(([k, v]) => {
     const isCar = k.startsWith('car:'), key = k.slice(4), p = total ? Math.round(v / total * 100) : 0;
     let ic, c, n;
     if (isCar) { const g = AREAS.car.groups[key] || AREAS.car.groups.other; ic = N64GRP[key] || '🚗'; c = catInfo(s, 'expense', 'car').color; n = C3(g[1], g[2], g[3]); }
     else { const ci = catInfo(s, 'expense', key); ic = ci.icon; c = ci.color; n = ci.label; }
-    return `<div class="n66-ct"><div class="n66-cth">${nsq(ic, c, 34, 11)}${isCar ? `<span class="n65-pill" style="--pc:#0EA5E9">${C3('кола', 'Auto', 'car')}</span>` : ''}</div><small>${esc(n)}</small><b>${PRIV_MASK ? '•••• €' : fmtEur2(v)}</b><i style="--c:${c};--p:${p}%"></i><em>${p} %</em></div>`; }).join('');
+    return `<button type="button" class="n66-ct" onclick="${go(`,k:decodeURIComponent('${encodeURIComponent(k).replace(/'/g, '%27')}')`)}"><div class="n66-cth">${nsq(ic, c, 34, 11)}${isCar ? `<span class="n65-pill" style="--pc:#0EA5E9">${C3('кола', 'Auto', 'car')}</span>` : ''}</div><small>${esc(n)}</small><b>${PRIV_MASK ? '•••• €' : fmtEur2(v)}</b>${Math.abs(v - GM[k]) > .004 ? ms101(GM[k]) : ''}<i style="--c:${c};--p:${p}%"></i><em>${p} %</em></button>`; }).join('');
   // по дни
   const days = []; for (let d = tr.from, i = 0; d <= tr.to && i < 62; d = addDays(d, 1), i++) days.push(d);
   const per = days.map(d => L.filter(t => t.date === d).reduce((a, t) => a + t.amount, 0)), mx = Math.max(1, ...per);
-  const bars = days.length > 1 ? `<div class="n66-bars">${days.map((d, i) => `<button type="button" class="${d === today ? 'hot' : ''}" aria-label="${fmtDate(d)} ${fmtEur2(per[i])}" onclick="closeModal();goJournal({from:'${d}',to:'${d}'})"><i style="height:${per[i] ? Math.max(6, Math.round(per[i] / mx * 100)) : 3}%"></i><small>${+d.slice(8, 10)}</small></button>`).join('')}</div>` : '';
+  const bars = days.length > 1 ? `<div class="n66-bars">${days.map((d, i) => `<button type="button" class="${d === today ? 'hot' : ''}" aria-label="${fmtDate(d)} ${fmtEur2(per[i])}" onclick="${go('', d, d)}"><i style="height:${per[i] ? Math.max(6, Math.round(per[i] / mx * 100)) : 3}%"></i><small>${+d.slice(8, 10)}</small></button>`).join('')}</div>` : '';
+  const last = days.at(-1) || tr.to, out = (X, a, b, l, q) => X.length ? `<button type="button" class="n66-car bt101" onclick="${go('', a, b)}">${nsq('cal', '#0EA5E9', 42, 13)}<span><b>${l}</b><small>${X.length} ${X.length === 1 ? C3('запис', 'Eintrag', 'entry') : C3('записа', 'Einträge', 'entries')}, ${q}</small></span><b>${fmtEur2(sumAmt(X))}</b></button>` : '';
+  const off = out(L.filter(t => t.date < tr.from), ra, addDays(tr.from, -1), C3('Преди пътуването', 'Vor der Reise', 'Before the trip'), C3('платено по-рано', 'vorher bezahlt', 'paid earlier')) + out(L.filter(t => t.date > last), addDays(last, 1), rb, C3('След пътуването', 'Nach der Reise', 'After the trip'), C3('платено по-късно', 'später bezahlt', 'paid later'));
   // кой колко плати (семейство)
   let who = '';
   try {
-    if (inFamily()) {
-      const paid = {}, bal = {};
-      L.forEach(t => { const w = s.wallets.find(x => x.id === t.walletId), p = (w && typeof payerOf === 'function' ? payerOf(w) : null) || t._by || ME();
-        paid[p] = (paid[p] || 0) + t.amount; bal[p] = (bal[p] || 0) + t.amount;
-        const sp = t.split && Object.keys(t.split).length ? t.split : { [p]: t.amount }; Object.entries(sp).forEach(([m, v]) => bal[m] = (bal[m] || 0) - v); });
-      const me_ = ME(), mine = bal[me_] || 0;
-      who = Object.keys(paid).length ? n57h(C3('Кой колко плати', 'Wer hat wie viel bezahlt', 'Who paid what')) + `<div class="n66-who">${Object.entries(paid).sort((a, b) => b[1] - a[1]).map(([m, v]) => `<div><span class="n66-av">${esc((memberName(m, s) || '?')[0])}</span><b>${esc(memberName(m, s))}</b><b>${fmtEur2(v)}</b></div>`).join('')}
-        ${Math.abs(mine) > 0.009 ? `<span class="n65-pill" style="--pc:${mine > 0 ? 'var(--green)' : '#FBBF24'}">${mine > 0 ? C3('Дължат ти', 'Man schuldet dir', 'You are owed') : C3('Дължиш', 'Du schuldest', 'You owe')} ${fmtEur2(Math.abs(mine))}</span>` : ''}</div>` : '';
+    if (inFamily() || L.some(splitOf)) {
+      const paid = {}, D = debt101(s, L);
+      L.forEach(t => { const p = tp101(s, t); paid[p] = (paid[p] || 0) + t.amount; });
+      who = Object.keys(paid).length ? n57h(C3('Кой колко плати', 'Wer hat wie viel bezahlt', 'Who paid what')) + `<div class="n66-who">${Object.entries(paid).sort((a, b) => b[1] - a[1]).map(([m, v]) => `<div role="button" tabindex="0" onclick="${go(`,w:'${m}'`)}"><span class="n66-av">${esc((memberName(m, s) || '?')[0])}</span><b>${esc(memberName(m, s))}</b><b>${fmtEur2(v)}</b></div>`).join('')}
+        ${D.pills}</div>` : '';
     }
   } catch (e) { console.error(e); }
   const km = tripCarKm(s, tr);
@@ -17786,10 +17785,10 @@ window.openTrip = id => {
   T95ICO = nsq('@plane', '#0EA5E9', 32, 11);
   openModal(esc(tr.name), `
     <div class="n66-hero" style="--c:${col}"><div><b>${esc(tr.name)}</b><small>${fmtDate(tr.from)} – ${fmtDate(tr.to)} · ${on ? C3('ден', 'Tag', 'day') + ' ' + dayN + ' ' + C3('от', 'von', 'of') + ' ' + nd : past ? nd + ' ' + C3('дни', 'Tage', 'days') : C3('предстои', 'geplant', 'upcoming')}${car ? ' · ' + esc(carName(car)) : ''}</small></div>${nsq(tripIcon(tr), col, 42, 13)}</div>
-    <div class="n66-sum">${ring}<div><small>${C3('ОБЩО ПОХАРЧЕНО', 'AUSGEGEBEN', 'TOTAL SPENT')}</small><b>${PRIV_MASK ? '•••• €' : fmtEur2(total)}</b><em>${tr.budget > 0 ? C3('от', 'von', 'of') + ' ' + fmtEur2(tr.budget) + ' · ' : ''}${fmtEur2(perDay)}/${C3('ден', 'Tag', 'day')}</em>${tr.budget > 0 ? `<span class="n65-pill" style="--pc:${total > tr.budget ? 'var(--red)' : '#FBBF24'}">${total > tr.budget ? C3('Над бюджета с', 'Über Budget um', 'Over budget by') + ' ' + fmtEur2(total - tr.budget) : C3('Остават', 'Übrig', 'Left') + ' ' + fmtEur2(tr.budget - total)}</span>` : ''}</div></div>
+    <div class="n66-sum${L.length ? ' go101' : ''}"${L.length ? ` role="button" tabindex="0" onclick="${go('')}"` : ''}>${ring}<div><small>${C3('ОБЩО ПОХАРЧЕНО', 'AUSGEGEBEN', 'TOTAL SPENT')}</small><b>${PRIV_MASK ? '•••• €' : fmtEur2(total)}</b>${Math.abs(total - mine) > .004 ? ms101(mine) : ''}<em>${tr.budget > 0 ? C3('от', 'von', 'of') + ' ' + fmtEur2(tr.budget) + ' · ' : ''}${fmtEur2(perDay)}/${C3('ден', 'Tag', 'day')}</em>${tr.budget > 0 ? `<span class="n65-pill" style="--pc:${total > tr.budget ? 'var(--red)' : '#FBBF24'}">${total > tr.budget ? C3('Над бюджета с', 'Über Budget um', 'Over budget by') + ' ' + fmtEur2(total - tr.budget) : C3('Остават', 'Übrig', 'Left') + ' ' + fmtEur2(tr.budget - total)}</span>` : ''}</div></div>
     ${L.length ? n57h(C3('По отделно', 'Einzeln', 'Breakdown')) + `<div class="n66-cts">${tiles}</div>` : `<div class="n57-tip">${nsq('journal', '#8B5CF6', 34, 11)}<div style="flex:1;font-size:13px">${C3('Още няма записи в пътуването.', 'Noch keine Einträge in dieser Reise.', 'No entries in this trip yet.')}</div></div>`}
-    ${car ? n57h(C3('Колата в това пътуване', 'Das Auto auf dieser Reise', 'The car on this trip')) + `<div class="n66-car">${nsq('car', catInfo(s, 'expense', 'car').color, 42, 13)}<span><b>${esc(carName(car))}</b><small>${C3('гориво, винетки, такси, паркинг', 'Sprit, Vignetten, Maut, Parken', 'fuel, vignettes, tolls, parking')}</small></span><b>${fmtEur2(carSum)}</b><div class="n66-carp">${km ? `<span class="n65-pill" style="--pc:#0EA5E9">${km.toLocaleString(NUMLOC)} km</span><span class="n65-pill" style="--pc:var(--green)">${(carSum / km).toFixed(2).replace('.', ',')} €/km</span>` : `<small>${C3('Запиши километража в началото и в края, за да видиш км и €/км.', 'Trage den Kilometerstand am Anfang und Ende ein für km und €/km.', 'Log the odometer at start and end to see km and €/km.')}</small>`}</div></div>` : ''}
-    ${bars ? n57h(C3('По дни', 'Pro Tag', 'Per day')) + bars : ''}
+    ${car ? n57h(C3('Колата в това пътуване', 'Das Auto auf dieser Reise', 'The car on this trip')) + `<div class="n66-car${carSum ? ' go101' : ''}"${carSum ? ` role="button" tabindex="0" onclick="${go(`,k:'car:'`)}"` : ''}>${nsq('car', catInfo(s, 'expense', 'car').color, 42, 13)}<span><b>${esc(carName(car))}</b><small>${C3('гориво, винетки, такси, паркинг', 'Sprit, Vignetten, Maut, Parken', 'fuel, vignettes, tolls, parking')}</small></span><b>${fmtEur2(carSum)}</b><div class="n66-carp">${km ? `<span class="n65-pill" style="--pc:#0EA5E9">${km.toLocaleString(NUMLOC)} km</span><span class="n65-pill" style="--pc:var(--green)">${(carSum / km).toFixed(2).replace('.', ',')} €/km</span>` : `<small>${C3('Запиши километража в началото и в края, за да видиш км и €/км.', 'Trage den Kilometerstand am Anfang und Ende ein für km und €/km.', 'Log the odometer at start and end to see km and €/km.')}</small>`}</div></div>` : ''}
+    ${bars || off ? n57h(C3('По дни', 'Pro Tag', 'Per day')) + bars + off : ''}
     ${who}
     <div class="modal-actions"><button class="btn-secondary" onclick="closeModal();openTripForm('${tr.id}')">${C3('Редакция', 'Bearbeiten', 'Edit')}</button><button class="btn-primary" style="flex:1" onclick="n66Find('${tr.id}')">${C3('Добави записи', 'Einträge hinzufügen', 'Add entries')}</button></div>`);
 };
@@ -18623,7 +18622,7 @@ window.n74Export = () => {
 };
 // Анализ, инвестиции, желания: надписът между стрелките
 document.addEventListener('click', e => {
-  const l = e.target.closest?.('.st-nav>.st-label'); if (!l) return;
+  const l = e.target.closest?.('.st-nav>.st-label,.nv101>.t'); if (!l) return;
   const b = l.previousElementSibling; if (!b) return;
   const st = b.dataset.pb ? PB[b.dataset.pb] : b.dataset.itShift ? IT : ST;
   if (!st || !['day', 'week', 'month', 'year'].includes(st.period)) return;
@@ -18674,11 +18673,12 @@ function n74HomeCard() {
   const dif = (v, p) => { if (!(p > 0)) return ''; const n = Math.round((v / p - 1) * 100); return `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)} %<em>${esc(R.short)}: ${fmtEur(p)}</em>`; };
   const cmp = !(pI > 0 || pE > 0) ? '' : `<div class="n76-cmp">${k === 'day' ? '' : esc(R.cut ? spanLabel(R.a, T) : R.label) + ' '}${C3('спрямо', 'zu', 'vs')} ${esc(R.prev)}</div>`;
   const go = k => `goJournal({from:'${R.a}',to:'${R.b}',io:'${k}'})`, seg = (v, l) => `<button type="button" class="${k === v ? 'on' : ''}" onclick="n74HomeSet('k','${v}')">${l}</button>`;
+  SV101.home = { n: left, inc, exp: out, pInc: pI, pExp: pE, lab: R.label, prev: R.prev, mine: hasSplits(s) ? 'mine' : '' };
   let el = h.querySelector('.n74-h'); if (!el) { el = document.createElement('div'); el.className = 'n74-h'; h.append(el); }
   el.innerHTML = `<div class="n57-seg">${seg('day', C3('Ден', 'Tag', 'Day'))}${seg('week', C3('Седмица', 'Woche', 'Week'))}${seg('month', C3('Месец', 'Monat', 'Month'))}${seg('year', C3('Година', 'Jahr', 'Year'))}</div>
     <div class="n74-nav"><button type="button" aria-label="${C3('Назад', 'Zurück', 'Back')}" onclick="n74HomeSet('step',-1)">${n60s('back', 20)}</button><button type="button" class="t" onclick="n74HomePick()">${esc(R.label)}${n60s('chevd', 16)}</button><button type="button" aria-label="${C3('Напред', 'Weiter', 'Next')}" ${o >= 0 ? 'disabled' : ''} onclick="n74HomeSet('step',1)">${n60s('chev', 20)}</button></div>
     ${cmp}<div class="n74-two"><button type="button" class="n74-io" style="--c:var(--green)" onclick="${go('income')}"><small>${C3('Приходи', 'Einnahmen', 'Income')}</small><b>${inc ? '+' : ''}${fmtEur(inc)}</b><i>${dif(inc, pI)}</i></button><button type="button" class="n74-io" style="--c:var(--red)" onclick="${go('expense')}"><small>${C3('Разходи', 'Ausgaben', 'Expenses')}</small><b>${out ? '−' : ''}${fmtEur(out)}</b><i>${dif(out, pE)}</i></button></div>
-    <div class="n74-l" style="--v:var(--${left < 0 ? 'red' : 'green'})"><span><small>${up96(net96(left))}</small><b>${left < 0 ? '−' : left > 0 ? '+' : ''}${fmtEur(Math.abs(left))}</b></span>${inc > 0 ? `<em>${left < 0 ? '−' : ''}${Math.abs(Math.round(left / inc * 100))} %<small>${C3('от приходите', 'der Einnahmen', 'of income')}</small></em>` : ''}</div>${soon96(s, R, o)}${tiles96(s, R, T, o)}`;
+    <button type="button" class="n74-l" onclick="sav101('home')" style="--v:var(--${left < 0 ? 'red' : 'green'})"><span><small>${up96(net96(left))}</small><b>${left < 0 ? '−' : left > 0 ? '+' : ''}${fmtEur(Math.abs(left))}</b></span>${inc > 0 ? `<em>${left < 0 ? '−' : ''}${Math.abs(Math.round(left / inc * 100))} %<small>${C3('от приходите', 'der Einnahmen', 'of income')}</small></em>` : ''}</button>${soon96(s, R, o)}${tiles96(s, R, T, o)}`;
 }
 function n74Bud(s, k, b) {
   const sp = n57bSpent(s, k, b), p = b.amount > 0 ? Math.round(sp / b.amount * 100) : 0, ci = catInfo(s, 'expense', k), col = p >= 100 ? '#FB7185' : p >= 80 ? '#F59E0B' : ci.color;
@@ -19329,7 +19329,7 @@ html.a11y-tap body header :is(#bellBtn,#settingsBtn.n60-set,#eyeBtn,#drawerBtn){
 #sec-assets .pf-top .pf-title{min-width:0;display:flex;align-items:center;gap:6px}#sec-assets .pf-top .pf-title h2{font-size:16.5px;white-space:nowrap;letter-spacing:-.02em}#sec-assets .pf-top .pf-title h2>.ico{display:none}#sec-assets .pf-row2{display:contents}#sec-assets .pf-age{grid-column:2;grid-row:2;align-self:start;font-weight:600;white-space:nowrap}#sec-assets .pf-btns{grid-column:3;grid-row:1/3;gap:6px;margin:0}
 #sec-assets .pf-top .pf-rb{width:33px;height:33px;min-width:33px;min-height:33px;border-radius:12px;background:linear-gradient(165deg,color-mix(in srgb,var(--text) 20%,transparent),color-mix(in srgb,var(--text) 5%,transparent) 60%)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 14%,transparent),inset 0 1px 0 color-mix(in srgb,var(--text) 42%,transparent)!important}#sec-assets .pf-top .pf-rb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}#pfMore svg{stroke-width:3.6!important}#sec-assets .pf-top .pf-add{background:linear-gradient(160deg,#B49BFF,#7C4DF0 55%,#5529C4)!important;color:#fff!important}#sec-assets .pf-add svg{stroke-width:3!important}#fetchPricesBtn:disabled svg{animation:n92s 1s linear infinite}@keyframes n92s{to{transform:rotate(360deg)}}
 @media (min-width:400px){#sec-assets .pf-top .pf-rb{width:38px;height:38px;min-width:38px;border-radius:13px}#sec-assets .pf-top .pf-title h2{font-size:19px}}
-#sec-assets .n89-g>span>b{white-space:nowrap}@media (max-width:399px){#sec-assets .n89-g>span>b{font-size:12.2px!important;letter-spacing:-.02em!important}}
+#sec-assets .n89-g>span>b{white-space:nowrap;min-width:0}@media (max-width:399px){#sec-assets .n89-g>span>b{font-size:12.2px!important;letter-spacing:-.02em!important}}
 /* „Настройки“ */
 #modalBody .set-list.n92-s{display:block}.n92-s .cc-grid{margin:4px 0 10px}.n92-s .cc-t{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:1px;align-items:center;min-height:0;padding:13px 12px;border:0;background:var(--gl92);box-shadow:var(--gs92)}.n92-s .cc-t .cc-i{grid-row:1/3}.n92-s .cc-t b{align-self:end;font-size:14px;font-weight:800;line-height:1.15}.n92-s .cc-t small{align-self:start;font-size:12px;font-weight:700}
 .n92-s .cc-t.on{background:linear-gradient(150deg,var(--g1),var(--g2));box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 1px 0 rgba(255,255,255,.55),0 8px 20px -10px var(--accent)}
@@ -19420,7 +19420,7 @@ window.placeMove = (id, place, qty) => n76Move(id, place, qty);
   const _ad = window.openAssetDetails;
   window.openAssetDetails = id => {
     const r = _ad(id);
-    try { const A = modalBody.querySelector('.n57-acts'); if (A && A.children.length === 3) { A.classList.add('n76-a3'); A.children[2].innerHTML = a91p('t_swap', 26) + C3('Премести', 'Übertragen', 'Move'); } n75FitIn(modalBody, '.n76-as b'); n75FitIn(modalBody, '.n89-g strong'); } catch (e) { console.error(e); }
+    try { const A = modalBody.querySelector('.n57-acts'); if (A && A.children.length === 3) { A.classList.add('n76-a3'); A.children[2].innerHTML = a91p('t_swap', 26) + C3('Премести', 'Übertragen', 'Move'); } n75FitIn(modalBody, '.n76-as b'); n75FitIn(modalBody, '.n89-g strong,.n89-g b'); } catch (e) { console.error(e); }
     return r;
   };
 }
@@ -20549,6 +20549,11 @@ try { NEWS.unshift({ id: '2026-12-29c', v: '3.00', items: {
     de: ['Die Kacheln im Autofenster öffnen das Journal nur mit ihren Einträgen: Reifen, Kraftstoff, Reparaturen, einzelnes Auto', '„Ohne Zuordnung“ lässt sich öffnen und zeigt, welche Einträge darin sind', 'Auto, das du für andere bezahlst: Bezahltes, dein Anteil und für wen der Rest ist', 'Eintrag ohne Auto: Die App wählt Auto und „Kraftstoff“ nicht mehr von selbst'],
     en: ['Tiles in the car window open the journal with just their entries: tyres, fuel, repairs, a single car', '“Unassigned” now opens and shows which entries are inside', 'A car you pay for someone else: what you paid, your share and who the rest is for', 'An entry without a car: the app no longer picks a car and “Fuel” by itself']
 } }); } catch {}
+try { NEWS.unshift({ id: '2026-12-29d', v: '3.01', items: {
+    bg: ['„Спестени“, „Нетно вложено“, „Печалба от продажби“ и „Нереализирана“ се натискат и показват как се получават', 'Вместо 5139 % пише с колко евро е повече; процентите са със запетая навсякъде', 'Статистика, Инвестиции и Биткойн: редът за месеца е като при колата, с нови рисунки за групите', 'Пътувания: всяка плочка, ден и човек отварят само записите от пътуването; вижда се твоят дял и платеното преди него', 'Делените разходи показват колко още се дължи или „уредено“'],
+    de: ['„Gespart“, „Netto investiert“, „Gewinn aus Verkäufen“ und „Nicht realisiert“ lassen sich antippen und zeigen, wie sie entstehen', 'Statt 5139 % steht da, um wie viel Euro es mehr ist; Prozente überall mit Komma', 'Statistik, Investitionen und Bitcoin: die Monatszeile wie beim Auto, neue Bilder für die Gruppen', 'Reisen: jede Kachel, jeder Tag und jede Person öffnet nur die Einträge der Reise; dein Anteil und vorher Bezahltes sind sichtbar', 'Geteilte Ausgaben zeigen, wie viel noch offen ist, oder „beglichen“'],
+    en: ['“Saved”, “Net invested”, “Profit from sales” and “Unrealised” can be tapped and show how they add up', 'Instead of 5139 % you see how many euros more it is; percentages use a comma everywhere', 'Statistics, Investments and Bitcoin: the month row looks like the one for the car, with new pictures for the groups', 'Trips: every tile, day and person opens only the trip entries; your share and what was paid before the trip are visible', 'Shared expenses show how much is still owed, or “settled”']
+} }); } catch {}
 // ========== 2.94: рисунките във всички прозорци ==========
 const M94={wallet:'s_wal',pie:'s_pie',chart:'s_chart',journal:'s_jour',car:'car',paw:'pets',btc:'btc',users:'s_fam',target:'target',tag:'s_tags',receipt:'s_cont',import:'s_imp',report:'s_rep',gear:'s_gear',shield:'insure',help:'s_help',sync:'s_sync',plus:null,minus:null,swap:'t_swap',edit:'t_edit',camera:'t_cam',bell:'s_bell',spark:'t_spark',check:'t_check',lock:'t_lock',gift:'gift',bank:'bank',file:'s_cont',db:'s_copy',gauge:'t_gauge',eye:'s_hide',home:'home',mail:'s_talk',wrench:'tools',pig:'s_pig',star:'s_wish',hour:'s_hour',search:'s_find',globe:'s_lang',palette:'s_theme',cal:'t_cal',bolt:'bolt',house:'home',repeat:'subs',type:'s_text',watch:'s_watch',wifi:'wifi',key:'key',pocket:'s_pig',tax:'s_ctax',image:'t_img',phone:'phone',film:'movie',tyre:'tyre'};
 const N94H = { start: 'home', wallets: 'bank', pockets: 's_pig', contracts: 's_cont', budgets: 'target', stats: 's_pie', invstats: 's_chart', assets: 's_brok', bitcoin: 'btc', journal: 's_jour', debts: 's_debts', csv: 's_imp', privacy: 's_hide', family: 's_fam', tax: 's_ctax' };
@@ -20730,14 +20735,14 @@ n75AreaTop = function (s, A, v) {
   const nav = cu ? `<div class="n74-nav one98"><button type="button" class="t">${esc(P.label)}</button></div>` : S.period === 'all' ? '<div style="height:10px"></div>' : `<div class="n74-nav"><button type="button" aria-label="${C3('Назад', 'Zurück', 'Back')}" onclick="n75Area('${t}','step',-1)">${n60s('back', 20)}</button><button type="button" class="t" onclick="n75AreaPick('${t}')">${esc(P.label)}${n60s('chevd', 16)}</button><button type="button" aria-label="${C3('Напред', 'Weiter', 'Next')}" ${N75P[t] >= 0 ? 'disabled' : ''} onclick="n75Area('${t}','step',1)">${n60s('chev', 20)}</button></div>`;
   const q = P.pa ? areaCalc(s, A, P.pa, P.pb, id).total : 0, df = r.total - q, ms = new Set(r.inP.map(x => x.t.date.slice(0, 7))).size;
   const cmp = q > .004 ? `<em class="${df > .004 ? 'up' : 'dn'}">${df > .004 ? '+' : '−'}${fmtEur2(Math.abs(df))}</em> ${C3('спрямо', 'zu', 'vs')} ${esc(P.prev)}` : ms > 1 ? `${C3('средно', 'im Schnitt', 'on average')} ${fmtEur2(r.total / ms)} ${C3('на месец', 'pro Monat', 'per month')}` : '';
-  const lab = LANG === 'bg' ? P.label.toLowerCase() : P.label, h = y98(t, !cu && S.period === 'all' ? (W ? C3('Платено досега', 'Bisher bezahlt', 'Paid so far') : C3('Всички разходи досега', 'Alle Ausgaben bisher', 'All expenses so far')) : `${W ? C3('Платено за', 'Bezahlt', 'Paid') : C3('Разходи за', 'Ausgaben', 'Expenses')} ${esc(lab)}`, fmtEur2(r.total), !car ? '' : W ? my100(r.total - W.oth) : r.perKm != null ? `<strong>${fmtEur2(r.perKm)} ${C3('на км', 'pro km', 'per km')}</strong>${C3('без покупката', 'ohne Kaufpreis', 'without purchase')}` : `<strong>${C3('няма километри', 'keine Kilometer', 'no kilometres')}</strong>`, W ? [W.oth > .004 ? `${W.txt} ${fmtEur2(W.oth)}` : '', r.perKm != null ? `${fmtEur2(r.perKm)} ${C3('на км', 'pro km', 'per km')}` : '', cmp].filter(Boolean).join('<br>') : cmp, all ? null : e);
+  const lab = LANG === 'bg' ? P.label.toLowerCase() : P.label, h = y98(t, !cu && S.period === 'all' ? (W ? C3('Платено досега', 'Bisher bezahlt', 'Paid so far') : C3('Всички разходи досега', 'Alle Ausgaben bisher', 'All expenses so far')) : `${W ? C3('Платено за', 'Bezahlt', 'Paid') : C3('Разходи за', 'Ausgaben', 'Expenses')} ${esc(lab)}`, fmtEur2(r.total), !car ? '' : W ? my100(r.total - W.oth) : r.perKm != null ? `<strong>${fmtEur2(r.perKm)} ${C3('на км', 'pro km', 'per km')}</strong>${C3('без покупката', 'ohne Kaufpreis', 'without purchase')}` : `<strong>${C3('няма километри', 'keine Kilometer', 'no kilometres')}</strong>`, W ? [W.oth > .004 ? W.debt : '', r.perKm != null ? `${fmtEur2(r.perKm)} ${C3('на км', 'pro km', 'per km')}` : '', cmp].filter(Boolean).join('<br>') : cmp, all ? null : e);
   const f = (b, l) => `<div><b>${b}</b><small>${l}</small></div>`;
   const facts = car ? `<div class="n75-3 d2">${f(r.cons != null ? n98(r.cons) + ' ' + unit : '—', C3('на 100 км', 'pro 100 km', 'per 100 km'))}${f(r.km ? k98(r.km) : '—', C3('км за периода', 'km im Zeitraum', 'km in period'))}</div>`
     : `<div class="n75-3">${f(fmtEur2(r.perDay), C3('на ден', 'pro Tag', 'per day'))}${f(fmtEur2(r.perMonth), C3('на месец', 'pro Monat', 'per month'))}${f(r.since != null ? fmtEur2(r.since) : '—', r.sinceDate ? C3('откакто е при теб', 'seit es bei dir ist', 'since it is with you') : C3('общо досега', 'bisher gesamt', 'total so far'))}</div>`;
   let mid = '';
   if (all) {
     const R = [...L, ...X].map(x => [x, areaCalc(s, A, P.a, P.b, x.id), car && s._s0 && for100(s._s0, x) ? areaCalc(paid100(s._s0, x), A, P.a, P.b, x.id) : null]).filter(([x, y, z]) => !x.sold || y.total > 0 || z?.total > 0), rest = r.total - R.reduce((a, x) => a + x[1].total, 0);
-    mid = `<div class="n75-c">${R.map(([x, y, z], i) => { const c = x.color || AREA_COLORS[i % AREA_COLORS.length], w = z?.total > .004 ? who100(z.inP) : null; return `<button type="button" class="n75-k" style="--c:${c}" onclick="${go('', x.id)}"><span class="st-ico" style="background:${c};--sc:${c}">${cicoInner(car ? '🚗' : '🐾')}</span>${w ? '' : `<em>${pc(y.total)} %</em>`}<small>${esc(entName(A, x))}</small><b>${fmtEur2(w ? z.total : y.total)}</b><small class="q">${w ? (z.total - w.oth > .004 ? `${C3('твой дял', 'dein Anteil', 'your share')} ${fmtEur2(z.total - w.oth)}` : w.txt) : x.sold ? sw3(x) : car ? (y.perKm != null ? fmtEur2(y.perKm) + ' ' + C3('на км', 'pro km', 'per km') : C3('няма километри', 'keine km', 'no km')) : fmtEur2(y.perDay) + ' ' + C3('на ден', 'pro Tag', 'per day')}</small></button>`; }).join('')}${rest > .004 ? `<button type="button" class="n75-k w" style="--c:#64748B" onclick="${go('', '-')}">${n75GI('other')}<span><small>${car ? C3('Без избрана кола', 'Ohne Zuordnung', 'Unassigned') : C3('Без избран любимец', 'Ohne Zuordnung', 'Unassigned')}</small><b>${fmtEur2(rest)}</b></span><i class="go100">${chv98(20)}</i></button>` : ''}</div>`;
+    mid = `<div class="n75-c">${R.map(([x, y, z], i) => { const c = x.color || AREA_COLORS[i % AREA_COLORS.length], w = z?.total > .004 ? who100(z.inP) : null; return `<button type="button" class="n75-k" style="--c:${c}" onclick="${go('', x.id)}"><span class="st-ico" style="background:${c};--sc:${c}">${cicoInner(car ? '🚗' : '🐾')}</span>${w ? '' : `<em>${pc(y.total)} %</em>`}<small>${esc(entName(A, x))}</small><b>${fmtEur2(w ? z.total : y.total)}</b><small class="q">${w ? (z.total - w.oth > .004 ? `${C3('твой дял', 'dein Anteil', 'your share')} ${fmtEur2(z.total - w.oth)}` : w.debt) : x.sold ? sw3(x) : car ? (y.perKm != null ? fmtEur2(y.perKm) + ' ' + C3('на км', 'pro km', 'per km') : C3('няма километри', 'keine km', 'no km')) : fmtEur2(y.perDay) + ' ' + C3('на ден', 'pro Tag', 'per day')}</small></button>`; }).join('')}${rest > .004 ? `<button type="button" class="n75-k w" style="--c:#64748B" onclick="${go('', '-')}">${n75GI('other')}<span><small>${car ? C3('Без избрана кола', 'Ohne Zuordnung', 'Unassigned') : C3('Без избран любимец', 'Ohne Zuordnung', 'Unassigned')}</small><b>${fmtEur2(rest)}</b></span><i class="go100">${chv98(20)}</i></button>` : ''}</div>`;
   }
   const bar = v === 'b' && G.length ? `<div class="bar98">${G.map(([k, x]) => `<i style="flex:${x} 0 0;background:${col98(k)}"></i>`).join('')}</div>` : '';
   const list = !G.length ? n75Empty() : v === 'b' ? G.map(([k, x], i) => `<button type="button" class="n74-r" ${i ? '' : 'style="border-top:0"'} onclick="${go(k)}">${n75GI(k)}<span class="n">${esc(gl98(A, k))}</span><b>${fmtEur2(x)}</b><em>${pc(x)} %</em></button>`).join('')
@@ -20945,7 +20950,7 @@ function mine98(s, e) {
   }
   const pend = !c.known && !e.sold ? `<button type="button" class="wr98 b" onclick="new98('${e.id}')"><span><b>${C3('Кога и за колко я купи?', 'Wann und für wie viel gekauft?', 'When and for how much did you buy it?')}</b>${C3('Попълни го и сметката става цяла.', 'Trag es ein, dann stimmt die Rechnung.', 'Fill it in and the total is complete.')}</span>${chv98()}</button>` : '';
   const R = [[o.kind === 'cash' || !o.kind ? C3('Купих я', 'Gekauft für', 'Bought for') : C3('Първа вноска', 'Anzahlung', 'Down payment'), c.cap, c.known], [`${C3('Вноски', 'Raten', 'Instalments')} · ${c.paidN + (f.buy?.contractId ? c.L.filter(x => x.t.contractId === f.buy.contractId).length : 0)}`, c.pre + c.rates, c.pre + c.rates > 0], [C3('Крайна цена', 'Schlussrate', 'Final price'), c.once, c.once > 0], [C3('Преди записите, около', 'Vor den Einträgen, etwa', 'Before records, about'), c.before, c.before > 0], [C3('Стари фактури', 'Alte Rechnungen', 'Old invoices'), c.hs, c.hs > 0], [C3('Разходи по нея', 'Ausgaben dafür', 'Expenses on it'), c.exp, true], [C3('Остава да платиш', 'Noch zu zahlen', 'Still to pay'), c.debt, c.debt > .5], [e.sold ? (e.sold.how === 'ret' ? C3('Доплатих накрая', 'Nachzahlung am Ende', 'Paid at the end') : C3('Продадох я', 'Verkauft für', 'Sold for')) : C3('Сега струва около', 'Jetzt etwa wert', 'Now worth about'), -c.val, e.sold ? c.val : c.own && c.known && c.val > 0]].filter(x => x[2]);
-  return pend + y98('car', W ? `${C3('Платено от', 'Bezahlt seit', 'Paid since')} ${fmtDate(c.from)}` : c.known ? `${C3('Струва ми от', 'Kostet mich seit', 'Costs me since')} ${fmtDate(c.from)}` : `${C3('Разходи от', 'Ausgaben seit', 'Expenses since')} ${fmtDate(c.from)}`, fmtEur2(c.total), W ? my100(c.total - W.oth) : km(c.total) + (c.km && c.known ? (c.rough ? C3('приблизително', 'ungefähr', 'approximately') : C3('с покупката', 'mit Kaufpreis', 'with purchase')) : ''), `${W?.oth > .004 ? `${W.txt} ${fmtEur2(W.oth)}<br>` : ''}${dur98(c.days)}${c.km ? ` · ${k98(c.km)} km` : ''}`, e)
+  return pend + y98('car', W ? `${C3('Платено от', 'Bezahlt seit', 'Paid since')} ${fmtDate(c.from)}` : c.known ? `${C3('Струва ми от', 'Kostet mich seit', 'Costs me since')} ${fmtDate(c.from)}` : `${C3('Разходи от', 'Ausgaben seit', 'Expenses since')} ${fmtDate(c.from)}`, fmtEur2(c.total), W ? my100(c.total - W.oth) : km(c.total) + (c.km && c.known ? (c.rough ? C3('приблизително', 'ungefähr', 'approximately') : C3('с покупката', 'mit Kaufpreis', 'with purchase')) : ''), `${W?.oth > .004 ? `${W.debt}<br>` : ''}${dur98(c.days)}${c.km ? ` · ${k98(c.km)} km` : ''}`, e)
     + `<div class="g498 t">${fact(C3('на ден', 'pro Tag', 'per day'), c.total / c.days)}${fact(C3('на месец', 'pro Monat', 'per month'), c.total / c.mo)}${fact(C3('на година', 'pro Jahr', 'per year'), c.total / Math.max(1, c.days) * 365)}</div>` + rates
     + (c.known ? `<div class="k98"><h4>${C3('Как се получава', 'So setzt es sich zusammen', 'How it adds up')}</h4>${R.map(([l, v]) => row98(l, '', `<span class="${v < 0 ? 'gr98' : ''}">${v < 0 ? '−' : ''}${fmtEur2(Math.abs(v))}</span>`, '', !e.sold && l === C3('Сега струва около', 'Jetzt etwa wert', 'Now worth about') ? `worth98('${e.id}')` : '')).join('')}</div>` : '') + years + (e.sold ? btn98(C3('Отчет за купувача', 'Bericht für den Käufer', 'Report for the buyer'), `report98('${e.id}')`, '', 't_img') + btn98(C3('Върни я при моите коли', 'Zurück zu meinen Autos', 'Move back to my cars'), `unsell98('${e.id}')`, 'd') : offers + btn98(C3('Продадох я', 'Verkauft', 'I sold it'), `sell98('${e.id}')`, 'd'));
 }
@@ -21347,7 +21352,7 @@ function paid100(s0, e) {
 function who100(X) {   // за чия сметка е останалото
   const by = {}; let oth = 0; X.forEach(({ t }) => { if (t._mr == null || t._mr > .9999) return; oth += t.amount * (1 - t._mr); Object.keys(t.split || {}).forEach(k => { if (k !== ME()) by[k] = (by[k] || 0) + t.split[k]; }); });
   const N = Object.keys(by).sort((a, b) => by[b] - by[a]).map(k => esc(memberName(k, loadState()))), nm = N.length > 2 ? C3('други', 'andere', 'others') : N.join(` ${C3('и', 'und', 'and')} `);
-  return { oth: r2(oth), txt: `${C3('за сметка на', 'für', 'for')} ${nm}` };
+  return { oth: r2(oth), txt: `${C3('за сметка на', 'für', 'for')} ${nm}`, debt: debt101(loadState(), X.map(x => x.t)).txt || `${C3('за сметка на', 'für', 'for')} ${nm}` };
 }
 const my100 = v => `<strong>${C3('твой дял', 'dein Anteil', 'your share')} ${fmtEur2(v)}</strong>`;
 // кои записи стоят зад плочката
@@ -21360,6 +21365,47 @@ function ar100(s1) {
 function arL100(s) {
   const F = TXF.ar, A = AREAS[F.t], e = (s[A.list] || []).find(x => x.id === F.ent);
   return [catInfo(s, 'expense', A.cat).label, F.ent === '-' ? (A.km ? C3('Без избрана кола', 'Ohne Zuordnung', 'Unassigned') : C3('Без избран любимец', 'Ohne Zuordnung', 'Unassigned')) : e ? entName(A, e) : '', F.k ? gl98(A, F.k) : ''].filter(Boolean).join(' · ');
+}
+// ========== 3.01: проценти, редът за месеца, „Как се получава“, пътувания, „дължи още / уредено“ ==========
+// ---------- „Как се получава“ ----------
+const sg101 = v => (v < 0 ? '−' : v > 0 ? '+' : '') + fmtEur2(Math.abs(v)), v101 = (t, c) => `<b class="v101" style="color:var(--${c || 'text'})">${t}</b>`, c101 = v => v < -.004 ? 'red' : v > .004 ? 'green' : 'text';
+const w101 = (type, lab, big, strong, rest, ic, rows, prev) => `<div class="x98">${y98(type, esc(lab), big, strong ? `<strong>${strong}</strong>${rest || ''}` : '', '', null).replace(/<div class="pic">[\s\S]*?<\/div>/, () => `<div class="pic">${a91p(ic, 76)}</div>`)}<div class="k98"><h4>${C3('Как се получава', 'So setzt es sich zusammen', 'How it adds up')}</h4>${rows.map(r => row98(r[0], r[1] || '', r[2])).join('')}</div>${prev ? `<div class="k98"><h4>${C3('Преди', 'Vorher', 'Before')}</h4>${row98(...prev)}</div>` : ''}</div>`;
+const open101 = (t, h, sheet) => { if (sheet) openSheet(`<div class="csh-h" style="margin-top:0">${t}</div>${h}`); else openModal(t, h); requestAnimationFrame(() => n75FitIn(document, '.x98 .y98 .l>b,.x98 .v101')); };
+window.sav101 = k => {
+  const d = SV101[k]; if (!d) return; const p = d.pInc - d.pExp, pc = d.inc > 0 ? `${d.n < 0 ? '−' : ''}${Math.abs(Math.round(d.n / d.inc * 100))} %` : '', nm = up96(net96(d.n));
+  open101(nm, w101(d.n < 0 ? 'pet' : 'ok', d.lab.replace(/\s*г\.$/, ''), sg101(d.n), pc, C3('от приходите', 'der Einnahmen', 'of income'), 's_pig', [[C3('Приходи', 'Einnahmen', 'Income'), '', v101(sg101(d.inc), c101(d.inc))], [C3('Разходи', 'Ausgaben', 'Expenses'), d.mine ? (d.mine === 'mine' ? C3('само твоят дял', 'nur dein Anteil', 'only your share') : C3('цялата сума', 'Gesamtbetrag', 'full amount')) : '', v101(sg101(-d.exp), c101(-d.exp))], [d.n < 0 ? nm : C3('Остават', 'Bleiben', 'Left'), '', v101(sg101(d.n), c101(d.n))]],
+    d.pInc || d.pExp ? [esc(d.prev), d.pInc > 0 ? `${p < 0 ? '−' : ''}${Math.abs(Math.round(p / d.pInc * 100))} % ${C3('от приходите', 'der Einnahmen', 'of income')}` : '', v101(sg101(p), c101(p))] : null));
+};
+window.net101 = () => {
+  const d = SV101.inv, n = d.buy - d.sell, p = d.pBuy - d.pSell, m = v => (v < -.004 ? '−' : '') + fmtEur2(Math.abs(v)), l = C3('Нетно вложено', 'Netto investiert', 'Net invested');
+  open101(l, w101('car', d.lab.replace(/\s*г\.$/, ''), m(n), `${d.n} ${d.n === 1 ? C3('сделка', 'Trade', 'trade') : C3('сделки', 'Trades', 'trades')}`, '', 's_chart', [[C3('Вложено', 'Investiert', 'Invested'), '', v101(sg101(d.buy))], [C3('Продадено', 'Verkauft', 'Sold'), '', v101(sg101(-d.sell))], [l, '', v101(m(n))]], d.pBuy || d.pSell ? [esc(d.prev), '', v101(m(p))] : null));
+};
+const sold101 = (s, a, b, id) => s.assetTxs.filter(t => t.type === 'sell' && t.date >= a && t.date <= b && (!id || t.assetId === id));
+window.gain101 = id => {   // id = само този актив, от самото начало
+  const s = loadState(), d = SV101.inv, a = id ? '0000' : d.from, b = id ? todayStr() : d.to, X = sold101(s, a, b, id), z = id ? { ...s, assetTxs: s.assetTxs.filter(t => t.assetId === id) } : s, g = invRealized(z, a, b), P = id ? null : invRealized(s, d.pf, d.pt), one = new Set(X.map(t => t.assetId)).size === 1 ? s.assets.find(x => x.id === X[0].assetId) : null;
+  const l = C3('Печалба от продажби', 'Gewinn aus Verkäufen', 'Profit from sales'), q = X.reduce((t, x) => t + x.qty, 0);
+  open101(id ? C3('Реализирана', 'Realisiert', 'Realised') : l, w101(g.gain < -.004 ? 'pet' : 'ok', id ? s.assets.find(x => x.id === id)?.name || '' : d.lab.replace(/\s*г\.$/, ''), sg101(g.gain), g.n ? (g.cost > 0 ? p1_101(g.pct) : '') : C3('няма продажби', 'keine Verkäufe', 'no sales'), g.n && g.cost > 0 ? (g.gain < 0 ? C3('загуба', 'Verlust', 'loss') : C3('печалба', 'Gewinn', 'gain')) : '', 's_chart',
+    [[C3('Продадено за', 'Verkauft für', 'Sold for'), one ? `${PRIV_MASK ? '••••' : fmtNum(q)} ${esc(one.symbol || '')}` : `${X.length} ${X.length === 1 ? C3('продажба', 'Verkauf', 'sale') : C3('продажби', 'Verkäufe', 'sales')}`, v101(fmtEur2(g.gain + g.cost))], [C3('Платил си за тях', 'Bezahlt dafür', 'You paid for them'), C3('най-старите първо', 'älteste zuerst', 'oldest first'), v101(sg101(-g.cost))], [g.gain < -.004 ? C3('Загуба', 'Verlust', 'Loss') : C3('Печалба', 'Gewinn', 'Profit'), '', v101(sg101(g.gain), c101(g.gain))]], P?.n ? [esc(d.prev), '', v101(sg101(P.gain), c101(P.gain))] : null), id);
+};
+window.unr101 = id => {
+  const s = loadState(), D = calcPortfolio(s).details, A = s.assets.filter(a => (!id || a.id === id) && D[a.id]?.qty > 0 && !D[a.id].noPrice), v = sumAmt(A.map(a => ({ amount: D[a.id].currentValue }))), c = sumAmt(A.map(a => ({ amount: D[a.id].totalCost }))), g = v - c, P = !id && SV101.pf?.g.start ? SV101.pf : null, l = C3('Нереализирана', 'Nicht realisiert', 'Unrealised'), u = P ? P.g.unreal : g;
+  const own = [[C3('Струва сега', 'Jetzt wert', 'Worth now'), '', v101(fmtEur2(v))], [C3('Платил си за това', 'Bezahlt dafür', 'You paid for it'), C3('каквото още имаш', 'was du noch hast', 'what you still hold'), v101(sg101(-c))], [C3('Разлика', 'Unterschied', 'Difference'), '', v101(sg101(g), c101(g))]];
+  const h = w101(u < -.004 ? 'pet' : 'ok', id ? A[0]?.name || '' : P ? P.per : C3('общо', 'gesamt', 'overall'), sg101(u), P || !(c > 0) ? '' : p1_101(g / c * 100), g < 0 ? C3('загуба', 'Verlust', 'loss') : C3('печалба', 'Gewinn', 'gain'), 's_chart', P ? [[C3('Промяна общо', 'Änderung gesamt', 'Total change'), C3('без новите пари', 'ohne neues Geld', 'without new money'), v101(sg101(P.g.total), c101(P.g.total))], [C3('От продажби', 'Aus Verkäufen', 'From sales'), '', v101(sg101(P.g.real), c101(P.g.real))], [l, '', v101(sg101(u), c101(u))]] : own, null);
+  open101(l, P ? h.replace(/<\/div>$/, `<div class="k98"><h4>${C3('От самото начало', 'Von Anfang an', 'Since the start')}</h4>${own.map(r => row98(...r)).join('')}</div></div>`) : h, id);
+};
+// ---------- Пътувания ----------
+const tk101 = t => t.car ? 'car:' + (t.car.kind || 'other') : 'cat:' + t.category, tp101 = (s, t) => { const w = s.wallets.find(x => x.id === t.walletId); return (w ? payerOf(w) : null) || t._by || ME(); }, ms101 = v => `<span class="ms101">${C3('твой дял', 'dein Anteil', 'your share')} ${PRIV_MASK ? '•••• €' : fmtEur2(v)}</span>`;
+function trip101(s) { const F = TXF.ar; return new Set(tripTx(s, F.id).filter(t => !t._plan && (!F.k || (F.k === 'car:' ? !!t.car : tk101(t) === F.k)) && (!F.w || tp101(s, t) === F.w)).map(t => t.id)); }
+function tripL101(s) {
+  const F = TXF.ar, tr = (s.trips || []).find(x => x.id === F.id), k = F.k || '', g = k.slice(4), G = AREAS.car.groups[g];
+  return { color: tr?.color || '#14B8A6', label: [tr?.name || C3('Пътуване', 'Reise', 'Trip'), k === 'car:' ? C3('Колата', 'Auto', 'Car') : k.startsWith('car:') ? C3(...(G || AREAS.car.groups.other).slice(1)) : k ? catInfo(s, 'expense', g).label : '', F.w ? memberName(F.w, s) : ''].filter(Boolean).join(' · ') };
+}
+// ---------- кой колко дължи още по тези записи (0 = уредено) ----------
+function debt101(s, L) {
+  const lg = ledger(s), O = new Map(s.transactions.map(t => [t.id, t])), me = ME(), m = {}; let had = false;
+  new Set(L.map(t => t.id)).forEach(id => { const t = O.get(id), sp = t && splitOf(t); if (!sp) return; const P = payerOf(t); Object.entries(sp).forEach(([d, a]) => { if (!a || d === P || (d !== me && P !== me)) return; had = true; const o = d === me ? P : d, left = lg[o]?.cover?.get(`${id}|${d}`) ?? a; m[o] = r2((m[o] || 0) + (d === me ? -left : left)); }); });
+  const E = Object.entries(m).filter(x => Math.abs(x[1]) > .009), one = ([o, v]) => v > 0 ? `${esc(memberName(o, s))} ${C3('дължи още', 'schuldet noch', 'still owes')} ${fmtEur2(v)}` : `${C3('дължиш още на', 'du schuldest noch', 'you still owe')} ${esc(memberName(o, s))} ${fmtEur2(-v)}`, ok = C3('уредено', 'beglichen', 'settled');
+  return { had, txt: !had ? '' : E.length ? E.map(one).join(', ') : ok, pills: !had ? '' : E.length ? E.map(x => `<span class="n65-pill" style="--pc:${x[1] > 0 ? '#FBBF24' : 'var(--red)'}">${one(x)}</span>`).join('') : `<span class="n65-pill" style="--pc:var(--green)">${ok}</span>` };
 }
 // напомняне без месеци и километри няма кога да напомни
 { const _s = window.saveTx; window.saveTx = id => { if (document.getElementById('arRemOn')?.checked) { const r = arRemRead(); if (r && !r.months && !r.km) { toast(C3('Напомняне: напиши след колко месеца или километра', 'Erinnerung: Monate oder Kilometer angeben', 'Reminder: enter months or kilometres'), 'error'); document.getElementById('arRemMonths')?.focus(); return; } if (r?.kind === 'custom' && !r.title) { toast(C3('Напомняне: напиши какво', 'Erinnerung: angeben, wofür', 'Reminder: enter what for'), 'error'); document.getElementById('arRemTitle')?.focus(); return; } } return _s(id); }; }
@@ -21571,6 +21617,12 @@ body.n80j .io-income .tc-d .tc-f{background:#10b981!important}body.n80j .io-inco
 body #anFull section.an-in{display:block!important}
 .mo98 small{color:inherit!important;opacity:.85}
 body .go98:not(.d),body #anFull .go98:not(.d) span{color:#fff!important}
+/* 3.01 */
+.g101>summary::after{display:none!important}.gh101{display:flex;align-items:center;gap:10px}.gh101 .st-ico,.gh101>span:first-child{flex:none}.gh101>span:last-child{font-size:17px;font-weight:800;text-transform:none;letter-spacing:0;color:var(--text)}.gh101 em{font-style:normal;color:var(--muted);font-weight:700}
+.gt101{grid-area:p;justify-self:end;align-self:center}.gt101>span{display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:14px;font-size:13px;font-weight:800;text-transform:none;letter-spacing:0;color:#fff;background:var(--c95);box-shadow:var(--s95)}.g101[open]>summary .gt101 .b,.g101:not([open])>summary .gt101 .a{display:none}
+button.n74-l{width:100%;box-sizing:border-box;font-family:inherit;color:var(--text);text-align:left;cursor:pointer}.v101{font-size:17px;white-space:nowrap}
+button.n66-ct{text-align:left;font-family:inherit;color:var(--text);cursor:pointer}.n66-ct .ms101{font-size:12.5px;margin-top:2px}.ms101{display:block;font-weight:700;color:var(--muted)}.n66-sum .ms101{font-size:14px;color:var(--text);margin:1px 0 2px}.bt101{width:100%;box-sizing:border-box;margin-top:8px;text-align:left;font-family:inherit;color:var(--text)}.go101,.bt101,.n66-who>[role=button]{cursor:pointer}
+.nv101{margin:10px 0}.nv101 .t{cursor:pointer}
 /* 3.00 */
 .go100{margin-left:auto;flex:none;position:relative;z-index:1;display:flex}
 /* 2.99 */

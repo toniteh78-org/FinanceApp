@@ -50,7 +50,7 @@ probe = r'''
     p.locator('#n74pk .n74-ys button', has_text=y2).click(); p.locator('#n74pk .n74-ms button').nth(2).click(); p.wait_for_timeout(300)
     assert p.evaluate("n57ExRange()[0]") == y2 + '-03-01'
     p.evaluate("closeModal();ST.period='month';ST.anchor=new Date();renderStats(loadState())"); p.wait_for_timeout(200)
-    p.evaluate("document.querySelector('#statsBox .st-nav .st-label').click()"); p.wait_for_timeout(200)
+    p.evaluate("document.querySelector('#statsBox .nv101 .t').click()"); p.wait_for_timeout(200)
     p.locator('#n74pk .n74-ys button', has_text=y2).click(); p.locator('#n74pk .n74-ms button').nth(2).click(); p.wait_for_timeout(300)
     assert p.evaluate("localDate(stRange()[0])") == y2 + '-03-01'
     # трансфер: всички сметки се виждат по ширина, „Към“ се избира с пръст, описанието е прибрано

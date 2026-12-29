@@ -42,17 +42,17 @@ probe = r'''
     J("()=>_S([['b','Bitcoin','crypto','BTC',60000]],[_T('1','b','buy',addDays(todayStr(),-200),.05,60000),_T('2','b','sell',addDays(todayStr(),-1),.02,60000)],[[-28,3000],[-2,3000]])"); assert '+0,00 €' in chip() and 'загуба' not in chip(), chip()
     # примерът от рисунката
     EX = "()=>_S([['b','Bitcoin','crypto','BTC',60000],['e','ETF Свят','etf','ETF',110],['h','Ethereum','crypto','ETH',2400],['o','Solana','crypto','SOL',120]],[_T('1','b','buy',addDays(todayStr(),-290),.07,45000),_T('2','e','buy',addDays(todayStr(),-289),15,90),_T('3','h','buy',addDays(todayStr(),-268),.6,2000),_T('4','o','buy',addDays(todayStr(),-265),10,100),_T('5','o','sell',addDays(todayStr(),-103),10,112),_T('6','e','buy',addDays(todayStr(),-16),5,100),_T('7','h','sell',addDays(todayStr(),-11),.1,2500)],[[-30,6900],[-20,7050],[-15,7550],[-5,7500]],'%s')"
-    J(EX % 'month'); t = two(); assert '+450,00 € печалба за 1 месец · +6,3%' in chip(), chip(); assert '+400,00 €' in t[0] and 'още не си продал' in t[0] and '+50,00 €' in t[1] and 'вече си продал' in t[1], t
-    p.locator('#allocBox .n89-g.go').click(); assert '250,00 €' in body() and 'ETH' in body() and 'SOL' not in body(), body(); J("closeModal()")
-    J(EX % 'all'); t = two(); assert '+1.770,00 € печалба общо · +24,6%' in chip(), chip(); assert '+1.600,00 €' in t[0] and '+170,00 €' in t[1], t
+    J(EX % 'month'); t = two(); assert '+450,00 € печалба за 1 месец · +6,3 %' in chip(), chip(); assert '+400,00 €' in t[0] and 'още не си продал' in t[0] and '+50,00 €' in t[1] and 'вече си продал' in t[1], t
+    p.locator('#allocBox .n89-g.go').last.click(); assert '250,00 €' in body() and 'ETH' in body() and 'SOL' not in body(), body(); J("closeModal()")
+    J(EX % 'all'); t = two(); assert '+1.770,00 € печалба общо · +24,6 %' in chip(), chip(); assert '+1.600,00 €' in t[0] and '+170,00 €' in t[1], t
     J(EX % 'year'); assert 'печалба от ' + J("fmtDate(addDays(todayStr(),-30))") in chip(), chip()   # снимки има само от месец
     assert J("Math.round(pfGain(loadState(),loadState().history.filter(h=>h.date<todayStr()).slice(-1)).total)") == 100   # „днес“
     # внесени стари сделки (скок без сделка в периода) не са печалба
     J("()=>_S([['b','Bitcoin','crypto','BTC',60000]],[_T('1','b','buy',addDays(todayStr(),-200),.2,50000)],[[-28,1000],[-10,1010],[-9,12000],[-1,12000]])"); assert '+10,00 €' in chip(), chip()
-    J("()=>_S([['b','Bitcoin','crypto','BTC',60000]],[_T('1','b','buy',addDays(todayStr(),-200),.05,50000)],[[-28,2900]])"); t = two(); assert '0,00 €' in t[1] and 'няма продажби' in t[1] and p.locator('#allocBox .n89-g.go').count() == 0, t
+    J("()=>_S([['b','Bitcoin','crypto','BTC',60000]],[_T('1','b','buy',addDays(todayStr(),-200),.05,50000)],[[-28,2900]])"); t = two(); assert '0,00 €' in t[1] and 'няма продажби' in t[1] and p.locator('#allocBox .n89-g.go').count() == 1, t   # 3.01: „Нереализирана“ се отваря винаги
     # една сметка: горе и в данъчния срок; най-старите на същото място излизат първи
     ETH = "x=>_S([['h','Ethereum','crypto','ETH',2400]],[_T('1','h','buy',addDays(todayStr(),-600),.6,1000),_T('2','h','buy',addDays(todayStr(),-260),.6,3000,x||{}),_T('3','h','sell',addDays(todayStr(),-11),.6,2500)],[],'all')"
-    J(ETH, None); J("openAssetDetails('h')"); t = body(); assert '+540,00 € печалба общо · +22,5%' in t and '−360,00 €' in t and '+900,00 €' in t and '1.800,00 €' in t and '3.000,00 €' in t and '-360,00 €' in t and '+240' not in t, t
+    J(ETH, None); J("openAssetDetails('h')"); t = body(); assert '+540,00 € печалба общо · +22,5 %' in t and '−360,00 €' in t and '+900,00 €' in t and '1.800,00 €' in t and '3.000,00 €' in t and '-360,00 €' in t and '+240' not in t, t
     assert J("Math.round(cryptoTax(loadState()).coins[0].lockedGain)") == -360 == J("Math.round(calcPortfolio(loadState()).details.h.pnl)")
     J("closeModal()"); J(ETH, {'place': 'Ledger'}); assert J("Math.round(calcPortfolio(loadState()).details.h.totalCost)") == 1800
     J("()=>{const s=loadState();s.assetTxs[2].place='Ledger';saveState(s)}"); assert J("Math.round(calcPortfolio(loadState()).details.h.totalCost)") == 600   # продадено от другото място → остават по-старите

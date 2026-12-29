@@ -31,9 +31,9 @@ probe = r'''
     p.evaluate("n74HomeSet('step',-1)"); assert '−1.021,25 €' in tx('.n74-h') and '1–22' not in tx('.n74-h'); p.evaluate("n74HomeSet('step',1)")
     # Статистика и Категории показват същото
     p.evaluate("appShowTab('stats');ST.type='expense';ST.period='month';ST.anchor=new Date();anOpen('sec-stats')"); p.wait_for_timeout(500)
-    q = tx('#statsBox'); assert '−246,65 €' in q and f'{pct}% спрямо 1–22 ноември' in q and '120,75 €' in q, q
+    q = tx('#statsBox'); assert '−246,65 €' in q and f'{pct} % спрямо 1–22 ноември' in q and '120,75 €' in q, q
     assert tx('#anFull .n75-hd b') == 'Статистика'
-    p.evaluate("anOpen('x:cats')"); p.wait_for_timeout(300); q = tx('#anBody'); assert '−246,65 €' in q and f'{pct}% спрямо 1–22 ноември' in q, q
+    p.evaluate("anOpen('x:cats')"); p.wait_for_timeout(300); q = tx('#anBody'); assert '−246,65 €' in q and f'{pct} % спрямо 1–22 ноември' in q, q
     p.evaluate("anOpen('x:cat:expense:food')"); p.wait_for_timeout(200); assert '−130,75 €' in tx('#anBody'); assert p.locator('#anFull .n59-chg').count() == 0
     p.evaluate("n75Close()"); assert p.evaluate("AN_SEC") is None and not p.locator('#anFull').is_visible()
     # sameDay: 29 февруари и къси месеци
