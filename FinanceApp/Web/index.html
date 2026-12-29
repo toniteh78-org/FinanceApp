@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="2.99">
-<meta name="finance-build" content="202612290900">
+<meta name="finance-version" content="3.00">
+<meta name="finance-build" content="202612291130">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -3473,8 +3473,9 @@ function renderTransactions(s) {
     if (cb) { cb.innerHTML = `<span>${esc(lab(catSel, '🗂 ' + C3('Всички категории', 'Alle Kategorien', 'All categories')))}</span>`; cb.classList.toggle('on', !!catSel.value); }
     if (wb) { wb.innerHTML = `<span>${esc(lab(walSel, '💳 ' + C3('Всички сметки', 'Alle Konten', 'All accounts')))}</span>`; wb.classList.toggle('on', !!walSel.value); } }
 
-  const q = TXF.q.trim().toLowerCase();
+  const q = TXF.q.trim().toLowerCase(), ar = TXF.ar ? ar100(s) : null;
   TXHIT0 = t => {
+    if (ar && !ar.has(t.id)) return false;
     if (TXF.cat === 'trade') { if (t.type !== 'trade') return false; }
     else if (TXF.cat.startsWith('trade:')) { if (t.type !== 'trade' || t._trade.type !== TXF.cat.slice(6)) return false; }
     else if (TXF.cat.startsWith('kind:')) { if (!txKindHit(s, t, TXF.cat.slice(5))) return false; }
@@ -3491,10 +3492,10 @@ function renderTransactions(s) {
   const txs = filteredTxs.sort((a, b) => b.date.localeCompare(a.date) || (a._trade && b._trade ? txOrder(b._trade, a._trade) : 0));
   
   if (txs.length === 0) {
-    el.innerHTML = (TXIO ? txCalHtml(s, all96) : '') + `<div style="color:var(--muted);font-size:14px;">${q || TXF.cat || TXF.wallet ? 'Нищо не отговаря на търсенето.' : 'Няма записи за този период.'}</div>`;
+    el.innerHTML = (TXIO ? txCalHtml(s, all96) : '') + `<div style="color:var(--muted);font-size:14px;">${q || TXF.cat || TXF.wallet || TXF.ar ? 'Нищо не отговаря на търсенето.' : 'Няма записи за този период.'}</div>`;
     return;
   }
-  const found = q || TXF.cat || TXF.wallet || TXF.cs;
+  const found = q || TXF.cat || TXF.wallet || TXF.cs || TXF.ar;
 
   const row = tx => {
     if (tx.type === 'trade') return tradeRow(s, tx);
@@ -3583,18 +3584,18 @@ function renderTransactions(s) {
     : '');
 }
 const TX_PAGE = 14;
-const TXF = { q: '', cat: '', wallet: '', cs: '' };
+const TXF = { q: '', cat: '', wallet: '', cs: '', ar: null };   // 3.00: ar = { t: car|pet, ent: all | - | id, k: вид }: точно записите зад плочката
 // 2.55: от всякъде към Дневник с готов филтър (период, категория, търсене, собствена статистика)
 window.goJournal = (o = {}) => {
   try { closeModal(); } catch {} try { closeSheet(); } catch {} try { while (AN_SEC) { const x = AN_SEC; anClose(); if (AN_SEC === x) break; } } catch {}
   if (o.from) { TXRANGE = { from: o.from, to: o.to || o.from }; currentTxMonth = ''; document.querySelectorAll('#txFilters .filter-btn').forEach(b => b.classList.remove('active')); const mp = document.getElementById('txMonthPicker'); if (mp) mp.value = ''; txRangeUi(); }
-  TXIO = o.io || ''; TXF.cat = o.cat || ''; TXF.q = o.q || ''; TXF.wallet = o.wallet || ''; TXF.cs = o.cs || ''; txDaysShown = 9999;
+  TXIO = o.io || ''; TXF.cat = o.cat || ''; TXF.q = o.q || ''; TXF.wallet = o.wallet || ''; TXF.cs = o.cs || ''; TXF.ar = o.ar || null; txDaysShown = 9999;
   const si = document.getElementById('txSearch'); if (si) si.value = TXF.q;
   renderTransactions(loadState());
   goView('journal');
 };
 document.getElementById('txSearch').addEventListener('input', e => { TXF.q = e.target.value; txDaysShown = TX_PAGE; renderTransactions(loadState()); });
-document.getElementById('txCatF').addEventListener('change', e => { TXF.cat = e.target.value; txDaysShown = TX_PAGE; renderTransactions(loadState()); });
+document.getElementById('txCatF').addEventListener('change', e => { TXF.cat = e.target.value; TXF.ar = null; txDaysShown = TX_PAGE; renderTransactions(loadState()); });
 document.getElementById('txWalletF').addEventListener('change', e => { TXF.wallet = e.target.value; txDaysShown = TX_PAGE; renderTransactions(loadState()); });
 let txDaysShown = TX_PAGE;
 
@@ -4425,10 +4426,12 @@ window.saveTx = (editId) => {
   };
   { const f = N80 && N80.type === 'expense' && type === 'expense' && targetType === 'w' && N80.cur ? N80 : null; data.cur = f ? f.cur : undefined; data.curAmt = f ? r2(f.fxA) : undefined; }   // 2.91
   if (hasSplitUi || type !== 'expense') data.split = split || undefined;
-  const ar = areaRead(s);
+  let ar = areaRead(s); const keepA = ar === 'keep';
+  if (ar === 'ent') return toast(document.getElementById('txAreaWrap').dataset.area === 'car' ? C3('Избери коя кола', 'Wähle das Auto', 'Pick the car') : C3('Избери кой любимец', 'Wähle das Tier', 'Pick the pet'), 'error');
+  if (keepA) ar = undefined;
   if (ar === null) return toast(C3('Въведи име (или марка)'), 'error');
-  data.car = ar?.A.type === 'car' ? { ...(prevTx?.car?.shop ? { shop: prevTx.car.shop } : {}), ...ar.link } : prevTx?.cap ? prevTx.car : undefined;
-  data.pet = ar?.A.type === 'pet' ? ar.link : undefined;
+  data.car = ar?.A.type === 'car' ? { ...(prevTx?.car?.shop ? { shop: prevTx.car.shop } : {}), ...ar.link } : prevTx?.cap || keepA ? prevTx?.car : undefined;
+  data.pet = ar?.A.type === 'pet' ? ar.link : keepA ? prevTx?.pet : undefined;
   if (ar?.rem) areaRemApply(s, ar.A, ar.link.id, ar.rem, data.date, ar.link.km || (ar.A.km ? carLastKm(s, ar.link.id) : 0));
 
   if (editId) {
@@ -8037,7 +8040,7 @@ window.deleteTag = tag => {
   saveState(s); render(); openCatManager('tags'); toast('Махнат', 'success');
 };
 window.searchTag = tag => {
-  TXF.q = tag;
+  TXF.q = tag; TXF.ar = null;
   const inp = document.getElementById('txSearch'); if (inp) inp.value = tag;
   currentTxFilter = 'all'; currentTxMonth = ''; TXRANGE = null; txRangeUi();
   document.querySelectorAll('#txFilters .filter-btn').forEach(b => b.classList.toggle('active', b.dataset.period === 'all'));
@@ -8046,7 +8049,7 @@ window.searchTag = tag => {
 };
 window.showCatTx = (type, key) => {
   TXF.q = ''; const inp = document.getElementById('txSearch'); if (inp) inp.value = '';
-  TXF.cat = `${type}:${key}`; TXF.wallet = '';
+  TXF.cat = `${type}:${key}`; TXF.wallet = ''; TXF.ar = null;
   currentTxFilter = 'all'; currentTxMonth = ''; TXRANGE = null; txRangeUi();
   document.querySelectorAll('#txFilters .filter-btn').forEach(b => b.classList.toggle('active', b.dataset.period === 'all'));
   renderTransactions(loadState());
@@ -10190,8 +10193,8 @@ function carLastKm(s, carId, exceptTx) {
 // ----- Полетата в „Нов запис“ (при категория 🚗 Автомобил или 🐾 Домашни любимци) -----
 function areaFieldsHtml(s, tx, A) {
   if (!A) return '';
-  const c = tx?.[A.tx] || {}, ents = (s[A.list] || []).filter(e => !e.sold || e.id === c.id), def = c.id || entDefault(s, A)?.id || '';
-  const kind = c.kind || A.first, last = A.km && def ? carLastKm(s, def, tx?.id) : 0, car = ents.find(x => x.id === def);
+  const c = tx?.[A.tx] || {}, ents = (s[A.list] || []).filter(e => !e.sold || e.id === c.id), own = !!tx && tx.category === A.cat && ents.length > 0, noE = own && ents.length > 1 && !ents.some(e => e.id === c.id), noK = own && !c.kind, def = noE ? '' : c.id || entDefault(s, A)?.id || '';   // 3.00: записан без кола или вид — нищо не се избира само
+  const kind = c.kind || (noK ? '' : A.first), last = A.km && def ? carLastKm(s, def, tx?.id) : 0, car = ents.find(x => x.id === def);
   const newFields = A.type === 'car'
     ? `<div class="field-row"><div class="field"><label>${C3('Марка')}</label><input type="text" id="arMake" placeholder="VW"></div>
         <div class="field"><label>${C3('Модел')}</label><input type="text" id="arModel" placeholder="Golf"></div></div>
@@ -10200,11 +10203,11 @@ function areaFieldsHtml(s, tx, A) {
         <div class="field"><label>${C3('Вид', 'Art', 'Species')}</label><select id="arSpecies">${Object.entries(PET_SPECIES).map(([k, v]) => `<option value="${k}">${v[0]} ${C3(v[1], v[2], v[3])}</option>`).join('')}</select></div></div>`;
   return `<div class="car-box" data-area="${A.type}">
     <div class="field"><label>${A.icon} ${ents.length > 1 ? (A.type === 'car' ? C3('Коя кола?', 'Welches Auto?', 'Which car?') : C3('Кой любимец?', 'Welches Tier?', 'Which pet?')) : A.one()}</label>
-      <select id="arSel">${ents.map(x => `<option value="${x.id}" ${x.id === def ? 'selected' : ''}>${esc(entName(A, x))}</option>`).join('')}
+      <select id="arSel">${noE ? '<option value="" selected></option>' : ''}${ents.map(x => `<option value="${x.id}" ${x.id === def ? 'selected' : ''}>${esc(entName(A, x))}</option>`).join('')}
         <option value="new" ${ents.length ? '' : 'selected'}>➕ ${C3('Нов…')}</option></select></div>
     <div id="arNew" style="${ents.length ? 'display:none' : ''}">${newFields}</div>
     <div class="field"><label>${C3('Какво')}</label>
-      <select id="arKind">${Object.keys(A.groups).map(k => `<option value="${k}" ${k === kind ? 'selected' : ''}>${groupLabel(A, k)}</option>`).join('')}</select></div>
+      <select id="arKind">${noK ? '<option value="" selected></option>' : ''}${Object.keys(A.groups).map(k => `<option value="${k}" ${k === kind ? 'selected' : ''}>${groupLabel(A, k)}</option>`).join('')}</select></div>
     ${A.km ? `<div id="carFuelBox" style="${kind === 'fuel' ? '' : 'display:none'}">
       <div class="field-row"><div class="field"><label id="carLitersL">${C3('Количество', 'Menge', 'Amount')} (${carUnit(car)})</label><input type="number" step="0.01" id="carLiters" value="${c.liters ?? ''}" placeholder="45.20"></div>
         <div class="field"><label>${C3('Гориво')}</label><select id="carFuel">${Object.entries(CAR_FUELS).map(([k, v]) => `<option value="${k}" ${k === (c.fuel || car?.fuel || 'e10') ? 'selected' : ''}>${v}</option>`).join('')}</select></div></div>
@@ -10253,7 +10256,8 @@ function areaRead(s) {
   const wrap = document.getElementById('txAreaWrap');
   if (!wrap || wrap.style.display === 'none' || !document.getElementById('arSel')) return undefined;
   const A = AREAS[wrap.dataset.area]; if (!A) return undefined;
-  let id = document.getElementById('arSel').value;
+  let id = document.getElementById('arSel').value; const kd = document.getElementById('arKind').value;
+  if (!id) return kd || document.getElementById('carKm')?.value ? 'ent' : 'keep';   // 3.00: нищо не е избрано — записът остава както е
   if (id === 'new') {
     const name = document.getElementById('arName')?.value.trim() || '';
     s[A.list] ||= [];
@@ -10270,7 +10274,7 @@ function areaRead(s) {
     if (!s[A.def]) s[A.def] = e.id;
     id = e.id;
   }
-  const link = { id, kind: document.getElementById('arKind').value };
+  const link = { id, kind: kd || 'other' };
   if (A.km) {
     const km = parseInt(document.getElementById('carKm').value, 10);
     if (km > 0) link.km = km;
@@ -14831,7 +14835,7 @@ function n59Journal() {
   let top = document.getElementById('n59jt');
   if (!top) { top = document.createElement('div'); top.id = 'n59jt'; box.parentNode.insertBefore(top, box); }
   const m = n57TxMode(), s = loadState();
-  const kd = TXF.cat.startsWith('kind:') && TX_KINDS[TXF.cat.slice(5)], fc = !TXF.cat ? null : /^trade/.test(TXF.cat) ? { color: '#8B5CF6', label: C3('Сделки', 'Trades', 'Trades') } : kd ? { color: '#8B5CF6', label: kd.l() } : catInfo(s, 'expense', TXF.cat), fw = TXF.wallet ? s.wallets.find(w => w.id === TXF.wallet) : null;
+  const kd = TXF.cat.startsWith('kind:') && TX_KINDS[TXF.cat.slice(5)], fc = TXF.ar ? { color: catInfo(s, 'expense', AREAS[TXF.ar.t].cat).color, label: arL100(s) } : !TXF.cat ? null : /^trade/.test(TXF.cat) ? { color: '#8B5CF6', label: C3('Сделки', 'Trades', 'Trades') } : kd ? { color: '#8B5CF6', label: kd.l() } : catInfo(s, 'expense', TXF.cat), fw = TXF.wallet ? s.wallets.find(w => w.id === TXF.wallet) : null;
   const ch = (ic, col, l, js) => `<button type="button" class="n59-fc" onclick="${js}">${nsq(ic, col, 24, 8)}<span>${l}</span>${n57svg('chev', 13)}</button>`;
   top.innerHTML = n57Seg(m === 'range' || m === 'all' ? '' : m) + `<div class="n59-act">${ch('tag', '#8B5CF6', C3('Категории', 'Kategorien', 'Categories'), "openTxFilter('cat')")}${ch('wallet', '#14B8A6', C3('Сметки', 'Konten', 'Accounts'), "openTxFilter('wallet')")}<button type="button" class="n59-fc" onclick="openTxRange()">${nsq('cal', '#0EA5E9', 24, 8)}<span>${C3('Период', 'Zeitraum', 'Period')}</span></button></div>
     ${fc || fw ? `<div class="n59-act">${fc ? `<button type="button" class="n59-on" style="--c:${fc.color}" onclick="const e=document.getElementById('txCatF');e.value='';e.dispatchEvent(new Event('change'))">${esc(fc.label)} ✕</button>` : ''}${fw ? `<button type="button" class="n59-on" style="--c:${walletColor(fw)}" onclick="const e=document.getElementById('txWalletF');e.value='';e.dispatchEvent(new Event('change'))">${esc(fw.name)} ✕</button>` : ''}</div>` : ''}`;
@@ -17165,7 +17169,7 @@ function n64KindChips() {
   sel.classList.add('sel-hidden');
   let w = document.getElementById('n64Kind');
   if (!w) { w = document.createElement('div'); w.id = 'n64Kind'; w.className = 'chips n64-chips'; const anchor = sel.nextElementSibling?.classList.contains('n61-sel') ? sel.nextElementSibling : sel; anchor.after(w); sel.addEventListener('change', n64KindChips); }
-  w.innerHTML = [...sel.options].map(o => `<button type="button" class="chip n64-chip ${o.value === sel.value ? 'on' : ''}" data-v="${esc(o.value)}" style="--c:${col}">${nsq(N64GRP[o.value] || '📦', col, 24, 12)}<span>${esc(n61Strip(o.text))}</span></button>`).join('');
+  w.innerHTML = [...sel.options].filter(o => o.value).map(o => `<button type="button" class="chip n64-chip ${o.value === sel.value ? 'on' : ''}" data-v="${esc(o.value)}" style="--c:${col}">${nsq(N64GRP[o.value] || '📦', col, 24, 12)}<span>${esc(n61Strip(o.text))}</span></button>`).join('');
   w.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; sel.value = b.dataset.v; sel.dispatchEvent(new Event('change', { bubbles: true })); try { sfx('tap'); } catch {} };
 }
 // кола/любимец: подкатегориите не се показват отделно (освен ако вече имаш свои) — „Какво“ е подкатегорията
@@ -18903,7 +18907,7 @@ function n75Week(s, list, from, v) {
   const tot = sumAmt(X), mx = Math.max(...D.map(x => x.v)), by = {}; X.forEach(t => { by[t.category] = (by[t.category] || 0) + t.amount; });
   const C = Object.entries(by).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]), pct = q => tot > 0 ? Math.round(q / tot * 100) : 0;
   const pa = arAddDays(from, -7), pb = cut ? arAddDays(pa, Math.round((new Date(T + 'T12:00') - new Date(from + 'T12:00')) / 864e5)) : arAddDays(from, -1);
-  const flt = TXF.cat || TXF.wallet || TXF.q || TXF.cs, prev = flt ? 0 : sumAmt(s.transactions.filter(t => t.type === 'expense' && !isSettle(t) && t.date >= pa && t.date <= pb));
+  const flt = TXF.cat || TXF.wallet || TXF.q || TXF.cs || TXF.ar, prev = flt ? 0 : sumAmt(s.transactions.filter(t => t.type === 'expense' && !isSettle(t) && t.date >= pa && t.date <= pb));
   const totC = sumAmt(X.filter(t => !cut || t.date <= T)), hd = `<div class="n75-h"><b>${tot ? '−' : ''}${fmtEur(tot)}</b>${prev > 0 && tot - totC > .004 ? `<small style="display:block;color:var(--muted)">${C3('до днес', 'bis heute', 'to date')} −${fmtEur(totC)}</small>` : ''}${n75Pct(totC, prev, false, cut ? spanLabel(pa, pb) : C3('предишната седмица', 'Vorwoche', 'the week before'))}</div>`;
   const small = q => !q ? '' : PRIV_MASK ? '•••' : q >= 1000 ? numFmt('e0n', { maximumFractionDigits: 0 }).format(q) : fmtEur0(q);
   if (v === 'b') return hd + D.filter(x => x.v).reverse().map(x => `<button type="button" class="n75-d ${x.d === T ? 't' : ''}" onclick="txCalDay('${x.d}')"><span class="d"><small>${esc(x.w)}</small>${x.n}</span><span class="m">${[...new Set(x.L.map(t => t.category))].slice(0, 4).map(k => n75Ic(catInfo(s, 'expense', k))).join('')}</span><span class="r">−${fmtEur(x.v)}<small>${pct(x.v)} %</small></span></button>`).join('')
@@ -19549,9 +19553,9 @@ function n80Draw() {
   const ak = n80el('arKind'), aw = n80el('txAreaWrap'), area = p.picked && ak && aw && aw.style.display !== 'none' ? AREAS[aw.dataset.area] : null;
   if (area) {
     const use = {}; s.transactions.forEach(t => { const g = t[area.tx]?.kind; if (g) use[g] = (use[g] || 0) + 1; });
-    W.unshift(...[...ak.options].map((o, i) => ({ k: 'ar', n: o.value, l: o.textContent.replace(N57_EMO, '').trim(), i, c: use[o.value] || 0 })).sort((a, b) => b.c - a.c || a.i - b.i));
+    W.unshift(...[...ak.options].filter(o => o.value).map((o, i) => ({ k: 'ar', n: o.value, l: o.textContent.replace(N57_EMO, '').trim(), i, c: use[o.value] || 0 })).sort((a, b) => b.c - a.c || a.i - b.i));
     ak.closest('.field').style.display = 'none'; const as = n80el('arSel'); as.closest('.field').style.display = 'none';
-    const E = [...as.options]; n80Put('n80Ent', E.length > 2 || as.value === 'new' ? n80Lb(area.type === 'car' ? C3('Коя кола', 'Welches Auto', 'Which car') : C3('Кой любимец', 'Welches Tier', 'Which pet')) + `<div class="n80-r">${E.map(o => n80Chip(o.value === 'new' ? '+ ' + C3('Нов', 'Neu', 'New') : esc(o.textContent.trim()), as.value === o.value, `n80Set('arSel','${o.value}');n80Draw()`, o.value === 'new' ? 'nw' : '')).join('')}</div>` : '');
+    const E = [...as.options].filter(o => o.value); n80Put('n80Ent', E.length > 2 || as.value === 'new' ? n80Lb(area.type === 'car' ? C3('Коя кола', 'Welches Auto', 'Which car') : C3('Кой любимец', 'Welches Tier', 'Which pet')) + `<div class="n80-r">${E.map(o => n80Chip(o.value === 'new' ? '+ ' + C3('Нов', 'Neu', 'New') : esc(o.textContent.trim()), as.value === o.value, `n80Set('arSel','${o.value}');n80Draw()`, o.value === 'new' ? 'nw' : '')).join('')}</div>` : '');
   } else n80Put('n80Ent', '');
   const on = x => x.k === 'ar' ? ak.value === x.n : x.k === 'sub' ? x.n === sub : tags.some(g => g.toLowerCase() === x.n.toLowerCase()), lim = p.moreWhat ? 99 : 9;
   const vis = W.filter((x, i) => i < lim || on(x));
@@ -19924,7 +19928,7 @@ function n80JFit() {
 }
 function n80JBar() {
   const top = n80el('n59jt'), nav = top?.querySelector('.n62-nav'); if (!nav || nav.querySelector('.n80-jq')) return;
-  const on = !!(TXF.q || TXF.cat || TXF.wallet);
+  const on = !!(TXF.q || TXF.cat || TXF.wallet || TXF.ar);
   nav.insertAdjacentHTML('beforeend', `<button type="button" class="n80-jq${on ? ' on' : ''}" aria-label="${C3('Търсене и филтри', 'Suche und Filter', 'Search and filters')}" onclick="n80Find()"><span class="n80-i">${n80Sq}</span></button><button type="button" class="n80-jp" aria-label="${C3('Нов запис', 'Neuer Eintrag', 'New entry')}" onclick="openPlus()">${n80s('plus', 22)}</button>`);
   const sg = top.querySelector('.n57-seg'); if (sg && !sg.querySelector('.n92-tb')) { sg.classList.add('s95'); sg.insertAdjacentHTML('beforeend', n92TrBtn()); }   // 2.95: кошчето е до „Година“, за да се събере месецът
   n80JFit();
@@ -19972,16 +19976,16 @@ function n80FindDraw() {
   base.forEach(t => { if ((t.type === 'expense' || t.type === 'income') && !isSettle(t)) { const k = t.type + ':' + t.category; cnt[k] = (cnt[k] || 0) + 1; } });
   const K = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]), top = K.slice(0, 7); if (TXF.cat && cnt[TXF.cat] && !top.includes(TXF.cat)) top.push(TXF.cat);
   const b = (ico, l, on, js) => `<button type="button" class="n80-fc ${on ? 'on' : ''}" onclick="${js}">${ico}${esc(l)}</button>`;
-  const n = +(n80el('transactionsList').textContent.match(/(?:Намерени|Gefunden|Found):\s*(\d+)/)?.[1] ?? base.length), any = TXF.q || TXF.cat || TXF.wallet;
+  const n = +(n80el('transactionsList').textContent.match(/(?:Намерени|Gefunden|Found):\s*(\d+)/)?.[1] ?? base.length), any = TXF.q || TXF.cat || TXF.wallet || TXF.ar;
   box.innerHTML = n80Lb(C3('Категории', 'Kategorien', 'Categories')) + `<div class="n80-cs">${top.map(k => { const [t, ...r] = k.split(':'), i = catInfo(s, t, r.join(':')); return b(nsq(i.icon, i.color, 28, 9), i.label, TXF.cat === k, `n80FindSet('cat',${n80q(k)})`); }).join('')}${b(nsq('chev', '#64748B', 28, 9), C3('Всички', 'Alle', 'All'), false, "closeSheet();openTxFilter('cat')")}</div>`
     + n80Lb(C3('Сметки', 'Konten', 'Accounts')) + `<div class="n80-cs">${walletsInOrder(s).map(w => b(walSq(w.icon || '💳', walletColor(w), 28, 9), w.name, TXF.wallet === w.id, `n80FindSet('wallet','${w.id}')`)).join('')}</div>`
     + n80Lb(C3('Период', 'Zeitraum', 'Period')) + `<div class="n80-cs">${b(nsq('cal', '#0EA5E9', 28, 9), C3('От дата до дата', 'Von Datum bis Datum', 'From date to date'), n57TxMode() === 'range', 'closeSheet();openTxRange()')}</div>`
     + `<div class="n80-bt">${any ? `<button type="button" class="d g" onclick="n80FindClear()">${C3('Изчисти', 'Zurücksetzen', 'Clear')}</button>` : ''}<button type="button" class="p" onclick="closeSheet()">${n === 1 ? C3('Покажи 1 запис', '1 Eintrag zeigen', 'Show 1 entry') : `${C3('Покажи', '', 'Show')} ${n} ${C3('записа', 'Einträge zeigen', 'entries')}`.trim()}</button></div>`;
 }
-window.n80FindClear = () => { TXF.cat = TXF.wallet = TXF.cs = ''; n80el('n80Fq').value = ''; n80FindQ('', true); };
+window.n80FindClear = () => { TXF.cat = TXF.wallet = TXF.cs = ''; TXF.ar = null; n80el('n80Fq').value = ''; n80FindQ('', true); };
 // 2.96: картите Разходи и Приходи, като в Начало; докосване филтрира, второ връща всичко
 function cards96(out, inc, cmp, m) {
-  const flt = TXF.q || TXF.cat || TXF.wallet || TXF.cs, D = r2(inc - out);
+  const flt = TXF.q || TXF.cat || TXF.wallet || TXF.cs || TXF.ar, D = r2(inc - out);
   const rest = flt || m === 'day' || (!inc && !out) ? '' : `<i style="color:${D < 0 ? 'var(--red)' : 'var(--green)'}">${D < 0 ? C3('преразход', 'mehr ausgegeben', 'overspent') : C3('спестени', 'gespart', 'saved')} ${fmtEur2(Math.abs(D))}</i>`, two = !cmp && !rest;
   const b = (k, c, l, v, x) => `<button type="button" class="${TXIO === k ? 'on' : ''}${two ? ' two' : ''}" style="--c:var(--${c})" aria-pressed="${TXIO === k}" onclick="io96Set('${k}')"><small>${l}</small><b>${v}</b>${two ? '' : `<div class="n81-i">${x}</div>`}</button>`;
   return `<div class="tc-sum j96${TXIO ? ' f' : ''}">${b('expense', 'red', C3('Разходи', 'Ausgaben', 'Expenses'), (out ? '−' : '') + fmtEur2(out), cmp || '')}${b('income', 'green', C3('Приходи', 'Einnahmen', 'Income'), (inc ? '+' : '') + fmtEur2(inc), rest)}</div>`;
@@ -20034,7 +20038,7 @@ if (n74Phone) {
   const _tm = txCalHtml; txCalHtml = function (s, list) { try { return n81Cal(_tm, s, list); } catch (e) { console.error(e); return _tm.apply(this, arguments); } };
   const _tn = txCalHtml; txCalHtml = function (s, list) { try { return cal96(_tn, s, list); } catch (e) { console.error(e); return _tn.apply(this, arguments); } };
   const _rt = renderTransactions;
-  renderTransactions = function (s) { const x = _rt.apply(this, arguments), L = n80el('transactionsList'); try { if (L && !L.children[1] && !L.querySelector('.tx-cal') && !(TXF.q || TXF.cat || TXF.wallet || TXF.cs)) { L.insertAdjacentHTML('afterbegin', txCalHtml(s || loadState(), [])); } n80JBar(); n80JRows(); n66TxMarks(); n81Fit(); } catch (e) { console.error(e); } return x; };
+  renderTransactions = function (s) { const x = _rt.apply(this, arguments), L = n80el('transactionsList'); try { if (L && !L.children[1] && !L.querySelector('.tx-cal') && !(TXF.q || TXF.cat || TXF.wallet || TXF.cs || TXF.ar)) { L.insertAdjacentHTML('afterbegin', txCalHtml(s || loadState(), [])); } n80JBar(); n80JRows(); n66TxMarks(); n81Fit(); } catch (e) { console.error(e); } return x; };
   const _js = window.appShowTab; window.appShowTab = function (t) { const x = _js.apply(this, arguments); if (t === 'invest') requestAnimationFrame(n92Wrap); if (t === 'journal') requestAnimationFrame(n80JFit); return x; };
   const _nj = n59Journal; n59Journal = function () { const x = _nj.apply(this, arguments); try { n80JBar(); } catch (e) { console.error(e); } return x; };
   const _ot = window.openTxModal, _dl = window.delAssetTx;
@@ -20540,6 +20544,11 @@ try { NEWS.unshift({ id: '2026-12-29b', v: '2.99', items: {
     de: ['Werkstattrechnungen werden aus PDF und Foto gelesen: Betrag, Datum, Kilometer, Werkstatt und Arbeit; Unsicheres bleibt leer', '„Alte Rechnung“ in der Historie des Autos: zählt im Bericht und in „Kostet mich“, ohne das Konto zu berühren', '„An das nächste Mal erinnern“: Zahnriemen, Wasserpumpe, Bremsen und mehr, „Anderes …“ mit eigenem Text, Kilometer frei eingeben', '„Kostet mich“ zählt auch, was vor dem Autokauf bezahlt wurde', '„Wer zahlt“ beginnt immer mit „Nur ich“; die Regel ist nur ein Vorschlag'],
     en: ['Workshop invoices are read from PDF and photo: amount, date, kilometres, workshop and work done; anything unsure stays empty', '“Old invoice” in the car history: counts in the report and “Costs me” without touching the account', '“Remind me next time”: timing belt, water pump, brakes and more, “Other…” with your own text, kilometres typed freely', '“Costs me” also counts what was bought before the car', '“Who pays” always starts with “Only me”; the rule is just a hint']
 } }); } catch {}
+try { NEWS.unshift({ id: '2026-12-29c', v: '3.00', items: {
+    bg: ['Плочките в прозореца на колата отварят Дневник само със своите записи: гуми, гориво, ремонти, отделна кола', '„Без избрана кола“ вече се отваря и виждаш кои записи са вътре', 'Кола, която плащаш за друг: вижда се колко си платил, твоят дял и за чия сметка е останалото', 'Запис без избрана кола: приложението вече не избира само кола и „Гориво“'],
+    de: ['Die Kacheln im Autofenster öffnen das Journal nur mit ihren Einträgen: Reifen, Kraftstoff, Reparaturen, einzelnes Auto', '„Ohne Zuordnung“ lässt sich öffnen und zeigt, welche Einträge darin sind', 'Auto, das du für andere bezahlst: Bezahltes, dein Anteil und für wen der Rest ist', 'Eintrag ohne Auto: Die App wählt Auto und „Kraftstoff“ nicht mehr von selbst'],
+    en: ['Tiles in the car window open the journal with just their entries: tyres, fuel, repairs, a single car', '“Unassigned” now opens and shows which entries are inside', 'A car you pay for someone else: what you paid, your share and who the rest is for', 'An entry without a car: the app no longer picks a car and “Fuel” by itself']
+} }); } catch {}
 // ========== 2.94: рисунките във всички прозорци ==========
 const M94={wallet:'s_wal',pie:'s_pie',chart:'s_chart',journal:'s_jour',car:'car',paw:'pets',btc:'btc',users:'s_fam',target:'target',tag:'s_tags',receipt:'s_cont',import:'s_imp',report:'s_rep',gear:'s_gear',shield:'insure',help:'s_help',sync:'s_sync',plus:null,minus:null,swap:'t_swap',edit:'t_edit',camera:'t_cam',bell:'s_bell',spark:'t_spark',check:'t_check',lock:'t_lock',gift:'gift',bank:'bank',file:'s_cont',db:'s_copy',gauge:'t_gauge',eye:'s_hide',home:'home',mail:'s_talk',wrench:'tools',pig:'s_pig',star:'s_wish',hour:'s_hour',search:'s_find',globe:'s_lang',palette:'s_theme',cal:'t_cal',bolt:'bolt',house:'home',repeat:'subs',type:'s_text',watch:'s_watch',wifi:'wifi',key:'key',pocket:'s_pig',tax:'s_ctax',image:'t_img',phone:'phone',film:'movie',tyre:'tyre'};
 const N94H = { start: 'home', wallets: 'bank', pockets: 's_pig', contracts: 's_cont', budgets: 'target', stats: 's_pie', invstats: 's_chart', assets: 's_brok', bitcoin: 'btc', journal: 's_jour', debts: 's_debts', csv: 's_imp', privacy: 's_hide', family: 's_fam', tax: 's_ctax' };
@@ -20715,24 +20724,24 @@ n75Ctx = function (s, A) {
 }
 n75AreaTop = function (s, A, v) {
   const { S, L, X, id, e, P, r } = n75Ctx(s, A), t = A.type, car = A.km, many = L.length + X.length > 1, all = many && id === 'all', cu = C98?.type === t, unit = e && car ? carUnit(e) : C3('л');
-  const G = Object.entries(r.groups).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]), pc = q => r.total > 0 ? Math.round(q / r.total * 100) : 0, go = `goJournal({from:'${P.a === '0000-01-01' ? '2000-01-01' : P.a}',to:'${P.b}',cat:'expense:${A.cat}'})`;
+  const G = Object.entries(r.groups).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]), pc = q => r.total > 0 ? Math.round(q / r.total * 100) : 0, rg = `from:'${P.a === '0000-01-01' ? '2000-01-01' : P.a}',to:'${P.b}'`, go = (k, n = id) => `goJournal({${rg},ar:{t:'${t}',ent:'${n}',k:'${k}'}})`, W = s._p ? who100(r.inP) : null;
   const chips = many ? `<div class="n75-cs"><button type="button" class="${all ? 'on' : ''}" onclick="n75Area('${t}','ent','all')">${C3('Всички', 'Alle', 'All')}</button>${L.map(x => `<button type="button" class="${id === x.id ? 'on' : ''}" onclick="n75Area('${t}','ent','${x.id}')">${esc(entName(A, x))}</button>`).join('')}${X.length ? `<button type="button" class="${X.some(x => x.id === id) ? 'on' : ''}" onclick="sold98Open()">${C3('Продадени', 'Verkauft', 'Sold')}</button>` : ''}<button type="button" onclick="openAreaForm('${t}')">+ ${esc(A.one())}</button></div>` : '';
   const seg = `<div class="n57-seg">${[['month', C3('Месец')], ['3m', C3('3 мес.')], ['year', C3('Година')], ['all', C3('Всичко', 'Gesamt', 'All')]].map(([k, l]) => `<button type="button" class="${!cu && S.period === k ? 'on' : ''}" onclick="n75Area('${t}','per','${k}')">${l}</button>`).join('')}</div>`;
   const nav = cu ? `<div class="n74-nav one98"><button type="button" class="t">${esc(P.label)}</button></div>` : S.period === 'all' ? '<div style="height:10px"></div>' : `<div class="n74-nav"><button type="button" aria-label="${C3('Назад', 'Zurück', 'Back')}" onclick="n75Area('${t}','step',-1)">${n60s('back', 20)}</button><button type="button" class="t" onclick="n75AreaPick('${t}')">${esc(P.label)}${n60s('chevd', 16)}</button><button type="button" aria-label="${C3('Напред', 'Weiter', 'Next')}" ${N75P[t] >= 0 ? 'disabled' : ''} onclick="n75Area('${t}','step',1)">${n60s('chev', 20)}</button></div>`;
   const q = P.pa ? areaCalc(s, A, P.pa, P.pb, id).total : 0, df = r.total - q, ms = new Set(r.inP.map(x => x.t.date.slice(0, 7))).size;
   const cmp = q > .004 ? `<em class="${df > .004 ? 'up' : 'dn'}">${df > .004 ? '+' : '−'}${fmtEur2(Math.abs(df))}</em> ${C3('спрямо', 'zu', 'vs')} ${esc(P.prev)}` : ms > 1 ? `${C3('средно', 'im Schnitt', 'on average')} ${fmtEur2(r.total / ms)} ${C3('на месец', 'pro Monat', 'per month')}` : '';
-  const lab = LANG === 'bg' ? P.label.toLowerCase() : P.label, h = y98(t, !cu && S.period === 'all' ? C3('Всички разходи досега', 'Alle Ausgaben bisher', 'All expenses so far') : `${C3('Разходи за', 'Ausgaben', 'Expenses')} ${esc(lab)}`, fmtEur2(r.total), !car ? '' : r.perKm != null ? `<strong>${fmtEur2(r.perKm)} ${C3('на км', 'pro km', 'per km')}</strong>${C3('без покупката', 'ohne Kaufpreis', 'without purchase')}` : `<strong>${C3('няма километри', 'keine Kilometer', 'no kilometres')}</strong>`, cmp, all ? null : e);
+  const lab = LANG === 'bg' ? P.label.toLowerCase() : P.label, h = y98(t, !cu && S.period === 'all' ? (W ? C3('Платено досега', 'Bisher bezahlt', 'Paid so far') : C3('Всички разходи досега', 'Alle Ausgaben bisher', 'All expenses so far')) : `${W ? C3('Платено за', 'Bezahlt', 'Paid') : C3('Разходи за', 'Ausgaben', 'Expenses')} ${esc(lab)}`, fmtEur2(r.total), !car ? '' : W ? my100(r.total - W.oth) : r.perKm != null ? `<strong>${fmtEur2(r.perKm)} ${C3('на км', 'pro km', 'per km')}</strong>${C3('без покупката', 'ohne Kaufpreis', 'without purchase')}` : `<strong>${C3('няма километри', 'keine Kilometer', 'no kilometres')}</strong>`, W ? [W.oth > .004 ? `${W.txt} ${fmtEur2(W.oth)}` : '', r.perKm != null ? `${fmtEur2(r.perKm)} ${C3('на км', 'pro km', 'per km')}` : '', cmp].filter(Boolean).join('<br>') : cmp, all ? null : e);
   const f = (b, l) => `<div><b>${b}</b><small>${l}</small></div>`;
   const facts = car ? `<div class="n75-3 d2">${f(r.cons != null ? n98(r.cons) + ' ' + unit : '—', C3('на 100 км', 'pro 100 km', 'per 100 km'))}${f(r.km ? k98(r.km) : '—', C3('км за периода', 'km im Zeitraum', 'km in period'))}</div>`
     : `<div class="n75-3">${f(fmtEur2(r.perDay), C3('на ден', 'pro Tag', 'per day'))}${f(fmtEur2(r.perMonth), C3('на месец', 'pro Monat', 'per month'))}${f(r.since != null ? fmtEur2(r.since) : '—', r.sinceDate ? C3('откакто е при теб', 'seit es bei dir ist', 'since it is with you') : C3('общо досега', 'bisher gesamt', 'total so far'))}</div>`;
   let mid = '';
   if (all) {
-    const R = [...L, ...X].map(x => [x, areaCalc(s, A, P.a, P.b, x.id)]).filter(([x, y]) => !x.sold || y.total > 0), rest = r.total - R.reduce((a, x) => a + x[1].total, 0);
-    mid = `<div class="n75-c">${R.map(([x, y], i) => { const c = x.color || AREA_COLORS[i % AREA_COLORS.length]; return `<button type="button" class="n75-k" style="--c:${c}" onclick="n75Area('${t}','ent','${x.id}')"><span class="st-ico" style="background:${c};--sc:${c}">${cicoInner(car ? '🚗' : '🐾')}</span><em>${pc(y.total)} %</em><small>${esc(entName(A, x))}</small><b>${fmtEur2(y.total)}</b><small class="q">${x.sold ? sw3(x) : car ? (y.perKm != null ? fmtEur2(y.perKm) + ' ' + C3('на км', 'pro km', 'per km') : C3('няма километри', 'keine km', 'no km')) : fmtEur2(y.perDay) + ' ' + C3('на ден', 'pro Tag', 'per day')}</small></button>`; }).join('')}${rest > .004 ? `<div class="n75-k w" style="--c:#64748B">${n75GI('other')}<span><small>${car ? C3('Без избрана кола', 'Ohne Zuordnung', 'Unassigned') : C3('Без избран любимец', 'Ohne Zuordnung', 'Unassigned')}</small><b>${fmtEur2(rest)}</b></span></div>` : ''}</div>`;
+    const R = [...L, ...X].map(x => [x, areaCalc(s, A, P.a, P.b, x.id), car && s._s0 && for100(s._s0, x) ? areaCalc(paid100(s._s0, x), A, P.a, P.b, x.id) : null]).filter(([x, y, z]) => !x.sold || y.total > 0 || z?.total > 0), rest = r.total - R.reduce((a, x) => a + x[1].total, 0);
+    mid = `<div class="n75-c">${R.map(([x, y, z], i) => { const c = x.color || AREA_COLORS[i % AREA_COLORS.length], w = z?.total > .004 ? who100(z.inP) : null; return `<button type="button" class="n75-k" style="--c:${c}" onclick="${go('', x.id)}"><span class="st-ico" style="background:${c};--sc:${c}">${cicoInner(car ? '🚗' : '🐾')}</span>${w ? '' : `<em>${pc(y.total)} %</em>`}<small>${esc(entName(A, x))}</small><b>${fmtEur2(w ? z.total : y.total)}</b><small class="q">${w ? (z.total - w.oth > .004 ? `${C3('твой дял', 'dein Anteil', 'your share')} ${fmtEur2(z.total - w.oth)}` : w.txt) : x.sold ? sw3(x) : car ? (y.perKm != null ? fmtEur2(y.perKm) + ' ' + C3('на км', 'pro km', 'per km') : C3('няма километри', 'keine km', 'no km')) : fmtEur2(y.perDay) + ' ' + C3('на ден', 'pro Tag', 'per day')}</small></button>`; }).join('')}${rest > .004 ? `<button type="button" class="n75-k w" style="--c:#64748B" onclick="${go('', '-')}">${n75GI('other')}<span><small>${car ? C3('Без избрана кола', 'Ohne Zuordnung', 'Unassigned') : C3('Без избран любимец', 'Ohne Zuordnung', 'Unassigned')}</small><b>${fmtEur2(rest)}</b></span><i class="go100">${chv98(20)}</i></button>` : ''}</div>`;
   }
   const bar = v === 'b' && G.length ? `<div class="bar98">${G.map(([k, x]) => `<i style="flex:${x} 0 0;background:${col98(k)}"></i>`).join('')}</div>` : '';
-  const list = !G.length ? n75Empty() : v === 'b' ? G.map(([k, x], i) => `<button type="button" class="n74-r" ${i ? '' : 'style="border-top:0"'} onclick="${go}">${n75GI(k)}<span class="n">${esc(gl98(A, k))}</span><b>${fmtEur2(x)}</b><em>${pc(x)} %</em></button>`).join('')
-    : `<div class="m98">${G.map(([k, x], i) => `<button type="button" class="t98 ${!i || (i === G.length - 1 && G.length % 2 === 0) ? 'big' : ''}" style="--c:${col98(k)}" onclick="${go}"><span class="h">${n75GI(k)}<em>${pc(x)} %</em></span><small>${esc(gl98(A, k))}</small><b>${fmtEur2(x)}</b></button>`).join('')}</div>`;
+  const list = !G.length ? n75Empty() : v === 'b' ? G.map(([k, x], i) => `<button type="button" class="n74-r" ${i ? '' : 'style="border-top:0"'} onclick="${go(k)}">${n75GI(k)}<span class="n">${esc(gl98(A, k))}</span><b>${fmtEur2(x)}</b><em>${pc(x)} %</em></button>`).join('')
+    : `<div class="m98">${G.map(([k, x], i) => `<button type="button" class="t98 ${!i || (i === G.length - 1 && G.length % 2 === 0) ? 'big' : ''}" style="--c:${col98(k)}" onclick="${go(k)}"><span class="h">${n75GI(k)}<em>${pc(x)} %</em></span><small>${esc(gl98(A, k))}</small><b>${fmtEur2(x)}</b></button>`).join('')}</div>`;
   return chips + (car && !all && T98 !== 'none' ? tabs98() : '') + seg + nav + (bar ? h.replace(/<\/div>$/, bar + '</div>') : h) + facts + mid + list;
 };
 const sw3 = x => x.sold.how === 'ret' ? C3('върната', 'zurückgegeben', 'returned') : C3('продадена', 'verkauft', 'sold');
@@ -20740,7 +20749,8 @@ const tabs98 = () => `<div class="tb98" role="tablist">${[['cost', 'car', C3('Р
 window.tab98 = k => { T98 = k; FND98 = null; try { sfx('tap'); } catch {} n75Redraw(); const b = document.getElementById('anBody'); if (b) b.scrollTop = 0; };
 const h98 = (l, r = '', js = '') => `<div class="x98h"><span>${l}</span>${r ? `<button type="button" onclick="${js}">${r}</button>` : ''}</div>`;
 n75AreaHtml = function (s0, A) {
-  const s = shareView(s0, 'mine'), C = n75Ctx(s, A), { S, L, X, id, e, r } = C, t = A.type, car = A.km, unit = e && car ? carUnit(e) : C3('л'), many = L.length + X.length > 1, all = many && id === 'all', wrap = h => `<div class="n75 n75-a x98 n59-keep" data-tab98="${T98}">${h}</div>`;
+  const m0 = shareView(s0, 'mine'), c0 = n75Ctx(m0, A), p0 = A.km && c0.e && !(c0.L.length + c0.X.length > 1 && c0.id === 'all') && for100(s0, c0.e), s = p0 ? paid100(s0, c0.e) : m0, C = p0 ? n75Ctx(s, A) : c0, { S, L, X, id, e, r } = C, t = A.type, car = A.km, unit = e && car ? carUnit(e) : C3('л'), many = L.length + X.length > 1, all = many && id === 'all', ar = `ar:{t:'${t}',ent:'${id}',k:''}`, wrap = h => `<div class="n75 n75-a x98 n59-keep" data-tab98="${T98}">${h}</div>`;
+  s._s0 = s0; s._p = p0;
   if (car && !all && e && T98 !== 'cost') { const top = n75AreaTop(s, A, 'a').split('<div class="tb98"')[0] + tabs98(); return wrap(top + (T98 === 'hist' ? hist98(s0, e) : mine98(s0, e))); }
   const pw = car ? (s.carParts || []).filter(p => !p.retired && (id === 'all' || p.car === id)).flatMap(p => partWarn(p, partStats(s, p)).map(w => [p, ...w])) : [];
   const warn = pw.map(([p, c, x, k]) => `<div style="font-size:13.5px;font-weight:700;margin:0 2px 8px;color:${c === 'red' ? 'var(--red)' : 'var(--amber,#f59e0b)'}">${esc(partName(p))}: ${esc(x)} <a href="#" onclick="event.preventDefault();openFineInfo('${k}')">${C3('виж', 'ansehen', 'see')}</a></div>`).join('');
@@ -20757,7 +20767,7 @@ n75AreaHtml = function (s0, A) {
   const soon = of && !e?.sold ? h98(C3('Предстои', 'Anstehend', 'Coming up'), '+ ' + C3('напомняне', 'Erinnerung', 'reminder'), `openRemindForm('${t}','${of}')`) + `<div class="n57-card rm98">${rem.map(x => { const d = x.days, c = x.level === 'late' ? '#FB7185' : x.level === 'soon' ? '#F59E0B' : '#34D399', p = d == null ? 0 : d <= 0 ? 100 : x.r.months ? Math.max(4, Math.min(100, 100 - d / (x.r.months * 30.4) * 100)) : Math.max(8, 100 - d), g = ri(x.r.title), n = L.length > 1 ? L.find(z => z.id === x.r.ent) : null;
     return `<div class="rr98"><button type="button" class="q" onclick="openRemindForm('${t}','${x.r.ent}','${x.r.id}')">${nsq(g[0], g[1], 38)}<span><b>${esc(x.r.title.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D]+\s*/u, ''))}</b><small style="${x.level === 'late' ? 'color:var(--red)' : ''}">${n && id === 'all' ? esc(entName(A, n)) + ' · ' : ''}${esc(remindText(x))}</small></span></button>${nring(p, c, 44, 5, d == null ? '?' : d < 0 ? '!' : d)}<button type="button" class="ok96" aria-label="${C3('Готово', 'Erledigt', 'Done')}: ${esc(x.r.title)}" onclick="remindDone('${x.r.id}')">${ck96(18)}</button></div>`; }).join('') || `<div class="no98">${C3('Още няма.', 'Noch nichts.', 'Nothing yet.')}</div>`}</div>` : '';
   const M = [...Array(12)].map((_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 11 + i); return localDate(d).slice(0, 7); }), T = todayStr(), V = M.map(m => sumAmt(r.all.map(x => x.t).filter(x => x.date.startsWith(m) && x.date <= T))), mx = Math.max(...V), u = V.filter(v => v > 0);
-  const bars = mx > 0 ? h98(C3('По месеци', 'Nach Monaten', 'By month'), C3('в Дневник', 'im Journal', 'in journal'), `goJournal({cat:'expense:${A.cat}'})`) + `<div class="n57-card" style="padding:13px 12px 10px"><div class="av98">${C3('средно на месец', 'im Schnitt pro Monat', 'average per month')} <b>${fmtEur2(sumAmt(u.map(a => ({ amount: a }))) / u.length)}</b></div><div class="g98">${V.map((v, i) => `<button type="button" class="${v === mx ? 'hot' : ''}" aria-label="${n57mon(M[i])} ${fmtEur2(v)}" onclick="goJournal({from:'${M[i]}-01',to:'${M[i]}-31',cat:'expense:${A.cat}'})"><small>${v && !PRIV_MASK ? k98(v) : ''}</small><i style="height:${v ? Math.max(4, v / mx * 74) : 3}px;${v ? '' : 'opacity:.45'}"></i><span>${n57mon(M[i], true)}</span></button>`).join('')}</div></div>` : '';
+  const bars = mx > 0 ? h98(C3('По месеци', 'Nach Monaten', 'By month'), C3('в Дневник', 'im Journal', 'in journal'), `goJournal({${ar}})`) + `<div class="n57-card" style="padding:13px 12px 10px"><div class="av98">${C3('средно на месец', 'im Schnitt pro Monat', 'average per month')} <b>${fmtEur2(sumAmt(u.map(a => ({ amount: a }))) / u.length)}</b></div><div class="g98">${V.map((v, i) => `<button type="button" class="${v === mx ? 'hot' : ''}" aria-label="${n57mon(M[i])} ${fmtEur2(v)}" onclick="goJournal({from:'${M[i]}-01',to:'${M[i]}-31',${ar}})"><small>${v && !PRIV_MASK ? k98(v) : ''}</small><i style="height:${v ? Math.max(4, v / mx * 74) : 3}px;${v ? '' : 'opacity:.45'}"></i><span>${n57mon(M[i], true)}</span></button>`).join('')}</div></div>` : '';
   let trips = '';
   if (car && id !== 'all' || car && L.length === 1) try { const y = todayStr().slice(0, 4), R = tripsOf(s).map(tr => { const q = s.transactions.filter(x => x.trip === tr.id && x.type === 'expense' && x.car && whose98(s, x) === e?.id); return { tr, sum: sumAmt(q), yr: sumAmt(q.filter(x => x.date.startsWith(y))) }; }).filter(x => x.sum > 0);
     if (R.length) trips = `<div class="n66-cin"><div class="n66-cinh"><span>${C3('От тях в пътувания', 'Davon auf Reisen', 'Of which on trips')} · ${y}</span><b>${fmtEur2(R.reduce((a, x) => a + x.yr, 0))}</b></div>${R.map(x => `<button type="button" onclick="n75Close();openTrip('${x.tr.id}')">${nsq(tripIcon(x.tr), x.tr.color || '#14B8A6', 34, 11)}<span><b>${esc(x.tr.name)}</b><small>${fmtDate(x.tr.from)} – ${fmtDate(x.tr.to)}${tripCarKm(s, x.tr) ? ' · ' + k98(tripCarKm(s, x.tr)) + ' km' : ''}</small></span><b>${fmtEur2(x.sum)}</b></button>`).join('')}</div>`; } catch (x) { console.error(x); }
@@ -20801,7 +20811,7 @@ AREA_METRICS_DEF.car = ['total', 'mon', 'cons', 'perKm']; AREA_METRICS_DEF.pet =
 { let ch = false; for (const t of ['car', 'pet']) { const S = asOf(t); if (!S._98) { S._98 = 1; S.metrics = [...AREA_METRICS_DEF[t]]; ch = true; } } if (ch) asSave(); try { if (!localStorage.getItem('finance_v98')) { localStorage.setItem('finance_v98', '1'); if (N75V.car) { delete N75V.car; localStorage.setItem('finance_views', JSON.stringify(N75V)); } } } catch {} }
 window.areaMetric = (type, k) => { const S = asOf(type), i = S.metrics.indexOf(k); if (i >= 0) S.metrics.splice(i, 1); else { S.metrics.push(k); if (S.metrics.length > 4) S.metrics.shift(); } S.metrics.sort((a, b) => (b === 'total') - (a === 'total') || (b === 'mon') - (a === 'mon')); asSave(); renderAreaCards(loadState()); };
 N75L.car = ['car', '#0EA5E9', () => C3('Коли и любимци', 'Autos & Haustiere', 'Cars & pets'), () => C3('Плочки', 'Kacheln', 'Tiles'), () => C3('Редове', 'Zeilen', 'Rows')];
-N75PV.car = v => { const s = shareView(loadState(), 'mine'), A = AN_SEC === 'sec-pets' || !carsOf(s).length ? AREAS.pet : AREAS.car, k = T98; T98 = 'none'; try { return `<div class="n75 n75-a x98">${n75AreaTop(s, A, v)}</div>`; } finally { T98 = k; } };
+N75PV.car = v => { const s0 = loadState(), s = Object.assign(shareView(s0, 'mine'), { _s0: s0 }), A = AN_SEC === 'sec-pets' || !carsOf(s).length ? AREAS.pet : AREAS.car, k = T98; T98 = 'none'; try { return `<div class="n75 n75-a x98">${n75AreaTop(s, A, v)}</div>`; } finally { T98 = k; } };
 function tile98(s, A, card) {
   const L = entsOf(s, A), S = asOf(A.type), X = A.km ? sold98(s) : [], one = L.length === 1 ? L[0] : null, id = one && X.length ? one.id : 'all', [a, b] = carPeriod('year'), y = areaCalc(s, A, a, b, id), m = areaCalc(s, A, b.slice(0, 7) + '-01', b, id), nd = areaNextDue(s, A, id), u = A.km && one ? carUnit(one) : C3('л');
   const W = { total: [fmtEur2(y.total), C3('тази година', 'dieses Jahr', 'this year')], mon: `${cap98(mn97())} ${fmtEur2(m.total)}`, cons: y.cons != null ? n98(y.cons) + ' ' + u : '', perKm: y.perKm != null ? fmtEur2(y.perKm) + '/km' : '', fuelPerKm: y.fuelPerKm != null ? `${C3('гориво', 'Kraftstoff', 'fuel')} ${fmtEur2(y.fuelPerKm)}/km` : '', perMonth: `${fmtEur2(y.perMonth)} ${C3('на месец', 'pro Monat', 'per month')}`, perDay: `${fmtEur2(y.perDay)} ${C3('на ден', 'pro Tag', 'per day')}`, km: y.km ? k98(y.km) + ' km' : '', ppl: y.ppl != null && !PRIV_MASK ? `${n98(y.ppl, 3)} €/${u}` : '',
@@ -20911,8 +20921,8 @@ const ids98 = e => [e.fin?.contractId, ...(e.fin?.ext || []).map(x => x.contract
 const add98m = (d, m) => { const [y, a, b] = d.split('-').map(Number), l = new Date(y, a - 1 + m + 1, 0).getDate(); return localDate(new Date(y, a - 1 + m, Math.min(b, l), 12)); };
 const fin98n = f => (f?.n || 0) + (f?.ext || []).reduce((a, x) => a + x.n, 0), lend98 = e => { const f = e.fin; return f?.from && fin98n(f) ? arAddDays(add98m(f.from, fin98n(f)), -1) : ''; }, near98 = (s, e) => !e.sold && e.own?.kind === 'lease' && !e.fin?.buy && lend98(e) && dd98(todayStr(), lend98(e)) <= 92;
 function debt98(f, k) { const i = im98(f.j ?? sol98(f).j ?? 0), m = Math.max(0, f.n - k); return Math.max(0, f.rate * af98(i, m) + (m ? (f.last || 0) * Math.pow(1 + i, -m) : 0)); }
-function cost98(s0, e) {
-  const s = shareView(s0, 'mine'), T = todayStr(), o = e.own || {}, f = e.fin || {}, to = e.sold ? e.sold.date : T, A0 = areaTxs(s, AREAS.car, cars98(s).length === 1 ? 'all' : e.id).filter(x => x.t.date <= to), HS = hist99(car98(s0, e.id)), hs = sumAmt(HS.map(x => x.t)), first = [...A0, ...HS].map(x => x.t.date).sort()[0], from = o.date || first || T, L = [...(o.date ? A0.filter(x => x.t.date >= from || x.t.car?.id === e.id) : A0)];
+function cost98(s0, e, p) {   // 3.00: p = платеното от теб, и когато е за сметка на друг
+  const s = p ? paid100(s0, e) : shareView(s0, 'mine'), T = todayStr(), o = e.own || {}, f = e.fin || {}, to = e.sold ? e.sold.date : T, A0 = areaTxs(s, AREAS.car, cars98(s).length === 1 ? 'all' : e.id).filter(x => x.t.date <= to), HS = hist99(car98(s0, e.id)), hs = sumAmt(HS.map(x => x.t)), first = [...A0, ...HS].map(x => x.t.date).sort()[0], from = o.date || first || T, L = [...(o.date ? A0.filter(x => x.t.date >= from || x.t.car?.id === e.id) : A0)];
   const C = ids98(e), isR = x => C.includes(x.t.contractId), rates = sumAmt(L.filter(isR).map(x => x.t)), exp = sumAmt(L.filter(x => !isR(x)).map(x => x.t)), K = kms98(s, e), k0 = o.km ?? K[0]?.km, k1 = Math.max(e.sold?.km || 0, carLastKm(s, e.id)), km = k0 != null ? Math.max(0, k1 - k0) : 0, days = Math.max(1, dd98(from, to) + 1), mo = Math.max(1, days / 30.4375);
   const paidN = (f.pre || 0) + L.filter(x => x.t.contractId && [f.contractId, ...(f.ext || []).map(y => y.contractId)].includes(x.t.contractId)).length, pre = (f.pre || 0) * (f.rate || 0), own = own98(e), cap = o.kind === 'cash' ? o.price || 0 : (f.down || 0) + (f.fees || 0), once = f.buy && !f.buy.contractId ? f.buy.sum : 0;
   let debt = 0; if (!e.sold) { if (o.kind === 'credit') debt = debt98(f, paidN); if (f.buy?.contractId) debt = debt98({ ...f.buy, last: 0 }, L.filter(x => x.t.contractId === f.buy.contractId).length); }
@@ -20921,7 +20931,7 @@ function cost98(s0, e) {
   return { from, to, L, first, rates, pre, exp, km, days, mo, paidN, cap, once, debt: own ? debt : 0, val, known, total, own, before, hs, HS, est: !e.sold && own && e.val?.v == null, rough: !!(o.before || (o.had && !e.sold)) };
 }
 function mine98(s, e) {
-  const c = cost98(s, e), o = e.own || {}, f = e.fin || {}, km = v => c.km > 0 ? `<strong>${fmtEur2(v / c.km)} ${C3('на км', 'pro km', 'per km')}</strong>` : '', fact = (l, v) => `<div><small>${l}</small><b>${fmtEur2(v)}</b></div>`;
+  const p1 = for100(s, e), c = cost98(s, e, p1), W = p1 ? who100(c.L) : null, o = e.own || {}, f = e.fin || {}, km = v => c.km > 0 ? `<strong>${fmtEur2(v / c.km)} ${C3('на км', 'pro km', 'per km')}</strong>` : '', fact = (l, v) => `<div><small>${l}</small><b>${fmtEur2(v)}</b></div>`;
   const offers = btn98(own98(e) || !o.kind ? C3('Оферти: стара или нова?', 'Angebote: alt oder neu?', 'Offers: old or new?') : C3('Оферти', 'Angebote', 'Offers'), 'offers98()', '', 's_chart');
   const PR = {}; if (o.date) [...c.L, ...c.HS].forEach(x => { if (x.t.date < c.from) { const k = x.t.date.slice(0, 4); PR[k] = (PR[k] || 0) + x.t.amount; } }); const Y = {}; [...c.L, ...c.HS].forEach(x => { const k = YM98 ? x.t.date.slice(0, 7) : x.t.date.slice(0, 4); Y[k] = (Y[k] || 0) + x.t.amount; });
   const mm = y => { const a = c.from.slice(0, 4) === y ? +c.from.slice(5, 7) : 1, b = c.to.slice(0, 4) === y ? +c.to.slice(5, 7) : 12; return Math.max(1, b - a + 1); };
@@ -20935,7 +20945,7 @@ function mine98(s, e) {
   }
   const pend = !c.known && !e.sold ? `<button type="button" class="wr98 b" onclick="new98('${e.id}')"><span><b>${C3('Кога и за колко я купи?', 'Wann und für wie viel gekauft?', 'When and for how much did you buy it?')}</b>${C3('Попълни го и сметката става цяла.', 'Trag es ein, dann stimmt die Rechnung.', 'Fill it in and the total is complete.')}</span>${chv98()}</button>` : '';
   const R = [[o.kind === 'cash' || !o.kind ? C3('Купих я', 'Gekauft für', 'Bought for') : C3('Първа вноска', 'Anzahlung', 'Down payment'), c.cap, c.known], [`${C3('Вноски', 'Raten', 'Instalments')} · ${c.paidN + (f.buy?.contractId ? c.L.filter(x => x.t.contractId === f.buy.contractId).length : 0)}`, c.pre + c.rates, c.pre + c.rates > 0], [C3('Крайна цена', 'Schlussrate', 'Final price'), c.once, c.once > 0], [C3('Преди записите, около', 'Vor den Einträgen, etwa', 'Before records, about'), c.before, c.before > 0], [C3('Стари фактури', 'Alte Rechnungen', 'Old invoices'), c.hs, c.hs > 0], [C3('Разходи по нея', 'Ausgaben dafür', 'Expenses on it'), c.exp, true], [C3('Остава да платиш', 'Noch zu zahlen', 'Still to pay'), c.debt, c.debt > .5], [e.sold ? (e.sold.how === 'ret' ? C3('Доплатих накрая', 'Nachzahlung am Ende', 'Paid at the end') : C3('Продадох я', 'Verkauft für', 'Sold for')) : C3('Сега струва около', 'Jetzt etwa wert', 'Now worth about'), -c.val, e.sold ? c.val : c.own && c.known && c.val > 0]].filter(x => x[2]);
-  return pend + y98('car', c.known ? `${C3('Струва ми от', 'Kostet mich seit', 'Costs me since')} ${fmtDate(c.from)}` : `${C3('Разходи от', 'Ausgaben seit', 'Expenses since')} ${fmtDate(c.from)}`, fmtEur2(c.total), km(c.total) + (c.km && c.known ? (c.rough ? C3('приблизително', 'ungefähr', 'approximately') : C3('с покупката', 'mit Kaufpreis', 'with purchase')) : ''), `${dur98(c.days)}${c.km ? ` · ${k98(c.km)} km` : ''}`, e)
+  return pend + y98('car', W ? `${C3('Платено от', 'Bezahlt seit', 'Paid since')} ${fmtDate(c.from)}` : c.known ? `${C3('Струва ми от', 'Kostet mich seit', 'Costs me since')} ${fmtDate(c.from)}` : `${C3('Разходи от', 'Ausgaben seit', 'Expenses since')} ${fmtDate(c.from)}`, fmtEur2(c.total), W ? my100(c.total - W.oth) : km(c.total) + (c.km && c.known ? (c.rough ? C3('приблизително', 'ungefähr', 'approximately') : C3('с покупката', 'mit Kaufpreis', 'with purchase')) : ''), `${W?.oth > .004 ? `${W.txt} ${fmtEur2(W.oth)}<br>` : ''}${dur98(c.days)}${c.km ? ` · ${k98(c.km)} km` : ''}`, e)
     + `<div class="g498 t">${fact(C3('на ден', 'pro Tag', 'per day'), c.total / c.days)}${fact(C3('на месец', 'pro Monat', 'per month'), c.total / c.mo)}${fact(C3('на година', 'pro Jahr', 'per year'), c.total / Math.max(1, c.days) * 365)}</div>` + rates
     + (c.known ? `<div class="k98"><h4>${C3('Как се получава', 'So setzt es sich zusammen', 'How it adds up')}</h4>${R.map(([l, v]) => row98(l, '', `<span class="${v < 0 ? 'gr98' : ''}">${v < 0 ? '−' : ''}${fmtEur2(Math.abs(v))}</span>`, '', !e.sold && l === C3('Сега струва около', 'Jetzt etwa wert', 'Now worth about') ? `worth98('${e.id}')` : '')).join('')}</div>` : '') + years + (e.sold ? btn98(C3('Отчет за купувача', 'Bericht für den Käufer', 'Report for the buyer'), `report98('${e.id}')`, '', 't_img') + btn98(C3('Върни я при моите коли', 'Zurück zu meinen Autos', 'Move back to my cars'), `unsell98('${e.id}')`, 'd') : offers + btn98(C3('Продадох я', 'Verkauft', 'I sold it'), `sell98('${e.id}')`, 'd'));
 }
@@ -21322,6 +21332,35 @@ suggestSplit = function () {
 };
 window.useHint99 = () => { const sel = document.getElementById('txSplit'), a = parseFloat(document.getElementById('txAmount').value) || 0; if (!sel || !HINT99) return; if (!(a > .02)) return toast(C3('Първо напиши сумата', 'Zuerst den Betrag eingeben', 'Enter the amount first'), 'error'); setSplitUi(pctToSplit(HINT99.pct, a), a, HINT99.why); sel.dataset.touched = '1'; if (N80) n80Draw(); };
 { const _d = n80Draw; n80Draw = function () { const x = _d.apply(this, arguments); try { const w = document.getElementById('n80Who'), sel = document.getElementById('txSplit'); w?.querySelector('.hi99')?.remove(); if (w?.firstChild && HINT99 && sel && !sel.dataset.touched && !sel.value) w.insertAdjacentHTML('beforeend', `<button type="button" class="hi99" onclick="useHint99()">${C3('обикновено', 'sonst', 'usually')} <b>${esc(hl99(HINT99))}</b></button>`); } catch (e) { console.error(e); } return x; }; }
+// ========== 3.00: плочките отварят точно своите записи; кола, която плащаш за друг ==========
+// За кола, при която повече от половината е за друг, се показва платеното от теб; твоят дял и сумите горе остават същите
+const mr100 = t => t.amount ? myAmount(t) / t.amount : 1;
+function for100(s0, e) {
+  if (!e || !hasSplits(s0)) return false; const O = new Map(s0.transactions.map(t => [t.id, t])); let a = 0, b = 0;
+  areaTxs(shareView(s0, 'all'), AREAS.car, e.id).forEach(x => { const t = O.get(x.t.id); if (payerOf(t) !== ME()) return; const m = mr100(t); a += x.t.amount * m; b += x.t.amount * (1 - m); });
+  return b > a + .004;
+}
+function paid100(s0, e) {
+  const ids = new Set(areaTxs(shareView(s0, 'all'), AREAS.car, e.id).map(x => x.t.id)), v = shareView(s0, 'mine'), full = s0.transactions.filter(t => ids.has(t.id) && splitOf(t) && payerOf(t) === ME()).map(t => ({ ...t, _mr: mr100(t) })), F = new Set(full.map(t => t.id));
+  return { ...v, transactions: [...v.transactions.filter(t => !F.has(t.id)), ...full] };
+}
+function who100(X) {   // за чия сметка е останалото
+  const by = {}; let oth = 0; X.forEach(({ t }) => { if (t._mr == null || t._mr > .9999) return; oth += t.amount * (1 - t._mr); Object.keys(t.split || {}).forEach(k => { if (k !== ME()) by[k] = (by[k] || 0) + t.split[k]; }); });
+  const N = Object.keys(by).sort((a, b) => by[b] - by[a]).map(k => esc(memberName(k, loadState()))), nm = N.length > 2 ? C3('други', 'andere', 'others') : N.join(` ${C3('и', 'und', 'and')} `);
+  return { oth: r2(oth), txt: `${C3('за сметка на', 'für', 'for')} ${nm}` };
+}
+const my100 = v => `<strong>${C3('твой дял', 'dein Anteil', 'your share')} ${fmtEur2(v)}</strong>`;
+// кои записи стоят зад плочката
+function ar100(s1) {
+  const F = TXF.ar, A = AREAS[F.t], s = { ...s1, transactions: s1.transactions.filter(t => !t._plan) }, E = s[A.list] || [], m = shareView(s, 'mine'); let L;
+  if (F.ent === '-') { const has = new Set(E.flatMap(e => areaTxs(m, A, e.id).map(x => x.t.id))); L = areaTxs(m, A, 'all').filter(x => !has.has(x.t.id)); }
+  else { const e = E.find(x => x.id === F.ent) || (F.ent === 'all' && E.length === 1 ? E[0] : null); L = areaTxs(A.km && e && for100(s, e) ? paid100(s, e) : m, A, F.ent); }
+  return new Set(L.filter(x => !F.k || x.kind === F.k).map(x => x.t.id));
+}
+function arL100(s) {
+  const F = TXF.ar, A = AREAS[F.t], e = (s[A.list] || []).find(x => x.id === F.ent);
+  return [catInfo(s, 'expense', A.cat).label, F.ent === '-' ? (A.km ? C3('Без избрана кола', 'Ohne Zuordnung', 'Unassigned') : C3('Без избран любимец', 'Ohne Zuordnung', 'Unassigned')) : e ? entName(A, e) : '', F.k ? gl98(A, F.k) : ''].filter(Boolean).join(' · ');
+}
 // напомняне без месеци и километри няма кога да напомни
 { const _s = window.saveTx; window.saveTx = id => { if (document.getElementById('arRemOn')?.checked) { const r = arRemRead(); if (r && !r.months && !r.km) { toast(C3('Напомняне: напиши след колко месеца или километра', 'Erinnerung: Monate oder Kilometer angeben', 'Reminder: enter months or kilometres'), 'error'); document.getElementById('arRemMonths')?.focus(); return; } if (r?.kind === 'custom' && !r.title) { toast(C3('Напомняне: напиши какво', 'Erinnerung: angeben, wofür', 'Reminder: enter what for'), 'error'); document.getElementById('arRemTitle')?.focus(); return; } } return _s(id); }; }
 </script>
@@ -21532,6 +21571,8 @@ body.n80j .io-income .tc-d .tc-f{background:#10b981!important}body.n80j .io-inco
 body #anFull section.an-in{display:block!important}
 .mo98 small{color:inherit!important;opacity:.85}
 body .go98:not(.d),body #anFull .go98:not(.d) span{color:#fff!important}
+/* 3.00 */
+.go100{margin-left:auto;flex:none;position:relative;z-index:1;display:flex}
 /* 2.99 */
 .rd99{margin:9px 2px 0!important;color:var(--text)}.old99{display:block;font-size:12.5px;font-weight:700;color:var(--l98)}
 .hi99{border:1px dashed color-mix(in srgb,var(--text) 34%,transparent)!important;border-radius:13px;background:none;color:color-mix(in srgb,var(--text) 78%,transparent);font:600 14px Inter,-apple-system,sans-serif;padding:9px 13px;margin:9px 0 0;cursor:pointer}

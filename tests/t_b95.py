@@ -12,9 +12,9 @@ probe = r'''
     J("()=>{const a=a11yGet();a.zoom=110;localStorage.setItem(A11Y_KEY,JSON.stringify(a));a11yApply();MODAL_LOCK=false;closeModal()}"); w8(300)
     FULL = ['Януари','Февруари','Март','Април','Май','Юни','Юли','Август','Септември','Октомври','Ноември','Декември']
     # „Какво ново“: версия и билд, само от 2.95 нататък; номерът се помни за следващите версии
-    J("window.FINANCE_BUILD_NO='147';openNews(true)"); w8(200); H = J("[...document.querySelectorAll('#modalBody .v95')].map(e=>e.textContent)"); assert H == ['Версия 2.99 · билд 147', 'Версия 2.98', 'Версия 2.97', 'Версия 2.96', 'Версия 2.95'], H
+    J("window.FINANCE_BUILD_NO='147';openNews(true)"); w8(200); H = J("[...document.querySelectorAll('#modalBody .v95')].map(e=>e.textContent)"); assert H == ['Версия 3.00 · билд 147', 'Версия 2.99', 'Версия 2.98', 'Версия 2.97', 'Версия 2.96', 'Версия 2.95'], H
     assert J("NEWS.filter(n=>n.v).every(n=>parseFloat(n.v)>=2.95)") and J("NEWS[0].v===FINANCE_VERSION")
-    J("window.FINANCE_BUILD_NO=undefined"); assert J("build95('2.99')") == '147'
+    J("window.FINANCE_BUILD_NO=undefined"); assert J("build95('3.00')") == '147'
     # Дневник: цяло име на месеца, кошчето до „Година“, работи
     J("closeModal();appShowTab('journal');n57TxGo('month','2026-09')"); w8(500)
     assert J("document.querySelector('#n59jt .n62-navl span').textContent") == 'Септември 2026'

@@ -49,7 +49,7 @@ probe = r'''
     # --- коли: всички, по една, периоди и стрелки
     p.evaluate("asOf('car').ent='all';asOf('car').period='year';anOpen('sec-cars')"); p.wait_for_timeout(400)
     q = tx('#anBody'); assert all(x in q for x in ['Всички', 'Peugeot 508', 'Neti', '432,30 €', '300,30 €', '69 %', '31 %', 'Гориво', 'Ремонти']), q
-    p.locator('#anBody .n75-k', has_text='Neti').click(); p.wait_for_timeout(300)
+    p.locator('#anBody .n75-cs button', has_text='Neti').click(); p.wait_for_timeout(300)
     assert tx('#anFull .n75-hd b') == 'Neti' and p.locator('#anFull .n75-hd .o').count() == 2 and '300,30 €' in tx('#anBody .y98')
     p.locator('#anBody .n74-nav button').first.click(); p.wait_for_timeout(200); assert '2025' in tx('#anBody .n74-nav') and '150,30 €' in tx('#anBody .y98')
     p.locator('#anBody .n74-nav .t').click(); p.wait_for_timeout(200); p.locator('#n74pk .n74-ms button', has_text='2026').click(); p.wait_for_timeout(200); assert '300,30 €' in tx('#anBody .y98')
