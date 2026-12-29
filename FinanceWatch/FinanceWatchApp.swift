@@ -433,7 +433,7 @@ struct WatchHome: View {
 
     private func toWallet(_ d: WidgetData) {
         let w = d.wallets ?? []
-        if w.count > 1 { step = .wallet } else { save(w.first) }
+        if w.isEmpty { save(nil) } else { step = .wallet }   // 3.02: сметката я избираш ти, дори да е само една
     }
     private func save(_ w: WalletItem?) {
         store.hold(amount: amount, cat: cat?.key ?? "_none", wallet: w?.id, name: nil)

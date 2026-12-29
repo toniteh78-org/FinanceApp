@@ -41,6 +41,7 @@ probe = r'''
     J("n80Del('e')"); J("appShowTab('home')"); assert not on(); J("n92Back('e')")
     J("appShowTab('journal')"); J("n80Del('e')"); w8(6300); assert not on(); J("n92Back('e')"); assert snap() == S0
 
+    J("localStorage.setItem(FX_KEY,JSON.stringify({rates:{USD:1},at:Date.now()}))")
     # --- кошче: всичко се връща до цент, в какъвто и ред; и ако курсът се смени
     J("()=>['e','i','x','l','k'].forEach(i=>n80Del(i))"); assert J("loadState().trash.length") == 5 and snap() != S0
     p.reload(); w8(1200); J("()=>{MODAL_LOCK=false;closeModal();appShowTab('journal')}"); w8(300); assert J("document.querySelector('.n92-tb u').textContent") == '5'

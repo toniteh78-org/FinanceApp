@@ -4,7 +4,7 @@ T = os.path.dirname(os.path.abspath(__file__))
 pre = open(os.path.join(T, 't_b63.py'), encoding='utf-8').read().split("    # --- уреждане")[0]
 probe = r'''
     # часовник: потвърждение и без двоен запис
-    o = "({amount:8,cat:'food',wid:'w-1'})"
+    o = "({amount:8,cat:'food',wid:'w-1',wallet:loadState().wallets[0].id})"
     n = p.evaluate("loadState().transactions.length")
     assert p.evaluate("appWatchTake" + o) == 'ok'
     assert p.evaluate("appWatchTake" + o) == 'ok'

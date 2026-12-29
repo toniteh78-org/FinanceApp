@@ -15,7 +15,7 @@ probe = r'''
     p.locator('#n80Cats button').first.click(); p.wait_for_timeout(300)
     assert p.locator('#n80Det').is_visible() and p.locator('#n80What').is_visible() and p.locator('#n80Wal button').count() >= 1
     assert 'Още' not in p.locator('#n80').inner_text()
-    p.evaluate("n80Save()"); p.wait_for_timeout(400)
+    p.evaluate("n80Save()"); p.wait_for_timeout(100); assert p.evaluate(N) == n0; p.evaluate("n80Wal('w_'+loadState().wallets[0].id);n80Save()"); p.wait_for_timeout(400)
     assert p.evaluate(N) == n0 + 1 and p.evaluate("loadState().transactions.at(-1).amount") == 12.3
     # Дневник: първо отваряне → всички редове са новите; натискане отваря записа; изтриване с „Върни“
     p.evaluate("appShowTab('journal')"); p.wait_for_timeout(500)
@@ -29,7 +29,7 @@ probe = r'''
     p.evaluate("n80Undo()"); p.wait_for_timeout(300)
     assert p.evaluate(f"loadState().transactions.some(t=>t.id==='{tid}')") and p.evaluate("JSON.stringify(loadState().wallets.map(w=>w.balance))") == bal
     # запис от часовника: веднъж, и изтрит не се връща
-    J = "{amount:7,cat:'food',type:'expense',wid:'W-80'}"
+    J = "{amount:7,cat:'food',type:'expense',wid:'W-80',wallet:loadState().wallets[0].id}"
     p.evaluate("closeModal();closeSheet()"); p.wait_for_timeout(250); n1 = p.evaluate(N)
     assert p.evaluate(f"appWatchTake({J})") == 'ok' and p.evaluate(N) == n1 + 1
     p.evaluate(f"appWatchTake({J})"); assert p.evaluate(N) == n1 + 1

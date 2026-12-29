@@ -68,9 +68,9 @@ probe = r'''
 
     # --- сметка: от името, с цвета; старата си пази иконата
     J("openWalletModal()"); w8(300)
-    for n, k in (('Кеш', 'cash'), ('Sparkasse', 'bank'), ('Trading 212', 'chart'), ('Strike', 'crypto'), ('Кредитна карта', 'card'), ('Спестявания', 'pig'), ('Сметка в лири', 'TRY'), ('Обща с Ани', 'shared'), ('Нещо', 'card')):
+    for n, k in (('Кеш', 'cash'), ('Sparkasse', 'bank'), ('Trading 212', 'chart'), ('Strike', 'crypto'), ('Кредитна карта', 'card'), ('Спестявания', 'pig'), ('Сметка в лири', 'TRY'), ('Обща с Ани', 'shared'), ('Tether', 'USDT'), ('Нещо', 'card')):
         p.fill('#wName', n); assert J("[document.querySelector('.n60-icp .on').dataset.w,n60ColorOf('wCol')===W91E[document.querySelector('.n60-icp .on').dataset.w][1]]") == [k, True], n
-    assert J("document.querySelectorAll('.n60-icp [data-w]').length") == 19; shot('wal')
+    assert J("document.querySelectorAll('.n60-icp [data-w]').length") == 20; shot('wal')
     p.click('.n60-icp [data-w="safe"]'); p.fill('#wName', 'Sparkasse 2'); assert J("document.getElementById('wIcon').value") == '🔐'   # избраната на ръка не се сменя от името
     J("saveWallet('')"); w8(200); assert J("(()=>{const w=loadState().wallets.pop();return [w.icon,w.color,w.name]})()") == ['🔐', '#64748B', 'Sparkasse 2']
     J("openWalletModal('w1')"); w8(200); assert J("[document.querySelector('.n60-icp .on').dataset.old,document.getElementById('wIcon').value]") == ['1', '💰']; p.fill('#wName', 'Кеш банка'); J("saveWallet('w1')"); w8(200)
@@ -93,7 +93,7 @@ probe = r'''
     J("openTxModal()"); w8(250); J("n80Wal('w_w1')"); assert J("document.getElementById('n91Cur').textContent") == ''; J("closeModal()"); w8(200)   # без валута няма превключвател
     exch('TRY', '100', '5000'); assert '50,00' in p.locator('.n91-r').inner_text(); shot('ex'); p.click('#n80Go'); w8(300); assert W() == [340, {'TRY': {'q': 5000, 'c': 100}}], W()
     buy('250', 'Дюнер'); t = last(); assert W() == [335, {'TRY': {'q': 4750, 'c': 95}}] and (t['amount'], t['cur'], t['curAmt']) == (5, 'TRY', 250), (W(), t); d1 = t['id']
-    J("openTxModal()"); w8(250); assert J("N80.cur") == 'TRY' and '= 0,00' in p.locator('#n91Cur').inner_text(); keys('99999'); J("n80Cat('food')"); p.click('#n80Go'); w8(200); assert W()[0] == 335 and J("modal.classList.contains('show')"); J("closeModal()"); w8(200)   # повече, отколкото има
+    J("openTxModal()"); w8(150); J("n80Wal('w_'+loadState().transactions.at(-1).walletId)"); w8(100); assert J("N80.cur") == 'TRY' and '= 0,00' in p.locator('#n91Cur').inner_text(); keys('99999'); J("n80Cat('food')"); p.click('#n80Go'); w8(200); assert W()[0] == 335 and J("modal.classList.contains('show')"); J("closeModal()"); w8(200)   # повече, отколкото има
     # смяна на името не пипа еврото, смяна на сумата го смята по същия курс
     exch('TRY', '100', '4000'); p.click('#n80Go'); w8(300); assert W() == [335, {'TRY': {'q': 8750, 'c': 195}}], W()   # втора обмяна: среден курс
     J("i=>openTxModal(i)", d1); w8(300); assert J("[N80.cur,N80.fxA]") == ['TRY', 250]; J("n80el('txName').value='Дюнер голям'"); p.click('#n80Go'); w8(300); assert J("i=>{const t=loadState().transactions.find(x=>x.id===i);return [t.amount,t.curAmt,t.name]}", d1) == [5, 250, 'Дюнер голям'] and W() == [335, {'TRY': {'q': 8750, 'c': 195}}], W()
@@ -121,7 +121,7 @@ probe = r'''
     J("""()=>{const s=loadState();s.transactions=[];s.wallets[0].balance=340;s.wallets[0].fx={TRY:{q:100,c:2}};saveState(s)}"""); st2 = J("JSON.parse(JSON.stringify(loadState()))"); assert st2['wallets'][0]['fx'] == {'TRY': {'q': 100, 'c': 2}}
     J("openTransferModal()"); w8(200); J("n80Tr('tFrom','w3')"); J("n91Open('TRY')"); assert J("N80.fx.w") == 'w1'; J("closeModal()"); w8(200)
     for z, zm in ((2, 100), (1, 120)):
-        text(z, zm); J("openTransferModal()"); w8(300); assert J(FIT, '#n91Row'), J(FIT, '#n91Row'); J("n91Open('TRY')"); J("n91Swap()"); keys('1'); w8(150); shot(f'big_{z}_{zm}'); assert J("()=>{const g=document.querySelector('#n80Go').getBoundingClientRect(),k=document.querySelector('#n80Pad').getBoundingClientRect();return g.bottom<=k.top+2}") and J(FIT, '#n91X'), (z, zm); J("closeModal()"); w8(200)
+        text(z, zm); J("openTransferModal()"); w8(300); assert J(FIT, '#n91Row'), J(FIT, '#n91Row'); J("n80Tr('tFrom','w1');n91Open('TRY')"); J("n91Swap()"); keys('1'); w8(150); shot(f'big_{z}_{zm}'); assert J("()=>{const g=document.querySelector('#n80Go').getBoundingClientRect(),k=document.querySelector('#n80Pad').getBoundingClientRect();return g.bottom<=k.top+2}") and J(FIT, '#n91X'), (z, zm); J("closeModal()"); w8(200)
     assert not errs, errs
     print('валута ✓')
 '''

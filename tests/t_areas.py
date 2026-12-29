@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     S=lambda: p.evaluate("loadState()")
     def SET(id,v): p.evaluate("([i,v])=>{const e=document.getElementById(i);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}",[id.lstrip('#'),v])
     # --- 36: oil change expense with km ---
-    p.evaluate("openTxModal()"); p.wait_for_timeout(200)
+    p.evaluate("()=>{openTxModal();document.getElementById('txWalletPocket').value='w_'+loadState().wallets[0].id}"); p.wait_for_timeout(200)
     SET('#txAmount','89'); SET('#txCategory','car'); p.evaluate("areaToggle()")
     SET('#arKind','repair'); SET('#txName','Ölwechsel ATU'); p.dispatch_event('#txName','input'); p.wait_for_timeout(100)
     print('rem box on:', p.evaluate("document.getElementById('arRemOn')?.checked"), p.evaluate("document.getElementById('arRemKind').value"), p.evaluate("document.getElementById('arRemKm').value"))
@@ -40,24 +40,24 @@ with sync_playwright() as pw:
     p.evaluate("saveTx()"); p.wait_for_timeout(300)
     r=[x for x in S()['reminders'] if x['kind']=='oil'][0]; print('oil rem:', r['last'], r['lastKm'], r['km'])
     # TÜV new reminder via expense
-    p.evaluate("openTxModal()"); p.wait_for_timeout(200)
+    p.evaluate("()=>{openTxModal();document.getElementById('txWalletPocket').value='w_'+loadState().wallets[0].id}"); p.wait_for_timeout(200)
     SET('#txAmount','140'); SET('#txCategory','car'); p.evaluate("areaToggle()"); SET('#arKind','tuv'); p.wait_for_timeout(100)
     p.evaluate("(()=>{const c=document.getElementById('arRemOn'); if(c&&!c.checked)c.click()})()"); p.wait_for_timeout(100)
     print('tuv box:', p.evaluate("document.getElementById('arRemOn')?.checked"), p.evaluate("document.getElementById('arRemMonths').value"))
     p.evaluate("saveTx()"); p.wait_for_timeout(300)
     t=[x for x in S()['reminders'] if x['kind']=='tuv'][0]; print('tuv rem:', t['last'], t['months'], t.get('lead'))
     # pet worm via meds
-    p.evaluate("openTxModal()"); p.wait_for_timeout(200)
+    p.evaluate("()=>{openTxModal();document.getElementById('txWalletPocket').value='w_'+loadState().wallets[0].id}"); p.wait_for_timeout(200)
     SET('#txAmount','25'); SET('#txCategory','pets'); p.evaluate("areaToggle()"); SET('#arKind','meds'); SET('#txName','Bravecto'); p.dispatch_event('#txName','input'); p.wait_for_timeout(100)
     p.evaluate("(()=>{const c=document.getElementById('arRemOn'); if(c&&!c.checked)c.click()})()"); p.wait_for_timeout(100)
     print('pet guess:', p.evaluate("document.getElementById('arRemKind').value"), p.evaluate("document.getElementById('arRemOn').checked"))
     p.evaluate("saveTx()"); p.wait_for_timeout(300)
     # ordinary repair: off by default
-    p.evaluate("openTxModal()"); p.wait_for_timeout(200)
+    p.evaluate("()=>{openTxModal();document.getElementById('txWalletPocket').value='w_'+loadState().wallets[0].id}"); p.wait_for_timeout(200)
     SET('#txAmount','300'); SET('#txCategory','car'); p.evaluate("areaToggle()"); SET('#arKind','repair'); SET('#txName','Auspuff'); p.dispatch_event('#txName','input')
     print('plain repair rem on:', p.evaluate("document.getElementById('arRemOn').checked")); p.evaluate("closeModal()")
     # --- 37: buy winter tyres ---
-    p.evaluate("openTxModal()"); p.wait_for_timeout(200)
+    p.evaluate("()=>{openTxModal();document.getElementById('txWalletPocket').value='w_'+loadState().wallets[0].id}"); p.wait_for_timeout(200)
     SET('#txAmount','480'); SET('#txName','Michelin Alpin 6'); SET('#txCategory','car'); p.evaluate("areaToggle()"); SET('#arKind','tyres'); p.wait_for_timeout(100)
     print('part box:', p.evaluate("document.getElementById('arPart').value"), p.evaluate("document.getElementById('arPSeason').value"))
     SET('#arPName','Michelin Alpin 6'); SET('#carKm','52500')

@@ -73,7 +73,7 @@ with sync_playwright() as pw:
     p.evaluate("delete window.webkit;closeModal()")
     # запис от часовника без категория
     n0=p.evaluate("loadState().transactions.length")
-    p.evaluate("appWatchAdd({amount:8,cat:'_none'})"); p.wait_for_timeout(500)
+    p.evaluate("appWatchAdd({amount:8,cat:'_none',wallet:loadState().wallets[0].id})"); p.wait_for_timeout(500)
     R['watchtx']=p.evaluate(f"(()=>{{const s=loadState(),t=s.transactions[s.transactions.length-1];return [s.transactions.length-{n0}, t.src, !!t.needCat, t.category]}})()")
     p.evaluate("closeModal();goView('home')"); p.wait_for_timeout(300)
     R['attn']=p.evaluate("[...document.querySelectorAll('#attnBox .attn')].some(a=>/часовника/.test(a.textContent))")

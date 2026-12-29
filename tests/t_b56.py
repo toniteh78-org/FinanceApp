@@ -52,7 +52,7 @@ with sync_playwright() as pw:
     p.evaluate("closeModal()")
     R['qr']=p.evaluate("(()=>{const m=qrMatrix('FINFAM1;ABCD-EFGH;m1;Вкъщи');return [m.length, qrSvg('x').startsWith('<svg')]})()")
     n0=p.evaluate("loadState().transactions.length")
-    p.evaluate("appWatchAdd({amount:7.5,cat:'food',type:'expense'})"); p.wait_for_timeout(400)
+    p.evaluate("appWatchAdd({amount:7.5,cat:'food',type:'expense',wallet:loadState().wallets[0].id})"); p.wait_for_timeout(400)
     R['watch']=p.evaluate("(n0=>{const s=loadState();const t=s.transactions[s.transactions.length-1];return [s.transactions.length-n0,t.amount,t.category,document.getElementById('modal').classList.contains('show')]})(%d)"%n0)
     p.evaluate("appPinch(1.3,'start');appPinch(1.3,'end')"); p.wait_for_timeout(200)
     R['pinch']=p.evaluate("[getComputedStyle(document.documentElement).getPropertyValue('--uiz').trim(), JSON.parse(localStorage.getItem('finance_a11y')).zoom]")

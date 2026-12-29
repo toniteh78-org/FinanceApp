@@ -28,7 +28,7 @@ with sync_playwright() as pw:
     p.evaluate("openQuickAdd('expense')"); p.wait_for_timeout(400)
     [p.locator(f'#n80Pad [data-k="{k}"]').click() for k in ['1','2',',','4']]
     p.evaluate("document.querySelector('#n80Cats button').click()"); p.wait_for_timeout(150)
-    p.evaluate("document.getElementById('txName').value='Кафе';n80Save()"); p.wait_for_timeout(500)
+    p.evaluate("document.getElementById('txName').value='Кафе';n80Wal('w_'+loadState().wallets[0].id);n80Save()"); p.wait_for_timeout(500)
     R['saved']=p.evaluate("(()=>{const t=loadState().transactions.find(x=>x.name==='Кафе');return t?[t.amount,t.type,t.walletId,!!t.category,document.getElementById('modal').classList.contains('show')]:null})()")
     # търсене
     p.evaluate("openSearch()"); p.wait_for_timeout(200)
@@ -54,10 +54,10 @@ with sync_playwright() as pw:
     p.fill('#famMe','Тони'); p.fill('#famOther','Ани'); p.evaluate("famCreate()"); p.wait_for_timeout(400)
     R['fam']=p.evaluate("[inFamily(), AUTH.user.name, loadState().transactions.find(t=>t.id==='t1').split, Object.keys(loadState().family)]")
     p.evaluate("closeModal(); openTxModal()"); p.wait_for_timeout(200)
-    p.evaluate("document.getElementById('txAmount').value='5'"); p.evaluate("saveTx('')"); p.wait_for_timeout(300)
+    p.evaluate("document.getElementById('txAmount').value='5';txWalletPocket.value='w_'+loadState().wallets[0].id"); p.evaluate("saveTx('')"); p.wait_for_timeout(300)
     R['by']=p.evaluate("(()=>{const s=loadState();const t=s.transactions[s.transactions.length-1];return [t._by===AUTH.user.id, toRecords(s)['settings/household'].family.members.length]})()")
     # известия
-    R['notif']=p.evaluate("(()=>{const s=loadState();return lowNotifications(s).map(x=>[x.go,x.title.slice(0,30)])})()")
+    R['notif']=p.evaluate("(()=>{const s=loadState();return pay102(s).filter(x=>/липс|зареди|fehl/i.test(x.body)).map(x=>[x.go,x.title.slice(0,30)])})()")
     p.evaluate("appNotifOff('pay-xyz')"); R['off']=p.evaluate("loadState().notifOff")
     p.evaluate("appNotifGo('contract:k1')"); p.wait_for_timeout(600)
     R['go']=p.evaluate("[document.body.dataset.tab, document.getElementById('modal').classList.contains('show')]")

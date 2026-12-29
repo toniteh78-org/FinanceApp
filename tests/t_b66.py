@@ -43,10 +43,10 @@ with sync_playwright() as pw:
     R['banner']=p.evaluate("(()=>{const b=document.querySelector('#n59home .n66-hb');return b?b.textContent.includes('Гърция'):false})()")
     p.evaluate("openTxModal()"); p.wait_for_timeout(300)
     R['txrow']=p.evaluate("[!!document.querySelector('#n66TxTrip .n66-txr'), document.querySelector('#n66TxTrip input').checked]")
-    p.evaluate("document.getElementById('txAmount').value='12';const c=document.getElementById('txCategory');c.value='food';c.dispatchEvent(new Event('change'));window.__nid=TXNEW;saveTx('')"); p.wait_for_timeout(400)
+    p.evaluate("document.getElementById('txAmount').value='12';const c=document.getElementById('txCategory');c.value='food';c.dispatchEvent(new Event('change'));window.__nid=TXNEW;txWalletPocket.value='w_'+loadState().wallets[0].id;saveTx('')"); p.wait_for_timeout(400)
     R['newtrip']=p.evaluate("(loadState().transactions.find(t=>t.id===window.__nid)||{}).trip")
     # махнат превключвател → без пътуване
-    p.evaluate("openTxModal();document.querySelector('#n66TxTrip input').click();document.getElementById('txAmount').value='5';const c=document.getElementById('txCategory');c.value='food';c.dispatchEvent(new Event('change'));window.__nid2=TXNEW;saveTx('')"); p.wait_for_timeout(400)
+    p.evaluate("openTxModal();document.querySelector('#n66TxTrip input').click();document.getElementById('txAmount').value='5';const c=document.getElementById('txCategory');c.value='food';c.dispatchEvent(new Event('change'));window.__nid2=TXNEW;txWalletPocket.value='w_'+loadState().wallets[0].id;saveTx('')"); p.wait_for_timeout(400)
     R['notrip']=p.evaluate("(loadState().transactions.find(t=>t.id===window.__nid2)||{}).trip||''")
     # --- Дневник: знак и „Към пътуване“
     p.evaluate("closeModal();goView('transactions')"); p.wait_for_timeout(500)

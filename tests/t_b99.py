@@ -30,8 +30,8 @@ probe = r'''
     J("L=>{add98('k1');F98.d.sum=10;F98.ch('sum');fill99(F98,[L])}", C); assert J("F98.d.sum") == 10 and J("F98.d.km") == 53200 and J("F98.d.kind") == 'repair'
     J("L=>{add98('k1');fill99(F98,[L,L.map(x=>x.replace('634,50','700,00'))])}", C); assert not J("F98.d.sum")   # две фактури: сумата я пише той
     # „Само аз“ и при колата, и при плюса; подсказката се слага с едно докосване
-    J("()=>{closeModal();add98('k1','repair');F98.d.sum=100;draw98()}"); assert 'обикновено' in J("modalBody.innerText"); J("addS98()"); assert not J("loadState().transactions.at(-1).split") and B() == 900
-    J("()=>{add98('k1','repair');F98.d.sum=100;F98.d.shr=1;addS98()}"); assert list(J("loadState().transactions.at(-1).split").values()) == [50]
+    J("()=>{closeModal();add98('k1','repair');F98.d.sum=100;F98.d.wal=loadState().wallets[0].id;draw98()}"); assert 'обикновено' in J("modalBody.innerText"); J("addS98()"); assert not J("loadState().transactions.at(-1).split") and B() == 900
+    J("()=>{add98('k1','repair');F98.d.sum=100;F98.d.shr=1;F98.d.wal=loadState().wallets[0].id;addS98()}"); assert list(J("loadState().transactions.at(-1).split").values()) == [50]
     J("n75Close();openTxModal()"); w8(400); J("()=>{const S=(i,v,e)=>{const x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event(e,{bubbles:true}))};S('txAmount','40','input');S('txCategory','food','change');n80Draw()}"); assert J("document.getElementById('txSplit').value") == '' and J("!!document.querySelector('.hi99')"); J("useHint99()"); assert J("document.getElementById('txSplit').value").startswith('half:') and not J("!!document.querySelector('.hi99')")
     # напомняния
     G = lambda n: J("n=>arRemGuess('car','repair',n).kind", n); assert [G(x) for x in ['Ангренажен ремък', 'Zahnriemen + Wasserpumpe', 'Масло на скоростната кутия', 'Смяна на масло', 'Bremsflüssigkeit', 'Съединител', '']] == ['belt', 'belt', 'gearoil', 'oil', 'brakefluid', 'custom', 'oil']

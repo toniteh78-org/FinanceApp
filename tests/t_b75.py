@@ -84,7 +84,7 @@ probe = r'''
     p.evaluate("openTransferModal()"); p.wait_for_timeout(600)
     assert p.evaluate("(()=>{const B=[...document.querySelectorAll('#n80 .n80-g3 button')];return B.length===20&&B.every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=375})})()")
     for k in ['1', '2', ',', '5']: p.locator(f'#n80Pad [data-k="{k}"]').click()
-    p.evaluate("n80Tr('tTo',tFrom.value)"); p.wait_for_timeout(100); assert p.evaluate("tFrom.value!==tTo.value&&tAmount.value==='12.5'")
+    assert p.evaluate("tFrom.value===''&&tTo.value===''"); p.evaluate("()=>{const W=loadState().wallets;n80Tr('tFrom',W[0].id);n80Tr('tTo',W[1].id);n80Tr('tTo',W[0].id)}"); p.wait_for_timeout(100); assert p.evaluate("tFrom.value!==tTo.value&&tAmount.value==='12.5'")
     p.evaluate("n80Tr('tFrom','w1');n80Tr('tTo','w7')"); p.wait_for_timeout(100)
     b0 = p.evaluate("loadState().wallets[6].balance"); p.evaluate("n80Save()"); p.wait_for_timeout(300); assert abs(p.evaluate("loadState().wallets[6].balance") - b0 - 12.5) < .001
     # --- навсякъде стотинки (без клетките под дните); скритите суми са скрити навсякъде

@@ -52,7 +52,7 @@ probe = r'''
     J("()=>{const s=loadState();s.planned=[{id:'z',type:'expense',amount:5,category:'food',date:NX,walletId:s.wallets[0].id,name:'Z'}];saveState(s)}"); p.reload(); w8(1500); assert J("loadState().planned.length") == 1 and J("storageBroken") is False; J("()=>{MODAL_LOCK=false;closeModal();window.TD=todayStr();window.YD=arAddDays(TD,-1);window.M1=TD.slice(0,7)+'-01';window.O=loadState().family.members.find(m=>m.id!==ME()).id}")
     # --- „Уреди“: пита кога; картичката потвърждава; бутонът в Начало
     J("()=>{const s=loadState();s.planned=[];saveState(s);N74H.k='month';N74H.o=0;appShowTab('home');render()}"); w8(300); U = "document.querySelector('.nt96 button').innerText.replace(/\\s+/g,' ').trim()"; assert J(U) == 'Уреди За уреждане 60,00 €', J(U)
-    J("openSettle(O)"); w8(300); n = J("loadState().transactions.length"); assert J("n63Go.textContent") == 'Избери кога'; J("n63Go.click()"); w8(100); assert J("loadState().transactions.length") == n
+    J("openSettle(O)"); w8(300); assert J("n63WL.textContent") == 'Избери сметка'; J("()=>{N63ST.wal=loadState().wallets[0].id;n63Draw()}"); n = J("loadState().transactions.length"); assert J("n63Go.textContent") == 'Избери кога'; J("n63Go.click()"); w8(100); assert J("loadState().transactions.length") == n
     J("()=>{n63Amt('20');stl96Set(YD)}"); J("n63Go.click()"); w8(500); assert J("(d=>loadState().transactions.at(-1).date===d&&loadState().transactions.at(-1).amount===20)(YD)")
     t = J("document.querySelector('.n63-txt').textContent"); assert 'потвърждавам: получих' in t and 'Остават още' in t, t
     J("closeModal();render()"); w8(200); assert J(U) in ('Уреди За уреждане 40,00 € Върнати +20,00 €', 'Уреди За уреждане 40,00 €'), J(U)

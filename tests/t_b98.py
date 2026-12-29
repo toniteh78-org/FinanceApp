@@ -23,7 +23,7 @@ probe = r'''
     J("n75Close();n74HomeSet('k','day');open98('car','home')"); w8(200); assert '402,00' in J(X + ".querySelector('.y98 b').textContent"), TX(); J("n75Area('car','per','month')"); assert J("C98") is None
     # нов разход: пари, километри, сервиз, фактури; „Върни“
     J("()=>{window.RCX={};window.webkit=window.webkit||{};webkit.messageHandlers=webkit.messageHandlers||{};webkit.messageHandlers.receipts={postMessage:async m=>{if(m.action==='save'){RCX[m.tx]=m;return{ok:true}}if(m.action==='get')return{image:'',kind:'jpg'};if(m.action==='delete'){delete RCX[m.tx];return{ok:true}}if(m.action==='stat')return{n:m.ids.length,bytes:5e6}}}}")
-    b0 = B(); J("add98('k1','tyres')"); SET('sum', '425,00'); SET('name', 'Зимни гуми'); SET('km', '60.800'); SET('shop', 'Мюлер'); J("F98.d.inv=[{id:'q1',k:'jpg'},{id:'q2',k:'pdf'}];addS98()"); w8(200)
+    b0 = B(); J("add98('k1','tyres')"); SET('sum', '425,00'); SET('name', 'Зимни гуми'); SET('km', '60.800'); SET('shop', 'Мюлер'); J("F98.d.wal='w1';F98.d.inv=[{id:'q1',k:'jpg'},{id:'q2',k:'pdf'}];addS98()"); w8(200)
     t = J("loadState().transactions.at(-1)"); assert B() == b0 - 425 and t['car'] == {'id': 'k1', 'kind': 'tyres', 'km': 60800, 'shop': 'Мюлер'} and len(t['rc']) == 2, t
     J("tab98('hist')"); w8(100); assert 'Зимни гуми' in TX() and '2 фактури' in TX() and 'Спирачки' in TX(); J("find98();find98('мюлер')"); assert J("document.querySelectorAll('#hl98 .r98').length") == 1; J("find98()")
     J("n80Undo()"); w8(100); assert B() == b0; 
@@ -44,7 +44,7 @@ probe = r'''
     J("Object.assign(F98.d,{ins:936,tax:96,tuv:155,km98:824,tyres:{set:640,y:56},fuel:{t:'petrol',l100:5.9,ppl:1.59},svc:{mode:'sub',sub:25,mo:12,km:15000,one:340}});draw98()"); assert 'липсва' not in MT() and '548,9' in J("modalBody.querySelector('.y98 b').textContent"), MT()
     J("cmp98()"); assert 'Стара или нова?' in J("modalTitle.textContent") and 'по-евтина на месец' in MT(); J("offers98()"); assert 'Твоят Golf' in MT()
     J("offDel98(loadState().carOffers[0].id)"); assert not J("loadState().carOffers.length"); J("n92Back(loadState().trash[0].id)"); assert J("loadState().carOffers.length") == 1 and not J("loadState().trash.length")
-    sp = J("sumAmt(shareView(loadState()).transactions.filter(t=>t.type==='expense'))"); J("offer98(loadState().carOffers[0].id);buy98();buyS98()"); w8(300)
+    sp = J("sumAmt(shareView(loadState()).transactions.filter(t=>t.type==='expense'))"); J("offer98(loadState().carOffers[0].id);buy98();F98.d.wal='w1';buyS98()"); w8(300)
     assert B() == b0 - 4000 and J("sumAmt(shareView(loadState()).transactions.filter(t=>t.type==='expense'))") == sp and len(J("loadState().cars")) == 2
     L = J("loadState().contracts.filter(c=>c.area?.id===loadState().cars[1].id).map(c=>[c.amount,c.period,c.area.kind,!!c.until,c.category])"); assert L == [[329, 'monthly', 'rate', True, 'car'], [936, 'yearly', 'insurance', False, 'car'], [25, 'monthly', 'repair', True, 'car']], L
     assert J("loadState().budgets.car.period") == 'yearly' and J("loadState().budgets.car.prev") == {'amount': 100, 'period': 'monthly'} and J("loadState().reminders.filter(r=>r.ent===loadState().cars[1].id).map(r=>r.kind)") == ['service', 'tuv', 'leaseEnd']
@@ -54,14 +54,14 @@ probe = r'''
     assert J("loadState().contracts.find(c=>c.id===LC).active") is False and J("areaCalc(loadState(),AREAS.car,'2000-01-01',todayStr(),loadState().cars[1].id).groups.rate") == 329
     # удължаване и изкупуване на вноски
     J("()=>{const s=loadState();window.NC=s.cars[1].id;ext98(NC);F98.d.rate=265;extS98(NC)}"); assert J("fin98n(loadState().cars[1].fin)") == 60 and J("loadState().contracts.filter(c=>c.area?.kind==='rate').length") == 2
-    J("()=>{buyout98(NC);F98.d.j=6.9;F98.d.sum=8500;buyoutS98(NC)}"); assert abs(J("loadState().cars[1].fin.buy.rate") - 379.38) < .02 and J("own98(loadState().cars[1])") and J("loadState().contracts.filter(c=>c.area?.kind==='rate').length") == 3
+    J("()=>{buyout98(NC);F98.d.wal='w1';F98.d.j=6.9;F98.d.sum=8500;buyoutS98(NC)}"); assert abs(J("loadState().cars[1].fin.buy.rate") - 379.38) < .02 and J("own98(loadState().cars[1])") and J("loadState().contracts.filter(c=>c.area?.kind==='rate').length") == 3
     # продажба: приходът не влиза в месеца, колата и историята остават; връщане
-    b1 = B(); inc = J("sumAmt(shareView(loadState()).transactions.filter(t=>t.type==='income'))"); J("sell98('k1');F98.d.sum=6800;sellS98('k1')"); w8(200)
+    b1 = B(); inc = J("sumAmt(shareView(loadState()).transactions.filter(t=>t.type==='income'))"); J("sell98('k1');F98.d.wal='w1';F98.d.sum=6800;sellS98('k1')"); w8(200)
     assert B() == b1 + 6800 and J("sumAmt(shareView(loadState()).transactions.filter(t=>t.type==='income'))") == inc and J("carsOf(loadState()).length") == 1 and len(J("loadState().cars")) == 2 and J("done98(loadState(),loadState().cars[0]).length") >= 1
     assert J("loadState().budgets.car") == {'amount': 100, 'period': 'monthly'}, J("loadState().budgets")
     J("openTxModal('f1')"); w8(200); assert J("document.getElementById('arSel').value") == 'k1'; J("closeModal();unsell98('k1')"); assert B() == b1 and J("carsOf(loadState()).length") == 2
     # връщане на лизинг: километрите отгоре
-    J("()=>{const s=loadState(),e=s.cars[1];delete e.fin.buy;e.fin.kmOver=.08;e.fin.kmY=12000;saveState(s);ret98(NC)}"); SET('km', '70000'); assert '800,00 €' in J("[...modalBody.querySelectorAll('[data-k]')].map(e=>e.value).join(' ')"); b2 = B(); J("retS98(NC)"); w8(200); assert B() == b2 - 800
+    J("()=>{const s=loadState(),e=s.cars[1];delete e.fin.buy;e.fin.kmOver=.08;e.fin.kmY=12000;saveState(s);ret98(NC)}"); SET('km', '70000'); assert '800,00 €' in J("[...modalBody.querySelectorAll('[data-k]')].map(e=>e.value).join(' ')"); b2 = B(); J("F98.d.wal='w1';retS98(NC)"); w8(200); assert B() == b2 - 800
     # годишен бюджет с едно питане
     J("()=>{const s=loadState();delete s.bud98;saveState(s);n75Close();closeModal();goTo('money','sec-budgets');render()}"); w8(300); assert J("!!document.querySelector('.bq98')"); J("budY98(1)"); w8(200); assert J("loadState().budgets.car.amount") == 1200 and not J("!!document.querySelector('.bq98')") and 'по план' in J("document.getElementById('budgetsList').innerText")
     # копие с всичко: фактурите се връщат

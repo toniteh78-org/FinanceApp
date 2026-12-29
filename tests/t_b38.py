@@ -27,7 +27,7 @@ with sync_playwright() as pw:
     p.evaluate("openTxModal()"); p.wait_for_timeout(200)
     p.evaluate("(()=>{const c=document.getElementById('txCategory'); c.value='housing'; c.dispatchEvent(new Event('change'))})()")
     R['sub opts']=p.evaluate("[...document.querySelectorAll('#txSub option')].map(o=>o.textContent)")
-    p.evaluate("document.getElementById('txSub').value='Наем'; document.getElementById('txAmount').value='50'; saveTx('')"); p.wait_for_timeout(300)
+    p.evaluate("document.getElementById('txSub').value='Наем'; document.getElementById('txAmount').value='50'; txWalletPocket.value='w_'+loadState().wallets[0].id; saveTx('')"); p.wait_for_timeout(300)
     R['tx sub']=p.evaluate("loadState().transactions.map(t=>t.sub)")
     # мениджър: добавяне, преименуване, подреждане
     p.evaluate("openSubManager('expense','housing')"); p.wait_for_timeout(150)

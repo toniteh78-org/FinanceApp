@@ -44,7 +44,7 @@ with sync_playwright() as pw:
     R['wallet saved']=p.evaluate("(()=>{const w=loadState().wallets.find(x=>x.name==='Revolut');return w?[w.icon,w.color]:null})()")
     # превод: двете сметки различни, бързи суми
     p.evaluate("closeModal();openTransferModal()"); p.wait_for_timeout(200)
-    R['trf']=p.evaluate("[document.getElementById('tFrom').value!==document.getElementById('tTo').value, document.querySelectorAll('#modalBody .n60-qa button').length]")
+    R['trf']=p.evaluate("[document.getElementById('tFrom').value===''&&document.getElementById('tTo').value==='', document.querySelectorAll('#modalBody .n60-qa button').length]")
     p.evaluate("document.querySelector('#modalBody .n60-qa button').click()"); R['trf amt']=p.evaluate("document.getElementById('tAmount').value")
     # джоб: превю и срок
     p.evaluate("closeModal();openPocketModal()"); p.wait_for_timeout(200)

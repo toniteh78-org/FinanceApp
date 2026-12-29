@@ -12,7 +12,7 @@ probe = r'''
     assert p.locator('#n86Sub .n80-c.ic .a91').count() == 2 and p.locator('#n86Tags svg').count() == 0   # икони само в подкатегориите
     p.fill('#n86Nm', 'ТВ'); assert p.evaluate("n86Icon(loadState())") == '📺'
     p.fill('#n86Nm', 'Баня'); assert p.evaluate("n86Icon(loadState())") == '🛁'
-    p.fill('#n86Nm', 'ТВ'); p.evaluate("n86SubPick('Ремонт');n86NewTag()"); p.fill('#n86TagQ', 'хол'); p.evaluate("n86TagOk();n86DlSet('2028-01-05');n86Save()")
+    p.fill('#n86Nm', 'ТВ'); p.evaluate("n86SubPick('Ремонт');n86NewTag()"); p.fill('#n86TagQ', 'хол'); p.evaluate("n86TagOk();n86DlSet('2028-01-05');N86.wal=loadState().wallets[0].id;n86Save()")
     d = p.evaluate("loadState().pockets[1]")
     assert (d['name'], d['target'], d['category'], d['sub'], d['tags'], d['icon'], d['deadline'], d['balance']) == ('ТВ', 800.5, 'housing', 'Ремонт', ['хол'], '📺', '2028-01-05', 0) and 'auto' not in d, d
     # стар джоб: всичко си остава, само се допълва
@@ -31,7 +31,7 @@ probe = r'''
     def new(name, frm, every='monthly'):
         p.evaluate("openPocketModal();[...'300'].forEach(k=>n86Key(k));n86Cat('housing');n86Pane('auto')"); p.fill('#n86Nm', name); p.fill('#n88Am', '10')
         assert p.evaluate("N86.from.slice(8)") == '01' and p.evaluate("N86.from>todayStr()") and not p.locator('#paDay').is_visible() and p.locator('#n86Fr').is_visible()   # начало: 1-во число
-        p.evaluate("([d,e])=>{const s=n80el('paEvery');s.value=e;s.dispatchEvent(new Event('change',{bubbles:true}));window.n74Pick=(k,c,cb)=>cb(d);n86FromPick()}", [frm, every]); shown = p.locator('#n86Fr').inner_text(); p.evaluate("n86Save()"); p.wait_for_timeout(250)
+        p.evaluate("([d,e])=>{const s=n80el('paEvery');s.value=e;s.dispatchEvent(new Event('change',{bubbles:true}));window.n74Pick=(k,c,cb)=>cb(d);n86FromPick();N86.wal=loadState().wallets[0].id}", [frm, every]); shown = p.locator('#n86Fr').inner_text(); p.evaluate("n86Save()"); p.wait_for_timeout(250)
         return shown
     d28 = lambda s: s[:8] + min(s[8:], '28')
     f = d28(D(70)); sh = new('Напред', f); g = G('Напред'); assert g['auto']['from'] == f and g['balance'] == 0 and g['auto']['day'] == int(f[8:]) and 'last' not in g['auto'], g

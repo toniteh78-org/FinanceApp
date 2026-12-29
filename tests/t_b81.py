@@ -27,7 +27,7 @@ probe = r'''
     # нов запис: само сметки; стар запис от джоб си пази джоба
     p.evaluate("(()=>{const s=loadState();s.pockets=[{id:'pk81',name:'Джоб81',icon:'🎯',target:100,walletId:s.wallets[0].id,balance:50}];s.transactions.push({id:'p81',type:'expense',amount:3,name:'от джоб',category:'food',date:todayStr(),walletId:s.wallets[0].id,pocketId:'pk81'});saveState(s);render();openPlus()})()"); p.wait_for_timeout(500)
     L = lambda: p.evaluate("N80.W.map(w=>w.p)")
-    assert not any(L()) and len(L()) == p.evaluate("loadState().wallets.length") and p.evaluate("txWalletPocket.value.startsWith('w_')")
+    assert not any(L()) and len(L()) == p.evaluate("loadState().wallets.length") and p.evaluate("txWalletPocket.value===''")
     p.evaluate("n80Type('income')"); p.wait_for_timeout(200); assert 'Джоб81' not in p.locator('#n80Wal').inner_text()
     p.evaluate("closeModal();openTxModal('p81')"); p.wait_for_timeout(400); assert L().count(True) == 1 and p.evaluate("txWalletPocket.value") == 'p_pk81'
     p.evaluate("closeModal()"); p.wait_for_timeout(200)
