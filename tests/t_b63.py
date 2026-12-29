@@ -54,12 +54,11 @@ with sync_playwright() as pw:
     R['months']=p.evaluate("[...document.querySelectorAll('.n57-yr button small')].map(x=>x.textContent.trim())")
     # --- подкатегории: иконка и цвят, в Дневник
     p.evaluate("n57TxGo('month');openSubManager('expense','food')"); p.wait_for_timeout(250)
-    R['subrows']=p.evaluate("document.querySelectorAll('#modalBody .cm-row .n63-sic').length")
+    R['subrows']=p.evaluate("document.querySelectorAll('#cs103 [data-n]').length")
     p.evaluate("n63SubIcon('expense','food',0)"); p.wait_for_timeout(200)
     p.evaluate("N63SI.icon='☕';N63SI.color='#ec4f86';n63SubIconSave()"); p.wait_for_timeout(250)
     p.evaluate("closeModal();goView('journal')"); p.wait_for_timeout(300)
     R['subtx']=p.evaluate("(()=>{const m=document.querySelector('.tx-row[data-txid=\"t31\"] .st-mark');return m?getComputedStyle(m).backgroundColor:''})()")
-    p.evaluate("subRename=subRename")
     # --- часовник: ред и „Без категория“ стигат до часовника
     p.evaluate("window.__m=[];window.webkit={messageHandlers:{finance:{postMessage:m=>window.__m.push(m)}}}")
     p.evaluate("openWatchCfg()"); p.wait_for_timeout(250)
@@ -76,7 +75,7 @@ with sync_playwright() as pw:
     p.evaluate("appWatchAdd({amount:8,cat:'_none',wallet:loadState().wallets[0].id})"); p.wait_for_timeout(500)
     R['watchtx']=p.evaluate(f"(()=>{{const s=loadState(),t=s.transactions[s.transactions.length-1];return [s.transactions.length-{n0}, t.src, !!t.needCat, t.category]}})()")
     p.evaluate("closeModal();goView('home')"); p.wait_for_timeout(300)
-    R['attn']=p.evaluate("[...document.querySelectorAll('#attnBox .attn')].some(a=>/часовника/.test(a.textContent))")
+    R['attn']=p.evaluate("n59Alerts(loadState()).some(a=>a.todo&&/часовника/.test(a.t))")
     p.evaluate("goView('journal')"); p.wait_for_timeout(300)
     R['mark']=p.evaluate("[!!document.querySelector('.tx-row .n63-src'), !!document.querySelector('.tx-row .n63-fill')]")
     tid=p.evaluate("loadState().transactions.slice(-1)[0].id")

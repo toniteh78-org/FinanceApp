@@ -16,7 +16,7 @@ probe = r'''
     MT = lambda: J("modalBody.innerText.replace(/\\s+/g,' ')")
     # същото число и същият прозорец от Начало, Договори и Анализ
     tot = J("areaCalc(shareView(loadState(),'mine'),AREAS.car,todayStr().slice(0,8)+'01',todayStr(),'all').total")
-    p.click('.nt96 button:nth-child(2)'); w8(400); a = J("[...document.querySelectorAll('.nt96 b')].at(-1).textContent"); h1 = J(X + ".querySelector('.y98 b').textContent"); assert h1 == a and J("fmtEur2(%r)" % tot) == a, (h1, a)
+    J("()=>{hSave103(['ure','car']);n74HomeCard()}"); p.click('.nt96 button:nth-child(2)'); w8(400); a = J("[...document.querySelectorAll('.nt96 b')].at(-1).textContent"); h1 = J(X + ".querySelector('.y98 b').textContent"); assert h1 == a and J("fmtEur2(%r)" % tot) == a, (h1, a)
     assert J("[...document.querySelectorAll('.tb98 button')].map(b=>b.textContent)") == ['Разходи', 'История', 'Струва ми'] and 'без покупката' in TX() and 'Средна цена на литър' in TX() and '1,600 €/л' in TX(), TX()
     J("n75Close()"); J("spend97Open('car')"); w8(200); assert J(X + ".querySelector('.y98 b').textContent") == h1; J("n75Close();anOpen('sec-cars')"); w8(200); assert J("asOf('car').period") == 'year'
     # Ден от Начало → точно този ден

@@ -21,7 +21,7 @@ with sync_playwright() as pw:
         # споделеният разход остава цял, а „моят дял“ е еднакъв навсякъде
         t = p.evaluate("loadState().transactions.find(t=>t.split)"); assert t['amount'] == 84 and '_full' not in t, t
         N = lambda x: re.sub(r'\s', '', x)
-        home = re.search(r'Разходи−([\d.]+,\d\d)€', N(p.locator('body').inner_text())).group(1)
+        home = re.search(r'Разходи(?:[+−]\d+%)?−([\d.]+,\d\d)€', N(p.locator('body').inner_text())).group(1)
         p.evaluate("appShowTab('stats')"); p.wait_for_timeout(600); assert home in N(p.locator('#anTiles').inner_text()), home
     # счупена страница → пак се показва (резервният таймер)
     p.evaluate("document.documentElement.classList.add('n78-boot')"); p.evaluate("n78Show()"); assert not p.evaluate("document.documentElement.classList.contains('n78-boot')")

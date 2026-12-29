@@ -27,10 +27,10 @@ probe = r'''
     J("n80FindSet('cat','expense:food')"); w8(150)
     J("appShowTab('home')"); w8(200); p.click('.n74-io:nth-child(2)'); w8(400); assert J("TXIO") == 'expense' and J("document.body.dataset.tab") == 'journal'
     # --- договорите от един вид: един ред, сума на място, пита кога, „Върни“
-    J("()=>{TXIO='';appShowTab('home')}"); w8(300); assert J("document.querySelectorAll('#attnBox .gr96').length") == 1 and '60,00' in J("document.querySelector('#attnBox .gr96 .s').textContent")
-    p.click('#attnBox .gr96 .top'); w8(200); p.focus('#attnBox .gl96 input'); p.keyboard.type('12,5'); p.click('#attnBox .all96'); w8(300)
+    J("()=>{TXIO='';appShowTab('home')}"); w8(300); G = [x for x in J("n59Alerts(loadState())") if x['id'].startswith('pay:')]; assert len(G) == 1 and '60,00' in G[0]['t'] and G[0]['todo'], G; J("i=>{openNotifs();bOpen103(i)}", G[0]['id']); w8(200)
+    J("[...document.querySelectorAll('#bell103 .gl96 input')].find(e=>e.getAttribute('onblur').includes(\"'\"+loadState().contracts[0].id+\"'\")).focus()"); p.keyboard.type('12,5'); J("document.activeElement.blur()"); w8(100); J("[...document.querySelectorAll('#bell103 .n59-na button')].find(b=>b.textContent==='Платено').click()"); w8(300)
     assert J("loadState().contracts[0].amount") == 12.5 and J("modalTitle.textContent").strip() == 'Кога е платено?' and J(B) == W0, 'преди датата нищо не е записано'
-    p.click('.dq96 button:nth-child(2)'); w8(300); L = J("loadState().transactions.filter(t=>t.contractId).map(t=>[t.amount,t.date===YD])"); assert L == [[12.5, True], [20, True], [30, True]], L
+    p.click('.dq96 button:nth-child(2)'); w8(300); L = J("loadState().transactions.filter(t=>t.contractId).map(t=>[t.amount,t.date===YD])"); assert sorted(L) == [[12.5, True], [20, True], [30, True]], L
     assert J(B)[:2] == [W0[0] - 32.5, W0[1] - 30] and J("loadState().contracts.every(c=>contractStatus(loadState(),c).st==='paid')")
     p.click('.n92-un'); w8(200); assert J(B) == W0 and J("loadState().transactions.length") == 3 and J("loadState().contracts.every(c=>contractStatus(loadState(),c).st!=='paid')")
     J("pay96(['k2'])"); w8(200); J("ask96Set(TD)"); w8(200); assert J("loadState().contracts.map(c=>contractStatus(loadState(),c).st==='paid')") == [False, True, False], 'платеният не маркира другите'
@@ -51,7 +51,7 @@ probe = r'''
     # с бъдещ запис приложението тръгва нормално
     J("()=>{const s=loadState();s.planned=[{id:'z',type:'expense',amount:5,category:'food',date:NX,walletId:s.wallets[0].id,name:'Z'}];saveState(s)}"); p.reload(); w8(1500); assert J("loadState().planned.length") == 1 and J("storageBroken") is False; J("()=>{MODAL_LOCK=false;closeModal();window.TD=todayStr();window.YD=arAddDays(TD,-1);window.M1=TD.slice(0,7)+'-01';window.O=loadState().family.members.find(m=>m.id!==ME()).id}")
     # --- „Уреди“: пита кога; картичката потвърждава; бутонът в Начало
-    J("()=>{const s=loadState();s.planned=[];saveState(s);N74H.k='month';N74H.o=0;appShowTab('home');render()}"); w8(300); U = "document.querySelector('.nt96 button').innerText.replace(/\\s+/g,' ').trim()"; assert J(U) == 'Уреди За уреждане 60,00 €', J(U)
+    J("()=>{const s=loadState();s.planned=[];saveState(s);N74H.k='month';N74H.o=0;hSave103(['ure','car']);appShowTab('home');render()}"); w8(300); U = "document.querySelector('.nt96 button').innerText.replace(/\\s+/g,' ').trim()"; assert J(U) == 'Уреди За уреждане 60,00 €', J(U)
     J("openSettle(O)"); w8(300); assert J("n63WL.textContent") == 'Избери сметка'; J("()=>{N63ST.wal=loadState().wallets[0].id;n63Draw()}"); n = J("loadState().transactions.length"); assert J("n63Go.textContent") == 'Избери кога'; J("n63Go.click()"); w8(100); assert J("loadState().transactions.length") == n
     J("()=>{n63Amt('20');stl96Set(YD)}"); J("n63Go.click()"); w8(500); assert J("(d=>loadState().transactions.at(-1).date===d&&loadState().transactions.at(-1).amount===20)(YD)")
     t = J("document.querySelector('.n63-txt').textContent"); assert 'потвърждавам: получих' in t and 'Остават още' in t, t

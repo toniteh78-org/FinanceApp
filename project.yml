@@ -18,7 +18,7 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: ${TEAMID}
-    MARKETING_VERSION: "3.02"
+    MARKETING_VERSION: "3.03"
     CURRENT_PROJECT_VERSION: "1"
     CODE_SIGN_STYLE: Manual
     ENABLE_USER_SCRIPT_SANDBOXING: NO
@@ -51,6 +51,8 @@ targets:
         AppGroup: group.com.${TEAMID}.finance
         # 2.57: и основното приложение пази данните във файл в телефона (+ синхрон, семейство, бележки)
         FinanceLocal: true
+        # 3.03: шифровано копие в iCloud Drive и за основното приложение (контейнерът е направен на ръка в developer.apple.com)
+        ICloudContainer: iCloud.com.${TEAMID}.finance
         # 2.80: менютата на самия iPhone (камера, галерия, файлове) излизат на езика на телефона
         CFBundleLocalizations: [bg, de, en]
         LSRequiresIPhoneOS: true
@@ -76,6 +78,12 @@ targets:
       properties:
         com.apple.security.application-groups:
           - group.com.${TEAMID}.finance
+        com.apple.developer.icloud-container-identifiers:
+          - iCloud.com.${TEAMID}.finance
+        com.apple.developer.ubiquity-container-identifiers:
+          - iCloud.com.${TEAMID}.finance
+        com.apple.developer.icloud-services: [CloudDocuments, CloudKit]
+        com.apple.developer.icloud-container-environment: Production
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.${TEAMID}.finance

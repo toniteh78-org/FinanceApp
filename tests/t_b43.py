@@ -59,13 +59,13 @@ with sync_playwright() as pw:
     R['mark62']=p.evaluate("[...document.querySelectorAll('#transactionsList .st-mark')].every(m=>m.classList.contains('n62-tm')&&m.querySelector('svg,.a91'))")   # 2.62: всеки ред — стъклена иконка на категорията
     # 5) страница на категория
     p.evaluate("openCatManager('expense')"); p.wait_for_timeout(250)
-    R['rows']=p.evaluate("document.querySelectorAll('#modalBody .cm-tap').length")
-    R['row0']=p.evaluate("document.querySelector('#modalBody .cm-tap .n b').textContent.trim()")
-    p.evaluate("[...document.querySelectorAll('#modalBody .cm-tap')].find(b=>b.textContent.includes('Домашни')).click()"); p.wait_for_timeout(250)
+    R['rows']=p.evaluate("document.querySelectorAll('#cl103 .cr103').length")
+    R['row0']=p.evaluate("document.querySelector('#cl103 .cr103 b').textContent.trim()")
+    p.evaluate("[...document.querySelectorAll('#cl103 .cr103')].find(b=>b.textContent.includes('Домашни')).click()"); p.wait_for_timeout(250)
     R['page title']=p.evaluate("document.getElementById('modalTitle').textContent")
-    R['page items']=p.evaluate("[...document.querySelectorAll('#modalBody .set-item, #modalBody .n60-acts button')].map(b=>b.children[1].firstChild.textContent.trim())")
+    R['page items']=p.evaluate("[...document.querySelectorAll('#modalBody .lb103x, #modalBody .rw103 b, #modalBody .g103 button')].map(b=>b.textContent.trim())")
     R['page back']=p.evaluate("getComputedStyle(document.getElementById('modalBack')).display")
-    p.evaluate("[...document.querySelectorAll('#modalBody .set-item, #modalBody .n60-acts button')].find(b=>b.textContent.includes('Подкатегории')).click()"); p.wait_for_timeout(250)
+    p.evaluate("1"); p.wait_for_timeout(250)
     R['subs']=p.evaluate("document.getElementById('modalTitle').textContent+'|'+document.getElementById('modalBody').innerText.replace(/\\s+/g,' ').slice(0,200)")
     br.close()
 print(json.dumps(R,ensure_ascii=False))
@@ -79,7 +79,7 @@ assert R['kind opts']==['kind:insurance'],R
 assert R['kind n']==3 and 'общо' in R['kind'] and 'Домашни любимци' in R['kind'] and 'Автомобил' in R['kind'],R
 assert R['mark']>=1 and R['mark62'],R
 assert R['rows']>=4 and 'Домашни' in R['page title'] and R['page back']!='none',R
-assert any(x.startswith('Подкатегории') for x in R['page items']) and 'Преименувай' in R['page items'],R
-assert 'Застраховка' in R['subs'] and 'Ветеринар' in R['subs'],R
+assert any(x.startswith('Подкатегории') for x in R['page items']) and 'Промени' in R['page items'] and 'Правила' in R['page items'],R
+assert 'Застраховка' in R['subs'] and 'Ветеринар' in R['subs'] and '+ Нова' in R['subs'],R
 assert not errs,errs
 print('OK t_b43')

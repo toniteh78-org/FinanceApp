@@ -12,9 +12,9 @@ probe = r'''
     J("()=>{const a=a11yGet();a.zoom=110;localStorage.setItem(A11Y_KEY,JSON.stringify(a));a11yApply();MODAL_LOCK=false;closeModal()}"); w8(300)
     FULL = ['Януари','Февруари','Март','Април','Май','Юни','Юли','Август','Септември','Октомври','Ноември','Декември']
     # „Какво ново“: версия и билд, само от 2.95 нататък; номерът се помни за следващите версии
-    J("window.FINANCE_BUILD_NO='147';openNews(true)"); w8(200); H = J("[...document.querySelectorAll('#modalBody .v95')].map(e=>e.textContent)"); assert H == ['Версия 3.02 · билд 147', 'Версия 3.01', 'Версия 3.00', 'Версия 2.99', 'Версия 2.98', 'Версия 2.97', 'Версия 2.96', 'Версия 2.95'], H
+    J("window.FINANCE_BUILD_NO='147';openNews(true)"); w8(200); H = J("[...document.querySelectorAll('#modalBody .v95')].map(e=>e.textContent)"); assert H == ['Версия 3.03 · билд 147', 'Версия 3.02', 'Версия 3.01', 'Версия 3.00', 'Версия 2.99', 'Версия 2.98', 'Версия 2.97', 'Версия 2.96', 'Версия 2.95'], H
     assert J("NEWS.filter(n=>n.v).every(n=>parseFloat(n.v)>=2.95)") and J("NEWS[0].v===FINANCE_VERSION")
-    J("window.FINANCE_BUILD_NO=undefined"); assert J("build95('3.02')") == '147'
+    J("window.FINANCE_BUILD_NO=undefined"); assert J("build95('3.03')") == '147'
     # Дневник: цяло име на месеца, кошчето до „Година“, работи
     J("closeModal();appShowTab('journal');n57TxGo('month','2026-09')"); w8(500)
     assert J("document.querySelector('#n59jt .n62-navl span').textContent") == 'Септември 2026'
@@ -44,11 +44,10 @@ probe = r'''
     J("openAssetTxModal('b','x2')"); w8(200); assert J("document.querySelector('#k95 .on').dataset.v") == 'move' and J("txToPlace.value") == 'Ledger'
     J("closeModal();openAssetTxModal('b')"); w8(200); p.click('#k95 [data-v=move]'); w8(300); assert J("modalTitle.textContent.includes('Премести')")
     # „История“: същите избори; скрити суми крият и количеството
-    J("()=>{closeModal();const s=loadState();s.btcPrice=70000;s.wishlist=[{id:'w9',name:'Телефон',priceEur:1899,history:[{date:'2026-12-14',sats:3000000},{date:'2026-12-20',sats:2800000}]}];saveState(s);HOPEN.wish=true;goView('bitcoin');renderWishlist(loadState())}"); w8(400)
-    assert J("document.querySelectorAll('#sec-wishlist .h95 .chip').length") == 18 and J("document.querySelectorAll('#sec-wishlist h2 .a91-btc').length") == 1
+    J("()=>{closeModal();const s=loadState();s.btcPrice=70000;s.wishlist=[{id:'w9',name:'Телефон',priceEur:1899,history:[{date:'2026-12-14',sats:3000000},{date:'2026-12-20',sats:2800000}]}];saveState(s);goView('bitcoin');renderWishlist(loadState())}"); w8(400)
+    assert J("document.querySelectorAll('#sec-wishlist h2 .a91-btc').length") == 1
     J("()=>{const s=loadState();s.privacyOnOpen=true;saveState(s);PRIV_SHOW=false;render()}"); w8(400); assert J("PRIV_MASK") is True
-    assert not J("/\\d ₿/.test(document.querySelector('.sats-hero small').textContent)")
-    J("openWishDetails('w9')"); w8(300); assert '••••' in J("document.querySelector('.n66-afford small').textContent") and J("document.querySelectorAll('.w95 i').length") == 2
+    J("openWishDetails('w9')"); w8(300); assert '•••• €' in J("document.querySelector('.top103').textContent") and '1.899' not in J("document.getElementById('wishlistContainer').textContent")
     J("()=>{closeModal();appShowTab('invest')}"); w8(400); assert not J("/\\d BTC/.test(document.getElementById('n59pf').textContent)"), J("document.getElementById('n59pf').textContent")
     J("()=>{const s=loadState();s.privacyOnOpen=false;saveState(s);render()}"); w8(300)
     # картичката за дълг: всяко плащане, колкото и да са

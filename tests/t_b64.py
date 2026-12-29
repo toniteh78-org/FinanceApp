@@ -62,8 +62,8 @@ with sync_playwright() as pw:
     R['jmark']=p.evaluate("(()=>{const r=document.querySelector('#transactionsList .tx-row[data-txid=t40] .st-mark');return r?[r.classList.contains('n62-tm'),!!r.querySelector('.a91'),r.dataset.n63||'']:null})()")
     # --- редакция на подкатегория: същите икони
     p.evaluate("openSubManager('expense','housing')"); p.wait_for_timeout(300)
-    R['mgr']=p.evaluate("[...document.querySelectorAll('#modalBody .cm-row .n63-sic .a91')].length")
-    p.evaluate("document.querySelector('#modalBody .n63-sic').click()"); p.wait_for_timeout(300)
+    R['mgr']=p.evaluate("[...document.querySelectorAll('#cs103 [data-n] .a91')].length")
+    p.evaluate("document.querySelector('#cs103 [data-n]').click()"); p.wait_for_timeout(300)
     R['sig']=p.evaluate("(()=>{n63SubIcon('expense','housing',0);let n=0;for(let i=0;i<8;i++){document.querySelector(`.n63-pk [data-t='${i}']`).click();n+=document.querySelectorAll('.n63-pk .a91g .a91').length}return n})()")
     R['errs']=errs
     br.close()
@@ -86,6 +86,6 @@ assert '+1.240 km' in R['note'] or '+1240 km' in R['note'], R['note']
 assert R['pick'][0]==211240 and R['pick'][1]==148300 and R['pick'][2]==0, R['pick']
 assert R['full']=='block', R['full']
 assert R['jmark'] and R['jmark'][0] and R['jmark'][1] and R['jmark'][2].startswith('📶'), R['jmark']
-assert R['mgr']>=6 and R['sig']==65, R
+assert R['mgr']>=6 and R['sig']==66, R
 assert not R['errs'], R['errs']
 print('OK t_b64')

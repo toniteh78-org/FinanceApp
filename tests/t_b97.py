@@ -36,7 +36,7 @@ probe = r'''
     J("spend97Open('home')"); w8(200); assert 'Интернет' in J("modalBody.textContent"); J("closeModal()")
     # Начало: всичко за плащане е един ред, която и да е категорията
     J("()=>{const s=loadState();s.contracts.push({id:'e1',name:'Netflix',amount:12,day:+todayStr().slice(8),period:'monthly',category:'fun',walletId:s.wallets[0].id,start:todayStr(),active:true});saveState(s);appShowTab('home');render()}"); w8(300)
-    assert J("document.querySelectorAll('#attnBox .gr96').length") == 1 and J("document.querySelector('#attnBox .gr96 .t').innerText.replace(/\\s+/g,' ')").startswith('За плащане 2 договора'); J("grp96Go('due')"); w8(100); assert J("document.querySelectorAll('#attnBox .gl96 .ok96').length") == 2
+    G = [x for x in J("n59Alerts(loadState())") if x['id'].startswith('pay:') and any(a[0] == 'Платено' for a in x['acts'])]; assert sum(int(x['t'].split()[0]) if 'плащания' in x['t'] else 1 for x in G) == 2, G
 '''
 exec(pre + probe + '\n    assert not errs, errs\n', {'__file__': os.path.join(T, 't_b63.py'), '__name__': 't_b97'})
 print('✓ 2.97')

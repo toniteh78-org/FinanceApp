@@ -44,7 +44,7 @@ with sync_playwright() as pw:
         p.evaluate("(()=>{const s=loadState(); s.wallets[0].balance=8100; saveState(s); render();})()"); p.wait_for_timeout(2600)
         ok_ext=('https://cdn.jsdelivr.net/npm/chart.js@4.6.3/','https://api.coingecko.com/','https://api.frankfurter.dev/','https://query1.finance.yahoo.com/','https://cdn.jsdelivr.net/gh/spothq/')
         ext=[u for u in reqs if not u.startswith(B) and not u.startswith(('data:','blob:')+ok_ext)]
-        srv=[u for u in reqs if any(x in u for x in ('/api/','/backup','/latest','/yahoo/'))]
+        srv=[u for u in reqs if 'api.coingecko.com' not in u and any(x in u for x in ('/api/','/backup','/latest','/yahoo/'))]
         if srv: bad.append(f'{mode}: заявки към сървър: {srv[:3]}')
         if ext: bad.append(f'{mode}: външни заявки: {ext[:3]}')
         if errs: bad.append(f'{mode}: грешки в страницата: {errs[:3]}')

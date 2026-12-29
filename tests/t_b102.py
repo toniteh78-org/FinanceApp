@@ -65,7 +65,7 @@ probe = r'''
     J("d=>{localStorage.setItem('zz','1');const s=loadState();s.notifOff=['pay-day-'+d+'-3'];saveState(s)}", d)
     if J("(peekState().notifOff||[]).length"): assert not [x for x in J("pay102(loadState())") if d in x['id']]
     J("()=>{const s=loadState();delete s.notifOff;saveState(s)}"); d, L = J(PAY, [1000, 1]); X = [x for x in L if d in x['id']]; assert len(X) == 1 and X[0]['go'] == 'contract:g0', X
-    J(PAY, [155, 8]); A = [x for x in J("n59Alerts(loadState())") if x['k'] == 'pay']; assert len(A) == 1 and A[0]['rows'].count('r102') == 8 and '45,00' in A[0]['red'], A
+    J(PAY, [155, 8]); A = [x for x in J("n59Alerts(loadState())") if x['k'] == 'pay']; assert A[0]['t'].startswith('8 плащания') and A[0]['rows'] == '' and '45,00' in A[0]['red'], A; J("i=>bOpen103(i)" if 0 else "i=>{openNotifs();bOpen103(i)}", A[0]['id']); assert J("document.querySelectorAll('#bell103 .r102').length") == 8
     # 9. кола и любимец: цветове, „Запази“ най-долу
     J("closeModal();openAreaForm('car','k1')"); w8(150); assert J("document.querySelectorAll('#afColors button').length") == 8 and J("[...modalBody.querySelectorAll('button')].filter(b=>b.offsetParent).slice(-2).map(b=>b.innerText.trim())") == ['Запази', 'Изтрий']
     J("()=>{document.querySelectorAll('#afColors button')[2].click();[...modalBody.querySelectorAll('button')].find(b=>b.innerText.trim()==='Запази').click()}"); w8(120); assert J("loadState().cars[0].color===AREA_COLORS[2]")

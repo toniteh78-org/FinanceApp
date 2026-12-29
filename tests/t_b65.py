@@ -77,16 +77,16 @@ with sync_playwright() as pw:
     R['rwif']=p.evaluate("document.getElementById('n65RwRes').textContent")
     p.evaluate("closeModal()")
     # --- 11) Биткойн стандарт
-    p.evaluate("renderWishlist(loadState())"); p.wait_for_timeout(200)
-    R['btc']=p.evaluate("""(()=>{const c=document.querySelector('#wishlistContainer .n65-wish');return {card:!!c,ico:!!(c&&c.querySelector('.n57-sq svg,.n57-sq .a91')),pill:c?c.querySelector('.n65-pill').textContent:'',spark:!!(c&&c.querySelector('.n65-wsp')),
-      tot:!!document.querySelector('#wishlistContainer .n65-wtot .n65-pill'),sw:!!document.querySelector('#wishlistContainer .n65-satsw .n63-sw')}})()""")
+    p.evaluate("()=>{goView('bitcoin');renderWishlist(loadState())}"); p.wait_for_timeout(300)
+    R['btc']=p.evaluate("""(()=>{const c=document.querySelector('#wishlistContainer .tl103');return {card:!!c,ico:!!(c&&c.querySelector('.n57-sq svg,.n57-sq .a91')),pill:c?c.querySelector('.n65-pill').textContent:'',spark:!!document.querySelector('.top103'),
+      tot:!!document.querySelector('#wishlistContainer .n65-wtot .n65-pill'),sw:!document.querySelector('#wishlistContainer .n65-satsw')}})()""")
     # --- никъде емоджи в новите части
     R['emo']=p.evaluate("(()=>{const re=/\\p{Extended_Pictographic}/u;return [...document.querySelectorAll('.n65-wish,.n65-wtot,.n65-at')].map(e=>e.textContent).filter(t=>re.test(t))})()")
     R['errs']=errs
     br.close()
 assert R['lock'][0] and R['lock'][1]=='hidden' and R['lock'][2]=='contain', R['lock']
 assert R['y'][0]==R['y'][1], R['y']
-assert R['wpos']['next']=='Данни' and R['wpos']['prev']!='Опасна зона', R['wpos']
+assert R['wpos']['next']=='Опасна зона' and R['wpos']['prev']=='Изглед', R['wpos']
 assert R['unlock'][0] is False and R['unlock'][1]==R['y'][0], R['unlock']
 assert R['wh']==[True,False], R['wh']
 assert R['wp']==[True,False] and R['wp2'] is True, (R['wp'],R['wp2'])
@@ -105,7 +105,7 @@ assert P_['n']>=2 and P_['cents'] and P_['coin'] and P_['old']==0 and P_['pill']
 assert R['rw']==[True,5,3,True], R['rw']
 assert '→' in R['rwif'] and 'месеца' in R['rwif'], R['rwif']
 B_=R['btc']
-assert B_['card'] and B_['ico'] and 'sats' in B_['pill'] and B_['spark'] and not B_['tot'] and B_['sw'], B_  # една карта: без общ сбор (2.68)
+assert B_['card'] and B_['ico'] and '%' in B_['pill'] and B_['spark'] and not B_['tot'] and B_['sw'], B_  # една карта: без общ сбор (2.68)
 assert not R['emo'], R['emo']
 assert not R['errs'], R['errs']
 print('OK t_b65')

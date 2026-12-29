@@ -31,12 +31,12 @@ with sync_playwright() as pw:
     R['tx sub']=p.evaluate("loadState().transactions.map(t=>t.sub)")
     # мениджър: добавяне, преименуване, подреждане
     p.evaluate("openSubManager('expense','housing')"); p.wait_for_timeout(150)
-    p.evaluate("document.getElementById('subNew').value='Ремонти'; subAdd('expense','housing')"); p.wait_for_timeout(150)
-    p.evaluate("subMove('expense','housing',2,-1)"); p.evaluate("subRename('expense','housing',0)")
+    p.evaluate("n64NewSub('expense','housing',()=>{}); document.getElementById('n64nsName').value='Ремонти'; n64NsSave()"); p.wait_for_timeout(150)
+    p.evaluate("(()=>{const s=loadState(),k='expense:housing',l=s.subcats[k],x=l.splice(2,1);l.splice(1,0,...x);saveState(s)})()")
     R['subs']=p.evaluate("loadState().subcats['expense:housing']")
     # rename чрез prompt е приет без текст (dialog accept) → без промяна; ръчно:
     p.evaluate("(()=>{const s=loadState(); s.subcats['expense:housing']=['Наем','Интернет','Ремонти']; saveState(s)})()")
-    p.evaluate("window.prompt=()=>'Квартира'; subRename('expense','housing',0)"); p.wait_for_timeout(100)
+    p.evaluate("sub103('expense','housing','Наем'); document.getElementById('scN').value='Квартира'; sSave103('expense','housing','Наем')"); p.wait_for_timeout(100)
     R['renamed']=p.evaluate("[loadState().subcats['expense:housing'][0], loadState().transactions[0].sub]")
     # статус на договорите
     R['status']=p.evaluate("(()=>{const s=loadState(); return s.contracts.map(c=>{const x=contractStatus(s,c); return x&&x.st})})()")

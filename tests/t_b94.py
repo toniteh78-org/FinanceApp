@@ -8,7 +8,7 @@ probe = r'''
     # менюто: едно поле, без втора лупа; полето отваря „Търси“
     J("openDrawer()"); w8(300)
     assert J("[...document.querySelectorAll('#drBody .dr-item')].some(b=>/^Търсене$/.test(b.textContent.trim()))") is False
-    for k in ('Коли', 'Любимци', 'Семейство', 'Отчет', 'Биткойн', 'Желания', 'Месеци', 'Настройки', 'Внос', 'Копия', 'Помощ', 'Доклад'): assert J("k=>[...document.querySelectorAll('#drBody .dr-item')].some(b=>b.textContent.trim()===k)", k), k
+    for k in ('Коли', 'Любимци', 'Семейство', 'Отчет', 'Биткойн', 'Дългове', 'Категории', 'Месеци', 'Настройки', 'Внос', 'Копия', 'Помощ'): assert J("k=>[...document.querySelectorAll('#drBody .dr-item')].some(b=>b.textContent.trim()===k)", k), k
     p.click('#drQ'); w8(400); assert J("document.activeElement.id") == 'gsQ' and not J("document.getElementById('drawer').classList.contains('show')")
     # едно търсене за всичко: раздели, настройки, действия от менюто
     HIT = "()=>[...document.querySelectorAll('#gsRes .set-item')].map(b=>b.querySelector('span:last-child').textContent.trim())"
@@ -23,7 +23,7 @@ probe = r'''
         J("f=>{try{closeSheet()}catch{};MODAL_LOCK=false;closeModal();return eval(f)}", f); w8(350); b = J(BAD); assert b == [], (f, b)
         assert J("(()=>{const h=document.querySelector('#modal .modal-header');if(!modal.classList.contains('show'))return true;const c=getComputedStyle(h);return !/rgba\\(.*, 0(\\.\\d+)?\\)$/.test(c.backgroundColor)&&c.maskImage!==undefined&&(c.webkitMaskImage||'none')==='none'})()"), ('заглавие', f)
         assert J("[...document.querySelectorAll('#modal,#modal *')].every(e=>!/auto|scroll/.test(getComputedStyle(e).overflowY)||getComputedStyle(e).scrollbarWidth==='none')"), ('лента', f)
-    J("closeModal();openSettings()"); w8(500); assert J("document.querySelectorAll('#modalBody .n92-s .n92-g .set-item .a91').length") >= 15   # „Настройки“ си е същото
+    J("closeModal();openSettings()"); w8(500); assert J("document.querySelectorAll('#modalBody .n92-s .n92-g .set-item .a91').length") >= 8
     J("closeModal();openIconPrefs()"); w8(200); assert 'горната лента' not in J("modalBody.textContent")
     J("closeModal();openLangModal()"); w8(200); assert J("[...document.querySelectorAll('#modalBody .set-item')].map(b=>b.children[1].textContent)") == ['Като на телефона', 'Български', 'Deutsch', 'English'] and J("document.querySelectorAll('#modalBody .a91-t_check').length") == 1
     # „Моите сметки“: три еднакви бутона, имената не се режат

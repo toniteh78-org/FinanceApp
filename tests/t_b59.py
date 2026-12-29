@@ -51,7 +51,7 @@ with sync_playwright() as pw:
     R['cars']=p.evaluate("document.querySelectorAll('#anBody .n75-c .n75-k:not(.w)').length"); p.evaluate('n75Close()')
     p.screenshot(path='/tmp/t59_cars.png')
     p.evaluate("closeModal();openCopies()"); p.wait_for_timeout(150)
-    R['copies']=p.evaluate("document.querySelectorAll('#modalBody .n57-row').length")
+    R['copies']=p.evaluate("document.querySelectorAll('#modalBody .rw103').length")
     p.evaluate("closeModal();openDebts()"); p.wait_for_timeout(150)
     R['debts']=p.evaluate("!!document.querySelector('#modalBody .n57-stats')")
     p.evaluate("closeModal();openSettings()"); p.wait_for_timeout(200)
@@ -65,8 +65,8 @@ assert not errs, errs
 assert R['hdr'][0] and not R['hdr'][1] and R['hdr'][2]!='none', R   # 2.60: настройките са обратно горе, „+“ е само долу
 assert R['plus']==[3,1,True], R
 assert R['say']==['w1','food'] and R['one']>=6, R
-assert R['notif'][0]>=1 and R['notif'][1]==4, R
-assert R['menu'][0]>=2 and R['menu'][1]==5 and R['menu'][2], R
+assert R['notif'][0]>=1 and R['notif'][1]==0, R
+assert R['menu'][0]>=2 and R['menu'][1]==4 and R['menu'][2], R
 assert R['jt'][0] and R['jt'][1][0]>=3 and R['jt'][2]=='none', R
 assert R['home'][0] and R['home'][1]==3 and R['home'][2]==4, R
 assert R['pf'][0] and R['pf'][1]==1 and R['asset']==3, R

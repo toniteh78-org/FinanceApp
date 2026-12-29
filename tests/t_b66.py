@@ -71,7 +71,7 @@ with sync_playwright() as pw:
     R['pk']=p.evaluate("""(()=>({big:!!document.getElementById('n66Pk'),rings:document.querySelectorAll('#pocketsList .n57-ring').length,rows:document.querySelectorAll('#pocketsList .n73-pk').length}))()""")
     # --- желание
     p.evaluate("openWishDetails('w1')"); p.wait_for_timeout(300)
-    R['wish']=p.evaluate("[!!document.querySelector('.n66-whero'), !!document.querySelector('.n66-wch polyline'), document.querySelectorAll('.n66-wst').length, !!document.querySelector('.n66-afford'), !!document.querySelector('.n66-wtab')]")
+    R['wish']=p.evaluate("[!!document.querySelector('.tl103.on'), !!document.querySelector('.top103 svg.ch path'), document.querySelectorAll('.kv103>div').length, !!document.querySelector('.back103'), document.querySelectorAll('.ac103 button').length===3]")
     p.evaluate("closeModal();goView('invest')"); p.wait_for_timeout(400)
     R['help']=p.evaluate("(()=>{const b=document.querySelector('#sec-assets .help-btn');if(!b)return null;const c=getComputedStyle(b);return [c.borderRadius, c.width]})()")
     R['errs']=errs

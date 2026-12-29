@@ -60,7 +60,7 @@ with sync_playwright() as pw:
     R['rule']=p.evaluate("document.querySelector('#modalBody .n60-rule').innerText.replace(/\\s+/g,' ')")
     # страница на категория
     p.evaluate("closeModal();openCatPage('expense','food')"); p.wait_for_timeout(200)
-    R['catpage']=p.evaluate("[!!document.querySelector('#modalBody .n60-cph'), document.querySelectorAll('#modalBody .n60-acts button').length]")
+    R['catpage']=p.evaluate("[!!document.querySelector('#modalBody .ch103'), document.querySelectorAll('#modalBody .g103 button,#modalBody .rw103').length]")
     # следващи плащания, моите статистики
     p.evaluate("closeModal();openNextDue()"); p.wait_for_timeout(200)
     R['next']=p.evaluate("document.querySelectorAll('#shBody .n60-tlr').length")

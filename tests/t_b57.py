@@ -95,7 +95,7 @@ assert R['wallet'][0]==4 and R['wallet'][1]>=1, R
 assert R['car'][0] and R['car'][1]==12 and R['car'][2]>=1, R
 assert R['odo']==148500 and R['pet'], R
 assert R['jmonth'][0] and R['jmonth'][1]>=28 and R['jweek']==7 and R['jyear']==12 and R['jday'][0]==d and R['jday'][1], R
-assert R['drawer'][0]>=9 and R['drawer'][1], R
+assert R['drawer'][0]>=8 and R['drawer'][1], R
 assert R['family'][0] and R['family'][1]>=3 and R['kid'][0] and R['kid'][1], R
 assert R['export']==4 and any(x.startswith('export:') and x.endswith('.csv') for x in R['exmsg']) and any(x.startswith('pdf:') for x in R['exmsg']), R
 assert R['priv']>=4, R

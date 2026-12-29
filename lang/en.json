@@ -1394,7 +1394,7 @@
 "Не мога да запиша ключа в Keychain.": "Cannot save the key in the Keychain.",
 "Този бекъп е шифрован с друг ключ и не може да се отвори тук.": "This backup was encrypted with another key and cannot be opened here.",
 "Ключът за бекъпите още не е дошъл от iCloud Keychain. Провери: iPhone Настройки → [твоето име] → iCloud → Пароли и Keychain → включено. После изчакай няколко минути.": "The backup key has not arrived from iCloud Keychain yet. Check: iPhone Settings → [your name] → iCloud → Passwords & Keychain → on. Then wait a few minutes.",
-"iCloud Drive не е включен за Finance Dev. iPhone Настройки → [твоето име] → iCloud → iCloud Drive → включи го (и Finance Dev, ако е в списъка).": "iCloud Drive is not on for Finance Dev. iPhone Settings → [your name] → iCloud → iCloud Drive → turn it on (and Finance Dev, if listed).",
+"iCloud Drive не е включен за Финанси. iPhone Настройки → [твоето име] → iCloud → iCloud Drive → включи го (и Финанси, ако е в списъка).": "iCloud Drive is not on for Финанси. iPhone Settings → [your name] → iCloud → iCloud Drive → turn it on (and Финанси, if listed).",
 "Карти и подредба": "Cards & order",
 "Любимци": "Pets",
 "Автомобили": "Cars",

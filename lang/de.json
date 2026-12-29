@@ -1394,7 +1394,7 @@
 "Не мога да запиша ключа в Keychain.": "Der Schlüssel kann nicht im Schlüsselbund gespeichert werden.",
 "Този бекъп е шифрован с друг ключ и не може да се отвори тук.": "Dieses Backup ist mit einem anderen Schlüssel verschlüsselt und kann hier nicht geöffnet werden.",
 "Ключът за бекъпите още не е дошъл от iCloud Keychain. Провери: iPhone Настройки → [твоето име] → iCloud → Пароли и Keychain → включено. После изчакай няколко минути.": "Der Schlüssel für die Backups ist noch nicht aus dem iCloud-Schlüsselbund da. Prüfe: iPhone-Einstellungen → [dein Name] → iCloud → Passwörter & Schlüsselbund → ein. Dann ein paar Minuten warten.",
-"iCloud Drive не е включен за Finance Dev. iPhone Настройки → [твоето име] → iCloud → iCloud Drive → включи го (и Finance Dev, ако е в списъка).": "iCloud Drive ist für Finance Dev nicht aktiv. iPhone-Einstellungen → [dein Name] → iCloud → iCloud Drive → einschalten (auch Finance Dev, falls aufgeführt).",
+"iCloud Drive не е включен за Финанси. iPhone Настройки → [твоето име] → iCloud → iCloud Drive → включи го (и Финанси, ако е в списъка).": "iCloud Drive ist für Финанси nicht aktiv. iPhone-Einstellungen → [dein Name] → iCloud → iCloud Drive → einschalten (auch Финанси, falls aufgeführt).",
 "Карти и подредба": "Karten & Reihenfolge",
 "Любимци": "Haustiere",
 "Автомобили": "Autos",

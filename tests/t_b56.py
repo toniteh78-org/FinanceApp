@@ -38,8 +38,7 @@ with sync_playwright() as pw:
     R['pf']=p.evaluate("[!!document.querySelector('.pf-hero b'), document.querySelectorAll('.pf-seg button').length, !!document.querySelector('.pf-line')]")
     p.screenshot(path='/tmp/t56_pf.png')
     p.evaluate("goView('bitcoin')"); p.wait_for_timeout(400)
-    R['sats']=p.evaluate("[document.querySelector('.sats-hero b').textContent, document.querySelectorAll('#wishlistContainer .mtile').length]")
-    p.evaluate("satsBuys(false)"); p.wait_for_timeout(200)
+    R['sats']=p.evaluate("[!!document.querySelector('.top103'), document.querySelectorAll('#wishlistContainer .mtile').length]")
     R['sats2']=p.evaluate("document.querySelectorAll('#wishlistContainer .mtile').length")
     p.evaluate("openDrawer()"); p.wait_for_timeout(300)
     R['menu']=p.evaluate("[...document.querySelectorAll('#drBody .dr-hd')].map(e=>e.textContent)")
@@ -66,8 +65,7 @@ assert R['jiggle'][0]==2 and R['jiggle'][1]=='sumWiggle',R
 assert R['cal'][0]>=28 and R['cal'][1]>=1 and R['cal'][2],R
 assert R['calday'][0]==d and R['calday'][1]>=4,R
 assert R['pf']==[True,4,True],R
-assert R['sats'][0].replace('.','').replace(' ','').replace('\u202f','')=='1000000',R
-assert R['sats'][1]>=1 and R['sats2']==0,R
+assert R['sats']==[True,0] and R['sats2']==0,R   # 3.03: горе е биткойнът, без твоите сатоши и покупките
 assert len(R['menu'])>=1,R   # 2.57: 9 бутона + „Още“
 assert R['cc']==4,R
 assert R['tags'][0]>=1,R

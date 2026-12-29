@@ -65,7 +65,7 @@ assert any('Бюджети' in x for x in R['sec']),R
 assert any('Език' in x for x in R['q_език']),R
 assert any('Бекъп' in x for x in R['q_бекъп']),R
 assert any('Размер' in x for x in R['q_текст']),R
-assert any('Доклад' in x for x in R['q_доклад']),R
+assert not any('Доклад' in x for x in R['q_доклад']),R   # 3.03: „Доклад“ го няма
 assert R['zoom'][0],R
 assert all(a<=1 and b<=1 for a,b in R['ov']),R
 assert not errs,errs

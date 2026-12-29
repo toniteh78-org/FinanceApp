@@ -26,7 +26,7 @@ probe = r'''
     p.evaluate("appShowTab('home')"); p.wait_for_timeout(300)
     mine = 100.5 + 30.25 + 70.4 + 45.5; pr = 100.5 + 20.25; pct = round((mine / pr - 1) * 100)
     h = tx('.n74-h')
-    assert '−246,65 €' in h and f'+{pct} %' in h and 'ноември: 120,75 €' in h and '+10 %' in h and '1–22 декември спрямо 1–22 ноември' in h and p.locator('.sn96 input').input_value().replace('\xa0', ' ') == '500,50 €', (h, pct)
+    assert '−246,65 €' in h and f'+{pct} %' in h and 'ноември: 120,75 €' in h and '+10 %' in h and '1–22 декември спрямо 1–22 ноември' in h and [x['amount'] for x in p.evaluate("soon103(loadState())")] == [500.5] and p.locator('.sn96').count() == 0, (h, pct)
     # миналият месец: цял срещу цял
     p.evaluate("n74HomeSet('step',-1)"); assert '−1.021,25 €' in tx('.n74-h') and '1–22' not in tx('.n74-h'); p.evaluate("n74HomeSet('step',1)")
     # Статистика и Категории показват същото
@@ -93,7 +93,7 @@ probe = r'''
     SC += [('m' + str(i), js, '#modal') for i, js in enumerate(["openDebts()", "openWalletPage('w1')", "openEntPage('car','c1')", "openExport()"])]
     SC += [(i, f"appShowTab('stats');anOpen('{i}')", '#anFull') for i in ['x:cats', 'sec-stats', 'sec-cars', 'sec-pets', 'cs:k1']]
     J = r"""([root,mode])=>{const R=document.querySelector(root),o=[],w=document.createTreeWalker(R,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const e=n.parentElement;if(!e||!e.offsetParent||/SCRIPT|STYLE|OPTION/.test(e.tagName)||e.closest('.n60-qa,.n75-7,.tc-wk,.car-bars,svg,.hist-bars'))continue;
-      const t=n.textContent.replace(/[\u00a0\u202f]/g,' ');if(t.length>90)continue;if(mode==='cents'){for(const m of t.matchAll(/(\d[\d.,]*) €/g))if(!/,\d\d\d?$/.test(m[1]))o.push(t.trim())}else if(/\d ?€|246|130,7|1\.021|432|300,3/.test(t))o.push(t.trim())}return o.slice(0,5)}"""
+      if(n.parentElement?.closest('#h103 [data-h=btc]'))continue;const t=n.textContent.replace(/[\u00a0\u202f]/g,' ');if(t.length>90)continue;if(mode==='cents'){for(const m of t.matchAll(/(\d[\d.,]*) €/g))if(!/,\d\d\d?$/.test(m[1]))o.push(t.trim())}else if(/\d ?€|246|130,7|1\.021|432|300,3/.test(t))o.push(t.trim())}return o.slice(0,5)}"""
     def walk(mode):
         for v in ['a', 'b']:
             p.evaluate(f"['week','car','an','bud'].forEach(k=>n75Set(k,'{v}'))")

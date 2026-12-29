@@ -81,7 +81,7 @@ probe = r'''
     # --- „Настройки“: всичко старо е там, с рисунка; търсенето работи
     J("openSettings()"); w8(400)
     js = ' '.join(J("[...modalBody.querySelectorAll('[onclick]')].map(e=>e.getAttribute('onclick'))"))
-    for f in ('openThemeModal', 'openIconPrefs', 'openLangModal', 'openA11y', 'openHelp', 'showConsent', 'openCatManager', 'openCatRules', 'openDebts', 'openNotifySettings', 'openWatchCfg', 'importFile', 'exportBtn', 'openTaxReport', 'resetBtn', 'n75Views', 'togglePrivacy', 'openTextSize', 'SFX_KEY'): assert f in js, f
+    for f in ('openThemeModal', 'openCards', 'openLangModal', 'openA11y', 'showConsent', 'openNotifySettings', 'openWatchCfg', 'resetBtn', 'n75Views', 'togglePrivacy', 'openTextSize', 'SFX_KEY'): assert f in js, f
     r = J("[...modalBody.querySelectorAll('.n92-g>.set-item')].filter(e=>!e.querySelector('.ic .a91')).map(e=>e.textContent)"); assert r == [], r
     assert J("[...modalBody.querySelectorAll('.n92-g>.set-item b')].every(b=>b.scrollWidth<=b.parentElement.clientWidth+1&&parseFloat(getComputedStyle(b).fontSize)>=9)")
     J("setFilter('език')"); assert J("[...modalBody.querySelectorAll('.set-item')].filter(e=>e.offsetWidth).length") == 1; J("setFilter('')"); assert J("[...modalBody.querySelectorAll('.set-item')].every(e=>e.offsetWidth)"); J("closeModal()"); w8(200)

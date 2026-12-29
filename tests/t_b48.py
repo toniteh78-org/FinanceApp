@@ -48,7 +48,7 @@ with sync_playwright() as pw:
     R['counter']=p.evaluate("JSON.parse(localStorage.getItem('finance_reports_v1')).counters")
     br.close()
 print(json.dumps(R,ensure_ascii=False))
-assert R['btn'][0] and R['btn'][1]<=48,R
+assert not R['btn'][0],R   # 3.03: „Доклад“ вече не е в менюто
 assert R['title'].endswith('Доклад'),R
 assert R['thumbs']==1 and R['kind']=='idea' and R['imgKB']<250 and R['imgs2']==0,R
 assert R['labels']==[short+' #1',short+' #2'] and not R['inState'] and R['listN']==2,R
