@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     p.screenshot(path='t_p26_money.png')
     # Карти: „отива в“
     p.evaluate("openCards()"); p.wait_for_timeout(200)
-    R['cards badge']=p.evaluate("[...document.querySelectorAll('.cd-to')].map(x=>x.innerText)")
+    R['cards badge']=p.evaluate("['home','money','an'].map(k=>{cdTab104(k);return document.querySelectorAll('#hl103 .hr103 .sw').length})")
     p.evaluate("closeModal()")
     # ☰ отворено → бутон на лентата го затваря и води към раздела
     p.evaluate("openDrawer()"); p.wait_for_timeout(300)
@@ -86,6 +86,6 @@ with sync_playwright() as pw:
         assert R[sid+' start']==['Скрий ⌃',False,True],(sid,R[sid+' start'])
         assert R[sid+' folded']==['Детайли ›',True,False],(sid,R[sid+' folded'])
         assert R[sid+' line'] and '—'!=R[sid+' line'],(sid,R[sid+' line'])
-    assert R['cards badge'] and all(b.startswith('в „') for b in R['cards badge']),R['cards badge']
+    assert R['cards badge']==[9,4,4],R['cards badge']   # 3.04: раздели Начало, Пари, Анализ
     assert not errs, errs
     print('OK t_p26')

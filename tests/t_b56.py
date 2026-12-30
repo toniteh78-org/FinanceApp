@@ -35,7 +35,7 @@ with sync_playwright() as pw:
     p.evaluate("document.querySelector('.tc-d.tc-today').click()"); p.wait_for_timeout(300)
     R['calday']=p.evaluate("[TXRANGE&&TXRANGE.from, document.querySelectorAll('#transactionsList .tx-row').length]")
     p.evaluate("goView('invest')"); p.wait_for_timeout(400)
-    R['pf']=p.evaluate("[!!document.querySelector('.pf-hero b'), document.querySelectorAll('.pf-seg button').length, !!document.querySelector('.pf-line')]")
+    R['pf']=p.evaluate("[!!document.querySelector('.pf-hero b'), document.querySelectorAll('.per104 button').length, !!document.querySelector('.sc104 svg.ch')]")
     p.screenshot(path='/tmp/t56_pf.png')
     p.evaluate("goView('bitcoin')"); p.wait_for_timeout(400)
     R['sats']=p.evaluate("[!!document.querySelector('.top103'), document.querySelectorAll('#wishlistContainer .mtile').length]")

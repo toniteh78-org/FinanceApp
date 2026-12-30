@@ -59,12 +59,12 @@ probe = r'''
     assert p.locator('.n69-leg > span').count() == 2
     p.evaluate("()=>{PF_PER='week';const s=loadState();s.history=[0,1,2,3,4,5].map(i=>({date:arAddDays(todayStr(),i-6),netWorth:1,invest:[2000,2200,2450,2460,2600,2300][i],cash:0,months:0}));localStorage.setItem('finance_dashboard_v16',JSON.stringify(s));closeSheet&&closeSheet();render()}")
     p.wait_for_timeout(900)
-    assert p.locator('.n69-ch svg.pf-line').count() == 1
-    assert p.locator('.n69-mm').count() == 2
+    assert p.locator('.sc104 svg.ch').count() == 1
+    assert p.locator('.sc104 .lb103').count() == 2
     assert p.evaluate("getComputedStyle(document.querySelector('#sec-assets .pf-top')).position") == 'static'
-    bb = p.locator('.n69-plot').bounding_box()
-    p.mouse.move(bb['x'] + bb['width'] * 0.6, bb['y'] + bb['height'] / 2); p.wait_for_timeout(200)
-    assert p.locator('.n69-tip').is_visible()
+    bb = p.locator('.sc104').bounding_box()
+    p.mouse.move(bb['x'] + bb['width'] * 0.6, bb['y'] + bb['height'] / 2); p.mouse.down(); p.wait_for_timeout(200)
+    assert p.evaluate("document.querySelector('.pf104').classList.contains('sc') && !document.querySelector('.pf104 .fin103').hasAttribute('hidden')"); p.mouse.up()   # 3.04: денят е горе в картата
     if os.environ.get('SHOT'): p.screenshot(path=os.environ['SHOT'] + '_top.png')
     # на друг език преводачът не пипа кода на страницата
     p.evaluate("localStorage.setItem(LANG_KEY,'de')"); p.reload(); p.wait_for_timeout(2500)

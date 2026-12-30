@@ -28,7 +28,7 @@ with sync_playwright() as pw:
     R['row']=p.evaluate("(()=>{const r=document.querySelector('#contractsBox .r7'); const n=r.querySelector('.q').getBoundingClientRect(), rr=(r.querySelector('.ok96')||r.querySelector('.z')).getBoundingClientRect(); return [n.width|0, rr.width|0, !!r.querySelector('.ok96')]})()")
     # прозорец „Карти“
     p.evaluate("openCards()"); p.wait_for_timeout(200)
-    R['cards']=p.evaluate("(()=>{const r=document.querySelector('.cd-row'); const rr=r.getBoundingClientRect(); const sw=r.querySelector('.sw').getBoundingClientRect(); return [rr.height|0, sw.right<=rr.right+1]})()")
+    R['cards']=p.evaluate("(()=>{const r=document.querySelector('.hr103'); const rr=r.getBoundingClientRect(); const sw=r.querySelector('.sw').getBoundingClientRect(); return [rr.height|0, sw.right<=rr.right+1]})()")
     p.evaluate("closeModal()")
     # картинка за дълг
     p.evaluate("""(()=>{const s=loadState(); s.members=s.members||{}; })()""")

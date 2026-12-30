@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="3.03">
-<meta name="finance-build" content="202612292200">
+<meta name="finance-version" content="3.04">
+<meta name="finance-build" content="202612300130">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -2229,23 +2229,29 @@ function hDraw103() { const d = HD103, g = document.getElementById('h103'); if (
     if (i === w) { d.top = !d.top; d.L.splice(i, 1); d.L.splice(d.top ? 0 : 2, 0, d.k); } else if (j === w) { d.L[i] = k; d.L[j] = d.k; } else { d.L.splice(i, 1); d.L.splice(j, 0, d.k); }
     hDraw103(); try { sfx('tap'); } catch {}
   };
-  const drop = () => { const d = HD103; if (!d) return; HD103 = null; supp = Date.now() + 500; document.body.classList.remove('hd103'); if (JSON.stringify([d.L, d.top]) !== d.was) hSave103(d.L, d.top); n74HomeCard(); fit103(); if (!d.mv) ask103(d.k); };
-  document.addEventListener('pointerdown', e => { if (!e.target.closest?.('.sm103')) document.querySelector('.sm103')?.remove(); const c = e.target.closest?.('#h103>[data-h]'); if (!c || !e.isPrimary || e.button === 2 || HD103) return; stop(); P = { id: e.pointerId, c, x: e.clientX, y: e.clientY }; P.t = setTimeout(lift, 380); }, true);
+  const drop = () => { const d = HD103; if (!d) return; HD103 = null; supp = Date.now() + 500; document.body.classList.remove('hd103'); if (JSON.stringify([d.L, d.top]) !== d.was) hSave103(d.L, d.top); n74HomeCard(); fit103(); };
+  document.addEventListener('pointerdown', e => { const c = e.target.closest?.('#h103>[data-h]'); if (!c || !e.isPrimary || e.button === 2 || HD103) return; stop(); P = { id: e.pointerId, c, x: e.clientX, y: e.clientY }; P.t = setTimeout(lift, 380); }, true);
   document.addEventListener('pointermove', e => { if (!P || e.pointerId !== P.id) return; if (!HD103) { if (Math.hypot(e.clientX - P.x, e.clientY - P.y) > 9) stop(); return; } if (Math.hypot(e.clientX - P.x, e.clientY - P.y) > 6) HD103.mv = true; if (HD103.mv) move(e.clientX, e.clientY); }, true);
   const up = e => { if (P && e.pointerId === P.id) { stop(); drop(); } }; document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
   document.addEventListener('touchmove', e => { if (HD103 && e.cancelable) e.preventDefault(); }, { passive: false });
   document.addEventListener('click', e => { if (Date.now() < supp && e.target.closest?.('#h103')) { e.preventDefault(); e.stopPropagation(); } }, true);
   document.addEventListener('contextmenu', e => { if (e.target.closest?.('#h103')) e.preventDefault(); });
 }
-function ask103(k) { const c = document.querySelector(`#h103>[data-h="${k}"]`); if (!c) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'sm103'; b.textContent = C3('Смени', 'Ändern', 'Change'); b.onclick = () => { b.remove(); cards103(); }; c.parentNode.append(b); b.style.left = c.offsetLeft + c.offsetWidth / 2 + 'px'; b.style.top = c.offsetTop - 8 + 'px'; }
-window.cards103 = () => { openModal(C3('Карти в Начало', 'Karten auf der Startseite', 'Cards on Home'), '<div id="hl103"></div>'); hl103(); };
-function hl103() {
-  const e = document.getElementById('hl103'); if (!e) return; const L = home103(loadState()), nm = { btc: () => C3('Биткойн Стандарт', 'Bitcoin-Standard', 'Bitcoin Standard') };
-  e.innerHTML = `<div class="lb103x">${C3('Избери до четири', 'Wähle bis zu vier', 'Pick up to four')}</div>${Object.keys(HC103).map(k => { const i = L.indexOf(k); return `<button type="button" class="hr103" aria-pressed="${i >= 0}" onclick="hTap103('${k}')"><span class="i">${a91p(HC103[k][0], 32)}</span><b>${(nm[k] || HC103[k][2])()}</b><em class="${i >= 0 ? 'on' : ''}">${i >= 0 ? i + 1 : ''}</em></button>`; }).join('')}`;
+// ---------- 3.04: „Карти и подредба“ — Начало, Пари и Анализ, само превключватели; местенето е на самия екран ----------
+let CD104 = 'home';
+const CD104S = { money: [['sec-wallets', 's_wal', '#14B8A6'], ['sec-pockets', 's_pig', '#8B5CF6'], ['sec-contracts', 's_cont', '#0EA5E9'], ['sec-budgets', 'target', '#84CC16']], an: [['sec-stats', 's_pie', '#EC4899'], ['sec-invstats', 's_chart', '#8B5CF6'], ['sec-cars', 'car', '#0EA5E9'], ['sec-pets', 'pets', '#F97316']] };
+window.cards103 = () => openCards('home');
+window.cdTab104 = k => { CD104 = k; try { sfx('tap'); } catch {} hl103(true); };
+function hl103(all) {   // all: рисува наново; иначе само обновява превключвателите, за да се плъзгат
+  const e = document.getElementById('hl103'); if (!e) return; const s = loadState(), L = home103(s), H = CD104 === 'home', hid = s.hiddenSecs || [];
+  const rows = H ? Object.keys(HC103).map(k => ({ k, i: a91p(HC103[k][0], 32), n: k === 'btc' ? C3('Биткойн Стандарт', 'Bitcoin-Standard', 'Bitcoin Standard') : HC103[k][2](), on: L.includes(k), js: `hTap103('${k}')` })) : CD104S[CD104].map(([k, ic, c]) => ({ k, i: nsq('@' + ic, c, 36, 12), n: CARD_NAMES[k][1], on: !hid.includes(k), js: `toggleCard('${k}',this.checked);hl103()` }));
+  const full = H && L.length > 3, T = H ? (full ? C3('Избрани са 4 от 4. Изключи една, за да сложиш друга.', '4 von 4 gewählt. Schalte eine aus, um eine andere zu nehmen.', '4 of 4 chosen. Turn one off to add another.') : C3(`Избрани са ${L.length} от 4`, `${L.length} von 4 gewählt`, `${L.length} of 4 chosen`)) : CD104 === 'money' ? C3('Кои карти се виждат в „Пари“', 'Welche Karten in „Geld“ zu sehen sind', 'Which cards show in “Money”') : C3('Кои карти се виждат в „Анализ“', 'Welche Karten in „Analyse“ zu sehen sind', 'Which cards show in “Analysis”');
+  if (all || !e.firstChild) e.innerHTML = `<div class="n57-seg cs104">${[['home', C3('Начало', 'Start', 'Home')], ['money', C3('Пари', 'Geld', 'Money')], ['an', C3('Анализ', 'Analyse', 'Analysis')]].map(([k, l]) => `<button type="button" class="${k === CD104 ? 'on' : ''}" aria-pressed="${k === CD104}" onclick="cdTab104('${k}')">${l}</button>`).join('')}</div><div class="lb103x"></div>${rows.map(r => `<label class="hr103${H ? ' h' : ''}" data-k="${r.k}"><span class="i">${r.i}</span><b>${esc(r.n)}</b><input type="checkbox" class="sw" aria-label="${esc(r.n)}" onchange="${r.js}"></label>`).join('')}${CD104 === 'money' ? '' : `<div class="lb103x nt104">${C3('Местиш ги на самия екран: задръж карта и я премести.', 'Verschieben geht direkt auf dem Bildschirm: Karte halten und ziehen.', 'Move them on the screen itself: hold a card and drag it.')}</div>`}`;
+  e.querySelector('.lb103x').textContent = T; rows.forEach(r => { const x = e.querySelector(`[data-k="${r.k}"]`); x.querySelector('input').checked = r.on; x.classList.toggle('dim', full && !r.on); });
 }
 window.hTap103 = k => {
-  const s = loadState(), L = home103(s), i = L.indexOf(k); if (i < 0 && L.length > 3) return toast(C3('До четири са. Махни някоя, за да сложиш тази.', 'Höchstens vier. Entferne eine, um diese zu nehmen.', 'Four at most. Remove one to add this.'), 'error');
-  if (i >= 0 && L.length < 2) return toast(C3('Поне една карта трябва да остане', 'Mindestens eine Karte muss bleiben', 'At least one card has to stay'), 'error');
+  const s = loadState(), L = home103(s), i = L.indexOf(k); if (i < 0 && L.length > 3) { hl103(); return toast(C3('До четири са. Изключи някоя, за да сложиш тази.', 'Höchstens vier. Schalte eine aus, um diese zu nehmen.', 'Four at most. Turn one off to add this.'), 'error'); }
+  if (i >= 0 && L.length < 2) { hl103(); return toast(C3('Поне една карта трябва да остане', 'Mindestens eine Karte muss bleiben', 'At least one card has to stay'), 'error'); }
   if (i >= 0) L.splice(i, 1); else L.push(k); hSave103(L, false); try { sfx('tap'); } catch {} hl103(); n74HomeCard();
 };
 // ---------- Нето: линията в Начало и графиката ----------
@@ -2620,6 +2626,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) persi
 // ========== БЕЗ СЪРВЪР ==========
 // Данните са само в телефона (и в избраната от теб папка/iCloud). Няма Umbrel, няма вход, няма акаунти.
 const IN_APP = !!(window.FINANCE_APP && window.webkit?.messageHandlers?.net);
+const PH104 = IN_APP && !window.FINANCE_UMBREL;   // телефонът; Umbrel си остава със стария списък
 // 2.55 (31.4): 👨‍👩‍👧 Семейство без сървър — общи данни в споделена шифрована папка, всеки телефон знае кой е
 let AUTH = null;
 const FAM_ME = 'finance_family_me';
@@ -2771,15 +2778,15 @@ function pfGain(s, H, p = calcPortfolio(s)) {
   const now = Object.fromEntries(s.assets.map(a => [a.id, a.currentPrice || 0]));
   const flow = t => t.type === 'buy' ? tradeEur(t) : t.type === 'sell' ? -tradeEur(t) : t.type === 'receive' ? t.qty * (t.price || 0) : t.type === 'send' ? -t.qty * (t.price || now[t.assetId]) : 0;
   const tx = s.assetTxs.filter(t => t.date > P[0].date && t.date <= today && (ok.has(t.assetId) || t.type === 'sell'));
-  let total = 0, base = P[0].invest, put = 0;
+  let total = 0, base = P[0].invest, put = 0; const day = { [P[0].date]: [0, base] };
   [...P, { date: today, invest: p.totalAssetValue }].forEach((h, i, A) => {
     if (!i) return; const o = A[i - 1], fl = tx.reduce((t, x) => t + (x.date > o.date && x.date <= h.date ? flow(x) : 0), 0), g = h.invest - o.invest - fl;
     // рязък скок без сделка = внесени стари сделки или поправка на бройките, не печалба
-    if (Math.abs(g) > (daysUntil(h.date) - daysUntil(o.date) > 3 ? .6 : .25) * Math.max(h.invest, o.invest, 1)) { base = h.invest; put = 0; return; }
-    total += g; put += fl;
+    if (Math.abs(g) > (daysUntil(h.date) - daysUntil(o.date) > 3 ? .6 : .25) * Math.max(h.invest, o.invest, 1)) { base = h.invest; put = 0; day[h.date] = [total, base]; return; }
+    total += g; put += fl; day[h.date] = [total, base + Math.max(0, put)];
   });
   const R = invRealized(s, addDays(P[0].date, 1), today);
-  return { total, unreal: total - R.gain, real: R.gain, sold: R.n, base: base + Math.max(0, put), start: P[0].date };
+  return { total, unreal: total - R.gain, real: R.gain, sold: R.n, base: base + Math.max(0, put), start: P[0].date, day };
 }
 const pfSgn = v => (v >= 0 ? '+' : '−') + fmtEur2(Math.abs(v));
 const pfNo = () => C3('няма цена', 'kein Preis', 'no price');
@@ -2948,7 +2955,7 @@ function renderLayout() {
     const el = document.getElementById(id);
     if (el) el.style.order = index;
   });
-  const hid = s.hiddenSecs || [];
+  const hid = (s.hiddenSecs || []).filter(id => !PH104 || id !== 'sec-assets');   // 3.04: на телефона „Портфолио“ е цял екран и не се скрива
   CARD_IDS.forEach(id => document.getElementById(id)?.classList.toggle('sec-hidden', hid.includes(id)));
 }
 
@@ -3499,17 +3506,25 @@ function renderAllocationChart(s, details, totalAssetValue) {
   const per89 = !g89.start ? C3('общо', 'gesamt', 'overall') : late ? C3('от', 'seit', 'since') + ' ' + fmtDate(g89.start) : { week: C3('за 1 седмица', 'in 1 Woche', 'in 1 week'), month: C3('за 1 месец', 'in 1 Monat', 'in 1 month'), year: C3('за 1 година', 'in 1 Jahr', 'in 1 year') }[PF_PER];
   SV101.pf = { g: g89, per: per89 };
   const pts = hist.concat([{ invest: totalAssetValue }]), mxv = Math.max(...pts.map(x => x.invest)), mnv = Math.min(...pts.map(x => x.invest)), rg = mxv - mnv || 1;
-  const line = pts.length > 2 ? n69Line(pts.map((x, i) => ({ d: x.date || todayStr(), v: x.invest }))) : '';
+  const line = !PH104 && pts.length > 2 ? n69Line(pts.map((x, i) => ({ d: x.date || todayStr(), v: x.invest }))) : '';
   const pc = g89.total >= 0 ? 'var(--green)' : 'var(--red)';
-  const hero = `<div class="pf-hero"><b>${fmtEur2(totalAssetValue)}</b><span class="pf-chg" style="color:${pc};background:color-mix(in srgb,${pc} 14%,transparent)">${pfWord(g89, per89)}</span>${pfTwo(g89, `n89Sold('${g89.start ? addDays(g89.start, 1) : ''}')`, '', totalAssetValue > 0 ? 'unr101()' : '')}
+  let hero;
+  if (PH104) {   // 3.04: като в „Биткойн Стандарт“
+    const L = []; pts.forEach(x => { const d = x.date || todayStr(); if (L.at(-1)?.d === d) L[L.length - 1] = { d, v: x.invest }; else L.push({ d, v: x.invest }); });
+    const c = L.length > 1 && L.at(-1).v < L[0].v ? '#FB7185' : '#34D399'; G104 = g89.day;
+    box.classList.add('bx104');
+    hero = `<div class="pf-hero pf104" style="--c:${c}"><b>${fmtEur2(totalAssetValue)}</b><span class="pf-chg" style="--pc:${pc}">${pfWord(g89, per89)}</span>${pfTwo(g89, `n89Sold('${g89.start ? addDays(g89.start, 1) : ''}')`, '', totalAssetValue > 0 ? 'unr101()' : '')}
+      ${L.length > 1 ? chart103(L, { k: 'g104', c, hi: '#34D399', lo: '#FB7185', f: v => fmtEur2(v) }) : ''}<div class="per103 per104">${[['week', C3('1С', '1W', '1W')], ['month', C3('1М', '1M', '1M')], ['year', C3('1Г', '1J', '1Y')], ['all', C3('Всичко', 'Alles', 'All')]].map(([k, l]) => `<button type="button" class="${PF_PER === k ? 'on' : ''}" aria-pressed="${PF_PER === k}" onclick="PF_PER='${k}';render()">${l}</button>`).join('')}</div></div>`;
+  } else hero = `<div class="pf-hero"><b>${fmtEur2(totalAssetValue)}</b><span class="pf-chg" style="color:${pc};background:color-mix(in srgb,${pc} 14%,transparent)">${pfWord(g89, per89)}</span>${pfTwo(g89, `n89Sold('${g89.start ? addDays(g89.start, 1) : ''}')`, '', totalAssetValue > 0 ? 'unr101()' : '')}
     <div class="seg pf-seg">${[['week', '1С'], ['month', '1М'], ['year', '1Г'], ['all', C3('Всичко', 'Alles', 'All')]].map(([k, l]) => `<button type="button" class="${PF_PER === k ? 'on' : ''}" onclick="PF_PER='${k}';render()">${l}</button>`).join('')}</div>
     ${line}</div>`;
   box.innerHTML = hero + `<div class="pf-tot">${d
       ? `<span>${esc(d.name)}:</span>${fmtEur2(d.value)} <span style="margin:0 0 0 6px">${p1_101(d.value / totalAssetValue * 100)}</span>`
       : `<span style="font-size:12px">${esc(C3('Тапни цвят в лентата за актив', 'Tippe eine Farbe für ein Asset', 'Tap a colour for an asset'))}</span>`}</div>
     <div class="pf-bar${d ? ' sel' : ''}">${data.map((x, i) => `<i class="${x.name === allocSel ? 'on' : ''}" style="width:${(x.value / totalAssetValue * 100).toFixed(2)}%;background:${colors[i % colors.length]}" title="${esc(x.name)}: ${(x.value / totalAssetValue * 100).toFixed(1)}%" onclick="pickAlloc(${i})"></i>`).join('')}</div>`;
-  try { if (box.offsetWidth) n75FitIn(box, '.n89-g strong,.n89-g b'); } catch {}
+  fit104();
 }
+function fit104() { const box = document.getElementById('allocBox'); try { if (box?.offsetWidth) n75FitIn(box, '.n89-g strong,.n89-g b' + (PH104 ? ',.pf-chg' : '')); } catch {} }   // и при отваряне на екрана: рисуван ли е скрит, няма какво да се мери
 // натискане на „Реализирана“: продажбите за същия период
 window.n89Sold = from => { const S = loadState().assetTxs.filter(t => t.type === 'sell').map(t => t.date).sort(); if (S.length) openPeriodTrades(from || S[0], todayStr(), 'sell'); };
 
@@ -3731,21 +3746,29 @@ const per103 = () => ({ week: C3('за 1 седмица', 'in 1 Woche', 'in 1 we
 function path103(P) { return P.reduce((a, p, i) => { if (!i) return `M${p[0].toFixed(1)},${p[1].toFixed(1)}`; const q = P[i - 1], m = ((q[0] + p[0]) / 2).toFixed(1); return a + `C${m},${q[1].toFixed(1)} ${m},${p[1].toFixed(1)} ${p[0].toFixed(1)},${p[1].toFixed(1)}`; }, ''); }
 const thin103 = L => { if (L.length < 130) return L; const k = Math.ceil(L.length / 120), v = L.map(x => x.v), a = v.indexOf(Math.min(...v)), b = v.indexOf(Math.max(...v)); return L.filter((x, i) => i % k === 0 || i === a || i === b || i === L.length - 1); };
 function chart103(L0, o) {   // o: c цвят, f надпис, hi/lo цветове, ev: смяната на цената в магазина
-  const L = thin103(L0), w = 320, h = 150, n = L.length; C103 = null; if (n < 2) return `<div class="no103">${C3('Днес е първата цена. Линията тръгва от утре.', 'Heute ist der erste Preis. Die Linie beginnt morgen.', 'Today is the first price. The line starts tomorrow.')}</div>`;
-  const vs = L.map(x => x.v), mn = Math.min(...vs), mx = Math.max(...vs), g = mx - mn || 1, t0 = +new Date(L[0].d), t1 = +new Date(L.at(-1).d), Y = v => mx === mn ? h / 2 : 26 + (1 - (v - mn) / g) * (h - 52), X = i => 4 + (t1 > t0 ? (+new Date(L[i].d) - t0) / (t1 - t0) : i / (n - 1)) * (w - 12);
+  const L = thin103(L0), w = 320, h = 150, n = L.length; if (o.k) C104 = null; else C103 = null; if (n < 2) return `<div class="no103">${C3('Днес е първата цена. Линията тръгва от утре.', 'Heute ist der erste Preis. Die Linie beginnt morgen.', 'Today is the first price. The line starts tomorrow.')}</div>`;
+  const vs = L.map(x => x.v), mn = Math.min(...vs), mx = Math.max(...vs), g = mx - mn || 1, t0 = +new Date(L[0].d), t1 = +new Date(L.at(-1).d), Y = v => mx === mn ? h / 2 : 26 + (1 - (v - mn) / g) * (h - 52), X = i => 4 + (t1 > t0 ? (+new Date(L[i].d) - t0) / (t1 - t0) : i / (n - 1)) * (w - 12), id = o.k || 'g103';
   if (t1 > t0 && L[1].d === L[0].d) L[1] = { ...L[1], x: 1 };
   const P = L.map((x, i) => [X(i) + (x.x ? 3 : 0), Y(x.v)]), d = path103(P), R = [];
-  let q = `<svg class="ch" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><linearGradient id="g103" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.c}" stop-opacity=".42"/><stop offset="1" stop-color="${o.c}" stop-opacity="0"/></linearGradient></defs><path d="${d}L${P[n - 1][0]},${h}L4,${h}Z" fill="url(#g103)"/><path d="${d}" fill="none" stroke="${o.c}" stroke-width="3" stroke-linecap="round" style="filter:drop-shadow(0 0 5px ${o.c}99)"/><circle cx="${P[n - 1][0]}" cy="${P[n - 1][1]}" r="4.5" fill="${o.c}" stroke="#fff" stroke-width="1.6"/>`;
+  let q = `<svg class="ch" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.c}" stop-opacity=".42"/><stop offset="1" stop-color="${o.c}" stop-opacity="0"/></linearGradient></defs><path d="${d}L${P[n - 1][0]},${h}L4,${h}Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${o.c}" stroke-width="3" stroke-linecap="round" style="filter:drop-shadow(0 0 5px ${o.c}99)"/><circle cx="${P[n - 1][0]}" cy="${P[n - 1][1]}" r="4.5" fill="${o.c}" stroke="#fff" stroke-width="1.6"/>`;
   const lab = (i, c, up, t, e) => {
     const tw = t.length * 6.1 + 14, cx = Math.min(w - tw / 2 - 1, Math.max(tw / 2 + 1, P[i][0])), y = Math.max(0, Math.min(h - 17, P[i][1] + (up ? -23 : 9))), r = [cx - tw / 2, y, tw, 16]; if (R.some(z => r[0] < z[0] + z[2] + 2 && z[0] < r[0] + r[2] + 2 && r[1] < z[1] + 18 && z[1] < r[1] + 18)) return ''; R.push(r);
     return `${e ? `<line x1="${P[i][0]}" x2="${P[i][0]}" y1="${P[i][1]}" y2="${h - 2}" stroke="${c}" stroke-width="1.3" stroke-dasharray="3 3"/>` : ''}<circle cx="${P[i][0]}" cy="${P[i][1]}" r="4" fill="${c}" stroke="#fff" stroke-width="1.5"/><rect x="${r[0]}" y="${y}" width="${tw}" height="16" rx="8" class="lb103" stroke="${c}"/><text x="${cx}" y="${y + 11.7}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${c}">${t}</text>`;
   };
   for (const e of [...(o.ev || [])].reverse()) { const i = L.findLastIndex(x => x.d <= e.d); if (i > 0 || L[0].d === e.d) q += lab(Math.max(i, 0), col103(e.v), P[Math.max(i, 0)][1] > h / 2, `${PRIV_MASK ? '' : (e.v < 0 ? '−' : '+') + n103(Math.abs(e.v)) + ' € '}${C3('в магазина', 'im Laden', 'in store')}`, 1); }
   if (mx > mn) { const a = vs.lastIndexOf(mn), b = vs.indexOf(mx); q += lab(b, o.hi, true, o.f(mx) + ' · ' + dm103(L[b].d)) + lab(a, o.lo, false, o.f(mn) + ' · ' + dm103(L[a].d)); }
-  C103 = { L, P, w, h };
-  return `<div class="sc103" onpointerdown="scr103(event)" onpointermove="scr103(event)" onpointerup="scr103()" onpointerleave="scr103()" onpointercancel="scr103()">${q}<g class="fin103" hidden><line y1="0" y2="${h}" stroke="currentColor" stroke-opacity=".55" stroke-width="1.3"/><circle r="7" fill="${o.c}" stroke="#fff" stroke-width="2.4"/></g></svg></div><div class="dts"><span>${fmtDate(L[0].d)}</span><span>${C3('Днес', 'Heute', 'Today')}</span></div>`;
+  if (o.k) C104 = { L, P, w, h }; else C103 = { L, P, w, h }; const fn = o.k ? 'scr104' : 'scr103';
+  return `<div class="${o.k ? 'sc104' : 'sc103'}" onpointerdown="${fn}(event)" onpointermove="${fn}(event)" onpointerup="${fn}()" onpointerleave="${fn}()" onpointercancel="${fn}()">${q}<g class="fin103" hidden><line y1="0" y2="${h}" stroke="currentColor" stroke-opacity=".55" stroke-width="1.3"/><circle r="7" fill="${o.c}" stroke="#fff" stroke-width="2.4"/></g></svg></div><div class="dts"><span>${fmtDate(L[0].d)}</span><span>${C3('Днес', 'Heute', 'Today')}</span></div>`;
 }
 const n103 = v => v % 1 ? new Intl.NumberFormat(NUMLOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v) : nf103(v);
+let C104 = null, G104 = null;   // „Портфолио“: точките и печалбата по дни
+window.scr104 = e => {   // пръст върху графиката: денят, сумата и печалбата дотогава
+  const T = document.querySelector('.pf104'), c = C104; if (!T || !c) return; const g = T.querySelector('.fin103'), b = T.querySelector(':scope>b'), q = T.querySelector('.pf-chg');
+  if (!e || (e.type === 'pointermove' && e.pointerType === 'mouse' && !e.buttons)) { g.setAttribute('hidden', ''); if (T._o) { b.textContent = T._o[0]; q.innerHTML = T._o[1]; } T.classList.remove('sc'); return; }
+  T._o ||= [b.textContent, q.innerHTML]; const r = T.querySelector('svg.ch').getBoundingClientRect(), x = (e.clientX - r.left) / r.width * c.w; let i = 0; c.P.forEach((p, k) => { if (Math.abs(p[0] - x) < Math.abs(c.P[i][0] - x)) i = k; });
+  const p = c.L[i], [t, s] = G104?.[p.d] || [], [X, Y] = c.P[i]; g.removeAttribute('hidden'); g.firstChild.setAttribute('x1', X); g.firstChild.setAttribute('x2', X); g.lastChild.setAttribute('cx', X); g.lastChild.setAttribute('cy', Y); T.classList.add('sc');
+  b.textContent = fmtEur2(p.v); q.textContent = fmtDate(p.d) + (s > 0 && !PRIV_MASK ? ' · ' + pc103(t / s * 100) : '');
+};
 window.scr103 = e => {   // пръст върху графиката: денят, сатошите, биткойнът и цената
   const T = document.querySelector('#wishlistContainer .top103'), c = C103; if (!T || !c) return; const g = T.querySelector('.fin103'), A = T.querySelectorAll('[data-0]');
   if (!e || (e.type === 'pointermove' && e.pointerType === 'mouse' && !e.buttons)) { g.setAttribute('hidden', ''); A.forEach(x => { x.innerHTML = x.dataset[0]; }); T.classList.remove('sc'); return; }
@@ -7782,7 +7805,7 @@ function ovUp() {
 //   карта в „Накратко“ → картите; блок (където и да е) → един екран с превключвател Елементи | Блокове (2.43)
 (() => {
   let lp = null;
-  const SKIP = 'button,input,select,textarea,summary,a,label,.mini-edit,[data-nolp]';
+  const SKIP = 'button,input,select,textarea,summary,a,label,.mini-edit,[data-nolp],.sc103,.n69-ch';
   document.addEventListener('pointerdown', e => {
     if (OV || e.button === 2) return;
     const x = e.clientX, y = e.clientY;
@@ -7791,6 +7814,7 @@ function ovUp() {
     const sec = secEl && secEl.id;
     if (!card && !(sec && CARD_IDS.includes(sec))) return;
     if (!card && e.target.closest(SKIP)) return;
+    if (PH104 && !card && (sec === 'sec-assets' || sec === 'sec-wishlist')) return;   // 3.04: там местенето е на самия екран
     clearTimeout(lp);
     lp = setTimeout(() => {
       lp = null; SUM_SUPPRESS = Date.now() + 700;
@@ -8000,7 +8024,7 @@ window.openSettings = async () => {
       return `<div class="cc-grid">${cc('🙈', C3('Скрий сумите', 'Beträge verbergen', 'Hide amounts'), privEnabled(s0), 'togglePrivacy(true);openSettings()')}${cc('🔔', C3('Известия', 'Mitteilungen', 'Notifications'), (s0.notifyDays ?? 3) !== 'off', 'setBackTo(openSettings);openNotifySettings()')}${cc('🔊', C3('Звук', 'Ton', 'Sound'), sfxOn(), "try{localStorage.setItem(SFX_KEY,sfxOn()?'off':'on')}catch(e){};sfx('tap');openSettings()")}<button type="button" class="cc-t" onclick="setBackTo(openSettings);openTextSize()"><span class="cc-i">🔠</span><b>${C3('Размер', 'Größe', 'Size')}</b><small>${a11yGet().zoom || 100} %</small></button></div>`; })()}
     <div class="set-sep">Изглед</div>
     ${item('🎨', 'Тема', 'режим, цвят, стъкло' + (IN_APP ? ', иконка' : ''), 'openThemeModal()')}
-    ${item('🧩', C3('Карти и подредба', 'Karten und Anordnung', 'Cards and layout'), C3('кои карти се виждат и в какъв ред', 'welche Karten du siehst und in welcher Reihenfolge', 'which cards you see and in what order'), 'openCards()')}
+    ${item('🧩', C3('Карти и подредба', 'Karten und Anordnung', 'Cards and layout'), C3('кои карти се виждат', 'welche Karten du siehst', 'which cards you see'), 'openCards()')}
     ${item('🌐', 'Език', LANGS[LANG] + (langPref() === 'auto' ? ' · авто' : ''), 'openLangModal()')}
     ${item('♿', C3('Достъпност', 'Barrierefreiheit', 'Accessibility'), C3('размер на текста, контраст, големи бутони', 'Textgröße, Kontrast, große Schaltflächen', 'text size, contrast, large buttons'), 'openA11y()')}
     ${IN_APP ? item('📱', 'Долна лента', 'какво да стои на 4-те места', 'openTabBar()') : ''}
@@ -12377,7 +12401,8 @@ const CARD_NAMES = {
   'sec-budgets': ['🎯', C3('Бюджети')], 'sec-stats': ['📊', C3('Статистика')], 'sec-invstats': ['📈', C3('Инвестиции')],
   'sec-cars': ['🚗', C3('Коли')], 'sec-pets': ['🐾', C3('Любимци')], 'sec-assets': ['📈', C3('Портфолио')], 'sec-wishlist': ['₿', C3('Биткойн Стандарт', 'Bitcoin-Standard', 'Bitcoin Standard')]
 };
-window.openCards = () => {
+window.openCards = tab => {
+  if (PH104) { CD104 = tab || 'home'; openModal('🧩 ' + C3('Карти и подредба', 'Karten und Anordnung', 'Cards and layout'), '<div id="hl103"></div>'); return hl103(true); }
   const s = loadState(), hid = s.hiddenSecs || [], order = layoutOrderOf(s);
   const tabName = t => ({ money: '💳 ' + C3('Пари'), stats: '📊 ' + C3('Анализ'), invest: '📈 ' + C3('Портфолио'), bitcoin: '₿ ' + C3('Биткойн'), home: '🏠 ' + C3('Начало') })[t] || t;
   const rows = order.filter(id => CARD_IDS.includes(id)).map(id => {
@@ -18224,7 +18249,7 @@ let PF_OPEN = (() => { try { return localStorage.getItem('finance_pf_open') || '
 window.n69Open = k => { PF_OPEN = PF_OPEN === k ? '' : k; try { localStorage.setItem('finance_pf_open', PF_OPEN); } catch {} render(); };
 const n69Name = (s, k) => s.pfNames?.[k] || (k === 'crypto' ? C3('Крипто', 'Krypto', 'Crypto') : 'Trading 212');
 let N69T = null, N69HELD = false;
-window.n69Down = k => { N69HELD = false; clearTimeout(N69T); N69T = setTimeout(() => { N69HELD = true; n69Rename(k); }, 600); };
+window.n69Down = k => { N69HELD = false; if (N80A) return; clearTimeout(N69T); N69T = setTimeout(() => { N69HELD = true; n69Rename(k); }, 600); };
 window.n69Up = () => clearTimeout(N69T);
 window.n69Tap = k => { if (N69HELD) { N69HELD = false; return; } n69Open(k); };
 window.n69Rename = k => {
@@ -18269,7 +18294,7 @@ function n70Ring(parts, value, word, col) {
 }
 function n69Portfolio() {
   const el = document.getElementById('n59pf'); if (!el) return;
-  el.querySelector('#n69')?.remove(); el.querySelector('#n70tr')?.remove();
+  el.querySelectorAll(':scope>.b104').forEach(w => w.replaceWith(...w.childNodes)); el.querySelector('#n69')?.remove(); el.querySelector('#n70tr')?.remove();
   const s = loadState(); let det; try { det = calcPortfolio(s).details; } catch { return; }
   const T = s.t212 || [], pos = T.filter(x => x.k === 'pos'), pies = T.filter(x => x.k === 'pie'), sum = T.find(x => x.k === 'sum'), miss = T.find(x => x.k === 'miss');
   const items = s.assets.map(a => { const d = det[a.id] || {}, q = d.qty || 0; return { a, q, v: q * (a.currentPrice || 0), cost: d.noPrice ? 0 : d.totalCost || 0, np: d.noPrice }; }).filter(x => x.q > 1e-12).sort((x, y) => y.v - x.v);
@@ -18363,6 +18388,15 @@ function n69Portfolio() {
       tr.insertAdjacentHTML('afterend', `<div id="n70tr" class="n69-list">${head(g.k === 'crypto' ? C3('Сделки и преводи', 'Trades und Überträge', 'Trades and transfers') : C3('Сделки', 'Trades', 'Trades'))}${rows}${own.length > 6 ? `<button type="button" class="n69-btn" onclick="n70All()">${N70_ALL ? C3('По-малко', 'Weniger', 'Less') : C3('Всички', 'Alle', 'All') + ` (${own.length})`}</button>` : ''}</div>`);
     }
   }
+  if (PH104) blk104(el, s);
+}
+// 3.04: всеки блок е в своя кутия, в твоя ред
+const B104 = ['acc', 'dist', 'tax', 'tools', 'tr'];
+function blk104(el, s) {
+  const q = x => el.querySelector(':scope>' + x), card = q('.n57-card'), h = card?.previousElementSibling, G = { acc: [q('#n69')], dist: [h?.classList.contains('n57-h') ? h : null, card], tax: [q('.n70-tax')], tools: [q('.pf103')], tr: [q('.n70-tr'), q('#n70tr')] };
+  const at = el.firstChild, my = (s.order?.pf || []).filter(k => B104.includes(k)), keys = [...my, ...B104.filter(k => !my.includes(k))];
+  if (!at) return; const mark = document.createComment(''); el.prepend(mark);
+  keys.forEach(k => { const L = G[k].filter(Boolean); if (!L.length) return; const w = document.createElement('div'); w.className = 'b104'; w.dataset.id = k; w.append(...L); w.hidden = L.every(x => x.hidden || !x.childElementCount); mark.before(w); }); mark.remove();
 }
 {
   const _pf = n60Portfolio;
@@ -20166,7 +20200,7 @@ if (n74Phone) {
   const _tn = txCalHtml; txCalHtml = function (s, list) { try { return cal96(_tn, s, list); } catch (e) { console.error(e); return _tn.apply(this, arguments); } };
   const _rt = renderTransactions;
   renderTransactions = function (s) { const x = _rt.apply(this, arguments), L = n80el('transactionsList'); try { if (L && !L.children[1] && !L.querySelector('.tx-cal') && !(TXF.q || TXF.cat || TXF.wallet || TXF.cs || TXF.ar)) { L.insertAdjacentHTML('afterbegin', txCalHtml(s || loadState(), [])); } n80JBar(); n80JRows(); n66TxMarks(); n81Fit(); } catch (e) { console.error(e); } return x; };
-  const _js = window.appShowTab; window.appShowTab = function (t) { const x = _js.apply(this, arguments); if (t === 'invest') requestAnimationFrame(n92Wrap); if (t === 'journal') requestAnimationFrame(n80JFit); return x; };
+  const _js = window.appShowTab; window.appShowTab = function (t) { const x = _js.apply(this, arguments); if (t === 'invest') requestAnimationFrame(() => { n92Wrap(); fit104(); }); if (t === 'journal') requestAnimationFrame(n80JFit); return x; };
   const _nj = n59Journal; n59Journal = function () { const x = _nj.apply(this, arguments); try { n80JBar(); } catch (e) { console.error(e); } return x; };
   const _ot = window.openTxModal, _dl = window.delAssetTx;
   const as = id => loadState().assetTxs?.find(x => 'at:' + x.id === id);
@@ -20191,8 +20225,11 @@ let N80A = null;   // { kind, d }
 const N80AK = {
   an: { root: () => n80el('anTiles'), sel: '.sum-card[data-id]', save: ids => { const s = loadState(); s.order = { ...(s.order || {}), anTiles: ids }; saveState(s); } },
   budgets: { root: () => n80el('budgetsList'), sel: '.mtile[data-id]', save: ids => { const s = loadState(); s.order = { ...(s.order || {}), budgets: ids }; saveState(s); } },
-  pockets: { root: () => n80el('pocketsList'), sel: '.pk-tile[data-id]', save: ids => { const s = loadState(); s.order = { ...(s.order || {}), pockets: ids, pocketsMode: 'manual' }; saveState(s); n90Seg(); } }
+  pockets: { root: () => n80el('pocketsList'), sel: '.pk-tile[data-id]', save: ids => { const s = loadState(); s.order = { ...(s.order || {}), pockets: ids, pocketsMode: 'manual' }; saveState(s); n90Seg(); } },
+  pf: { root: () => n80el('n59pf'), sel: '.b104[data-id]', save: ids => { const s = loadState(); s.order = { ...(s.order || {}), pf: ids }; saveState(s); } },   // 3.04
+  wish: { root: () => document.querySelector('#wishlistContainer .gd103'), sel: '.tl103[data-id]', save: ids => { const s = loadState(); s.order = { ...(s.order || {}), wishlist: ids }; saveState(s); } }
 };
+const long104 = k => k === 'pockets' || k === 'pf' || k === 'wish';   // лентата „Подреди“ бута списъка: това под пръста остава на място
 // 2.90: как се редят джобовете — стои горе, докато подреждаш
 function n90Seg() {
   const a = n80el('pocketsList')?.querySelector('.n80-ab'); if (!a) return; a.querySelector('.n90-seg')?.remove(); const m = loadState().order?.pocketsMode || 'deadline';
@@ -20209,12 +20246,12 @@ function n80AMark() {   // след прерисуване режимът си �
   if (a.kind === 'pockets') n90Seg();
 }
 window.n80AStart = kind => { const K = N80AK[kind]; if (N80A || !K?.root() || n80ACards(K).length < 2) return false; N80A = { kind, d: null }; SUM_SUPPRESS = Infinity; document.body.classList.add('n80-aon'); n80AMark(); n80Fab(); try { getSelection()?.removeAllRanges(); } catch {} try { sfx('move'); } catch {} return true; };
-window.n80AEnd = () => { const a = N80A; if (!a) return; n80ADrop(true); N80A = null; const c0 = a.kind === 'pockets' && n80ACards(N80AK.pockets)[0], t0 = c0 && c0.getBoundingClientRect().top; SUM_SUPPRESS = Date.now() + 500; document.body.classList.remove('n80-aon'); const r = N80AK[a.kind].root(); r?.classList.remove('n80-arr'); r?.querySelector('.n80-ab')?.remove(); if (c0) scrollBy(0, c0.getBoundingClientRect().top - t0); n80Fab(); if (a.dirty) render(); };
+window.n80AEnd = () => { const a = N80A; if (!a) return; n80ADrop(true); N80A = null; const c0 = long104(a.kind) && N80AK[a.kind].root() && n80ACards(N80AK[a.kind])[0], t0 = c0 && c0.getBoundingClientRect().top; SUM_SUPPRESS = Date.now() + 500; document.body.classList.remove('n80-aon'); const r = N80AK[a.kind].root(); r?.classList.remove('n80-arr'); r?.querySelector('.n80-ab')?.remove(); if (c0) scrollBy(0, c0.getBoundingClientRect().top - t0); n80Fab(); if (a.dirty) render(); };
 function n80APick(card, x, y) {
   const K = N80AK[N80A.kind], par = card.parentNode, z = n90Z(card), r = n90R(card, z), g = card.cloneNode(true);
   g.classList.add('n80-lift'); g.removeAttribute('onclick'); g.removeAttribute('data-id'); g.setAttribute('aria-hidden', 'true'); g.style.width = r.width + 'px'; g.style.height = r.height + 'px';
   par.classList.add('n80-par'); par.appendChild(g); card.classList.add('n80-slot');
-  N80A.d = { K, card, par, g, z, gx: x / z - r.left, gy: N80A.kind === 'pockets' ? Math.max(8, Math.min(r.height - 8, y / z - r.top)) : y / z - r.top, x, y, ids: n80ACards(K).map(c => c.dataset.id).join('|'), last: null }; n80AMove(); N80A.d.t = setInterval(n80AScroll, 16);
+  N80A.d = { K, card, par, g, z, gx: x / z - r.left, gy: long104(N80A.kind) ? Math.max(8, Math.min(r.height - 8, y / z - r.top)) : y / z - r.top, x, y, ids: n80ACards(K).map(c => c.dataset.id).join('|'), last: null }; n80AMove(); N80A.d.t = setInterval(n80AScroll, 16);
 }
 function n80AMove() {
   const d = N80A?.d; if (!d) return; const p = n90R(d.par, d.z), X = d.x / d.z, Y = d.y / d.z;
@@ -20238,13 +20275,13 @@ function n80ADrop(now) {
 let N80FAB = true;
 function n80Fab() { const on = !(document.body.dataset.tab === 'journal' || N80A || document.documentElement.classList.contains('n65-lock')); if (on === N80FAB) return; N80FAB = on; try { window.webkit.messageHandlers.finance.postMessage({ type: 'fab', on }); } catch (e) {} }
 if (n74Phone) {
-  const kindOf = t => t.closest?.('#anTiles .sum-card[data-id]') ? 'an' : t.closest?.('#budgetsList .mtile[data-id]') ? 'budgets' : t.closest?.('#pocketsList .pk-tile[data-id]') ? 'pockets' : '';
+  const kindOf = t => t.closest?.('#anTiles .sum-card[data-id]') ? 'an' : t.closest?.('#budgetsList .mtile[data-id]') ? 'budgets' : t.closest?.('#pocketsList .pk-tile[data-id]') ? 'pockets' : t.closest?.('#wishlistContainer .tl103[data-id]') ? 'wish' : t.closest?.('#n59pf>.b104') && (N80A || !t.closest('.b104[data-id="acc"]')) ? 'pf' : '';   // „Крипто“ и „Trading 212“: задържане сменя името, както досега
   let P = null;
   const stop = () => { if (P) clearTimeout(P.t); P = null; };
   document.addEventListener('pointerdown', e => {
     if (e.button === 2 || !e.isPrimary) return; const k = kindOf(e.target); if (!k || (N80A && N80A.kind !== k)) return;
     const card = e.target.closest(N80AK[k].sel); stop(); P = { id: e.pointerId, card, x: e.clientX, y: e.clientY, k };
-    P.t = setTimeout(() => { if (!P) return; const t0 = P.card.getBoundingClientRect().top; if (!N80A && !n80AStart(k)) return stop(); if (k === 'pockets') scrollBy(0, P.card.getBoundingClientRect().top - t0);   /* редът с избора бута списъка: джобът остава под пръста */ if (N80A && !N80A.d) n80APick(P.card, P.x, P.y); }, N80A ? 90 : 360);
+    P.t = setTimeout(() => { if (!P) return; const t0 = P.card.getBoundingClientRect().top; if (!N80A && !n80AStart(k)) return stop(); if (long104(k)) scrollBy(0, P.card.getBoundingClientRect().top - t0);   /* редът с избора бута списъка: джобът остава под пръста */ if (N80A && !N80A.d) n80APick(P.card, P.x, P.y); }, N80A ? 90 : 360);
   }, true);
   document.addEventListener('pointermove', e => {
     if (!P || e.pointerId !== P.id) return; const d = N80A?.d;
@@ -20262,8 +20299,11 @@ if (n74Phone) {
   window.openArrange = function (kind) { if (kind === 'budgets' && n80el('budgetsList')?.offsetParent && n80ACards(N80AK.budgets).length > 1) { try { closeModal(); } catch {} n80AStart('budgets'); return; } return _oa.apply(this, arguments); };
   const _at = anTilesRender; anTilesRender = function () { if (N80A?.d) return; const x = _at.apply(this, arguments); if (N80A?.kind === 'an') n80AMark(); return x; };
   const _rb = renderBudgets; renderBudgets = function () { if (N80A?.kind === 'budgets' && N80A.d) return; const x = _rb.apply(this, arguments); if (N80A?.kind === 'budgets') n80AMark(); return x; };
-  addEventListener('scroll', () => { if (N80A?.kind !== 'pockets') return; const a = n80el('pocketsList')?.querySelector('.n80-ab'), n = a?.nextElementSibling; if (n) { const z = n90Z(a), q = n90R(a, z), c = n90R(n, z); a.classList.toggle('st', c.top < q.top + q.height); } }, { passive: true });   // залепне ли горе, редовете не прозират под нея
+  addEventListener('scroll', () => { if (!long104(N80A?.kind)) return; const a = N80AK[N80A.kind].root()?.querySelector('.n80-ab'), n = a?.nextElementSibling; if (n) { const z = n90Z(a), q = n90R(a, z), c = n90R(n, z); a.classList.toggle('st', c.top < q.top + q.height); } }, { passive: true });   // залепне ли горе, редовете не прозират под нея
   const _rp = renderPockets; renderPockets = function () { if (N80A?.kind === 'pockets' && N80A.d) return; const x = _rp.apply(this, arguments); if (N80A?.kind === 'pockets') n80AMark(); return x; };
+  const _p5 = n59Portfolio, _p6 = n60Portfolio; n59Portfolio = function () { if (N80A?.kind === 'pf' && N80A.d) { N80A.dirty = true; return; } return _p5.apply(this, arguments); };   // 3.04
+  n60Portfolio = function () { if (N80A?.kind === 'pf' && N80A.d) return; const x = _p6.apply(this, arguments); if (N80A?.kind === 'pf') n80AMark(); return x; };
+  const _rw = renderWishlist; renderWishlist = function () { if (N80A?.kind === 'wish' && N80A.d) { N80A.dirty = true; return; } const x = _rw.apply(this, arguments); if (N80A?.kind === 'wish') n80AMark(); return x; };
   const _ms = window.n73Open; window.n73Open = function () { n80AEnd(); return _ms.apply(this, arguments); };
   const _st = window.appShowTab; window.appShowTab = function () { n80AEnd(); return _st.apply(this, arguments); };
   new MutationObserver(n80Fab).observe(document.body, { attributes: true, attributeFilter: ['data-tab'] }); new MutationObserver(n80Fab).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
@@ -20702,10 +20742,15 @@ try { NEWS.unshift({ id: '2026-12-29f', v: '3.03', items: {
     de: ['Bitcoin-Standard: Diagramm für Bitcoin oder den Wunsch, den du antippst; „Neuer Preis“ merkt sich, wann und wo er sich geändert hat', 'Startseite: eine bis vier Karten, ohne Scrollen. Karte halten, um sie zu verschieben oder zu ändern', 'Glocke: „Zu erledigen“ bleibt, bis es erledigt ist, „Zur Info“ verschwindet, wenn du es gesehen hast; nach links wischen entfernt', 'Kategorien: neue anlegen, durch Ziehen ordnen, Symbol, Name und Farbe an einem Ort; Kategorien und Unterkategorien lassen sich löschen', 'Menü und Einstellungen sind kürzer: Sicherungen und Sync unter „Sicherungen“, Steuer, Börse und Broker im „Portfolio“', 'Sicherung in iCloud: automatisch, verschlüsselt, Rückkehr nach Datum', 'Hilfe → Gesten: was Wischen und Halten bewirkt'],
     en: ['Bitcoin Standard: a chart of bitcoin or of the wish you tap; “New price” remembers when and where it changed', 'Home: one to four cards, no scrolling. Hold a card to move or change it', 'Bell: “To do” stays until it is done, “Good to know” goes away once you have seen it; swipe left to remove', 'Categories: add new ones, drag to order, icon, name and colour in one place; categories and subcategories can be deleted', 'Shorter menu and settings: backups and sync live in “Backups”, tax, exchange and brokers in “Portfolio”', 'iCloud backup: automatic, encrypted, restore by date', 'Help → Gestures: what swiping and holding does'],
 } }); } catch {}
+try { NEWS.unshift({ id: '2026-12-30a', v: '3.04', items: {
+    bg: ['„Карти и подредба“ е наново: Начало, Пари и Анализ, само с превключватели; там избираш и картите за Начало', 'Портфолио: графиката е като в „Биткойн Стандарт“, с пръст виждаш деня, сумата и печалбата', 'Задържане върху графика вече не отваря подреждане', 'Портфолио и Биткойн Стандарт: задръж блок или желание и го премести на самия екран'],
+    de: ['„Karten und Anordnung“ ist neu: Start, Geld und Analyse, nur mit Schaltern; dort wählst du auch die Karten für die Startseite', 'Portfolio: das Diagramm ist wie im „Bitcoin-Standard“, mit dem Finger siehst du Tag, Betrag und Gewinn', 'Halten auf einem Diagramm öffnet kein Anordnen mehr', 'Portfolio und Bitcoin-Standard: Block oder Wunsch halten und direkt auf dem Bildschirm verschieben'],
+    en: ['“Cards and layout” is new: Home, Money and Analysis, switches only; the Home cards are chosen there too', 'Portfolio: the chart works like in “Bitcoin Standard”, your finger shows the day, the value and the gain', 'Holding a chart no longer opens arranging', 'Portfolio and Bitcoin Standard: hold a block or a wish and move it right on the screen']
+} }); } catch {}
 // ========== 2.94: рисунките във всички прозорци ==========
 const M94={wallet:'s_wal',pie:'s_pie',chart:'s_chart',journal:'s_jour',car:'car',paw:'pets',btc:'btc',users:'s_fam',target:'target',tag:'s_tags',receipt:'s_cont',import:'s_imp',report:'s_rep',gear:'s_gear',shield:'insure',help:'s_help',sync:'s_sync',plus:null,minus:null,swap:'t_swap',edit:'t_edit',camera:'t_cam',bell:'s_bell',spark:'t_spark',check:'t_check',lock:'t_lock',gift:'gift',bank:'bank',file:'s_cont',db:'s_copy',gauge:'t_gauge',eye:'s_hide',home:'home',mail:'s_talk',wrench:'tools',pig:'s_pig',star:'s_wish',hour:'s_hour',search:'s_find',globe:'s_lang',palette:'s_theme',cal:'t_cal',bolt:'bolt',house:'home',repeat:'subs',type:'s_text',watch:'s_watch',wifi:'wifi',key:'key',pocket:'s_pig',tax:'s_ctax',image:'t_img',phone:'phone',film:'movie',tyre:'tyre'};
 const N94H = { start: 'home', wallets: 'bank', pockets: 's_pig', contracts: 's_cont', budgets: 'target', stats: 's_pie', invstats: 's_chart', assets: 's_brok', bitcoin: 'btc', journal: 's_jour', debts: 's_debts', csv: 's_imp', privacy: 's_hide', family: 's_fam', tax: 's_ctax' };
-const L94 = Object.assign({'Сметки':'s_wal','Моите сметки':'bank','Пари':'s_wal','Моите пари (Сметки)':'bank','Договори':'s_cont','Бюджети':'target','Джобове':'s_pig','Анализ':'s_pie','Статистика':'s_pie','Инвестиции':'s_chart','Портфолио':'s_chart','Дневник':'s_jour','Дългове':'s_debts','Делене и дългове':'s_debts','Биткойн':'btc','Биткойн Стандарт':'btc','Данъци':'s_ctax','Крипто данък':'s_ctax','Коли':'car','Любимци':'pets','Начало':'home','Долна лента':'s_bar','Език':'s_lang','Тема':'s_theme','Достъпност':'s_acc','Размер на текста':'s_text','Икони и търсене':'s_icons','Помощ':'s_help','Известия':'s_bell','Известия и напомняния':'s_bell','Карти':'s_ver','Карти в Накратко':'s_view','Категории и тагове':'s_tags','Правила за категории':'s_rules','Копия и синхрон':'s_copy','Синхронизация':'s_sync','Брокери (само четене)':'s_brok','Доклад':'s_talk','Жестове':'s_help','Синхрон с други устройства':'s_sync','Как пазим данните ти':'insure','Преди да започнеш':'s_terms','Какво ново':'t_spark','Обиколка на приложението':'t_tour','Търси':'s_find','Настройки':'s_gear','Уреди':'s_debts','Джобни':'gift','Обща цел':'s_pig','Период от дата до дата':'t_cal','От дата до дата':'t_cal','Покажи записите':'s_find','Подкатегории':'t_subs','Преименувай':'t_edit','Слей с друга':'t_merge','Слей с друг':'t_merge','Икона и цвят':'s_theme','Скрий от списъците':'s_hide','Скрий от предложенията':'s_hide','Лична или обща':'s_fam','Към категория':'s_tags','Приход':'t_in','Разход':'t_out','Превод':'t_swap','Промени':'t_edit','PDF':'t_pdf','Excel':'t_xls','CSV':'t_csv','Картинка':'t_img','Експорт сега':'s_exp','Внеси копие':'s_imp','Синхрон и семейство':'s_fam','Двойници':'t_merge','Към борса':'s_toex','Импорт от CSV':'s_imp','Пазят се в приложението':'phone','Копие в iCloud':'s_sync','Семейство и синхрон':'s_fam','Скрий сумите при отваряне':'s_hide','Километраж':'t_gauge','Смяна на гумите':'tyre','Гуми или част':'parts','Бекъп в iCloud':'s_copy','Наличности':'s_wal','Трансфер':'t_swap','Месеци живот':'s_hour','Дневник · Седмица':'s_jour','Коли и любимци':'car'}, { 'Разходи': 't_out', 'Приходи': 't_in', 'Без данък': 's_ctax', 'Подреди сметките': 's_wal', 'Моите пари (Сметки)': 's_wal', 'Изглед': 's_view', 'Копия и синхрон': 's_copy', 'Дневник · Седмица': 's_jour', 'Сложи': 't_in', 'Извади': 't_out', 'Изтрий': 's_trash', 'Трансфер между джобове': 't_swap', 'Автоматичен бекъп': 's_copy', 'Покупки в сатоши': 'groc' });
+const L94 = Object.assign({'Сметки':'s_wal','Моите сметки':'bank','Пари':'s_wal','Моите пари (Сметки)':'bank','Договори':'s_cont','Бюджети':'target','Джобове':'s_pig','Анализ':'s_pie','Статистика':'s_pie','Инвестиции':'s_chart','Портфолио':'s_chart','Дневник':'s_jour','Дългове':'s_debts','Делене и дългове':'s_debts','Биткойн':'btc','Биткойн Стандарт':'btc','Данъци':'s_ctax','Крипто данък':'s_ctax','Коли':'car','Любимци':'pets','Начало':'home','Долна лента':'s_bar','Език':'s_lang','Тема':'s_theme','Достъпност':'s_acc','Размер на текста':'s_text','Икони и търсене':'s_icons','Помощ':'s_help','Известия':'s_bell','Известия и напомняния':'s_bell','Карти':'s_ver','Карти и подредба':'s_ver','Karten und Anordnung':'s_ver','Cards and layout':'s_ver','Карти в Накратко':'s_view','Категории и тагове':'s_tags','Правила за категории':'s_rules','Копия и синхрон':'s_copy','Синхронизация':'s_sync','Брокери (само четене)':'s_brok','Доклад':'s_talk','Жестове':'s_help','Синхрон с други устройства':'s_sync','Как пазим данните ти':'insure','Преди да започнеш':'s_terms','Какво ново':'t_spark','Обиколка на приложението':'t_tour','Търси':'s_find','Настройки':'s_gear','Уреди':'s_debts','Джобни':'gift','Обща цел':'s_pig','Период от дата до дата':'t_cal','От дата до дата':'t_cal','Покажи записите':'s_find','Подкатегории':'t_subs','Преименувай':'t_edit','Слей с друга':'t_merge','Слей с друг':'t_merge','Икона и цвят':'s_theme','Скрий от списъците':'s_hide','Скрий от предложенията':'s_hide','Лична или обща':'s_fam','Към категория':'s_tags','Приход':'t_in','Разход':'t_out','Превод':'t_swap','Промени':'t_edit','PDF':'t_pdf','Excel':'t_xls','CSV':'t_csv','Картинка':'t_img','Експорт сега':'s_exp','Внеси копие':'s_imp','Синхрон и семейство':'s_fam','Двойници':'t_merge','Към борса':'s_toex','Импорт от CSV':'s_imp','Пазят се в приложението':'phone','Копие в iCloud':'s_sync','Семейство и синхрон':'s_fam','Скрий сумите при отваряне':'s_hide','Километраж':'t_gauge','Смяна на гумите':'tyre','Гуми или част':'parts','Бекъп в iCloud':'s_copy','Наличности':'s_wal','Трансфер':'t_swap','Месеци живот':'s_hour','Дневник · Седмица':'s_jour','Коли и любимци':'car'}, { 'Разходи': 't_out', 'Приходи': 't_in', 'Без данък': 's_ctax', 'Подреди сметките': 's_wal', 'Моите пари (Сметки)': 's_wal', 'Изглед': 's_view', 'Копия и синхрон': 's_copy', 'Дневник · Седмица': 's_jour', 'Сложи': 't_in', 'Извади': 't_out', 'Изтрий': 's_trash', 'Трансфер между джобове': 't_swap', 'Автоматичен бекъп': 's_copy', 'Покупки в сатоши': 'groc' });
 if (LANG !== 'bg') Object.entries({ ...L94 }).forEach(([k, v]) => { try { const t = tr(k); if (t && !(t in L94)) L94[t] = v; } catch {} });
 const R94 = {};   // чертеж → име на стария знак
 [N57I, Object.fromEntries(Object.entries(ICO).map(([k, v]) => [k, v[0]]))].forEach(o => Object.entries(o).forEach(([k, d]) => { R94[String(Array.isArray(d) ? d[0] : d).replace(/\s/g, '')] = k; }));
@@ -21799,9 +21844,20 @@ html.lock103:not(.n65-lock){overflow:hidden;overscroll-behavior:none}
 .h4 .i,.hr103 .i{flex:none;width:32px;height:32px;display:grid;place-items:center}.h4 .t{min-width:0;flex:1}.h4 small{display:flex;justify-content:space-between;gap:4px;font-size:13.5px;font-weight:700;white-space:nowrap}.h4 small>span{min-width:0;letter-spacing:-.02em}.h4 small i{flex:none;font-style:normal;font-size:11px;letter-spacing:-.03em;font-weight:800}.h4 b{display:block;font-size:17px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;color:var(--v,var(--text));margin-top:1px}.h4 .pl b{margin-right:24px}
 .h4 .wd{grid-column:1/-1;padding:0 13px;gap:9px}.h4 .wd .t{flex:none}.h4 .wd small i{font-size:12px}.h4 .wd small{justify-content:flex-start;gap:8px}.h4 .wd .m{flex:1;min-width:0;margin-right:48px;font-size:12.5px;font-weight:700;color:var(--muted);text-align:right;line-height:1.3;overflow:hidden;text-overflow:ellipsis}.h4 .wd.tp .m{margin-right:0}.h4 .wd svg{display:block;width:100%;height:36px}
 #h103 .slot{border:2px dashed #A78BFA99;border-radius:18px;min-height:59px;box-sizing:border-box;background:color-mix(in srgb,#8B5CF6 12%,transparent)}#h103 .lift{position:absolute!important;z-index:9;pointer-events:none;transform:scale(1.07) rotate(-2deg);background:color-mix(in srgb,var(--c) 26%,var(--surface))!important;box-shadow:0 18px 34px -8px rgba(0,0,0,.75),inset 0 0 0 2px #A78BFA!important}
-.sm103{position:absolute;z-index:12;transform:translate(-50%,-100%);min-height:40px;padding:0 20px;border:0;border-radius:16px;font:800 15px Inter,-apple-system,sans-serif;color:#fff;cursor:pointer;background:linear-gradient(180deg,var(--g1),var(--g2));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 12px 26px -8px rgba(0,0,0,.7)}
 .lb103x{margin:4px 3px 8px;font-weight:700;color:var(--muted);font-size:14px}
 .hr103{display:flex;align-items:center;gap:12px;width:100%;padding:9px 13px;margin-bottom:8px;border:0;border-radius:18px;font-family:inherit;color:var(--text);text-align:left;cursor:pointer;background:color-mix(in srgb,var(--text) 5%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 0 0 0 1px color-mix(in srgb,var(--text) 9%,transparent)}.hr103 b{flex:1;font-size:16px}.hr103 em{width:27px;height:27px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--text) 28%,transparent)}.hr103 em.on{color:#fff;box-shadow:none;background:linear-gradient(180deg,#A78BFA,#6D4DF2)}
+/* 3.04 */
+#modalBody .cs104{margin:0 0 14px}.hr103.h{padding:7px 13px;margin-bottom:7px}.hr103:not(.h) .i{width:36px;height:36px}.hr103 .i,.hr103 b{transition:opacity .15s}.hr103.dim .i,.hr103.dim b,.hr103.dim .sw{opacity:.45}.nt104{margin:10px 3px 0;font-weight:600;font-size:13px}
+body.in-app #sec-assets.n59-pfon #allocBox.bx104{padding:0;border:0;background:none;box-shadow:none}
+#allocBox .pf104{position:relative;border-radius:26px;padding:14px 14px 12px;color:var(--text);background:linear-gradient(165deg,color-mix(in srgb,var(--c) 26%,var(--surface)),color-mix(in srgb,var(--c) 6%,var(--surface)) 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px color-mix(in srgb,var(--c) 42%,transparent)}
+.pf104 .pf-chg{color:var(--pc);background:color-mix(in srgb,var(--pc) 14%,transparent);white-space:nowrap;max-width:100%;box-sizing:border-box;font-size:12.5px;letter-spacing:-.02em}.pf104.sc .pf-chg{color:color-mix(in srgb,#8B5CF6 60%,var(--text));background:rgba(139,92,246,.2)}
+.pf104 svg.ch{display:block;width:100%;overflow:visible}.sc104{margin-top:12px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.pf104 .dts{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:600;margin-top:3px}
+#sec-assets .per104 button{min-height:36px;color:var(--muted);background:none!important;box-shadow:none!important}#sec-assets .per104 button.on{color:#fff!important;background:linear-gradient(180deg,var(--g1),var(--g2))!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55)!important}
+.b104,.tl103{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.b104 *{-webkit-touch-callout:none}#n59pf.n80-arr .b104:not(.n80-slot),.gd103.n80-arr .tl103:not(.n80-slot){cursor:grab}
+body :is(#n59pf,.gd103).n80-par .n80-slot{visibility:visible;background:color-mix(in srgb,var(--accent) 10%,transparent)!important;outline:2px dashed color-mix(in srgb,var(--accent) 65%,#fff);outline-offset:-2px;border-radius:22px;box-shadow:none!important}body :is(#n59pf,.gd103).n80-par .n80-slot>*{opacity:0!important}
+body :is(#n59pf,.gd103).n80-par .n80-lift{position:absolute!important;margin:0!important;z-index:40;pointer-events:none;box-sizing:border-box;transform:scale(1.03) rotate(-1.2deg);border-radius:22px;box-shadow:0 22px 44px rgba(0,0,0,.6),0 0 0 2.5px #A78BFA!important;background:color-mix(in srgb,#8B5CF6 24%,var(--surface))!important}body #n59pf.n80-par .b104.n80-lift{background:none!important;box-shadow:none!important}#n59pf .b104.n80-lift::before{content:'';position:absolute;inset:-6px -9px -9px;z-index:-1;border-radius:26px;background:color-mix(in srgb,#8B5CF6 24%,var(--surface));box-shadow:0 22px 44px rgba(0,0,0,.6),0 0 0 2.5px #A78BFA}
+#n59pf .n80-ab::before,.gd103 .n80-ab::before{content:'';position:absolute;inset:-64px -16px -8px;background:linear-gradient(var(--bg,#0b0e17) 92%,transparent);z-index:-1;opacity:0;transition:opacity .15s;pointer-events:none}#n59pf .n80-ab.st::before,.gd103 .n80-ab.st::before{opacity:1}.gd103 .n80-ab::before{inset:-64px -5px -8px}
+.gd103.n80-arr .tl103:not(.n80-slot):not(.n80-lift){animation:n80w .3s ease-in-out infinite alternate}.gd103.n80-arr .tl103:nth-child(even){animation-delay:-.15s}@media (prefers-reduced-motion:reduce){.gd103.n80-arr .tl103{animation:none!important}}
 /* камбанката; на телефона над Нето и под картите няма нищо */
 body.n80j #backupNote,body.n80j #taxNote,body.n80j #attnBox,body.n80j #entryBanner,body.n80j #brokerBanner{display:none!important}
 .sw103{display:flex;gap:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:20px;margin-bottom:9px;overscroll-behavior-x:contain}.sw103::-webkit-scrollbar{display:none}.sw103>.nn103{flex:0 0 100%;box-sizing:border-box;margin:0!important;scroll-snap-align:start}.nn103 .hd{display:flex;gap:12px}.nn103 .hd>div{flex:1;min-width:0}.nn103 .hd>.n57-sq,.nn103 .hd>.st-ico{flex:none}.rm103{flex:0 0 104px;scroll-snap-align:end;border:0;font:800 14.5px Inter,-apple-system,sans-serif;color:#fff;cursor:pointer;background:linear-gradient(160deg,#fb5d76,#d11d42)}
