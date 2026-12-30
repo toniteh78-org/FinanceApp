@@ -60,7 +60,7 @@ probe = r'''
     J("openCatRules(['expense','food'])"); assert 'steam' not in TXT('#modalBody'); J("openCatRules(0)"); assert 'steam' in TXT('#modalBody'); J("closeModal()")
     # 5. меню, настройки, търсене
     J("openDrawer()"); w8(250); M = J("[...document.querySelectorAll('.dr-tile,.dr-mini')].map(e=>e.innerText.trim())"); assert M[-12:] == ['Коли', 'Любимци', 'Семейство', 'Дългове', 'Отчет', 'Биткойн', 'Месеци', 'Категории', 'Настройки', 'Внос', 'Копия', 'Помощ'], M; J("closeDrawer();openSettings()"); w8(400)
-    X = J("[...document.querySelectorAll('#modalBody .cc-t b,#modalBody .n92-g>.set-item b')].map(e=>e.innerText)"); assert X == ['Скрий сумите', 'Известия', 'Звук', 'Размер', 'Изглед', 'Тема', 'Карти и подредба', 'Език', 'Достъпност', 'Долна лента', 'Часовник', 'Условия и данни', 'Нулирай всичко'], X
+    X = J("[...document.querySelectorAll('#modalBody .cc-t b,#modalBody .n92-g>.set-item b')].map(e=>e.innerText)"); assert X == ['Скрий сумите', 'Известия', 'Размер', 'Тема', 'Карти и подредба', 'Език', 'Достъпност', 'Долна лента', 'Часовник', 'Условия и данни', 'Нулирай всичко'], X
     K = J("n94Places().map(p=>n60noEmo(tr(p.l)).trim().toLowerCase())"); assert not [k for k in K if k in ('доклад', 'икони и търсене')], K
     for k in ('брокери', 'пари към борса', 'крипто данък', 'карти и подредба', 'правила за категории', 'копия и синхрон', 'жестове', 'синхрон с други устройства', 'настройки', 'помощ'): assert k in K, (k, K)
 '''

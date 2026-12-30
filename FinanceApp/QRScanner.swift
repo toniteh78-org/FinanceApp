@@ -71,7 +71,6 @@ final class QRScanController: UIViewController, AVCaptureMetadataOutputObjectsDe
 
     func metadataOutput(_ output: AVCaptureMetadataOutput, didOutput objects: [AVMetadataObject], from connection: AVCaptureConnection) {
         guard let text = (objects.first as? AVMetadataMachineReadableCodeObject)?.stringValue else { return }
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
         finish(text)
     }
 

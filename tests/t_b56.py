@@ -67,7 +67,7 @@ assert R['calday'][0]==d and R['calday'][1]>=4,R
 assert R['pf']==[True,4,True],R
 assert R['sats']==[True,0] and R['sats2']==0,R   # 3.03: горе е биткойнът, без твоите сатоши и покупките
 assert len(R['menu'])>=1,R   # 2.57: 9 бутона + „Още“
-assert R['cc']==4,R
+assert R['cc']==3,R   # 3.05: без „Звук“
 assert R['tags'][0]>=1,R
 assert R['qr'][0]>=21 and R['qr'][1],R
 assert R['watch'][0]==1 and R['watch'][1]==7.5 and R['watch'][2]=='food' and not R['watch'][3],R

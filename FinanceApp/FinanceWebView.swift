@@ -96,9 +96,6 @@ struct FinanceWebView: UIViewRepresentable {
                 share(name: name, text: json)
             case "notify":
                 TaxNotifications.schedule(body["items"] as? [[String: Any]] ?? [], group: (body["group"] as? String) ?? "tax")
-            case "haptic":
-                let style: UIImpactFeedbackGenerator.FeedbackStyle = (body["style"] as? String) == "heavy" ? .heavy : (body["style"] as? String) == "light" ? .light : .medium
-                UIImpactFeedbackGenerator(style: style).impactOccurred()
             case "shareText":
                 if let text = body["text"] as? String { shareText(text) }
             case "shareImage":

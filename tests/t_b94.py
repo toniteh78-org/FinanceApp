@@ -12,14 +12,14 @@ probe = r'''
     p.click('#drQ'); w8(400); assert J("document.activeElement.id") == 'gsQ' and not J("document.getElementById('drawer').classList.contains('show')")
     # едно търсене за всичко: раздели, настройки, действия от менюто
     HIT = "()=>[...document.querySelectorAll('#gsRes .set-item')].map(b=>b.querySelector('span:last-child').textContent.trim())"
-    for q, want in (('език', 'Език'), ('шрифт', 'Размер на текста'), ('копия', 'Копия'), ('отчет', 'Отчет'), ('семейство', 'Семейство'), ('изглед', 'Изглед'), ('тема', 'Тема'), ('бюдж', 'Бюджети'), ('внос', 'Внос'), ('помощ', 'Помощ')):
+    for q, want in (('език', 'Език'), ('шрифт', 'Размер на текста'), ('копия', 'Копия'), ('отчет', 'Отчет'), ('семейство', 'Семейство'), ('тема', 'Тема'), ('бюдж', 'Бюджети'), ('внос', 'Внос'), ('помощ', 'Помощ')):
         p.fill('#gsQ', q); w8(120); r = J(HIT); assert any(want in x for x in r), (q, r)
         assert len(r) == len(set(r)), (q, r)
     p.fill('#gsQ', 'отчет'); w8(120); J("[...document.querySelectorAll('#gsRes .set-item')].find(b=>/Отчет/.test(b.textContent)).click()"); w8(400)
     assert J("modal.classList.contains('show')&&/Отчет/.test(modalTitle.textContent)")
     # всеки прозорец: рисунка, не чертичка (остават само плюсът и иконите на сметките)
     BAD = r"""()=>[...document.querySelectorAll('#modal.show :is(.n57-sq,.n57-tic,.n60-sq,.st-ico,.set-item>.ic),#sheetRoot.show :is(.n57-sq,.n60-sq,.st-ico)')].filter(e=>e.offsetWidth&&!e.querySelector('.a91,.a91p,.w91,.wi94,img')&&!e.closest('.asset-logo')&&(e.querySelector('svg')||/\p{Extended_Pictographic}/u.test(e.textContent))&&!/M12 5v14M5 12h14|M5 12h14/.test(e.innerHTML)).map(e=>(e.parentElement.textContent||e.className).trim().slice(0,40))"""
-    for f in ('openDebts()', 'openHelp()', 'openNotifySettings()', 'openTabBar()', 'openCards()', 'openSummaryCfg()', 'openCopies()', 'openExport()', 'openLangModal()', 'openThemeModal()', 'openIconPrefs()', 'n75Views()', 'openPrivacy()', "openSorter('wallets')", "openCatPage('expense','food')", 'openSettings()', 'openTaxReport()', 'openBrokers()', 'openCatManager()', 'openCatRules()', 'openA11y()', 'openWalletPage(loadState().wallets[0].id)'):
+    for f in ('openDebts()', 'openHelp()', 'openNotifySettings()', 'openTabBar()', 'openCards()', 'openSummaryCfg()', 'openCopies()', 'openExport()', 'openLangModal()', 'openThemeModal()', 'openIconPrefs()', 'openPrivacy()', "openSorter('wallets')", "openCatPage('expense','food')", 'openSettings()', 'openTaxReport()', 'openBrokers()', 'openCatManager()', 'openCatRules()', 'openA11y()', 'openWalletPage(loadState().wallets[0].id)'):
         J("f=>{try{closeSheet()}catch{};MODAL_LOCK=false;closeModal();return eval(f)}", f); w8(350); b = J(BAD); assert b == [], (f, b)
         assert J("(()=>{const h=document.querySelector('#modal .modal-header');if(!modal.classList.contains('show'))return true;const c=getComputedStyle(h);return !/rgba\\(.*, 0(\\.\\d+)?\\)$/.test(c.backgroundColor)&&c.maskImage!==undefined&&(c.webkitMaskImage||'none')==='none'})()"), ('заглавие', f)
         assert J("[...document.querySelectorAll('#modal,#modal *')].every(e=>!/auto|scroll/.test(getComputedStyle(e).overflowY)||getComputedStyle(e).scrollbarWidth==='none')"), ('лента', f)

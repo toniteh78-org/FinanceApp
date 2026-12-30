@@ -74,10 +74,9 @@ probe = r'''
     p.locator('#transactionsList .n75-vb').click(); p.wait_for_timeout(200); p.locator('#n75pk [data-v=b]').click(); p.wait_for_timeout(300)
     assert p.locator('#transactionsList .n75-d').count() == 1 and p.locator('#transactionsList .n75-em button').count() == 6
     p.reload(); p.wait_for_timeout(1500); p.evaluate("MODAL_LOCK=false;closeModal()"); assert p.evaluate("[n75v('week'),n75v('car'),n75v('an')]") == ['b', 'b', 'a']
-    # --- Настройки › Изглед
-    p.evaluate("openSettings()"); p.wait_for_timeout(400); p.locator('.n75-si').click(); p.wait_for_timeout(300)
-    assert p.locator('.n75-vl').count() == 5
-    p.locator('.n75-vl[data-k=week] [data-v=a]').click(); p.locator('.n75-vl[data-k=bud] [data-v=b]').click(); assert p.evaluate("[n75v('week'),n75v('bud')]") == ['a', 'b']
+    # --- 3.05: „Изглед“ го няма в Настройки, изборът е от бутона на екрана
+    p.evaluate("openSettings()"); p.wait_for_timeout(400); assert p.locator('.n75-si').count() == 0
+    p.evaluate("n75Set('week','a');n75Set('bud','b')"); assert p.evaluate("[n75v('week'),n75v('bud')]") == ['a', 'b']
     p.evaluate("closeModal();goTo('money','sec-budgets')"); p.wait_for_timeout(500); q = tx('#budgetsList')
     assert p.locator('#budgetsList.n75-bc .n74-b em').count() == 2 and 'Нов бюджет' in q and p.locator('.n73-head .n75-vb').count() == 1, q
     # --- Трансфер: 10 + 10 карти и бутонът на един екран; сумата се пише горе; същата сметка → разменят се
