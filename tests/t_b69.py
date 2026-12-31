@@ -62,6 +62,7 @@ probe = r'''
     assert p.locator('.sc104 svg.ch').count() == 1
     assert p.locator('.sc104 .lb103').count() == 2
     assert p.evaluate("getComputedStyle(document.querySelector('#sec-assets .pf-top')).position") == 'static'
+    p.locator('.sc104').scroll_into_view_if_needed(); p.evaluate("scrollTo(0,0)"); p.wait_for_timeout(150)
     bb = p.locator('.sc104').bounding_box()
     p.mouse.move(bb['x'] + bb['width'] * 0.6, bb['y'] + bb['height'] / 2); p.mouse.down(); p.wait_for_timeout(200)
     assert p.evaluate("document.querySelector('.pf104').classList.contains('sc') && !document.querySelector('.pf104 .fin103').hasAttribute('hidden')"); p.mouse.up()   # 3.04: денят е горе в картата
