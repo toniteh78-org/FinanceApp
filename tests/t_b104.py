@@ -40,13 +40,13 @@ s.wishlist=[['w1','iPhone',1199],['w2','Велосипед',600],['w3','Почи
     J("()=>{const s=loadState(),k=JSON.parse(s._k);s.assetTxs=k[0];s.history=k[1];delete s._k;saveState(s);render()}"); w8(300)
     J("()=>{PF_PER='all';render()}"); w8(200); hold('.sc104', .5, .5, 200); assert '%' not in TXT('.pf-chg'); p.mouse.up(); J("()=>{PF_PER='month';render()}"); w8(200)
     # 3. местене в „Портфолио“: ред, запазване, прерисуване; името на „Крипто“ още се сменя със задържане
-    IDS = lambda: J("[...document.querySelectorAll('#n59pf>.b104')].map(e=>e.dataset.id)"); assert IDS() == ['acc', 'dist', 'tax', 'tools', 'tr']
+    IDS = lambda: J("[...document.querySelectorAll('#n59pf>.b104')].map(e=>e.dataset.id)"); assert IDS() == ['acc', 'sell', 'dist', 'tax', 'tools', 'tr']
     J("document.querySelector('.b104[data-id=tax]').scrollIntoView({block:'center'})"); w8(200); hold('.b104[data-id=tax]', .5, .7); assert not OPEN() and J("N80A?.kind") == 'pf' and 'Подреди' in TXT('#n59pf .n80-ab')
-    b = XY('.b104[data-id=dist]', .5, .5); p.mouse.move(b[0], b[1] + 30, steps=6); p.mouse.move(*b, steps=4); w8(120); p.mouse.up(); w8(300); assert J("loadState().order.pf") == ['acc', 'tax', 'dist', 'tools', 'tr'] == IDS(), IDS()
-    J("render()"); w8(200); assert IDS()[1] == 'tax' and J("N80A.kind") == 'pf'; J("document.querySelector('.b104[data-id=tr] .n57-row,.b104[data-id=tr] [onclick]').click()"); assert not OPEN()   # докато подреждаш, нищо не се отваря
+    b = XY('.b104[data-id=dist]', .5, .5); p.mouse.move(b[0], b[1] + 30, steps=6); p.mouse.move(*b, steps=4); w8(120); p.mouse.up(); w8(300); assert J("loadState().order.pf") == ['acc', 'sell', 'tax', 'dist', 'tools', 'tr'] == IDS(), IDS()
+    J("render()"); w8(200); assert IDS()[2] == 'tax' and J("N80A.kind") == 'pf'; J("document.querySelector('.b104[data-id=tr] .n57-row,.b104[data-id=tr] [onclick]').click()"); assert not OPEN()   # докато подреждаш, нищо не се отваря
     p.click('#n59pf .n80-ab button'); w8(700); assert J("!N80A") and not J("document.querySelector('#n59pf .n80-ab')")
     J("document.querySelector('.b104[data-id=tools] button').click()"); w8(200); assert OPEN(); J("closeModal()")
-    J("n69Open('crypto')"); w8(300); assert IDS() == ['acc', 'tax', 'dist', 'tools', 'tr'] and 'Крипто' in TXT('.b104[data-id=dist]') and J("document.querySelectorAll('#n69').length") == 1 and J("document.querySelectorAll('#n59pf .n70-tax').length") == 1; J("n69Open('crypto')"); w8(200)
+    J("n69Open('crypto')"); w8(300); assert IDS() == ['acc', 'sell', 'tax', 'dist', 'tools', 'tr'] and 'Крипто' in TXT('.b104[data-id=dist]') and J("document.querySelectorAll('#n69').length") == 1 and J("document.querySelectorAll('#n59pf .n70-tax').length") == 1; J("n69Open('crypto')"); w8(200)
     J("scrollTo(0,0)"); w8(200); J("()=>{window._pr=0;window.prompt=()=>{window._pr++;return null}}"); hold('.n69-tile[data-k=crypto]', .5, .5, 900); p.mouse.up(); w8(200); assert J("!N80A") and J("window._pr") == 1 and not OPEN()
     # 4. „Биткойн Стандарт“
     J("goView('bitcoin')"); w8(700); hold('.sc103', .6, .5, 900); assert not OPEN() and '·' in TXT('.top103 .h small'); p.mouse.up(); w8(100); p.mouse.move(5, 300); p.mouse.down(); w8(700); p.mouse.up(); assert not OPEN()

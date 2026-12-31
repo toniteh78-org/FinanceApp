@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="3.07">
-<meta name="finance-build" content="202612310215">
+<meta name="finance-version" content="3.08">
+<meta name="finance-build" content="202612311100">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -4896,6 +4896,7 @@ window.saveTx = (editId) => {
   };
   { const f = N80 && N80.type === 'expense' && type === 'expense' && targetType === 'w' && N80.cur ? N80 : null; data.cur = f ? f.cur : undefined; data.curAmt = f ? r2(f.fxA) : undefined; }   // 2.91
   data.wq = undefined;
+  { const x = read108(s, data.date, prevTx); if (x === false) return; if (x) data.tax = x.tax; }   // 3.08
   if (hasSplitUi || type !== 'expense') data.split = split || undefined;
   let ar = areaRead(s); const keepA = ar === 'keep';
   if (ar === 'ent') return toast(document.getElementById('txAreaWrap').dataset.area === 'car' ? C3('Избери коя кола', 'Wähle das Auto', 'Pick the car') : C3('Избери кой любимец', 'Wähle das Tier', 'Pick the pet'), 'error');
@@ -6514,7 +6515,7 @@ function runRecurring() {
       }
       const sp = r.type === 'expense' && ct?.split ? pctToSplit(ct.split, r.amount) : null;
       const nid = uid();
-      const x = { id: nid, type: r.type, date: r.next, walletId: r.walletId, pocketId: null, category: r.category, ...(r.sub ? { sub: r.sub } : {}), name: r.name, amount: r.amount, ...(sp ? { split: sp } : {}), ...(ct ? { contractId: ct.id } : {}) };
+      const x = { id: nid, type: r.type, date: r.next, walletId: r.walletId, pocketId: null, category: r.category, ...(r.sub ? { sub: r.sub } : {}), name: r.name, amount: r.amount, ...(sp ? { split: sp } : {}), ...(ct ? { contractId: ct.id } : {}), ...(r.type === 'income' && r.tax ? { tax: rec108(s, r.tax, r.next) } : {}) };
       wAdd(w, (r.type === 'income' ? r.amount : -r.amount), s, x); s.transactions.push(x);
       if (ct) (ct.paid ||= {})[ym] = nid;
       for (let k = 0; k < (r.period === 'yearly' ? 12 : r.period === 'quarterly' ? 3 : 1); k++) r.next = addMonth(r.next, r.day);
@@ -15172,6 +15173,7 @@ function n59Alerts(s) {
     low.filter((x, i) => !D.has(x.date) && low.findIndex(y => y.w.id === x.w.id) === i).slice(0, 4).forEach(x => add({ id: `low:${x.w.id}:${x.date}`, todo: true, k: 'pay', hot: true, ic: 'bolt', col: '#F43F5E', t: `${esc(x.w.name)}: ${C3('не стигат', 'fehlen', 'short by')} ${fmtEur2(ceil2(x.miss))}`, sub: `${esc(x.L.map(c => c.name).slice(0, 3).join(', '))} · ${when102(n57days(x.date))}`, acts: [tr102({ ...x, many: false })] }));
   } catch (e) { console.error(e); }
   try { soon103(s).forEach(x => { const dd = n57days(x.date); if (dd > 7) return; const inc = x.type === 'income', ci = catInfo(s, x.type, x.category), wn = s.wallets.find(w => w.id === x.walletId)?.name || '', late = dd < 0; add({ id: `plan:${x.id}`, todo: dd <= 0, k: 'pay', ico: ci.icon, col: ci.color, t: `${esc(txTitle(x))} · ${inc ? '+' : ''}${fmtEur2(x.amount)}`, sub: `${late ? `${inc ? C3('чака от', 'offen seit', 'waiting since') : C3('не е платено от', 'nicht bezahlt seit', 'not paid since')} ${fmtDate(x.date).slice(0, 5)}` : when102(dd)}${wn ? ' · ' + esc(wn) : ''}`, acts: [[inc ? C3('Получено', 'Erhalten', 'Received') : pay1, `pay96P('${x.id}')`], [open1, `closeModal();openTxModal('${x.id}')`]] }); }); } catch (e) { console.error(e); }
+  try { const t = window.R108 && (s.assetTxs || []).length && !s.transactions.some(x => x.tax?.b > 0) && last108(s); if (t) add({ id: 'gross', todo: true, ic: '@s_ctax', col: '#3B82F6', t: C3('Въведи брутото от заплатата', 'Brutto vom Gehalt eintragen', 'Enter the gross salary'), sub: C3('Нужно е веднъж, за данъка в Портфолио', 'Einmal nötig, für die Steuer im Portfolio', 'Needed once, for the tax in Portfolio'), acts: [[C3('Въведи', 'Eintragen', 'Enter'), `closeModal();openTxModal('${esc(t.id)}')`]] }); } catch (e) { console.error(e); }   // 3.08
   try { const N = s.transactions.filter(t => t.needCat); if (N.length) add({ id: 'cat', todo: true, ic: '@s_watch', col: '#D946EF', t: N.length === 1 ? C3('1 запис от часовника без категория', '1 Eintrag von der Uhr ohne Kategorie', '1 watch entry without a category') : `${N.length} ${C3('записа от часовника без категория', 'Einträge von der Uhr ohne Kategorie', 'watch entries without a category')}`, sub: esc(txTitle(N.at(-1))) + ' · ' + fmtEur2(N.at(-1).amount), acts: [[C3('Допълни', 'Ergänzen', 'Fill in'), `closeModal();openTxModal('${N.at(-1).id}')`]] }); } catch (e) { console.error(e); }
   try { (s.reminders || []).filter(r => r.on !== false).map(r => remindState(s, r)).filter(x => x.level === 'late' || (x.days != null && x.days <= 30)).forEach(x => add({ id: `rem:${x.r.id}:${x.due || ''}`, todo: x.level === 'late' || x.days <= 7, ic: x.r.area === 'car' ? 'car' : 'paw', col: '#0EA5E9', t: esc(emo102(x.r.title)[1]), sub: esc(remindText(x)), acts: [[open1, `closeModal();openEntPage('${x.r.area}','${x.r.ent}')`]] })); } catch (e) { console.error(e); }
   try { (typeof near98 === 'function' ? entsOf(s, AREAS.car) : []).filter(e => near98(s, e)).forEach(e => add({ id: 'lease:' + e.id, todo: true, ic: 'car', col: '#0EA5E9', t: C3('Лизингът свършва', 'Leasing endet', 'Lease is ending'), sub: `${esc(carName(e))} · ${C3('до', 'bis', 'until')} ${fmtDate(lend98(e))}`, acts: [[open1, `closeModal();end98('${e.id}')`]] })); } catch (e) { console.error(e); }
@@ -18651,12 +18653,14 @@ function n69Portfolio() {
   if (PH104) blk104(el, s);
 }
 // 3.04: всеки блок е в своя кутия, в твоя ред
-const B104 = ['acc', 'dist', 'tax', 'tools', 'tr'];
+const B104 = ['acc', 'sell', 'dist', 'tax', 'tools', 'tr'];
 function blk104(el, s) {
   const q = x => el.querySelector(':scope>' + x), card = q('.n57-card'), h = card?.previousElementSibling, G = { acc: [q('#n69')], dist: [h?.classList.contains('n57-h') ? h : null, card], tax: [q('.n70-tax')], tools: [q('.pf103')], tr: [q('.n70-tr'), q('#n70tr')] };
+  let sl = q('.tx8w'); if (!sl) { sl = document.createElement('div'); sl.className = 'tx8w'; el.append(sl); } try { if (window.R108) sl.innerHTML = card108(s); } catch (e) { console.error(e); } G.sell = [sl];   // 3.08
   const at = el.firstChild, my = (s.order?.pf || []).filter(k => B104.includes(k)), keys = [...my, ...B104.filter(k => !my.includes(k))];
+  if (my.length && !my.includes('sell')) { keys.splice(keys.indexOf('sell'), 1); keys.splice(keys.indexOf('acc') + 1, 0, 'sell'); }   // новото застава под „Крипто / Trading 212“
   if (!at) return; const mark = document.createComment(''); el.prepend(mark);
-  keys.forEach(k => { const L = G[k].filter(Boolean); if (!L.length) return; const w = document.createElement('div'); w.className = 'b104'; w.dataset.id = k; w.append(...L); w.hidden = L.every(x => x.hidden || !x.childElementCount); mark.before(w); }); mark.remove();
+  keys.forEach(k => { const L = G[k].filter(Boolean); if (!L.length) return; const w = document.createElement('div'); w.className = 'b104'; w.dataset.id = k; w.append(...L); w.hidden = L.every(x => x.hidden || !x.childElementCount); mark.before(w); }); mark.remove(); if (window.R108) fit8();
 }
 {
   const _pf = n60Portfolio;
@@ -19876,7 +19880,7 @@ function n80Build(editId) {
   const raw = document.createElement('div'); raw.className = 'n80-raw'; raw.id = 'n80Raw'; while (mb.firstChild) raw.appendChild(mb.firstChild);
   const type = tx ? tx.type : 'expense';
   N80 = { edit: editId || '', type, pad: !tx, picked: !!tx, all: false, walTouched: !!tx, W: [], newOpen: false };
-  mb.innerHTML = `<div class="n80" id="n80">${n80Head(type)}<div class="n80-cg" id="n80Cats"></div><div id="n80Det"><div id="n80What"></div><div id="n80Ent"></div><div id="n80Area"></div><div id="n80Who"></div><div id="n80WhoX"></div></div><div id="n80Wal"></div>
+  mb.innerHTML = `<div class="n80" id="n80">${n80Head(type)}<div class="n80-cg" id="n80Cats"></div><div id="n80Det"><div id="n80What"></div><div id="n80Tax"></div><div id="n80Ent"></div><div id="n80Area"></div><div id="n80Who"></div><div id="n80WhoX"></div></div><div id="n80Wal"></div>
     <div id="n80Misc"><div class="n80-f3" id="n80F3"></div><div class="n80-name" id="n80Name" hidden></div></div>
     <div class="n80-bt" id="n80Bt"></div>${n80Pad()}</div>`;
   mb.appendChild(raw);
@@ -19950,6 +19954,7 @@ function n80Draw() {
   const on = x => x.k === 'ar' ? ak.value === x.n : x.k === 'sub' ? x.n === sub : tags.some(g => g.toLowerCase() === x.n.toLowerCase()), lim = p.moreWhat ? 99 : 9;
   const vis = W.filter((x, i) => i < lim || on(x));
   if (!p.newOpen) n80Put('n80What', n80Lb(C3('Какво точно', 'Was genau', 'What exactly')) + `<div class="n80-cs">${vis.map(x => { const ic = x.k === 'sub' ? n63SubInfo(s, type, cat, x.n).icon : x.k === 'ar' ? N64GRP[x.n] || '📦' : ''; return n80Chip(`${ic ? a91p(a91key(ic) || 'other', 24) : ''}${esc(x.l || x.n)}`, on(x), `n80Pick('${x.k}',${n80q(x.n)})`, ic ? 'ic' : ''); }).join('')}${W.length > vis.length ? n80Chip(`+${W.length - vis.length}`, false, 'n80MoreWhat()') : ''}${n80Chip('+ ' + C3('Ново', 'Neu', 'New'), false, 'n80New()', 'nw')}</div>`);
+  try { if (window.R108) draw108(s); } catch (e) { console.error(e); }   // 3.08
   // кой плаща
   const sp = n80el('txSplit'), who = sp && type === 'expense';
   n80Put('n80Who', who ? n80Lb(C3('Кой плаща', 'Wer zahlt', 'Who pays')) + `<div class="n80-r">${[...sp.options].map(o => { const v = o.value, m = v.split(':')[0], nm = m === 'half' || m === 'all' ? esc(memberName(v.slice(m.length + 1), s)) : '';
@@ -21010,6 +21015,207 @@ try { NEWS.unshift({ id: '2026-12-31', v: '3.07', items: {
     de: ['Bitcoin-Standard: zum Preis, zum neuen Wunsch und bei „Gekauft“ kannst du einen Nachweis anhängen: Foto, Screenshot oder PDF', 'Im Verlauf steht neben dem Preis ein kleines Bild; antippen zeigt es groß', 'Nach dem Kauf kommt ein Fazit mit deinen Zahlen: was du gewonnen und verloren hast, in Prozent und mit dem Euro-Wert am Kauftag', 'Der Bericht wird von selbst gespeichert und ist unter „Gekauft“ lesbar; die Nachweise stehen am Ende'],
     en: ['Bitcoin Standard: add proof to a price, to a new wish and in “I bought it”: a photo, screenshot or PDF', 'The history shows a small picture next to the price; tap it to see it', 'After a purchase you get a conclusion with your numbers: what you won and lost, in percent and with the euro value on the day of purchase', 'The report is saved by itself and can be read under “Bought”; the proofs are at its end']
 } }); } catch {}
+try { NEWS.unshift({ id: '2026-12-31b', v: '3.08', items: {
+    bg: ['Портфолио: нов блок „Ако продадеш сега“ казва колко данък дължиш и от кой актив идва; мести се като другите', 'Избираш Германия или България, „Как е сметнато“ показва всяка стъпка', 'Във всеки актив под „Средна цена“ пише данъкът само за него', 'Приход: при заплата пишеш бруто и нето, а класът и църковният данък се помнят; тринкгелд и подаръци не влизат в данъците', 'Старите записи остават, както са'],
+    de: ['Portfolio: der neue Block „Wenn du jetzt verkaufst“ zeigt die fällige Steuer und welche Anlage sie verursacht; er lässt sich verschieben', 'Du wählst Deutschland oder Bulgarien, „So gerechnet“ zeigt jeden Schritt', 'In jeder Anlage steht unter „Ø Preis“ die Steuer nur für sie', 'Einnahme: beim Gehalt trägst du Brutto und Netto ein, Klasse und Kirchensteuer werden gemerkt; Trinkgeld und Geschenke zählen nicht für die Steuer', 'Alte Einträge bleiben, wie sie sind'],
+    en: ['Portfolio: the new block “If you sell now” shows the tax due and which asset causes it; it can be moved', 'Choose Germany or Bulgaria, “How it works” shows every step', 'In each asset the tax for it alone is shown under “Avg price”', 'Income: for a salary you enter gross and net, class and church tax are remembered; tips and gifts are not counted for tax', 'Old entries stay as they are']
+} }); } catch {}
+// ========== 3.08: данък, ако продадеш сега (Германия и България) и бруто в „Приход“ ==========
+// Към прихода: tax = { b: бруто, f: необлагаеми във фиша, x: удържано друго, m: 'ГГГГ-ММ' за кой месец е, k: данъчен клас, c: църковен % } или { no: 1 }
+// Настройки: tax8 = { k, c, p: бруто на другия, mp: 'p'|'s' миналия или същия месец, st: 'de'|'bg', bx: 'br'|'ex', on: { 'категория|какво': 1|0 } }; при злато и петрол asset.tk = 'p'|'e'
+const DE108 = '2027-01';   // от коя заплата се пише бруто; старите не се пипат
+const Y108 = {   // § 32a EStG и формулата за фиша (PAP) за 2026. За 2027 законът още не е приет и работодателите смятат по същата; новата таблица влиза с нова версия
+  2026: { gf: 12348, z2: 17799, z3: 69878, z4: 277825, a1: 914.51, b1: 1400, a2: 173.1, b2: 2397, c2: 1034.87, p3: .42, q3: 11135.63, p4: .45, q4: 19470.38, soli: 20350, w: [14071, 34939, 222260], bv: 101400, bk: 69750 }
+}, SV108 = { 2026: [101400, 69750], 2027: [106200, 76500] };   // тавани: пенсия, здраве
+const at108 = (T, y) => { const K = Object.keys(T).map(Number).sort((a, b) => a - b); return T[K.filter(k => k <= +y).at(-1) || K[0]]; };
+const fl108 = (x, k = 1) => Math.floor(x * k + 1e-7) / k;
+function est108(x, T) {   // данък по таблицата
+  x = fl108(x); if (x <= T.gf) return 0;
+  if (x <= T.z2) { const y = (x - T.gf) / 1e4; return fl108((T.a1 * y + T.b1) * y); }
+  if (x <= T.z3) { const z = (x - T.z2) / 1e4; return fl108((T.a2 * z + T.b2) * z + T.c2); }
+  return x <= T.z4 ? fl108(x * T.p3 - T.q3) : fl108(x * T.p4 - T.q4);
+}
+const soli108 = (t, T, k = 1) => t > T.soli * k ? Math.min(fl108(t * .055, 100), fl108((t - T.soli * k) * .119, 100)) : 0;
+function lst108(b, r, k, T) {   // данъкът във фиша за месец: b облагаемо бруто, r процентът за здраве и грижи, k клас 1–6
+  const J = fl108(b * 12, 100), up = x => Math.ceil(x - 1e-7), R = fl108(Math.min(J, T.bv) * .093, 100), H = fl108(Math.min(J, T.bk) * (r - .003), 100);
+  let V = up(H + R); if (k !== 6) V = Math.max(V, up(R + Math.min(1900, fl108(Math.min(J, T.bv) * .013, 100) + H)));
+  const Z = J - (k === 6 ? 0 : Math.min(1230, up(J)) + 36) - (k === 2 ? 4260 : 0) - V, kz = k === 3 ? 2 : 1, X = Z < 1 ? 0 : fl108(Z / kz);
+  let t; if (k < 5) t = est108(X, T) * kz; else {
+    const [w1, w2, w3] = T.w, u = z => Math.max(fl108(z * .14), (est108(fl108(z * 1.25), T) - est108(fl108(z * .75), T)) * 2);
+    if (X > w2) { t = u(w2); t = X > w3 ? fl108(fl108(t + (w3 - w2) * .42) + (X - w3) * .45) : fl108(t + (X - w2) * .42); } else { t = u(X); if (X > w1) t = Math.min(t, fl108(u(w1) + (X - w1) * .42)); }
+  }
+  return { t: Math.floor(t * 100 / 12 + 1e-7) / 100, s: Math.floor(soli108(t, T, kz) * 100 / 12 + 1e-7) / 100 };
+}
+// между бруто и нето неизвестно е само колко са взели здравето и грижите: намира се от двете числа. null = не се връзват
+function net108(b, r, k, c, y) { const L = lst108(b, r, k, at108(Y108, y)), [bv, bk] = at108(SV108, y); return b - L.t - L.s - fl108(L.t * c / 100, 100) - Math.min(b, bv / 12) * .106 - Math.min(b, bk / 12) * r; }
+function rate108(b, n, k, c, y) {
+  if (!(b > 0)) return null; const d = r => net108(b, r, k, c, y) - n; let lo = .08, hi = .135; if (d(lo) < -.15 || d(hi) > .15) return null;
+  for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (d(m) > 0) lo = m; else hi = m; } return (lo + hi) / 2;
+}
+const num108 = v => { v = String(v ?? '').replace(/[\s€]/g, ''); if (v.includes(',')) v = v.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(v)) v = v.replace(/\./g, ''); const x = parseFloat(v); return x > 0 ? r2(x) : 0; };
+const pm108 = ym => { let [y, m] = ym.split('-').map(Number); if (!--m) { m = 12; y--; } return `${y}-${String(m).padStart(2, '0')}`; };
+const im108 = (d, p) => p === 'p' ? pm108(d.slice(0, 7)) : d.slice(0, 7), dp108 = d => +d.slice(8, 10) <= 15 ? 'p' : 's';   // първо по датата, после както си избрал
+const mn108 = ym => { const t = new Intl.DateTimeFormat(LOC(), { month: 'long' }).format(new Date(ym + '-15T12:00')); return t.charAt(0).toUpperCase() + t.slice(1); };
+const jt108 = k => k >= 3 && k <= 5, RM108 = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
+// ---------- „Облага се“ в „Приход“ ----------
+const ky108 = () => `${n80el('txCategory')?.value || ''}|${n80el('txSub')?.value || tagListNow()[0] || ''}`;
+function x108(s) {   // какво е написано в прозореца
+  const p = N80; if (p.x8) return p.x8; const C = s.tax8 || {}, t = p.edit && s.transactions.find(x => x.id === p.edit), T = t?.tax || {}, v = n => n > 0 ? n80Raw(n.toFixed(2)) : '';
+  return p.x8 = { on: null, b: v(T.b), f: v(T.f), x: v(T.x), k: T.k || C.k || 0, c: T.c ?? C.c ?? 0, p: C.p === 0 ? '0' : v(C.p), mp: T.m && t ? (T.m === t.date.slice(0, 7) ? 's' : 'p') : null, ed: false, old: !!t && !t.tax };
+}
+function see108(s) { const p = N80, c = n80el('txCategory')?.value; if (!p || p.type !== 'income' || !p.picked || p.cur || !c || ['__new', 'debt', 'investments'].includes(c)) return false; const t = p.edit && s.transactions.find(x => x.id === p.edit); return !(t && (isSettle(t) || (!t.tax && im108(t.date, s.tax8?.mp || dp108(t.date)) < DE108))); }
+function on108(s) { const x = x108(s), t = N80.edit && s.transactions.find(y => y.id === N80.edit), c = n80el('txCategory').value; return x.on ?? (t?.tax ? !t.tax.no : (s.tax8?.on?.[ky108()] ?? (c === 'salary' ? 1 : 0)) === 1); }
+const mo108 = s => { const d = n80el('txDate').value; return n80el('txCategory').value === 'salary' ? im108(d, x108(s).mp || s.tax8?.mp || dp108(d)) : ''; };
+function fit108(s) {   // '' още няма какво да се провери · ok · bad не се връзват · big нетото е повече от брутото
+  const x = x108(s), b = num108(x.b), n = n80Num(n80el('txAmount').value), m = mo108(s); if (!b || !n) return ''; if (n > b + .004) return 'big'; if (!m || !x.k) return '';
+  const f = num108(x.f); return rate108(b - f, n + num108(x.x) - f, x.k, x.c, m.slice(0, 4)) == null ? 'bad' : 'ok';
+}
+function draw108(s) {
+  const e = n80el('n80Tax'); if (!e) return; if (!see108(s)) { if (e._k) { e._k = ''; e.innerHTML = ''; } return; }
+  const x = x108(s), on = on108(s), m = mo108(s), d = n80el('txDate').value, br = m ? m >= DE108 : d >= DE108, ed = x.ed || !x.k, K = JSON.stringify([on, m, d.slice(0, 7), br, ed, x.k, x.c, LANG]);
+  const row = (l, u, id, k) => `<label class="r8"><span>${l}${u ? `<small>${u}</small>` : ''}</span><span class="i"><input id="${id}" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${esc(x[k])}" oninput="in108('${k}',this.value)"><em>€</em></span></label>`;
+  if (e._k !== K) {
+    e._k = K; const P = d.slice(0, 7), ch = (l, o, js) => n80Chip(l, o, js);
+    e.innerHTML = `<div class="tx8b"><div class="h8"><span>${C3('Облага се', 'Steuerpflichtig', 'Taxable')}${on ? '' : `<small>${C3('не влиза в данъците', 'zählt nicht für die Steuer', 'not counted for tax')}</small>`}</span>${sw98(on, 'tog108()', C3('Облага се', 'Steuerpflichtig', 'Taxable'))}</div>${!on ? '' : `
+      ${m ? `<div class="r8 m8"><span>${C3('Заплата за', 'Gehalt für', 'Salary for')}</span><span class="c8">${[['p', pm108(P)], ['s', P]].map(([k, v]) => ch(mn108(v), v === m, `mon108('${k}')`)).join('')}</span></div>` : ''}
+      ${!br ? `<div class="nt8">${C3('Бруто се пише от заплатата за януари 2027', 'Brutto wird ab dem Gehalt für Januar 2027 eingetragen', 'Gross is entered from the salary for January 2027')}</div>` : `${row(C3('Бруто', 'Brutto', 'Gross'), '', 'b108', 'b')}
+      <div role="button" tabindex="0" class="r8" onclick="n80PadShow(true)"><span>${C3('Нето', 'Netto', 'Net')}<small>${C3('влиза в сметката', 'kommt aufs Konto', 'goes to the account')}</small></span><b id="n108"></b></div>
+      ${row(C3('Необлагаеми във фиша', 'Steuerfreies in der Abrechnung', 'Tax-free on the payslip'), C3('нощен труд, пътни', 'Nachtzuschlag, Fahrgeld', 'night work, travel'), 'f108', 'f')}
+      <div id="w108" hidden><div class="wr8 s"><b class="i">!</b><span id="wt108"></span></div>${row(C3('Удържано друго', 'Sonstiger Abzug', 'Other deduction'), C3('аванс, вноска, служебна кола', 'Vorschuss, Rate, Dienstwagen', 'advance, instalment, company car'), 'o108', 'x')}</div>
+      ${ed ? `<div class="s8"><div class="n80-lb ${x.k ? '' : 'askl102'}" id="k108">${x.k ? C3('Данъчен клас', 'Steuerklasse', 'Tax class') : C3('Избери данъчен клас', 'Steuerklasse wählen', 'Pick a tax class')}</div><div class="n80-cs">${RM108.slice(1).map((l, i) => ch(l, x.k === i + 1, `set108('k',${i + 1})`)).join('')}</div><div class="n80-lb">${C3('Църковен данък', 'Kirchensteuer', 'Church tax')}</div><div class="n80-cs">${[[0, C3('Не', 'Nein', 'No')], [8, '8 %'], [9, '9 %']].map(([v, l]) => ch(l, x.c === v, `set108('c',${v})`)).join('')}</div></div>${jt108(x.k) ? row(C3('Бруто на другия', 'Brutto des Partners', "Partner's gross"), C3('на месец, при обща декларация', 'im Monat, bei gemeinsamer Veranlagung', 'per month, when filing jointly'), 'p108', 'p') : ''}`
+      : `<div role="button" tabindex="0" class="r8 k8" onclick="set108('ed',true)"><span>${C3('Клас', 'Klasse', 'Class')} ${RM108[x.k]} · ${x.c ? `${C3('църковен данък', 'Kirchensteuer', 'church tax')} ${x.c} %` : C3('без църковен данък', 'ohne Kirchensteuer', 'no church tax')}</span><b>${C3('Промени', 'Ändern', 'Change')}</b></div>`}`}`}</div>`;
+  }
+  const n = n80el('n108'), w = n80el('w108'); if (n) { const a = n80Num(n80el('txAmount').value); n.textContent = a ? a.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €' : '0,00 €'; }
+  if (w) { const f = fit108(s), typ = ['b108', 'f108'].includes(document.activeElement?.id), has = num108(x.x) > 0; if (!typ) w.hidden = !(f === 'bad' || has);   // докато пишеш, не прекъсва
+    if (!w.hidden) { w.firstElementChild.hidden = f !== 'bad'; n80el('wt108').textContent = has ? C3('Още не се връзват. Провери класа и сумите.', 'Passt noch nicht. Prüfe Klasse und Beträge.', 'Still does not add up. Check the class and the amounts.') : C3('Бруто и нето не се връзват за този клас. Удържано ли е друго от нетото?', 'Brutto und Netto passen nicht zu dieser Klasse. Wurde sonst noch etwas abgezogen?', 'Gross and net do not match this class. Was anything else deducted?'); } }
+}
+window.in108 = (k, v) => { x108(loadState())[k] = v; N80.x8.t = 1; };
+window.tog108 = () => { const s = loadState(), x = x108(s); x.on = !on108(s); x.t = 1; try { sfx('tap'); } catch {} n80Draw(); };
+window.mon108 = k => { const x = x108(loadState()); x.mp = k; x.t = 1; n80Draw(); };
+window.set108 = (k, v) => { const x = x108(loadState()); x[k] = v; x.t = 1; if (k === 'k') x.ed = true; document.activeElement?.blur?.(); n80Draw(); };
+// при запис: undefined = няма какво да се пипа, false = спри, иначе { tax }
+function read108(s, date, prev) {
+  if (!N80 || !n80el('n80Tax')) return undefined; if (!see108(s)) return prev?.tax ? { tax: undefined } : undefined; const x = x108(s), on = on108(s), sal = n80el('txCategory').value === 'salary', m = mo108(s), br = m ? m >= DE108 : date >= DE108, b = br ? num108(x.b) : 0;
+  if (x.old && !x.t) return undefined;   // стар запис без нищо сменено остава, както е
+  const C = { ...(s.tax8 || {}) }, key = ky108(); if (x.on != null && x.on !== (sal ? (C.on?.[key] ?? 1) === 1 : C.on?.[key] === 1)) C.on = { ...(C.on || {}), [key]: x.on ? 1 : 0 };
+  if (on && m && (x.mp || b)) C.mp = m === date.slice(0, 7) ? 's' : 'p';   // за кой месец е, се помни
+  if (on && b) {
+    if (fit108(s) === 'big') { toast(C3('Нетото е повече от брутото', 'Netto ist höher als Brutto', 'Net is higher than gross'), 'error'); n80el('b108')?.focus(); return false; }
+    if (num108(x.f) >= b) { toast(C3('Необлагаемите са повече от брутото', 'Steuerfreies ist höher als Brutto', 'Tax-free is higher than gross'), 'error'); n80el('f108')?.focus(); return false; }
+    if (!x.k) { toast(C3('Избери данъчен клас', 'Steuerklasse wählen', 'Pick a tax class'), 'error'); n80el('k108')?.scrollIntoView({ block: 'center' }); return false; }
+    if (jt108(x.k) && !String(x.p).trim()) { toast(C3('Напиши брутото на другия, 0 ако няма', 'Brutto des Partners eintragen, 0 falls keins', "Enter the partner's gross, 0 if none"), 'error'); x.ed = true; draw108(s); n80el('p108')?.focus(); return false; }
+  }
+  if (on && br && x.k) { C.k = x.k; C.c = x.c; if (jt108(x.k)) { if (String(x.p).trim()) C.p = num108(x.p); else delete C.p; } }
+  if (Object.keys(C).length) s.tax8 = C;
+  const f = num108(x.f), o = num108(x.x), tax = !on ? (sal ? { no: 1 } : undefined) : { ...(b ? { b, ...(f ? { f } : {}), ...(o ? { x: o } : {}), k: x.k, c: x.c } : {}), ...(m ? { m } : {}) }, T = tax && Object.keys(tax).length ? tax : undefined;
+  if (prev && T) (s.recurring || []).forEach(r => { if (r.type === 'income' && r.category === prev.category && r.walletId === prev.walletId && (r.name || '') === (prev.name || '')) r.tax = T; });   // повтаряща се заплата помни брутото
+  return { tax: T };
+}
+const rec108 = (s, T, d) => T.no ? { no: 1 } : { ...T, ...(T.m ? { m: im108(d, s.tax8?.mp || dp108(d)) } : {}), ...(T.b && s.tax8?.k ? { k: s.tax8.k, c: s.tax8.c || 0 } : {}) };
+// ---------- годината: въведените заплати и последната за оставащите месеци ----------
+function yr108(s, y = todayStr().slice(0, 4)) {
+  const L = s.transactions.filter(t => t.type === 'income' && t.tax?.b > 0 && !isSettle(t) && (t.tax.m || t.date).slice(0, 4) === y); if (!L.length) return null;
+  const g8 = t => Math.max(0, t.tax.b - (t.tax.f || 0)), sum = A => A.reduce((a, t) => a + g8(t), 0), S = L.filter(t => t.tax.m).sort((a, b) => a.tax.m.localeCompare(b.tax.m) || a.date.localeCompare(b.date)), M = [...new Set(S.map(t => t.tax.m))];
+  const C = s.tax8 || {}, k = C.k || S.at(-1)?.tax.k || 1, c = C.c || 0, g = r2(sum(L) + (M.length ? sum(S.filter(t => t.tax.m === M.at(-1))) * (12 - M.length) : 0)); let r = null;
+  for (const t of [...S].reverse()) { r = rate108(g8(t), t.amount + (t.tax.x || 0) - (t.tax.f || 0), t.tax.k || k, t.tax.c || 0, y); if (r) break; }
+  const T = at108(Y108, y), [bv, bk] = at108(SV108, y), J = jt108(k), R = r || .1055, z1 = B => B - Math.min(1230, B) - Math.min(B, bv) * .093 - Math.min(B, bk) * (R - .04 * (R - .021)), p = J ? (C.p || 0) * 12 : 0;   // 96 % от здравната вноска се вадят
+  const e = z => J ? est108(z / 2, T) * 2 : est108(z, T), z0 = z1(g) + (J ? z1(p) : 0) - (k === 2 ? 4260 : 0), kist = e(Math.max(0, z0 - (J ? 72 : 36))) * c / 100, zv = Math.max(0, z0 - Math.max(J ? 72 : 36, kist));
+  return { g, n: M.length, r, J, k, c, zv, tax: G => { const t = e(zv + Math.max(0, G)); return r2(t + soli108(t, T, J ? 2 : 1) + fl108(t * c / 100, 100)); } };
+}
+// ---------- какво е активът за данъка ----------
+function kd108(a) {   // cr крипто · ph истинско злато · st акция · ef фонд с акции · bf друг фонд · ec друг борсов продукт · '' още не е казано
+  if (a.type === 'crypto') return 'cr'; if (a.type === 'gold') return a.tk === 'p' ? 'ph' : a.tk === 'e' ? 'ec' : ''; if (a.type !== 'etf') return 'st'; const n = `${a.name || ''} ${a.symbol || ''}`; if (/xetra-?\s?gold|euwax gold/i.test(n)) return 'ph';
+  if (/\bET[CN]\b|\b(physical|physisch)\b|злато/i.test(n) || (/\b(gold|silver|oil|brent|wti|commodit\w*)\b/i.test(n) && !/miner|producer|equity|compan/i.test(n))) return 'ec';
+  return /\b(bonds?|anleihen?|treasur\w+|govt|government|gilts?|aggregate|money market|geldmarkt|overnight|estr)\b|€STR|облигац/i.test(n) ? 'bf' : 'ef';
+}
+const nm108 = a => a.name || a.symbol;
+function sell108(s, st, only) {   // данъкът, ако всичко (или само един актив) се продаде сега, отгоре на вече продаденото тази година
+  const y = todayStr().slice(0, 4), today = todayStr(), C = s.tax8 || {}, Y = yr108(s, y), A = [], miss = []; let rP = 0, rS = 0, rE = 0, rB = 0;
+  const ex = C.bx === 'ex', out = k => st === 'bg' && ex && ['st', 'ef', 'bf'].includes(k);
+  s.assets.forEach(a => {
+    const k = kd108(a), txs = (s.assetTxs || []).filter(t => t.assetId === a.id); if (!txs.length) return; const E = lotEngine(s, a.id), pr = a.currentPrice || 0, priv = k === 'cr' || k === 'ph';
+    if (k) txs.filter(t => t.type === 'sell' && t.date.startsWith(y)).forEach(t => { const net = t.price - (t.fee || 0) / t.qty; (E.sales[t.id] || []).forEach(l => { const g = l.qty * (net - l.price); if (!out(k)) rB += g; if (priv) { if (t.date < l.free) rP += g; } else if (k === 'st') rS += g; else rE += k === 'ef' ? g * .7 : g; }); });
+    const q = E.lots.reduce((n, l) => n + l.qty, 0); if (!(q > 1e-12) || (only && a.id !== only)) return; if (!(pr > 0) || !k) return miss.push({ a, k, v: q * pr });
+    const o = { a, k, v: q * pr, g: 0, lg: 0, lq: 0, fg: 0, t: 0 }; E.lots.forEach(l => { const g = l.qty * (pr - l.price); o.g += g; if (priv && l.free > today) { o.lg += g; o.lq += l.qty; } else o.fg += g; }); A.push(o);
+  });
+  (s.t212 || []).forEach(x => { if (x.k === 'd' || x.k === 'i') { const f = !x.cur || x.cur === 'EUR' ? 1 : fxOf(x.cur, s) || 0; if (String(x.date || '').startsWith(y) && x.amt > 0) rE += x.amt * f; } });   // дивидентите и лихвите също ползват необлагаемите
+  const F = L => L.reduce((n, x) => n + x, 0), R = { st, A, miss, Y, need: false, parts: {}, val: F(A.map(o => o.v)), gain: F(A.map(o => o.g)), sum: 0 };
+  const share = (L, w, T) => { const W = F(L.map(w)); let left = T; if (!(T > 0) || !(W > 0)) return; L.forEach((o, i) => { const x = i === L.length - 1 ? r2(left) : r2(T * w(o) / W); o.t = r2(o.t + x); left -= x; }); };
+  if (st === 'bg') {
+    const L = A.filter(o => !out(o.k)), G = F(L.map(o => o.g)), t = x => r2(Math.max(0, x) * .9 * .1), T = Math.max(0, r2(t(rB + G) - t(rB))); R.parts = { up: F(L.map(o => Math.max(0, o.g))), dn: F(L.map(o => Math.min(0, o.g))), rB, base: Math.max(0, rB + G) * .9, tot: t(rB + G), was: t(rB), T, ex };
+    if (!ex) { const c = F(A.filter(o => !['st', 'ef', 'bf'].includes(o.k)).map(o => o.g)); R.parts.alt = { has: A.some(o => ['st', 'ef', 'bf'].includes(o.k)), g: c, T: t(c) }; }
+    share(L.filter(o => o.g > 0), o => o.g, T); R.sum = T; return R;
+  }
+  const P = A.filter(o => o.k === 'cr' || o.k === 'ph'), U = F(P.map(o => o.lg)), G = r2(rP + U), lim = x => r2(x) >= TAX_LIMIT ? x : 0, p = { rP, U, G, over: lim(G) > 0, T: 0 };
+  if (p.over) { if (Y) { p.base = Y.tax(0); p.a = Y.tax(lim(rP)); p.b = Y.tax(G); p.T = Math.max(0, r2(p.b - p.a)); } else R.need = U > 0; }
+  share(P.filter(o => o.lg > 0), o => o.lg, p.T);
+  const J = Y ? Y.J : jt108(C.k), c = (Y ? Y.c : C.c || 0) / 100, al = J ? 2000 : 1000, kst = 1 / (4 + c), full = kst * (1.055 + c), S = A.filter(o => o.k === 'st'), X = A.filter(o => ['ef', 'bf', 'ec'].includes(o.k)), w = o => o.g * (o.k === 'ef' ? .7 : 1);
+  const uS = F(S.map(o => o.g)), uE = F(X.map(w)), cap = (a, b) => { const v = Math.max(0, a) + b; return { v, b: Math.max(0, v - al) }; }, k1 = cap(rS + uS, rE + uE), k0 = cap(rS, rE), tx = x => r2(x * full), T2 = Math.max(0, r2(tx(k1.b) - tx(k0.b)));
+  const pS = F(S.map(o => Math.max(0, o.g))), sc = pS > 0 ? Math.max(0, Math.min(1, uS / pS)) : 0; share([...S, ...X].filter(o => o.g > 0), o => o.k === 'st' ? o.g * sc : w(o), T2);
+  R.parts = { p, c: { S, X, w, rS, rE, uS, sl: rS + uS < 0, v: k1.v, al: Math.min(al, Math.max(0, k1.v)), b: k1.b, full, was: tx(k0.b), tot: tx(k1.b), T: T2 } }; R.sum = r2(p.T + T2); return R;
+}
+// ---------- показване ----------
+const sg108 = n => `${n < 0 ? '−' : '+'}${fmtEur2(Math.abs(n))}`, st108 = s => s.tax8?.st === 'bg' ? 'bg' : 'de', sn108 = k => k === 'bg' ? C3('България', 'Bulgarien', 'Bulgaria') : C3('Германия', 'Deutschland', 'Germany');
+const seg108 = st => `<div class="n57-seg">${['de', 'bg'].map(k => `<button type="button" class="${k === st ? 'on' : ''}" aria-pressed="${k === st}" onclick="land108('${k}')">${sn108(k)}</button>`).join('')}</div>`;
+function why108(o, R) {   // защо носи или не носи данък
+  const L = R.A, loss = k => L.some(x => x !== o && x.g > 0 && k(x)); if (R.st === 'bg') { const eq = ['st', 'ef', 'bf'].includes(o.k), ex = R.parts.ex && eq; return ex ? C3('на борса в ЕС, без данък', 'an EU-Börse, steuerfrei', 'on an EU exchange, tax-free') : o.g < 0 ? loss(() => true) ? C3('намалява всички печалби', 'mindert alle Gewinne', 'reduces all gains') : C3('загуба, няма данък', 'Verlust, keine Steuer', 'loss, no tax') : eq ? C3('продава се през брокера', 'Verkauf über den Broker', 'sold through the broker') : C3('срок от 1 година няма', 'keine Jahresfrist', 'no one-year period'); }
+  if (o.k === 'cr' || o.k === 'ph') {
+    if (!(o.lq > 1e-12)) return C3('над 1 година, без данък', 'über 1 Jahr, steuerfrei', 'over 1 year, tax-free'); if (o.lg < 0) return L.some(x => x !== o && x.lg > 0) ? C3('намалява печалбата от крипто', 'mindert den Krypto-Gewinn', 'reduces the crypto gain') : C3('загуба, няма данък', 'Verlust, keine Steuer', 'loss, no tax');
+    if (!R.parts.p.over) return C3('общо под 1.000 €, без данък', 'insgesamt unter 1.000 €, steuerfrei', 'under €1,000 in total, tax-free'); return `${PRIV_MASK ? '••••' : fmtNum(o.lq)} ${esc(o.a.symbol || '')} ${C3('под 1 година', 'unter 1 Jahr', 'under 1 year')}`;
+  }
+  if (o.g < 0) return (o.k === 'st' ? L.some(x => x !== o && x.k === 'st' && x.g > 0) : loss(x => !['cr', 'ph'].includes(x.k))) ? o.k === 'st' ? C3('намалява печалбата от акции', 'mindert den Aktiengewinn', 'reduces the stock gains') : C3('намалява печалбата', 'mindert den Gewinn', 'reduces the gains') : C3('загуба, няма данък', 'Verlust, keine Steuer', 'loss, no tax');
+  if (!(R.parts.c.b > 0)) return C3('влиза в необлагаемите', 'im Freibetrag', 'within the allowance'); if (o.k === 'ef') return C3('30 % не се облагат', '30 % steuerfrei', '30 % is tax-free');
+  const N = o.k === 'st' ? R.parts.c.S.filter(x => x.g < 0) : []; return N.length ? `${C3('след загубата от', 'nach dem Verlust von', 'after the loss on')} ${esc(nm108(N[0].a))}${N.length > 1 ? ` +${N.length - 1}` : ''}` : C3('облага се', 'steuerpflichtig', 'taxable');
+}
+const last108 = s => s.transactions.filter(t => t.type === 'income' && t.category === 'salary' && !isSettle(t) && !t.tax?.no && !(t.tax?.b > 0) && (t.tax?.m || im108(t.date, s.tax8?.mp || dp108(t.date))) >= DE108).sort((a, b) => a.date.localeCompare(b.date)).at(-1);   // заплата, на която още липсва бруто
+function warn108(s, R) {
+  if (R.st === 'bg') return ''; const Y = R.Y, W = (t, x) => `<div class="wr8"><b class="i">!</b><span><b>${t}</b><br>${x}</span></div>`;
+  if (R.need) { const t = last108(s); return W(C3('Криптото още не е сметнато', 'Krypto ist noch nicht berechnet', 'Crypto is not calculated yet'), C3('За крипто под 1 година въведи брутото от първата заплата за 2027.', 'Für Krypto unter 1 Jahr trage das Brutto vom ersten Gehalt 2027 ein.', 'For crypto under 1 year enter the gross of the first 2027 salary.') + (t ? `<br><button type="button" class="lk8" onclick="closeModal();openTxModal('${esc(t.id)}')">${C3('Въведи бруто', 'Brutto eintragen', 'Enter gross')}</button>` : '')); }
+  if (!Y) return W(C3('Точно към днес', 'Genau zum heutigen Tag', 'Exact as of today'), C3('До края на годината сумата може да се промени.', 'Bis zum Jahresende kann sich der Betrag ändern.', 'The amount can change until the end of the year.'));
+  return W(C3('Точно към днес', 'Genau zum heutigen Tag', 'Exact as of today'), `${Y.n <= 2 ? C3(`Годината едва започна: ${Y.n} от 12 заплати.`, `Das Jahr hat erst begonnen: ${Y.n} von 12 Gehältern.`, `The year has only just begun: ${Y.n} of 12 salaries.`) : C3(`Въведени са ${Y.n} от 12 заплати.`, `${Y.n} von 12 Gehältern sind eingetragen.`, `${Y.n} of 12 salaries are entered.`)} ${Y.n < 12 ? C3('Смени ли се заплатата, сумата ще се промени.', 'Ändert sich das Gehalt, ändert sich der Betrag.', 'If the salary changes, the amount will change.') : C3('Окончателно е след декларацията.', 'Endgültig ist es nach der Steuererklärung.', 'It is final after the tax return.')}`);
+}
+let ALL108 = false;
+function card108(s) {
+  const st = st108(s), R = sell108(s, st), L = [...R.A].sort((a, b) => b.t - a.t || b.g - a.g), pc = R.gain > 0 && !PRIV_MASK ? R.sum / R.gain * 100 : null, n = ALL108 ? 999 : 6; if (!L.length && !R.miss.length) return '';
+  const row = (a, g, t, x, c) => `<div role="button" tabindex="0" class="n57-row" onclick="openAssetDetails('${esc(a.id)}')">${n65AssetIco(a, 38)}<span class="n57-t"><b>${esc(nm108(a))}</b><small>${g == null ? '' : `<span style="color:var(--${g < 0 ? 'red' : 'green'});font-weight:700">${sg108(g)}</span> · `}${t}</small></span><b style="color:${c}">${x}</b></div>`;
+  const no = o => R.need && o.lg > 0, H = [...L.map(o => row(o.a, o.g, why108(o, R), no(o) ? '?' : o.t > 0 ? fmtEur2(o.t) : '0 €', o.t > 0 ? 'var(--red)' : 'var(--muted)')), ...R.miss.map(m => row(m.a, null, m.k ? pfNo() : C3('кажи какво е: злато или друго', 'angeben: Gold oder anderes', 'say what it is: gold or other'), '?', 'var(--muted)'))];
+  return n57h(C3('Ако продадеш сега', 'Wenn du jetzt verkaufst', 'If you sell now'), C3('Как е сметнато', 'So gerechnet', 'How it works'), 'how108()') + `<div class="n57-card tx8c">${seg108(st)}<div class="big8"><small>${C3('дължиш данък', 'fällige Steuer', 'tax due')}</small><b style="color:${R.sum > 0 ? 'var(--red)' : 'var(--green)'}">${fmtEur2(R.sum)}</b>${pc != null ? `<span class="n65-pill" style="--pc:${R.sum > 0 ? '#FB7185' : '#34D399'};margin:0">${p1_101(pc)} ${C3('от печалбата', 'vom Gewinn', 'of the gain')}</span>` : ''}<small style="margin-top:8px">${C3('остават ти', 'dir bleiben', 'you keep')} <b>${fmtEur2(R.val - R.sum)}</b></small></div>${warn108(s, R)}${H.slice(0, n).join('')}${H.length > 6 ? `<button type="button" class="lk8 m" onclick="all108()">${ALL108 ? C3('По-малко', 'Weniger', 'Less') : `${C3('Всички', 'Alle', 'All')} (${H.length})`}</button>` : ''}</div>`;
+}
+const upd108 = () => { const e = document.querySelector('.tx8w'); if (e) { e.innerHTML = card108(loadState()); const w = e.closest('.b104'); if (w) w.hidden = !e.childElementCount; fit8(); } };
+const fit8 = () => { try { n75FitIn(document.querySelector('.tx8w'), '.big8>b'); } catch {} };
+window.all108 = () => { ALL108 = !ALL108; upd108(); };
+let HOW108 = null;
+window.how108 = id => { HOW108 = id || null; if (id) setBackTo(() => openAssetDetails(id)); openModal(C3('Как е сметнато', 'So gerechnet', 'How it works'), `<div id="how108">${hw108()}</div>`); };
+window.land108 = k => { const s = loadState(); s.tax8 = { ...(s.tax8 || {}), st: k }; saveState(s); try { sfx('tap'); } catch {} upd108(); const e = document.getElementById('how108'); if (e) e.innerHTML = hw108(); };
+window.mkt108 = k => { const s = loadState(); s.tax8 = { ...(s.tax8 || {}), bx: k }; saveState(s); upd108(); const e = document.getElementById('how108'); if (e) e.innerHTML = hw108(); };
+function hw108() {
+  const s = loadState(), st = st108(s), R = sell108(s, st, HOW108), ln = (a, b, t, c) => `<div class="ln8${t ? ' t' : ''}"><span>${a}</span><b${c ? ` style="color:var(--${c})"` : ''}>${b}</b></div>`, H = (t, L) => `<div class="n57-h"><b>${t}</b></div><div class="n57-card" style="padding:8px 14px">${L.filter(Boolean).join('')}</div>`, E = fmtEur2, nz = x => Math.abs(x) >= .005, yr = C3('Вече продадено тази година', 'Dieses Jahr schon verkauft', 'Already sold this year');
+  const due = T => ln(C3('Дължиш', 'Fällig', 'Due'), E(T), 1, T > 0 ? 'red' : 'green'); let h = '';
+  if (st === 'bg') {
+    const p = R.parts, eu = C3('Акции и ETF', 'Aktien und ETF', 'Stocks and ETFs');
+    h = H(p.ex ? C3('Без акции и ETF', 'Ohne Aktien und ETF', 'Without stocks and ETFs') : C3('Всички активи заедно', 'Alle Anlagen zusammen', 'All assets together'), [p.ex && ln(eu, C3('без данък', 'steuerfrei', 'tax-free'), 0, 'green'), ln(C3('Печалби', 'Gewinne', 'Gains'), '+' + E(p.up)), ln(C3('Загуби', 'Verluste', 'Losses'), nz(p.dn) ? sg108(p.dn) : E(0)), nz(p.rB) && ln(yr, sg108(p.rB)), ln(C3('10 % разходи по закон', '10 % Kosten laut Gesetz', '10 % statutory costs'), nz(p.base) ? '−' + E(p.base / 9) : E(0)), ln(C3('Облага се', 'Steuerpflichtig', 'Taxable'), E(p.base)), ln(C3('Данък 10 %', 'Steuer 10 %', 'Tax 10 %'), E(p.tot), !nz(p.was), p.tot > 0 ? 'red' : 'green'), nz(p.was) && ln(C3('От него за вече продаденото', 'Davon für schon Verkauftes', 'Of it for what is already sold'), '−' + E(p.was)), nz(p.was) && due(p.T)]);
+    if (p.alt?.has) h += H(C3('Ако ги продадеш на борса в ЕС', 'Bei Verkauf an einer EU-Börse', 'If sold on an EU exchange'), [ln(eu, C3('без данък', 'steuerfrei', 'tax-free'), 0, 'green'), ln(C3('Другите', 'Die anderen', 'The others'), sg108(p.alt.g)), ln(C3('Данък', 'Steuer', 'Tax'), E(p.alt.T), 1, p.alt.T > 0 ? 'red' : 'green')]);
+    h += `<div class="n80-lb">${C3('Къде продаваш акции и ETF', 'Wo du Aktien und ETF verkaufst', 'Where you sell stocks and ETFs')}</div><div class="n80-cs c8h">${n80Chip(C3('През брокера', 'Über den Broker', 'Through the broker'), !p.ex, "mkt108('br')")}${n80Chip(C3('На борса в ЕС', 'An einer EU-Börse', 'On an EU exchange'), p.ex, "mkt108('ex')")}</div>`;
+  } else {
+    const p = R.parts.p, c = R.parts.c, Y = R.Y, P = R.A.filter(o => o.k === 'cr' || o.k === 'ph'), o1 = C3('над 1 година, без данък', 'über 1 Jahr, steuerfrei', 'over 1 year, tax-free'), u1 = C3('под 1 година', 'unter 1 Jahr', 'under 1 year');
+    if (P.length) h += H(P.some(o => o.k === 'ph') ? C3('Крипто и злато', 'Krypto und Gold', 'Crypto and gold') : C3('Крипто', 'Krypto', 'Crypto'), [...P.flatMap(o => [nz(o.fg) && ln(`${esc(nm108(o.a))} ${o1}`, sg108(o.fg), 0, o.fg > 0 ? 'green' : ''), o.lq > 1e-12 && ln(`${esc(nm108(o.a))} ${u1}`, sg108(o.lg))]), nz(p.rP) && ln(yr, sg108(p.rP)),
+      p.over ? ln(C3('Облага се, над 1.000 €', 'Steuerpflichtig, über 1.000 €', 'Taxable, over €1,000'), E(p.G)) : P.some(o => o.lq > 1e-12) && ln(p.G > 0 ? C3('Общо под 1.000 €', 'Insgesamt unter 1.000 €', 'Under €1,000 in total') : C3('Няма печалба за облагане', 'Kein steuerpflichtiger Gewinn', 'No taxable gain'), C3('без данък', 'steuerfrei', 'tax-free'), 0, 'green'),
+      p.over && Y && ln(p.a > p.base ? C3('Данък със вече продаденото', 'Steuer mit schon Verkauftem', 'Tax incl. what is already sold') : C3('Данък върху заплатите', 'Steuer auf das Gehalt', 'Tax on the salary'), E(p.a)), p.over && Y && ln(C3('Данък заедно с криптото', 'Steuer zusammen mit Krypto', 'Tax together with crypto'), E(p.b)), p.over && Y && ln(C3('Дължиш за криптото', 'Fällig für Krypto', 'Due for crypto'), E(p.T), 1, 'red'), R.need && ln(C3('Дължиш за криптото', 'Fällig für Krypto', 'Due for crypto'), '?', 1)]);
+    if (c.S.length || c.X.length) h += H(C3('Акции и ETF', 'Aktien und ETF', 'Stocks and ETFs'), [...c.S.map(o => ln(esc(nm108(o.a)), sg108(o.g))), ...c.X.map(o => ln(`${esc(nm108(o.a))}${o.k === 'ef' ? ', 70 %' : ''}`, sg108(c.w(o)))), nz(c.rS + c.rE) && ln(C3('Продажби и дивиденти тази година', 'Verkäufe und Dividenden dieses Jahr', 'Sales and dividends this year'), sg108(c.rS + c.rE)), c.sl && ln(C3('Загуба от акции маха само печалба от акции', 'Aktienverluste mindern nur Aktiengewinne', 'Stock losses only reduce stock gains'), '+' + E(-(c.rS + c.uS))),
+      ln(C3('Необлагаеми за годината', 'Freibetrag im Jahr', 'Allowance for the year'), c.al > 0 ? '−' + E(c.al) : E(0)), ln(C3('Облага се', 'Steuerpflichtig', 'Taxable'), E(c.b)), ln(`${C3('Данък', 'Steuer', 'Tax')} ${(c.full * 100).toLocaleString('de-DE', { maximumFractionDigits: 3 })} %`, E(c.tot), !nz(c.was), c.tot > 0 ? 'red' : 'green'), nz(c.was) && ln(C3('От него за вече продаденото', 'Davon für schon Verkauftes', 'Of it for what is already sold'), '−' + E(c.was)), nz(c.was) && due(c.T)]);
+    if (Y && P.length) h += `<p class="nt8">${C3(`Бруто за годината ${E(Y.g)}: ${Y.n === 1 ? '1 въведена заплата' : `${Y.n} въведени заплати`}${Y.n < 12 ? ` и ${12 - Y.n} по последния фиш` : ''}. Клас ${RM108[Y.k]}.`, `Jahresbrutto ${E(Y.g)}: ${Y.n} eingetragen${Y.n < 12 ? `, ${12 - Y.n} nach der letzten Abrechnung` : ''}. Klasse ${RM108[Y.k]}.`, `Gross for the year ${E(Y.g)}: ${Y.n} entered${Y.n < 12 ? `, ${12 - Y.n} based on the last payslip` : ''}. Class ${RM108[Y.k]}.`)}</p>`;
+  }
+  return seg108(st) + (R.need || (st === 'de' && R.Y) ? warn108(s, R) : '') + h + `<div class="n57-card" style="padding:4px 14px;margin-top:12px;font-weight:800" data-sum>${ln(C3('Общо', 'Gesamt', 'Total'), E(R.sum) + (R.need ? ' + ?' : ''), 0, R.sum > 0 ? 'red' : 'green')}</div><p class="nt8">${C3('Закон към 31.12.2026. Ориентир, не е данъчна декларация.', 'Rechtsstand 31.12.2026. Orientierung, keine Steuererklärung.', 'Law as of 31 Dec 2026. A guide, not a tax return.')}</p>`;
+}
+// в самия актив, под „Средна цена“
+function row108(s, id) {
+  const st = st108(s), R = sell108(s, st, id), o = R.A[0], m = R.miss[0], a = o?.a || m?.a; if (!a) return ''; const L = sn108(st), own = C3('само него', 'nur diese Anlage', 'this asset only');
+  if (m && !m.k) return `<div class="tk8"><span>${C3('Какво е това за данъка?', 'Was ist das steuerlich?', 'What is it for tax?')}</span><div class="n80-cs c8h">${n80Chip(C3('Истинско злато', 'Physisches Gold', 'Physical gold'), false, `tk108('${esc(id)}','p')`)}${n80Chip(C3('Петрол или друго на борса', 'Öl oder anderes an der Börse', 'Oil or other, exchange-traded'), false, `tk108('${esc(id)}','e')`)}</div></div>`;
+  if (!o) return ''; const need = R.need, t = R.sum, sub = need ? C3('въведи брутото от заплатата', 'Brutto vom Gehalt eintragen', 'enter the gross salary') : t > 0 ? `${own} · ${L}` : `${why108(o, R)} · ${L}`;
+  return `<div class="tx8r" role="button" tabindex="0" onclick="how108('${esc(id)}')"><span>${C3('Данък, ако продадеш', 'Steuer bei Verkauf', 'Tax if you sell')}<small style="color:var(--muted)">${sub}</small></span><b style="color:var(--${need ? 'muted' : t > 0 ? 'red' : 'green'})">${need ? '?' : t > 0 ? fmtEur2(t) : '0 €'}</b>${n60s('chev', 17)}</div>${a.type === 'gold' ? `<button type="button" class="lk8 g" onclick="tk108('${esc(id)}','')">${a.tk === 'p' ? C3('Смята се като истинско злато', 'Zählt als physisches Gold', 'Counted as physical gold') : C3('Смята се като борсов продукт', 'Zählt als Börsenprodukt', 'Counted as exchange-traded')} · ${C3('Промени', 'Ändern', 'Change')}</button>` : ''}`;
+}
+window.tk108 = (id, k) => { const s = loadState(), a = s.assets.find(x => x.id === id); if (!a) return; if (k) a.tk = k; else delete a.tk; saveState(s); render(); openAssetDetails(id); };
+window.R108 = 1; try { upd108(); } catch (e) { console.error(e); }   // екранът може да е нарисуван, преди това да е заредено
 // ========== 2.94: рисунките във всички прозорци ==========
 const M94={wallet:'s_wal',pie:'s_pie',chart:'s_chart',journal:'s_jour',car:'car',paw:'pets',btc:'btc',users:'s_fam',target:'target',tag:'s_tags',receipt:'s_cont',import:'s_imp',report:'s_rep',gear:'s_gear',shield:'insure',help:'s_help',sync:'s_sync',plus:null,minus:null,swap:'t_swap',edit:'t_edit',camera:'t_cam',bell:'s_bell',spark:'t_spark',check:'t_check',lock:'t_lock',gift:'gift',bank:'bank',file:'s_cont',db:'s_copy',gauge:'t_gauge',eye:'s_hide',home:'home',mail:'s_talk',wrench:'tools',pig:'s_pig',star:'s_wish',hour:'s_hour',search:'s_find',globe:'s_lang',palette:'s_theme',cal:'t_cal',bolt:'bolt',house:'home',repeat:'subs',type:'s_text',watch:'s_watch',wifi:'wifi',key:'key',pocket:'s_pig',tax:'s_ctax',image:'t_img',phone:'phone',film:'movie',tyre:'tyre'};
 const N94H = { start: 'home', wallets: 'bank', pockets: 's_pig', contracts: 's_cont', budgets: 'target', stats: 's_pie', invstats: 's_chart', assets: 's_brok', bitcoin: 'btc', journal: 's_jour', debts: 's_debts', csv: 's_imp', privacy: 's_hide', family: 's_fam', tax: 's_ctax' };
@@ -21861,8 +22067,9 @@ const eq106 = (a, b) => Math.abs(a - b) < Math.max(1e-9, Math.abs(b) * 1e-7), c1
 const wd106 = v => !v ? C3('без промяна', 'unverändert', 'no change') : v < 0 ? C3('намалява', 'sinkt', 'falling') : C3('расте', 'steigt', 'rising');
 function avRow106(s, id, l, v) {   // под „Средна цена“: накъде я е бутнала последната покупка
   let m = ''; try { const x = avg106(s, id).filter(x => isInflow(x.t)).at(-1), d = x?.o == null ? null : eq106(x.a, x.o) ? 0 : x.a - x.o; if (d) m = `<small style="color:${c106(d)}">${d < 0 ? '▼' : '▲'} ${wd106(d)}</small>`; } catch (e) { console.error(e); }
-  return `<div class="av106" role="button" tabindex="0" onclick="avg106w('${id}')"><span>${l}${m}</span><b>${v}</b>${n60s('chev', 17)}</div>`;
+  return `<div class="av106" role="button" tabindex="0" onclick="avg106w('${id}')"><span>${l}${m}</span><b>${v}</b>${n60s('chev', 17)}</div>${tax8r(s, id)}`;
 }
+const tax8r = (s, id) => { try { return window.R108 ? row108(s, id) : ''; } catch (e) { console.error(e); return ''; } };   // 3.08
 const AV106 = { id: '', per: 'all', all: 0 }; let AC106 = null;
 window.avg106w = id => { Object.assign(AV106, { id, per: 'all', all: 0 }); setBackTo(() => openAssetDetails(id)); openModal(C3('Средна цена', 'Ø Preis', 'Average price'), `<div id="av106">${avH106()}</div>`); };
 window.avP106 = k => { AV106.per = k; const e = document.getElementById('av106'); if (e) e.innerHTML = avH106(); };
@@ -22154,6 +22361,15 @@ html.lock103:not(.n65-lock){overflow:hidden;overscroll-behavior:none}
 #h103 .slot{border:2px dashed #A78BFA99;border-radius:18px;min-height:59px;box-sizing:border-box;background:color-mix(in srgb,#8B5CF6 12%,transparent)}#h103 .lift{position:absolute!important;z-index:9;pointer-events:none;transform:scale(1.07) rotate(-2deg);background:color-mix(in srgb,var(--c) 26%,var(--surface))!important;box-shadow:0 18px 34px -8px rgba(0,0,0,.75),inset 0 0 0 2px #A78BFA!important}
 .lb103x{margin:4px 3px 8px;font-weight:700;color:var(--muted);font-size:14px}
 .hr103{display:flex;align-items:center;gap:12px;width:100%;padding:9px 13px;margin-bottom:8px;border:0;border-radius:18px;font-family:inherit;color:var(--text);text-align:left;cursor:pointer;background:color-mix(in srgb,var(--text) 5%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 0 0 0 1px color-mix(in srgb,var(--text) 9%,transparent)}.hr103 b{flex:1;font-size:16px}.hr103 em{width:27px;height:27px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--text) 28%,transparent)}.hr103 em.on{color:#fff;box-shadow:none;background:linear-gradient(180deg,#A78BFA,#6D4DF2)}
+/* 3.08 */
+.tx8b{margin:12px 0 4px;padding:12px 14px;border-radius:20px;background:color-mix(in srgb,var(--text) 5%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 13%,transparent)}.tx8b .h8{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15.5px;font-weight:800}.tx8b small{display:block;font-size:12px;font-weight:600;color:var(--muted);line-height:1.3}.tx8b .h8:not(:last-child){padding-bottom:10px}
+.r8{display:flex;width:100%;box-sizing:border-box;justify-content:space-between;align-items:center;gap:10px;margin:0;padding:11px 0;border:0;border-top:1px solid color-mix(in srgb,var(--text) 10%,transparent);background:none;color:var(--text);font:700 14.5px/1.3 Inter,-apple-system,sans-serif;text-align:left;cursor:pointer}.r8>span:first-child{min-width:0}.r8>b{font-size:17px;white-space:nowrap}.r8 .i{flex:none;display:flex;align-items:center;gap:5px;font-size:17px;font-weight:800}.r8 .i em{font-style:normal}.r8 .i input{width:118px;box-sizing:border-box;margin:0;padding:7px 10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--text) 20%,transparent);background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text);font:800 17px Inter,-apple-system,sans-serif;text-align:right}
+.m8{flex-wrap:wrap;cursor:default}.c8{display:flex;flex-wrap:wrap;gap:7px}.tx8b .n80-c,.c8h .n80-c{padding-left:13px;padding-right:13px}.s8{border-top:1px solid color-mix(in srgb,var(--text) 10%,transparent);padding:4px 0 11px}.s8 .n80-cs,.c8h{display:flex!important;flex-wrap:wrap;gap:7px;overflow:visible!important}.k8{font-size:13px;color:var(--muted);padding-bottom:0}.k8>b{font-size:13px;color:#A78BFA}html[data-mode="light"] .k8>b{color:#6D4DF2}
+.wr8{display:flex;gap:10px;align-items:flex-start;margin:0 0 6px;padding:11px 12px;border-radius:16px;background:color-mix(in srgb,#F59E0B 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,#F59E0B 50%,transparent);font-size:13px;line-height:1.4;color:var(--text)}.wr8.s{margin:4px 0 8px}.wr8>.i{flex:none;width:24px;height:24px;border-radius:50%;background:#F59E0B;color:#1a1204;text-align:center;line-height:24px;font-size:16px}.wr8>.i[hidden]{display:none}.wr8 span>b{color:#F59E0B}html[data-mode="light"] .wr8 span>b{color:#A85B00}
+.tx8c{padding:14px!important}.tx8c .n57-row{padding:9px 0;width:100%}.tx8c .n57-row small{white-space:normal}.tx8c .n57-row>b{white-space:nowrap}.big8{text-align:center;margin:2px 0 12px}.big8 small{display:block;font-size:13px;font-weight:600;color:var(--muted)}.big8 small b{color:var(--text)}.big8>b{display:block;font-size:34px;letter-spacing:-.03em;line-height:1.15;margin:2px 0 6px;white-space:nowrap}
+.lk8{border:0;background:none;padding:5px 0 0;color:#A78BFA;font:800 13.5px/1.3 Inter,-apple-system,sans-serif;cursor:pointer;text-align:left}.lk8.m{display:block;width:100%;text-align:center;padding:11px 0 2px}.lk8.g{display:block;width:100%;padding:0 14px 11px}html[data-mode="light"] .lk8{color:#6D4DF2}
+.ln8{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14.5px;line-height:1.35;padding:7px 0}.ln8 b{white-space:nowrap}.ln8 span{color:var(--muted);min-width:0;overflow-wrap:anywhere}.ln8.t{border-top:1px solid color-mix(in srgb,var(--text) 14%,transparent);margin-top:4px;padding-top:10px;font-weight:800}.ln8.t span{color:var(--text)}
+.nt8{font-size:12.5px;color:var(--muted);line-height:1.4;margin:10px 0 0;text-align:center}.tx8b .nt8{text-align:left;margin:0;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--text) 10%,transparent)}.n76-as .tk8{display:block}.tk8>span{display:block;margin-bottom:9px}.n76-as .tk8>div{border:0;padding:0;justify-content:flex-start}.c8h .n80-c{border:0;background:color-mix(in srgb,var(--text) 7%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 16%,transparent);color:var(--text);font-family:inherit}.n76-as .tx8r{cursor:pointer;align-items:center;gap:8px}.tx8r>span{flex:1;min-width:0;white-space:normal!important}.tx8r span small{display:block;font-size:12.5px;font-weight:800;line-height:1.2}.tx8r>svg{flex:none;color:var(--muted)}.tx8r>b{flex:none}[data-sum] .ln8 span{color:var(--text)}.tx8c .n57-row{cursor:pointer}
 /* 3.07 */
 .pf107{padding:12px 14px!important}.pf107 h4{margin:0 0 9px;font-size:14px;font-weight:800;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;align-items:baseline;color:var(--text)}.pf107 h4 em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--muted)}.pp98 .t107,.th107 .t107{position:absolute;inset:0;padding:0;background:#fff center top/cover no-repeat}.pp98 .t107:before{display:none}
 .th107{position:relative;flex:none;align-self:center;width:38px;height:48px;border-radius:9px;margin-left:8px;cursor:pointer;background:#fff;box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 26%,transparent)}.th107 .t107{border-radius:9px}.ev103:has(.th107) .x{min-width:0}.ev103:has(.th107) .n65-pill{white-space:normal;max-width:100%;box-sizing:border-box}.th107:after{content:"";position:absolute;inset:-6px}.th107 em{position:absolute;right:-6px;top:-6px;min-width:18px;height:18px;border-radius:9px;background:#6D4DF2;color:#fff;font:800 11px/18px Inter,-apple-system,sans-serif;text-align:center;font-style:normal}

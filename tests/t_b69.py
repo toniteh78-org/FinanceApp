@@ -43,7 +43,7 @@ probe = r'''
         assert w in body, (w, body)
     if os.environ.get('SHOT'): p.screenshot(path=os.environ['SHOT'] + '_212.png', full_page=True)
     p.locator('.n69-tile[data-k="crypto"]').click(); p.wait_for_timeout(500)
-    body = p.locator('#n59pf').inner_text()
+    body = p.evaluate("(()=>{const w=document.querySelector('.tx8w');w.hidden=true;const t=document.getElementById('n59pf').innerText;w.hidden=false;return t})()")   # 3.08: „Ако продадеш сега“ винаги е за всичко
     assert 'Сделки и преводи' in body and 'Apple' not in body, body
     if os.environ.get('SHOT'): p.screenshot(path=os.environ['SHOT'] + '_crypto.png', full_page=True)
     p.evaluate("openAssetDetails('b')"); p.wait_for_timeout(500)

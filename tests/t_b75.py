@@ -92,7 +92,7 @@ probe = r'''
     SC += [('m' + str(i), js, '#modal') for i, js in enumerate(["openDebts()", "openWalletPage('w1')", "openEntPage('car','c1')", "openExport()"])]
     SC += [(i, f"appShowTab('stats');anOpen('{i}')", '#anFull') for i in ['x:cats', 'sec-stats', 'sec-cars', 'sec-pets', 'cs:k1']]
     J = r"""([root,mode])=>{const R=document.querySelector(root),o=[],w=document.createTreeWalker(R,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const e=n.parentElement;if(!e||!e.offsetParent||/SCRIPT|STYLE|OPTION/.test(e.tagName)||e.closest('.n60-qa,.n75-7,.tc-wk,.car-bars,svg,.hist-bars'))continue;
-      if(n.parentElement?.closest('#h103 [data-h=btc]'))continue;const t=n.textContent.replace(/[\u00a0\u202f]/g,' ');if(t.length>90)continue;if(mode==='cents'){for(const m of t.matchAll(/(\d[\d.,]*) €/g))if(!/,\d\d\d?$/.test(m[1]))o.push(t.trim())}else if(/\d ?€|246|130,7|1\.021|432|300,3/.test(t))o.push(t.trim())}return o.slice(0,5)}"""
+      if(n.parentElement?.closest('#h103 [data-h=btc]'))continue;if(n.parentElement?.closest('.tx8c')&&/^(0 €|.*1\.000 €, без данък)$/.test(n.textContent.trim().replace(/\u00a0/g,' ')))continue;const t=n.textContent.replace(/[\u00a0\u202f]/g,' ');if(t.length>90)continue;if(mode==='cents'){for(const m of t.matchAll(/(\d[\d.,]*) €/g))if(!/,\d\d\d?$/.test(m[1]))o.push(t.trim())}else if(/\d ?€|246|130,7|1\.021|432|300,3/.test(t))o.push(t.trim())}return o.slice(0,5)}"""
     def walk(mode):
         for v in ['a', 'b']:
             p.evaluate(f"['week','car','an','bud'].forEach(k=>n75Set(k,'{v}'))")
