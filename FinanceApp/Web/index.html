@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="3.06">
-<meta name="finance-build" content="202612301215">
+<meta name="finance-version" content="3.07">
+<meta name="finance-build" content="202612310215">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -3809,15 +3809,15 @@ function renderWishlist(s) {
     top = `<div class="top103" style="--c:${c}"><div class="h">${wi103(sel, 46)}<span class="x"><small ${a0(sm)} data-n="${n}">${sm}</small><b ${a0(h)}>${h}</b></span></div><div class="pr"><span ${a0(q)}>${q}</span><button type="button" class="back103" aria-label="${C3('Назад към биткойна', 'Zurück zu Bitcoin', 'Back to bitcoin')}" onclick="sel103('')">${n65sq('₿', '#F7931A', 24, 12)}<span id="tm103">${W103.left} ${C3('с', 's', 's')}</span></button></div>${chart103(X, { c, hi: '#FB7185', lo: '#34D399', f: nf103, md, ev: md.length ? [] : P.slice(1).map((x, i) => ({ d: x.d, v: x.e - P[i].e })).filter(x => x.v && x.d >= X[0].d) })}${seg}</div>`;
   }
   const tiles = W.map(w => { const v = ch103(cut103(S[w.id])), c = col103(v), on = w.id === W103.sel; return `<button type="button" class="tl103${on ? ' on' : ''}" style="--c:${c}" aria-pressed="${on}" data-id="${esc(w.id)}" onclick="sel103(${esc(JSON.stringify(on ? '' : w.id))})"><span class="r">${wi103(w, 38)}${pill(c, fl103(v) ? '0,0 %'.replace(',', NUMLOC === 'en-IE' ? '.' : ',') : ar(v) + p1_101(v))}</span><b>${esc(w.name)}</b><em>${nf103(satsOf(s, w))} sats</em><small>${eu103(w.priceEur)}</small></button>`; }).join('');
-  el.innerHTML = top + (bt ? '' : W.length ? `<div class="gd103">${tiles}</div>` : `<div class="no103">${C3('Няма добавени желания.', 'Noch keine Wünsche.', 'No wishes yet.')}</div>`) + (sel ? hist103(s, sel, S[sel.id], B) : '') + (bt ? '' : got105(s, B));
+  el.innerHTML = top + (bt ? '' : W.length ? `<div class="gd103">${tiles}</div>` : `<div class="no103">${C3('Няма добавени желания.', 'Noch keine Wünsche.', 'No wishes yet.')}</div>`) + (bt ? cd107(s, sel) + row107(s, sel) : '') + (sel ? hist103(s, sel, S[sel.id], B) : '') + (bt ? '' : got105(s, B));
   requestAnimationFrame(() => { try { n75FitIn(el, '.top103 .h b,.tl103 em'); } catch {} });
   if (el.offsetParent) btc103Load();
 }
 function hist103(s, w, L, B) {
   const bt = bo105(s, w), P = pz105(s, w), now = bt ? bt.sats : satsOf(s, w), V = L.concat(P.slice(1).map((x, i) => ({ d: x.d, v: P[i].e / (x.b || B.on(x.d)) * 1e8 }))), lo = V.reduce((a, b) => b.v < a.v ? b : a), hi = V.reduce((a, b) => b.v > a.v ? b : a);
   const i0 = L.findLastIndex(x => x.k !== 1) + 1, f = L[i0] || L.at(-1), shop = P.slice(1).reduce((a, x, i) => a + (x.d >= f.d ? (x.e - P[i].e) / (x.b || B.on(x.d)) * 1e8 : 0), 0), btc = now - f.v - shop, c = v => Math.abs(v) < .5 ? '' : `color:${v < 0 ? '#34D399' : '#FB7185'}`, sv = v => Math.abs(v) < .5 ? '0' : sg103(v) + nf103(Math.abs(v));
-  const ev = (o, c, t, sub, js) => `<${js ? 'button type="button"' : 'div'} class="ev103" style="--c:${c}"${js ? ` onclick="${js}"` : ''}><span class="dt"><i></i></span><span class="x">${t}<small>${sub}</small></span></${js ? 'button' : 'div'}>`, id = esc(JSON.stringify(w.id));
-  const E = P.map((x, i) => { const d = i ? x.e - P[i - 1].e : 0; if (x.b) return { d: x.d, n: 2e3, h: ev(0, '#34D399', `${C3('Купено за', 'Gekauft für', 'Bought for')} ${eu103(x.e)}`, [fmtDate(x.d), bt.shop, wn105(s, bt)].filter(Boolean).map(esc).join(' · ')) }; return { d: x.d, n: i, h: ev(0, x.m || !i ? '#8B5CF6' : col103(d), `${x.m ? `<span class="md105">${esc(x.m)}${i ? ' · ' + C3('нов модел', 'neues Modell', 'new model') : ''}</span>` : ''}${eu103(x.e)}${i && d ? ` <span class="n65-pill" style="--pc:${col103(d)}">${d < 0 ? '▼ −' : '▲ +'}${PRIV_MASK ? '' : fmtEur2(Math.abs(d)) + ' · '}${Math.round(Math.abs(d) / P[i - 1].e * 100)} %</span>` : ''}`, `${fmtDate(x.d)}${x.p ? ' · ' + esc(x.p) : ''}${i ? '' : ' · ' + C3('добавено', 'hinzugefügt', 'added')}`, bt ? '' : `price103(${id},${i})`) }; });
+  const ev = (o, c, t, sub, js, im = '') => `<${js ? 'button type="button"' : 'div'} class="ev103" style="--c:${c}"${js ? ` onclick="${js}"` : ''}><span class="dt"><i></i></span><span class="x">${t}<small>${sub}</small></span>${im}</${js ? 'button' : 'div'}>`, id = esc(JSON.stringify(w.id));
+  const E = P.map((x, i) => { const d = i ? x.e - P[i - 1].e : 0; if (x.b) return { d: x.d, n: 2e3, h: ev(0, '#34D399', `${C3('Купено за', 'Gekauft für', 'Bought for')} ${eu103(x.e)}`, [fmtDate(x.d), bt.shop, wn105(s, bt)].filter(Boolean).map(esc).join(' · '), '', ic107(w, -1, bt.rc)) }; return { d: x.d, n: i, h: ev(0, x.m || !i ? '#8B5CF6' : col103(d), `${x.m ? `<span class="md105">${esc(x.m)}${i ? ' · ' + C3('нов модел', 'neues Modell', 'new model') : ''}</span>` : ''}${eu103(x.e)}${i && d ? ` <span class="n65-pill" style="--pc:${col103(d)}">${d < 0 ? '▼ −' : '▲ +'}${PRIV_MASK ? '' : fmtEur2(Math.abs(d)) + ' · '}${Math.round(Math.abs(d) / P[i - 1].e * 100)} %</span>` : ''}`, `${fmtDate(x.d)}${x.p ? ' · ' + esc(x.p) : ''}${i ? '' : ' · ' + C3('добавено', 'hinzugefügt', 'added')}`, bt ? '' : `price103(${id},${i})`, ic107(w, i, x.rc)) }; });
   E.push({ d: lo.d, n: 1e3, h: ev(0, '#F7931A', C3('Най-евтино досега', 'Bisher am günstigsten', 'Cheapest so far'), `${fmtDate(lo.d)} · ${nf103(lo.v)} sats`) }); E.sort((a, b) => b.d.localeCompare(a.d) || b.n - a.n);
   const kv = (l, v, st, sub) => `<div><small>${l}</small><b style="${st}">${v}</b><small>${sub}</small></div>`, ac = (i, c, t, js) => `<button type="button" onclick="${js}">${n65sq(i, c, 34, 11)}${t}</button>`;
   return `<div class="sec103"><h4>${wi103(w, 34)}<span>${C3('История на', 'Verlauf:', 'History of')} ${esc(w.name)}</span></h4><div class="kv103">${kv(C3('Най-евтино', 'Am günstigsten', 'Cheapest'), nf103(lo.v), 'color:#34D399', fmtDate(lo.d))}${kv(C3('Най-скъпо', 'Am teuersten', 'Priciest'), nf103(hi.v), 'color:#FB7185', fmtDate(hi.d))}${kv(C3('От магазина', 'Durch den Laden', 'From the shop'), sv(shop), c(shop), 'sats')}${kv(C3('От биткойна', 'Durch Bitcoin', 'From bitcoin'), sv(btc), c(btc), 'sats')}</div>${E.map(x => x.h).join('')}${day105(L)}<div class="ac103">${bt ? ac('edit', '#8B5CF6', C3('Редакция', 'Bearbeiten', 'Edit'), `buy105(${id})`) + ac('@s_sync', '#0EA5E9', C3('Върни', 'Zurück', 'Undo'), `back105(${id})`) + ac('trash', '#EF4444', C3('Изтрий', 'Löschen', 'Delete'), `delWish(${id})`) : ac('@s_tags', '#22C55E', C3('Нова цена', 'Neuer Preis', 'New price'), `price103(${id})`) + ac('edit', '#8B5CF6', C3('Редакция', 'Bearbeiten', 'Edit'), `openWishModal(${id})`) + ac('trash', '#EF4444', C3('Изтрий', 'Löschen', 'Delete'), `delWish(${id})`)}</div><div class="by105">${bt ? btn98(C3('Отчет PDF', 'Bericht als PDF', 'PDF report'), `rep105(${id})`, 'd') : btn98(C3('Купих го', 'Gekauft', 'I bought it'), `buy105(${id})`, 'g')}</div></div>`;
@@ -3832,17 +3832,17 @@ function tick103() {   // 30 секунди без докосване → пак
 for (const e of ['pointerdown', 'pointermove', 'touchmove', 'scroll', 'wheel']) addEventListener(e, () => { if (W103.sel) W103.left = 30; }, { passive: true, capture: true });
 // сменя списъка с цени; вече записаните сатоши се преизчисляват за дните, в които цената е друга
 function prSet103(w, L) {
-  const O = prs103(w).map(x => ({ ...x })); L = L.filter((x, i) => !i || x.m || Math.abs(x.e - L[i - 1].e) > .004);
+  const O = prs103(w).map(x => ({ ...x })); L = L.filter((x, i) => !i || x.m || x.rc || Math.abs(x.e - L[i - 1].e) > .004);
   (w.history || []).forEach(h => { const a = pr103(O, h.date), b = pr103(L, h.date); if (a !== b) h.sats = Math.round(h.sats * b / a); });
   w.prices = L; w.priceEur = L.at(-1).e;
 }
 window.price103 = (id, i) => {   // нова цена или поправка на записана (i)
-  const s = loadState(), w = s.wishlist.find(x => x.id === id); if (!w) return; const P = prs103(w), x = i == null ? null : P[i], base = x ? P[i - 1] : P.at(-1);
+  const s = loadState(), w = s.wishlist.find(x => x.id === id); if (!w) return; const P = prs103(w), x = i == null ? null : P[i], base = x ? P[i - 1] : P.at(-1); new107('wish', x?.rc);
   openModal(x ? C3('Поправи цената', 'Preis korrigieren', 'Correct the price') : C3('Нова цена', 'Neuer Preis', 'New price'), `<div class="n66-whero">${wi103(w, 46)}<div><b style="color:var(--text)">${esc(w.name)}</b><small>${C3('сега е записан за', 'jetzt gespeichert mit', 'currently saved at')} ${eu103(w.priceEur)}</small></div></div>
     <label class="np103"><input type="text" id="np103" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${x ? in96(x.e) : ''}" aria-label="${C3('Цена', 'Preis', 'Price')}"><span>€</span></label><div class="npl103" id="npl103"></div>
     ${x ? (x.m ? `<div class="field"><label>${C3('Модел', 'Modell', 'Model')}</label><input type="text" id="npM" maxlength="40" value="${esc(x.m)}"></div>` : '') : `<label class="hr103" style="margin-bottom:12px">${wi103(w, 34)}<b style="font-size:15px">${C3('Излезе нов модел', 'Neues Modell ist da', 'A new model is out')}<small class="sm105">${C3('сега е', 'jetzt', 'now')} ${esc(w.name)}</small></b><input type="checkbox" class="sw" id="npN" onchange="const f=document.getElementById('npMf');f.hidden=!this.checked;if(this.checked)document.getElementById('npM').focus()"></label><div class="field" id="npMf" hidden><label>${C3('Кой е новият', 'Welches ist neu', 'Which one is new')}</label><input type="text" id="npM" maxlength="40" placeholder="${C3('напр.', 'z. B.', 'e.g.')} iPhone 20"></div>`}
     <div class="field"><label>${C3('Къде (по желание)', 'Wo (optional)', 'Where (optional)')}</label><input type="text" id="npP" maxlength="40" value="${esc(x?.p || '')}" placeholder="${C3('напр. Amazon', 'z. B. Amazon', 'e.g. Amazon')}"></div>
-    <div class="field"><label>${C3('От кога', 'Seit wann', 'Since when')}</label><input type="date" id="npD" max="${todayStr()}" value="${x ? x.d : todayStr()}"></div>
+    <div class="field"><label>${C3('От кога', 'Seit wann', 'Since when')}</label><input type="date" id="npD" max="${todayStr()}" value="${x ? x.d : todayStr()}"></div>${box107()}
     <div class="modal-actions"><button class="btn-primary" onclick="prSave103(${esc(JSON.stringify(id))},${x ? i : 'null'})">${x ? C3('Запази', 'Speichern', 'Save') : C3('Запиши новата цена', 'Neuen Preis speichern', 'Save the new price')}</button></div>`);
   const q = document.getElementById('np103'), up = () => { const v = num96(q.value), d = base ? v - base.e : 0; q.style.width = Math.max(4, q.value.length + .4) + 'ch'; document.getElementById('npl103').innerHTML = v > 0 && base && Math.abs(d) > .004 ? `<span class="n65-pill" style="--pc:${col103(d)}">${d < 0 ? '▼ −' : '▲ +'}${PRIV_MASK ? '' : fmtEur2(Math.abs(d)) + ' · '}${Math.round(Math.abs(d) / base.e * 100)} % ${d < 0 ? C3('по-евтино', 'günstiger', 'cheaper') : C3('по-скъпо', 'teurer', 'pricier')}</span>` : ''; };
   q.addEventListener('input', up); up(); if (!x) setTimeout(() => q.focus(), 80);
@@ -3857,8 +3857,8 @@ window.prSave103 = (id, i) => {
   const N = !!document.getElementById('npN')?.checked, M = (N || (i != null && P[i].m)) && document.getElementById('npM').value.trim(); if (M === '') return toast(C3('Напиши кой е моделът', 'Modell eingeben', 'Enter the model'), 'error');
   if (i == null && !N && Math.abs(e - a.e) < .005) return toast(C3('Цената е същата', 'Der Preis ist gleich', 'The price is the same'), 'error');
   if (N && !P[0].m) P[0].m = w.name;   // първият модел е името, с което е добавено
-  const n = { d, e, ...(p ? { p } : {}), ...(M ? { m: M } : {}) }; if (i == null) P.push(n); else P[i] = n; if (M && P.findLast(x => x.m) === n) w.name = M;
-  prSet103(w, P); saveState(s); closeModal(); W103.left = 30; render(); try { sfx('save'); } catch {} toast(C3('Цената е записана', 'Preis gespeichert', 'Price saved'), 'success');
+  const n = { d, e, ...(p ? { p } : {}), ...(M ? { m: M } : {}), ...put107() }; if (i == null) P.push(n); else P[i] = n; if (M && P.findLast(x => x.m) === n) w.name = M;
+  prSet103(w, P); saveState(s); end107(z => z.wishlist.find(x => x.id === id)?.prices?.find(x => x.d === d && x.e === e)); closeModal(); W103.left = 30; render(); try { sfx('save'); } catch {} toast(C3('Цената е записана', 'Preis gespeichert', 'Price saved'), 'success');
 };
 // ========== 3.05: „Купих го“, „Всеки ден“, „Купени“, модели и отчет ==========
 // w.bought = { d: дата, e: €, sats, b: цената на 1 ₿ в този ден, tx: записът, wal, wn: сметката, cat, shop?, cur?, amt? }; w.prices[].m = модел
@@ -3920,7 +3920,7 @@ function eur105(s, d) {   // колко евро са това: { e, t: по к�
 const px105 = (s, d, B) => d.o && d.o.d === d.date ? d.o.b : d.date === todayStr() ? s.btcPrice : (B || btc103(s)).on(d.date);
 window.buy105 = id => {
   const s0 = loadState(), w = s0.wishlist.find(x => x.id === id); if (!w) return; const o = bo105(s0, w), t = o?.tx && s0.transactions.find(x => x.id === o.tx), B = btc103(s0), v0 = sav105(s0, w, o || { e: w.priceEur, sats: 0, b: 1 }, B);
-  const d = o ? { id, tx: o.tx, o, cur: o.cur || 'EUR', sum: o.cur ? o.amt : o.e, date: o.d, name: o.shop || '', wal: t?.walletId || o.wal || '', cat: t?.category || o.cat || 'other' } : { id, cur: 'EUR', sum: w.priceEur, date: todayStr(), name: '', wal: '', cat: 'other', auto: 1 };
+  const d = o ? { id, tx: o.tx, o, cur: o.cur || 'EUR', sum: o.cur ? o.amt : o.e, date: o.d, name: o.shop || '', wal: t?.walletId || o.wal || '', cat: t?.category || o.cat || 'other' } : { id, cur: 'EUR', sum: w.priceEur, date: todayStr(), name: '', wal: '', cat: 'other', auto: 1 }; new107('buy', o ? o.rc : w.brc);
   go98F(o ? C3('Редакция на покупката', 'Kauf bearbeiten', 'Edit the purchase') : C3('Купих го', 'Gekauft', 'I bought it'), d, d => {
     const C = cats103(s0, 'expense'), K = [...new Set([d.cat, ...C.on, ...C.off.filter(k => !C.hid(k)), 'other'])], ci = catInfo(s0, 'expense', d.cat), ok = s0.wallets.some(x => x.id === d.wal); F98.L = { ...F98.L, cat: K.map(k => [k, tr(catInfo(s0, 'expense', k).label)]) };
     return `<div class="n66-whero" style="margin-bottom:4px">${wi103(w, 46)}<div><b style="color:var(--text)">${esc(w.name)}</b><small>${C3('добавен на', 'hinzugefügt am', 'added on')} ${fmtDate(v0.d0)} ${C3('за', 'für', 'for')} ${eu103(v0.e0)}</small></div></div>
@@ -3928,11 +3928,11 @@ window.buy105 = id => {
     <div class="per103 cu105">${['EUR', 'USD', 'GBP', 'CHF', 'TRY'].map(c => `<button type="button" class="${c === d.cur ? 'on' : ''}" aria-pressed="${c === d.cur}" aria-label="${c}" onclick="set98f('cur','${c}')">${CURRENCIES[c]}</button>`).join('')}</div><div class="fx105" data-o="fx"></div>
     <div class="ff98">${f98(C3('Дата', 'Datum', 'Date'), 'date', 'date')}${f98(C3('Къде', 'Wo', 'Where'), 'name', 't', { p: C3('по желание', 'optional', 'optional') })}</div><div class="ff98">${wal98(C3('От сметка', 'Von Konto', 'From account'), 'wal', { w: 1 })}</div>
     <button type="button" class="hr103" onclick="sl98('cat','${C3('Категория', 'Kategorie', 'Category')}')">${stI103(ci.icon, ci.color, 34)}<b style="font-size:15px">${C3('Категория', 'Kategorie', 'Category')}<small class="sm105">${esc(tr(ci.label))}, ${C3('докосни за друга', 'antippen zum Ändern', 'tap to change')}</small></b></button>
-    <div class="nt98" style="text-align:center;font-size:15px" data-o="pv"></div><div${ok ? '' : ' style="opacity:.45;filter:saturate(.5)"'}>${btn98(o ? C3('Запази', 'Speichern', 'Save') : C3('Запиши покупката', 'Kauf speichern', 'Save the purchase'), 'buyS105()')}</div>`;
+    ${box107()}<div class="nt98" style="text-align:center;font-size:15px" data-o="pv"></div><div${ok ? '' : ' style="opacity:.45;filter:saturate(.5)"'}>${btn98(o ? C3('Запази', 'Speichern', 'Save') : C3('Запиши покупката', 'Kauf speichern', 'Save the purchase'), 'buyS105()')}</div>`;
   }, { b105: 1, ch: k => { const d = F98.d; if (k === 'sum') d.auto = 0; if (k === 'cur' && d.auto) d.sum = d.cur === 'EUR' ? w.priceEur : null; }, out: d => {
     const { s } = base105(d), q = eur105(s, d), b = px105(s, d, B), v = q.e > 0 && b > 0 && d.date >= v0.d0 ? sav105(s0, w, { e: q.e, sats: Math.round(q.e / b * 1e8), b }, B) : null;
     const line = (x, t) => `<b style="color:${c105(x)}">${x < 0 ? C3('губиш', 'du verlierst', 'you lose') : C3('спестяваш', 'du sparst', 'you save')} ${t}</b>`;
-    return { fx: d.cur === 'EUR' ? '' : q.e > 0 ? `= ${eu103(q.e)} ${q.t}` : q.t, pv: v ? `${C3('Спрямо деня, в който го добави:', 'Im Vergleich zum Tag des Hinzufügens:', 'Compared with the day you added it:')}<br>${v.de ? line(v.de, eu103(Math.abs(v.de))) : `<b>${C3('без разлика в евро', 'kein Unterschied in Euro', 'no difference in euros')}</b>`}<br>${v.de * v.ds > 0 ? `<b style="color:${c105(v.ds)}">${C3('и', 'und', 'and')} ${nf103(Math.abs(v.ds))} sats</b>` : line(v.ds, nf103(Math.abs(v.ds)) + ' sats')}` : '' };
+    return { fx: d.cur === 'EUR' ? '' : q.e > 0 ? `= ${eu103(q.e)} ${q.t}` : q.t, pv: v ? `${C3('Спрямо деня, в който го добави:', 'Im Vergleich zum Tag des Hinzufügens:', 'Compared with the day you added it:')}<br>${v.de ? line(v.de, `${eu103(Math.abs(v.de))} · ${pc107(v.de, v.e0)}`) : `<b>${C3('без разлика в евро', 'kein Unterschied in Euro', 'no difference in euros')}</b>`}<br>${v.de * v.ds > 0 ? `<b style="color:${c105(v.ds)}">${C3('и', 'und', 'and')} ${nf103(Math.abs(v.ds))} sats · ${pc107(v.ds, v.s0)}</b>` : line(v.ds, `${nf103(Math.abs(v.ds))} sats · ${pc107(v.ds, v.s0)}`)}` : '' };
   } });
 };
 window.buyS105 = () => {
@@ -3947,44 +3947,51 @@ window.buyS105 = () => {
   if (fxAsk(s, rec102(t), buyS105)) return;
   if (d.cur !== 'EUR' && curOf(W) === d.cur) WQO = { [W.id]: r2(d.sum) / q.e };   // сметка в същата валута: излиза точно платеното
   n80Fx(s, t, 1); WQO = {}; if (o) s.transactions.splice(i, 0, t); else s.transactions.push(t);
-  w.bought = { d: d.date, e: q.e, sats: Math.round(q.e / b * 1e8), b, tx: t.id, wal: W.id, wn: W.name, cat: d.cat, ...(String(d.name || '').trim() ? { shop: String(d.name).trim() } : {}), ...(d.cur !== 'EUR' ? { cur: d.cur, amt: r2(d.sum) } : {}) };
-  markEntry(); saveState(s); closeModal(); sel103(''); render(); res105(w.id);
+  w.bought = { d: d.date, e: q.e, sats: Math.round(q.e / b * 1e8), b, tx: t.id, wal: W.id, wn: W.name, cat: d.cat, ...(String(d.name || '').trim() ? { shop: String(d.name).trim() } : {}), ...(d.cur !== 'EUR' ? { cur: d.cur, amt: r2(d.sum) } : {}), ...put107(), ...(w.bought?.rep ? { rep: w.bought.rep } : {}) }; delete w.brc;
+  markEntry(); saveState(s); end107(z => z.wishlist.find(x => x.id === w.id)?.bought); closeModal(); sel103(''); render(); res105(w.id);
 };
 window.res105 = id => {   // колко е спестено или загубено
   const s = loadState(), w = s.wishlist.find(x => x.id === id), o = w && bo105(s, w); if (!o) return; const v = sav105(s, w, o), J = esc(JSON.stringify(id)), pc = (x, y) => p1_101(x / y * 100);
   const kv = (l, x, sub) => `<div><small>${l}</small><b>${x}</b><small>${sub}</small></div>`, big = (x, l, t, sub) => `<div class="top103 bg105" style="--c:${c105(x)}"><div>${x ? wd105(x) + ' ' : ''}${l}</div><b style="color:${c105(x)}">${t}</b><div>${sub}</div></div>`;
-  openModal(C3('Купено', 'Gekauft', 'Bought'), `<div class="x98"><div class="hd105">${wi103(w, 46)}<div><b>${esc(w.name)}</b><small>${C3('чакал си', 'gewartet:', 'you waited')} ${wait105(v.d0, o.d)}, ${C3('от', 'seit', 'since')} ${fmtDate(v.d0)}</small></div></div>
+  openModal(C3('Купено', 'Gekauft', 'Bought'), `<div class="x98"><div class="hd105">${wi103(w, 46)}<div><b>${esc(w.name)}</b><small>${C3('чакал си', 'gewartet:', 'you waited')} ${wait105(v.d0, o.d)}, ${C3('от', 'seit', 'since')} ${fmtDate(v.d0)}</small></div></div>${cd107(s, w)}
     ${big(v.de, C3('в евро', 'in Euro', 'in euros'), eu103(Math.abs(v.de)), !v.de ? C3('същата цена като първия ден', 'gleicher Preis wie am ersten Tag', 'same price as on the first day') : `${pc(Math.abs(v.de), v.e0)} ${v.de > 0 ? C3('по-евтино', 'günstiger', 'cheaper') : C3('по-скъпо', 'teurer', 'pricier')}`)}
     ${big(v.ds, C3('в биткойн', 'in Bitcoin', 'in bitcoin'), `${nf103(Math.abs(v.ds))} sats`, v.ds ? `${C3('това са', 'das sind', 'that is')} ${eu103(v.dv)} · ${pc(Math.abs(v.ds), v.s0)} ${v.ds > 0 ? C3('по-малко', 'weniger', 'less') : C3('повече', 'mehr', 'more')}` : C3('същото като първия ден', 'wie am ersten Tag', 'same as on the first day'))}
     <div class="kv103" style="margin-bottom:9px">${kv(v.m1 ? `${C3('Добави', 'Hinzugefügt:', 'Added')} ${esc(v.m0)}` : C3('Когато го добави', 'Beim Hinzufügen', 'When you added it'), eu103(v.e0), nf103(v.s0) + ' sats')}${kv(v.m1 ? `${C3('Купи', 'Gekauft:', 'Bought')} ${esc(w.name)}` : C3('Платено', 'Bezahlt', 'Paid'), eu103(o.e), nf103(o.sats) + ' sats')}</div>
     ${v.m1 ? `<div class="hr103" style="cursor:default">${n65sq('@s_tags', '#22C55E', 34, 11)}<b style="font-size:14.5px">${C3('Само за', 'Nur für', 'Only for')} ${esc(w.name)}<small class="sm105">${C3('излезе за', 'kam für', 'came out at')} ${eu103(v.m1.e)}</small></b><b style="flex:none;font-size:15px;color:${c105(v.dm)}">${!v.dm ? eu103(0) : (PRIV_MASK ? '' : v.dm > 0 ? '−' : '+') + eu103(Math.abs(v.dm))}</b></div>` : ''}
+    ${canReceipt() ? `<div class="nt98" style="text-align:center" id="rp107">${C3('Запазвам отчета…', 'Bericht wird gespeichert …', 'Saving the report…')}</div>` : ''}
     <div class="ff98" style="margin:0">${btn98(C3('Отчет PDF', 'Bericht PDF', 'PDF report'), `rep105(${J})`, 'd')}${btn98(C3('Готово', 'Fertig', 'Done'), 'closeModal()')}</div></div>`);
   requestAnimationFrame(() => n75FitIn(modalBody, '.bg105>b'));
+  if (canReceipt()) setTimeout(() => sav107(id).then(r => { const e = document.getElementById('rp107'); if (e) e.textContent = r ? `${C3('Отчетът е запазен', 'Der Bericht ist gespeichert', 'The report is saved')} ${wh107()}` : C3('Отчетът не се запази. Отвори го от „Купени“ и ще се запази.', 'Der Bericht wurde nicht gespeichert. Öffne ihn unter „Gekauft“, dann wird er gespeichert.', 'The report was not saved. Open it from “Bought” and it will be saved.'); }), 350);
 };
 window.back105 = id => {   // пак желание: плащането се маха и парите се връщат
   const s = loadState(), w = s.wishlist.find(x => x.id === id), o = w?.bought; if (!o) return; const i = s.transactions.findIndex(x => x.id === o.tx), t = s.transactions[i];
   if (!confirm(t ? C3(`Да върна ли „${w.name}“ при желанията? Плащането се маха и парите се връщат в „${wn105(s, { ...o, wal: t.walletId })}“.`, `„${w.name}“ zurück zu den Wünschen? Die Zahlung wird entfernt und das Geld geht zurück auf „${wn105(s, { ...o, wal: t.walletId })}“.`, `Move “${w.name}” back to the wishes? The payment is removed and the money goes back to “${wn105(s, { ...o, wal: t.walletId })}”.`) : C3(`Да върна ли „${w.name}“ при желанията?`, `„${w.name}“ zurück zu den Wünschen?`, `Move “${w.name}” back to the wishes?`))) return;
   if (t) { n92Trash(s, t, i); n80Fx(s, t, -1); n92Done(s); s.transactions.splice(i, 1); }
-  delete w.bought; saveState(s); render(); sel103(id); toast(C3('Върнато при желанията', 'Zurück bei den Wünschen', 'Back in your wishes'), 'success');
+  const rp = o.rep?.id; if (o.rc?.length) w.brc = o.rc; delete w.bought; saveState(s); if (rp) kill107([rp]); render(); sel103(id); toast(C3('Върнато при желанията', 'Zurück bei den Wünschen', 'Back in your wishes'), 'success');
 };
 // ---------- отчетът: страници A4, рисувани в телефона, и от тях PDF ----------
-function pages105(s, w) {
-  const o = bo105(s, w), v = sav105(s, w, o), D = days105(v.L), P = pz105(s, w), M = P.filter(x => x.m), K = 2.5, PW = 794, PH = 1123, X0 = 46, X1 = PW - 46, C = [], G = '#0f9f6e', RD = '#dc2626', MU = '#5b6470', VI = '#7C3AED', INK = '#15171c';
+function pages105(s, w, X = [], N = []) {   // X: доказателствата, N: номерът до цената
+  const o = bo105(s, w), v = sav105(s, w, o), D = days105(v.L), P = pz105(s, w), M = P.filter(x => x.m), K = X.length > 24 ? 1.3 : X.length > 12 ? 1.7 : 2.5, PW = 794, PH = 1123, X0 = 46, X1 = PW - 46, C = [], G = '#0f9f6e', RD = '#dc2626', MU = '#5b6470', VI = '#7C3AED', INK = '#15171c';
   const nE = new Intl.NumberFormat(NUMLOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), eu = x => nE.format(x) + ' €', md = d => M.filter(x => x.d <= d).at(-1)?.m || w.name; let c, y;
   const page = () => { const q = document.createElement('canvas'); q.width = PW * K; q.height = PH * K; c = q.getContext('2d'); c.scale(K, K); c.fillStyle = '#fff'; c.fillRect(0, 0, PW, PH); C.push(q); y = 42; };
   const cut = (t, mw) => { t = String(t); if (c.measureText(t).width <= mw) return t; while (t.length > 1 && c.measureText(t + '…').width > mw) t = t.slice(0, -1); return t + '…'; };
   const T = (t, x, yy, z, col = INK, b = 400, al = 'left', mw = 999) => { c.font = `${b} ${z}px Inter,-apple-system,"DejaVu Sans",Arial,sans-serif`; c.fillStyle = col; c.textAlign = al; t = cut(t, mw); c.fillText(t, x, yy); return c.measureText(t).width; };
   const box = (x, yy, ww, h, st = '#d9dee6', fi) => { c.beginPath(); c.roundRect(x, yy, ww, h, 14); if (fi) { c.fillStyle = fi; c.fill(); } c.strokeStyle = st; c.lineWidth = 1.5; c.stroke(); }, ln = (yy, col = '#e3e7ed', z = 1) => { c.fillStyle = col; c.fillRect(X0, yy, X1 - X0, z); };
-  const card = (x, ww, h, l, t, sub, col, fi) => { box(x, y, ww, h, fi ? col : undefined, fi); T(l, x + 14, y + 23, 13, MU, 400, 'left', ww - 28); T(t, x + 14, y + (h > 80 ? 54 : 46), h > 80 ? 29 : 19, col || INK, 800, 'left', ww - 28); T(sub, x + 14, y + h - 13, 13, MU, 400, 'left', ww - 28); };
+  const card = (x, ww, h, l, t, sub, col, fi) => { box(x, y, ww, h, fi ? col : undefined, fi); T(l, x + 14, y + 23, 13, MU, 400, 'left', ww - 28); T(t, x + 14, y + (h > 80 ? 54 : 46), h > 80 ? 29 : 19, col || INK, 800, 'left', ww - 28); let z = 13; c.font = '400 13px Inter,-apple-system,"DejaVu Sans",Arial,sans-serif'; const q = c.measureText(sub).width; if (q > ww - 28) z = Math.max(10.5, 13 * (ww - 28) / q - .1); T(sub, x + 14, y + h - 13, z, MU, 400, 'left', ww - 28); };
   page(); const nm = M.length > 1 ? M.length - 1 : 0, mdl = nm > 0, dn = Math.round((new Date(o.d + 'T12:00') - new Date(v.d0 + 'T12:00')) / 864e5);
   T(w.name, X0, y + 28, 31, INK, 800, 'left', X1 - X0); T(`${C3('История на желанието', 'Verlauf des Wunsches', 'Wish history')} · ${C3('отчет от', 'Bericht vom', 'report of')} ${fmtDate(todayStr())}`, X0, y + 54, 15, MU); y += 76;
+  let xh = 0; {   // 3.07: изводът; при по-дълъг текст графиката отстъпва малко място
+    const z = iz107(s, w, eu, v, o), cc = z.k === 2 ? '#b45309' : z.k > 0 ? G : z.k < 0 ? RD : INK, wr = (t, f, mw) => { c.font = `${f}px Inter,-apple-system,"DejaVu Sans",Arial,sans-serif`; const L = ['']; for (const q of t.split(' ')) { const n = L.at(-1) ? L.at(-1) + ' ' + q : q; if (L.at(-1) && c.measureText(n).width > mw) L.push(q); else L[L.length - 1] = n; } return L; };
+    const a = wr(z.a, '400 14.5', X1 - X0 - 44), b = wr(z.b, '800 18', X1 - X0 - 44), h = 24 + a.length * 20 + 6 + b.length * 24; box(X0, y, X1 - X0, h, cc, z.k === 2 ? '#fffbeb' : z.k > 0 ? '#ecfdf5' : z.k < 0 ? '#fef2f2' : undefined); c.fillStyle = cc; c.beginPath(); c.roundRect(X0, y + 14, 5, h - 28, 3); c.fill();
+    a.forEach((t, i) => T(t, X0 + 22, y + 26 + i * 20, 14.5)); b.forEach((t, i) => T(t, X0 + 22, y + 34 + a.length * 20 + i * 24, 18, cc, 800)); y += h + 12; xh = Math.min(60, Math.max(0, h - 118));
+  }
   const w3 = (X1 - X0 - 20) / 3, w2 = (X1 - X0 - 10) / 2;
   card(X0, w3, 76, C3('Добавено', 'Hinzugefügt', 'Added'), fmtDate(v.d0), (mdl ? v.m0 + ' · ' : '') + eu(v.e0)); card(X0 + w3 + 10, w3, 76, C3('Чакано', 'Gewartet', 'Waited'), wait105(v.d0, o.d), `${dn} ${dn === 1 ? C3('ден', 'Tag', 'day') : C3('дни', 'Tage', 'days')}${mdl ? ` · ${nm} ${nm === 1 ? C3('нов модел', 'neues Modell', 'new model') : C3('нови модела', 'neue Modelle', 'new models')}` : ''}`); card(X0 + 2 * w3 + 20, w3, 76, C3('Купено', 'Gekauft', 'Bought'), fmtDate(o.d), (mdl ? w.name + ' · ' : '') + eu(o.e)); y += 86;
   const cl = x => !x ? INK : x > 0 ? G : RD, bg = x => !x ? undefined : x > 0 ? '#ecfdf5' : '#fef2f2', cp = t => t[0].toUpperCase() + t.slice(1);
   card(X0, w2, 92, v.de ? cp(`${wd105(v.de)} ${C3('в евро', 'in Euro', 'in euros')}`) : C3('В евро', 'In Euro', 'In euros'), eu(Math.abs(v.de)), v.de ? `${p1_101(Math.abs(v.de) / v.e0 * 100)} ${v.de > 0 ? C3('по-евтино от първия ден', 'günstiger als am ersten Tag', 'cheaper than on the first day') : C3('по-скъпо от първия ден', 'teurer als am ersten Tag', 'pricier than on the first day')}` : C3('същата цена като първия ден', 'gleicher Preis wie am ersten Tag', 'same price as on the first day'), cl(v.de), bg(v.de));
-  card(X0 + w2 + 10, w2, 92, v.ds ? cp(`${wd105(v.ds)} ${C3('в биткойн', 'in Bitcoin', 'in bitcoin')}`) : C3('В биткойн', 'In Bitcoin', 'In bitcoin'), nf103(Math.abs(v.ds)) + ' sats', `${C3('това са', 'das sind', 'that is')} ${eu(v.dv)} ${C3('в деня на покупката', 'am Kauftag', 'on the day of purchase')}`, cl(v.ds), bg(v.ds)); y += 92;
+  card(X0 + w2 + 10, w2, 92, v.ds ? cp(`${wd105(v.ds)} ${C3('в биткойн', 'in Bitcoin', 'in bitcoin')}`) : C3('В биткойн', 'In Bitcoin', 'In bitcoin'), nf103(Math.abs(v.ds)) + ' sats', `${v.ds ? `${pc107(v.ds, v.s0)} ${v.ds > 0 ? C3('по-малко', 'weniger', 'less') : C3('повече', 'mehr', 'more')} · ` : ''}${eu(v.dv)} ${C3('в деня на покупката', 'am Kauftag', 'on the day of purchase')}`, cl(v.ds), bg(v.ds)); y += 92;
   if (D.length > 1) {   // графиката
-    y += 32; T(C3('Цената в сатоши', 'Der Preis in Satoshi', 'The price in satoshis'), X0, y, 18, INK, 800); y += 14; const h = 210, V = D.map(x => x.v), mn = Math.min(...V), mx = Math.max(...V), t0 = +new Date(D[0].d), t1 = +new Date(D.at(-1).d), xx = d => X0 + 10 + (+new Date(d) - t0) / (t1 - t0 || 1) * (X1 - X0 - 20), yy = q => y + 38 + (mx === mn ? .5 : 1 - (q - mn) / (mx - mn)) * (h - 70), bt = y + h - 6;
+    y += 32; T(C3('Цената в сатоши', 'Der Preis in Satoshi', 'The price in satoshis'), X0, y, 18, INK, 800); y += 14; const h = 210 - xh, V = D.map(x => x.v), mn = Math.min(...V), mx = Math.max(...V), t0 = +new Date(D[0].d), t1 = +new Date(D.at(-1).d), xx = d => X0 + 10 + (+new Date(d) - t0) / (t1 - t0 || 1) * (X1 - X0 - 20), yy = q => y + 38 + (mx === mn ? .5 : 1 - (q - mn) / (mx - mn)) * (h - 70), bt = y + h - 6;
     c.beginPath(); D.forEach((x, i) => c[i ? 'lineTo' : 'moveTo'](xx(x.d), yy(x.v))); c.strokeStyle = '#F7931A'; c.lineWidth = 2.4; c.lineJoin = 'round'; c.stroke(); c.lineTo(X1 - 10, bt); c.lineTo(X0 + 10, bt); c.closePath(); c.globalAlpha = .14; c.fillStyle = '#F7931A'; c.fill(); c.globalAlpha = 1;
     let R = 0; if (mdl) M.forEach(m => { const x = xx(m.d); c.setLineDash([4, 4]); c.beginPath(); c.moveTo(x, y + 20); c.lineTo(x, bt); c.strokeStyle = VI; c.lineWidth = 1; c.stroke(); c.setLineDash([]); c.font = '700 11.5px Inter,-apple-system,Arial,sans-serif'; const t = cut(m.m, 110), ww = c.measureText(t).width + 16, a = Math.min(X1 - ww, Math.max(X0, x - ww / 2)); if (a < R + 3) return; R = a + ww; c.beginPath(); c.roundRect(a, y, ww, 19, 9.5); c.fillStyle = VI; c.fill(); T(t, a + 8, y + 13.6, 11.5, '#fff', 700); });
     if (mx > mn) for (const [q, col, l, up] of [[mn, G, C3('най-евтино', 'am günstigsten', 'cheapest'), 0], [mx, RD, C3('най-скъпо', 'am teuersten', 'priciest'), 1]]) { const e = D[V.indexOf(q)], a = xx(e.d), b = yy(q), t = `${l}: ${nf103(q)}`; c.beginPath(); c.arc(a, b, 4.5, 0, 7); c.fillStyle = col; c.fill(); c.font = '700 11.5px Inter,-apple-system,Arial,sans-serif'; const ww = c.measureText(t).width / 2, z = Math.min(X1 - ww, Math.max(X0 + ww, a)); c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(z - ww - 2, up ? b - 19 : b + 8, ww * 2 + 4, 13); T(t, z, up ? b - 9 : b + 18, 11.5, col, 700, 'center'); }
@@ -3993,30 +4000,119 @@ function pages105(s, w) {
   // таблица, която минава на следващата страница, ако не се събере
   const tab = (cols, rows, h, z) => { const hd = () => { cols.forEach(q => T(q.t, q.x, y + 12, 12, MU, 700, q.r ? 'right' : 'left')); y += 20; ln(y, INK, 2); y += 2; }; hd(); rows.forEach(r => { if (y + h > PH - 60) { page(); hd(); } r(h, z); y += h; ln(y); y += 1; }); };
   y += 28; T(C3('Какво се промени', 'Was sich geändert hat', 'What changed'), X0, y, 18, INK, 800); y += 12; const c5 = [{ t: C3('Дата', 'Datum', 'Date'), x: X0 + 4 }, { t: mdl ? C3('Модел и магазин', 'Modell und Laden', 'Model and store') : C3('Къде', 'Wo', 'Where'), x: X0 + 120 }, { t: C3('Цена', 'Preis', 'Price'), x: 520, r: 1 }, { t: C3('Промяна', 'Änderung', 'Change'), x: 625, r: 1 }, { t: C3('Сатоши', 'Satoshi', 'Satoshis'), x: X1 - 4, r: 1 }], B = btc103(s);
-  tab(c5, P.map((x, i) => h => { const e = i ? x.e : v.e0, d = i ? r2(x.e - (i > 1 ? P[i - 1].e : v.e0)) : 0, tg = x.b ? C3('купено', 'gekauft', 'bought') : !i ? C3('добавено', 'hinzugefügt', 'added') : x.m ? C3('нов модел', 'neues Modell', 'new model') : '', sh = (x.b ? o.shop : x.p) || '', a = mdl ? md(x.d) : sh || (tg ? '' : '—'), yy = y + (mdl && sh ? 17 : 23); T(fmtDate(x.d), X0 + 4, y + (mdl && sh ? 17 : 23), 14); const ww = a ? T(a, X0 + 120, yy, 14, INK, 700, 'left', 190) + 7 : 0; if (tg) T(tg, X0 + 120 + ww, yy, 12, VI, 700); if (mdl && sh) T(sh, X0 + 120, y + 32, 12.5, MU, 400, 'left', 260); T(eu(e), 520, y + 23, 14, INK, 400, 'right'); if (d) T(`${d > 0 ? '+' : '−'}${eu(Math.abs(d))}`, 625, y + 23, 14, d > 0 ? RD : G, 400, 'right'); T(nf103(x.b ? o.sats : i ? x.e / B.on(x.d) * 1e8 : v.s0), X1 - 4, y + 23, 14, INK, 400, 'right'); }), 38);
+  tab(c5, P.map((x, i) => h => { const e = i ? x.e : v.e0, d = i ? r2(x.e - (i > 1 ? P[i - 1].e : v.e0)) : 0, tg = x.b ? C3('купено', 'gekauft', 'bought') : !i ? C3('добавено', 'hinzugefügt', 'added') : x.m ? C3('нов модел', 'neues Modell', 'new model') : '', sh = (x.b ? o.shop : x.p) || '', a = mdl ? md(x.d) : sh || (tg ? '' : '—'), yy = y + (mdl && sh ? 17 : 23); T(fmtDate(x.d), X0 + 4, y + (mdl && sh ? 17 : 23), 14); const ww = a ? T(a, X0 + 120, yy, 14, INK, 700, 'left', N[i] ? 140 : 190) + 7 : 0; if (N[i]) T(`№ ${N[i]}`, 400, y + 23, 12.5, '#2563eb', 700); if (tg) T(tg, X0 + 120 + ww, yy, 12, VI, 700); if (mdl && sh) T(sh, X0 + 120, y + 32, 12.5, MU, 400, 'left', 260); T(eu(e), 520, y + 23, 14, INK, 400, 'right'); if (d) T(`${d > 0 ? '+' : '−'}${eu(Math.abs(d))}`, 625, y + 23, 14, d > 0 ? RD : G, 400, 'right'); T(nf103(x.b ? o.sats : i ? x.e / B.on(x.d) * 1e8 : v.s0), X1 - 4, y + 23, 14, INK, 400, 'right'); }), 38);
   const wal = wn105(s, o), pay = [wal ? `${C3('Платено от', 'Bezahlt von', 'Paid from')} ${wal}` : C3('Платено', 'Bezahlt', 'Paid'), o.cur ? `${nE.format(o.amt)} ${n91Sym(o.cur)} = ${eu(o.e)} (1 € = ${new Intl.NumberFormat(NUMLOC, { maximumFractionDigits: 4 }).format(o.amt / o.e)} ${n91Sym(o.cur)})` : eu(o.e), `1 ₿ = ${nf103(o.b)} €`].join(' · ');
   const hb = mdl ? 62 : 40; if (y + 16 + hb > PH - 50) page(); y += 14; box(X0, y, X1 - X0, hb); if (mdl) { const a = T(`${C3('Само за', 'Nur für', 'Only for')} ${cut(w.name, 170)}: ${C3('излезе за', 'kam für', 'came out at')} ${eu(v.m1.e)}, ${C3('купен за', 'gekauft für', 'bought for')} ${eu(o.e)}${v.dm ? ', ' : ''}`, X0 + 14, y + 25, 13.5); if (v.dm) T(`${eu(Math.abs(v.dm))} ${v.dm > 0 ? C3('по-евтино', 'günstiger', 'cheaper') : C3('по-скъпо', 'teurer', 'pricier')}`, X0 + 14 + a, y + 25, 13.5, v.dm > 0 ? G : RD, 700, 'left', X1 - X0 - 28 - a); } T(pay, X0 + 14, y + hb - 15, 13.5, INK, 400, 'left', X1 - X0 - 28);
   // по един ред на месец
   page(); T(C3('Месец по месец', 'Monat für Monat', 'Month by month'), X0, y + 24, 24, INK, 800); T(C3('По един ред на месец, с цената в края му', 'Eine Zeile pro Monat, mit dem Preis am Monatsende', 'One row per month, with the price at its end'), X0, y + 48, 15, MU); y += 66; const Q = Object.values(D.reduce((a, x) => { a[x.d.slice(0, 7)] = x; return a; }, {}));
   tab([{ t: C3('Месец', 'Monat', 'Month'), x: X0 + 4 }, ...(mdl ? [{ t: C3('Модел', 'Modell', 'Model'), x: X0 + 118 }] : []), { t: C3('Цена', 'Preis', 'Price'), x: 390, r: 1 }, { t: C3('1 биткойн', '1 Bitcoin', '1 bitcoin'), x: 505, r: 1 }, { t: C3('Сатоши', 'Satoshi', 'Satoshis'), x: 625, r: 1 }, { t: C3('Промяна', 'Änderung', 'Change'), x: X1 - 4, r: 1 }], Q.map((x, i) => () => { const d = i ? Math.round(x.v) - Math.round(Q[i - 1].v) : 0, b = y + 20; T(`${n57mon(x.d.slice(0, 7))} ${x.d.slice(0, 4)}`, X0 + 4, b, 14, INK, 400, 'left', 110); if (mdl) T(md(x.d), X0 + 118, b, 14, INK, 400, 'left', 130); T(eu(x.e), 390, b, 14, INK, 400, 'right'); T(nf103(x.b) + ' €', 505, b, 14, INK, 400, 'right'); T(nf103(x.v), 625, b, 14, INK, 700, 'right'); if (d) T(`${d > 0 ? '+' : '−'}${nf103(Math.abs(d))}`, X1 - 4, b, 14, d > 0 ? RD : G, 400, 'right'); }), 30);
+  X.forEach((q, k) => {   // 3.07: доказателствата, по четири на страница
+    if (k % 4 === 0) { page(); T(C3('Доказателства', 'Nachweise', 'Proofs'), X0, y + 24, 24, INK, 800); T(C3('Снимките и файловете, качени при всяка цена', 'Die Fotos und Dateien zu jedem Preis', 'The photos and files added with each price'), X0, y + 48, 15, MU); y += 70; }
+    const x = X0 + (k % 2) * 356, yy = y + Math.floor(k % 4 / 2) * 478, p = q.p; T(`№ ${q.no} · ${fmtDate(p.d)} · ${eu(p.e)}${q.t ? ' · ' + q.t : ''}`, x, yy + 14, 15, INK, 800, 'left', 346); T([mdl ? md(p.d) : '', p.b ? o.shop : p.p, q.g, `${C3('качено на', 'hinzugefügt am', 'added on')} ${fmtDate(q.r.d)}`].filter(Boolean).join(' · '), x, yy + 33, 12.5, MU, 400, 'left', 346);
+    let W = 300, H = 425; if (q.im) { const f = Math.min(346 / q.im.width, 425 / q.im.height); W = q.im.width * f; H = q.im.height * f; c.drawImage(q.im, x, yy + 42, W, H); } else T(C3('Файлът не е намерен', 'Datei nicht gefunden', 'File not found'), x + 14, yy + 70, 13, MU); c.strokeStyle = '#d9dee6'; c.lineWidth = 1.5; c.strokeRect(x, yy + 42, W, H);
+  });
   C.forEach((q, i) => { c = q.getContext('2d'); T(C3('Финанси', 'Finanzen', 'Finance'), X0, PH - 26, 12, '#7b8490'); T(`${i + 1} ${C3('от', 'von', 'of')} ${C.length}`, X1, PH - 26, 12, '#7b8490', 400, 'right'); });
   return C;
 }
-function pdf105(C) {   // PDF от готовите страници, по една картинка на страница
+function pdf105(C, Q = .93) {   // PDF от готовите страници, по една картинка на страница
   const E = new TextEncoder(), out = [], off = [], put = x => { const b = typeof x === 'string' ? E.encode(x) : x; out.push(b); len += b.length; }, obj = (n, f) => { off[n] = len; put(`${n} 0 obj\n`); f(); put('\nendobj\n'); }; let len = 0; const n = C.length;
   put('%PDF-1.4\n'); obj(1, () => put('<</Type/Catalog/Pages 2 0 R>>')); obj(2, () => put(`<</Type/Pages/Count ${n}/Kids[${C.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}]>>`));
-  C.forEach((q, i) => { const k = 3 + i * 3, b = Uint8Array.from(atob(q.toDataURL('image/jpeg', .93).split(',')[1]), x => x.charCodeAt(0)), t = 'q 595.28 0 0 841.89 0 0 cm /I Do Q'; obj(k, () => put(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I ${k + 1} 0 R>>>>/Contents ${k + 2} 0 R>>`)); obj(k + 1, () => { put(`<</Type/XObject/Subtype/Image/Width ${q.width}/Height ${q.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${b.length}>>stream\n`); put(b); put('\nendstream'); }); obj(k + 2, () => put(`<</Length ${t.length}>>stream\n${t}\nendstream`)); });
+  C.forEach((q, i) => { const k = 3 + i * 3, b = Uint8Array.from(atob(q.toDataURL('image/jpeg', Q).split(',')[1]), x => x.charCodeAt(0)), t = 'q 595.28 0 0 841.89 0 0 cm /I Do Q'; obj(k, () => put(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I ${k + 1} 0 R>>>>/Contents ${k + 2} 0 R>>`)); obj(k + 1, () => { put(`<</Type/XObject/Subtype/Image/Width ${q.width}/Height ${q.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${b.length}>>stream\n`); put(b); put('\nendstream'); }); obj(k + 2, () => put(`<</Length ${t.length}>>stream\n${t}\nendstream`)); });
   const x = len, m = 3 + n * 3; put(`xref\n0 ${m}\n0000000000 65535 f \n${off.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer<</Size ${m}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
   const r = new Uint8Array(len); let p = 0; out.forEach(b => { r.set(b, p); p += b.length; }); return r;
 }
 window.rep105 = async id => {
   const s = loadState(), w = s.wishlist.find(x => x.id === id); if (!w?.bought) return; toast(C3('Правя отчета…', 'Bericht wird erstellt …', 'Making the report…'), 'success');
-  try { await Promise.all([400, 700, 800].map(z => document.fonts.load(`${z} 16px Inter`, 'Аб1'))); } catch {}
   try {
-    const C = pages105(s, w), b = pdf105(C), name = `${w.name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'otchet'}-${todayStr()}.pdf`; C.forEach(q => { q.width = q.height = 0; });
-    if (IN_APP) { let t = ''; for (let i = 0; i < b.length; i += 32768) t += String.fromCharCode.apply(null, b.subarray(i, i + 32768)); return window.webkit.messageHandlers.finance.postMessage({ type: 'exportB64', b64: btoa(t), name }); }
+    const C = await mk107(s, w), b = pdf105(C), name = `${w.name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'otchet'}-${todayStr()}.pdf`; C.forEach(q => { q.width = q.height = 0; });
+    if (IN_APP) return window.webkit.messageHandlers.finance.postMessage({ type: 'exportB64', b64: b64_107(b), name });
     const a = document.createElement('a'), u = URL.createObjectURL(new Blob([b], { type: 'application/pdf' })); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5e3);
   } catch (e) { console.error(e); toast(C3('Отчетът не стана. Опитай пак.', 'Bericht hat nicht geklappt. Versuch es nochmal.', 'The report failed. Try again.'), 'error'); }
+};
+// ========== 3.07: доказателства към цените, извод и запазен отчет ==========
+// w.prices[].rc и w.bought.rc = [{ id, k: 'jpg'|'pdf', d: кога е качено }]; w.bought.rep = { id, d, g: от кои данни е направен }; w.brc = доказателствата на върната покупка
+let RC107 = null, FL107 = 0; const TH107 = new Map(), SV107 = {};
+const ids107 = w => [...(w.prices || []).flatMap(p => p.rc || []), ...(w.bought?.rc || []), ...(w.brc || []), ...(w.bought?.rep ? [w.bought.rep] : [])].map(x => x.id);
+function kill107(L) { if (!canReceipt()) return; const U = used98(loadState()); L.filter(i => !U.has(i)).forEach(i => { TH107.delete(i); rcNative({ action: 'delete', tx: i }).catch(() => {}); }); }   // само каквото вече никой не ползва
+const pg107 = (id, n, w) => rcNative({ action: 'page', tx: id, n, w }).then(r => { if (!r?.image) throw new Error('missing'); return r; });
+function th107(id) { if (!FL107) FL107 = requestAnimationFrame(fil107); const t = TH107.get(id); return `<i class="t107" data-t107="${esc(id)}"${t ? ` style="background-image:url(${t})"` : ''}></i>`; }
+function fil107() {   // малките картинки идват от телефона, една по една се помнят
+  FL107 = 0; document.querySelectorAll('[data-t107]').forEach(e => { const id = e.dataset.t107; if (TH107.has(id)) { const t = TH107.get(id); if (t) e.style.backgroundImage = `url(${t})`; return; } TH107.set(id, '');
+    pg107(id, 0, 240).then(r => { TH107.set(id, `data:image/jpeg;base64,${r.image}`); fil107(); }).catch(() => setTimeout(() => { if (!TH107.get(id)) TH107.delete(id); }, 6e4)); });
+}
+// ---------- мястото за доказателство в прозорците ----------
+function new107(base, L) { clean98(); RC107 = { base, L: [...(L || [])], old: (L || []).map(x => x.id) }; }
+const in107 = () => `<h4>${C3('Доказателство', 'Nachweis', 'Proof')}<em>${C3('снимка, скрийншот, PDF', 'Foto, Screenshot, PDF', 'photo, screenshot, PDF')}</em></h4><div class="pp98">${RC107.L.map((x, n) => `<button type="button" aria-label="${C3('Доказателство', 'Nachweis', 'Proof')} ${n + 1}" onclick="frm107(${n})">${th107(x.id)}</button>`).join('')}<button type="button" class="ad" aria-label="${C3('Добави доказателство', 'Nachweis hinzufügen', 'Add proof')}" onclick="add107()">+</button></div>`;
+const box107 = () => canReceipt() && RC107 ? `<div class="gl103 pf107" id="pf107">${in107()}</div>` : '';
+const draw107 = () => { const e = document.getElementById('pf107'); if (e) e.innerHTML = in107(); };
+window.add107 = () => { const r = RC107; pick98(r.base, L => { L = L.map(x => ({ ...x, d: todayStr() })); r.L.push(...L); if (!r.at) { if (RC107 === r) draw107(); return; } const s = loadState(), t = r.at(s); if (t) { t.rc = [...(t.rc || []), ...L]; saveState(s); render(); } }); };   // записано е, преди файлът да се качи: пак отива на мястото си
+window.frm107 = n => { const r = RC107; see107(r.L, n, k => { r.L.splice(k, 1); draw107(); }); };
+const put107 = () => RC107?.L.length ? { rc: RC107.L } : {};
+function end107(at) { const r = RC107; if (!r) return; r.at = at; kill107(r.old.filter(i => !r.L.some(x => x.id === i))); }
+// ---------- преглед ----------
+function vw107(foot) { const o = n60Ov('rc98'); o.innerHTML = `<div class="rcv"><div class="im">${C3('Отварям…', 'Öffne …', 'Opening…')}</div>${foot}</div>`; o.classList.add('on'); const x = o.querySelector('[data-x]'); if (x) x.onclick = () => o.classList.remove('on'); o._k = {}; return o; }
+async function pgs107(o, id) {   // страниците една под друга
+  const k = o._k, im = o.querySelector('.im'); let n = 1; for (let i = 0; i < Math.min(n, 40); i++) { const r = await pg107(id, i, 1200); if (o._k !== k) return; n = r.count || 1; if (!i) im.innerHTML = ''; im.insertAdjacentHTML('beforeend', `<img src="data:image/jpeg;base64,${r.image}" alt="">`); }
+}
+window.see107 = (L, n, del) => {
+  const x = L[n]; if (!x) return; const o = vw107(`${L.length > 1 ? `<div class="pg107"><button type="button" data-p aria-label="${C3('Предишно', 'Zurück', 'Previous')}"${n ? '' : ' disabled'}>‹</button><span>${n + 1} ${C3('от', 'von', 'of')} ${L.length}</span><button type="button" data-n aria-label="${C3('Следващо', 'Weiter', 'Next')}"${n < L.length - 1 ? '' : ' disabled'}>›</button></div>` : ''}<div class="ff98" style="margin:10px 0 0"><button type="button" class="go98 d" data-x><span>${C3('Затвори', 'Schließen', 'Close')}</span></button><button type="button" class="go98 d r" data-d><span>${C3('Махни', 'Entfernen', 'Remove')}</span></button></div>`);
+  const q = a => o.querySelector(a); if (q('[data-p]')) { q('[data-p]').onclick = () => see107(L, n - 1, del); q('[data-n]').onclick = () => see107(L, n + 1, del); }
+  q('[data-d]').onclick = () => { if (confirm(C3('Да махна ли това доказателство?', 'Diesen Nachweis entfernen?', 'Remove this proof?'))) { o.classList.remove('on'); del(n); } };
+  const k = o._k; pgs107(o, x.id).catch(() => { if (o._k === k) q('.im').textContent = C3('Файлът не е намерен (и в iCloud)', 'Datei nicht gefunden (auch nicht in iCloud)', 'File not found (nor in iCloud)'); });
+};
+window.his107 = (id, i) => {   // от историята: i е коя цена, −1 е покупката
+  const T = s => { const w = s.wishlist.find(x => x.id === id); return i < 0 ? w?.bought : w?.prices?.[i]; }, L = T(loadState())?.rc || [];
+  see107(L, 0, n => { const s = loadState(), t = T(s), x = L[n]; if (!t) return; t.rc = (t.rc || []).filter(y => y.id !== x.id); if (!t.rc.length) delete t.rc; saveState(s); kill107([x.id]); render(); if (s.wishlist.find(y => y.id === id)?.bought) sav107(id); });
+};
+const ic107 = (w, i, L) => canReceipt() && L?.length ? `<span role="button" tabindex="0" class="th107" aria-label="${C3('Виж доказателството', 'Nachweis ansehen', 'View the proof')}" onclick="event.stopPropagation();his107(${esc(JSON.stringify(w.id))},${i})" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();this.click()}">${th107(L[0].id)}${L.length > 1 ? `<em>${L.length}</em>` : ''}</span>` : '';
+// ---------- изводът: разказ от свое име, с числата ----------
+const pc107 = (x, y) => p1_101(y ? Math.abs(x) / y * 100 : 0);   // спрямо първия ден
+function iz107(s, w, eu = eu103, v, o) {
+  o ||= bo105(s, w); v ||= sav105(s, w, o); const { de, ds } = v, n = w.name, t = wait105(v.d0, o.d), E = eu(Math.abs(de)), S = nf103(Math.abs(ds)), pe = ` (${pc107(de, v.e0).replace(' ', '\u00a0')})`, ps = ` (${pc107(ds, v.s0).replace(' ', '\u00a0')})`, V = eu(v.dv), k = !de && !ds ? 0 : de >= 0 && ds >= 0 ? 1 : de <= 0 && ds <= 0 ? -1 : 2;
+  const A = v.d0 === o.d ? C3(`Купих ${n} още първия ден. `, `${n} habe ich schon am ersten Tag gekauft. `, `I bought ${n} on the very first day. `) : C3(`Чаках ${n} ${t}. `, `Auf ${n} habe ich ${t} gewartet. `, `I waited ${t} for ${n}. `);
+  const eur = k < 0 ? !!de : !ds, x = (a, b) => C3(`Първия ден струваше ${a}, купих го за ${b}. `, `Am ersten Tag kostete es ${a}, gekauft habe ich für ${b}. `, `On the first day it cost ${a}, I bought it for ${b}. `), st = C3('сатоши', 'Satoshi', 'satoshis'), B = k === 2 || !k ? '' : eur ? x(eu(v.e0), eu(o.e)) : x(`${nf103(v.s0)} ${st}`, nf103(o.sats));
+  const val = C3(`на стойност ${V} в деня на покупката`, `am Kauftag ${V} wert`, `worth ${V} on the day of purchase`), dif = m => { const q = m ? C3('по-малко', 'weniger', 'less') : C3('повече', 'mehr', 'more'); return de && ds ? C3(`${E}${pe} и ${S} сатоши${ps} ${q}, като сатошите са ${val}`, `${E}${pe} und ${S} Satoshi${ps} ${q}, die Satoshi waren ${val}`, `${E}${pe} and ${S} satoshis${ps} ${q}, the satoshis were ${val}`) : ds ? `${S} ${st}${ps} ${q}, ${val}` : `${E}${pe} ${q}`; };
+  const b = !k ? C3('Без разлика: платих колкото първия ден.', 'Kein Unterschied: ich habe so viel bezahlt wie am ersten Tag.', 'No difference: I paid the same as on the first day.')
+    : k === 1 ? `${C3('Търпението ми се възнагради', 'Meine Geduld hat sich ausgezahlt', 'My patience paid off')}: ${dif(1)}.`
+    : k === -1 ? `${C3('Изгубих и това ми е за урок', 'Ich habe verloren und das ist mir eine Lehre', 'I lost and that is a lesson for me')}: ${dif(0)}.`
+    : de < 0 ? C3(`В евро изгубих: платих ${E}${pe} повече. В биткойн спечелих: ${S} сатоши${ps} по-малко, ${val}.`, `In Euro habe ich verloren: ${E}${pe} mehr bezahlt. In Bitcoin habe ich gewonnen: ${S} Satoshi${ps} weniger, ${val}.`, `In euros I lost: I paid ${E}${pe} more. In bitcoin I won: ${S} satoshis${ps} less, ${val}.`)
+    : C3(`В евро спечелих: платих ${E}${pe} по-малко. В биткойн изгубих: ${S} сатоши${ps} повече, ${val}.`, `In Euro habe ich gewonnen: ${E}${pe} weniger bezahlt. In Bitcoin habe ich verloren: ${S} Satoshi${ps} mehr, ${val}.`, `In euros I won: I paid ${E}${pe} less. In bitcoin I lost: ${S} satoshis${ps} more, ${val}.`);
+  return { a: (A + B).trim(), b, k };
+}
+const cd107 = (s, w) => { const z = iz107(s, w); return `<div class="iz107" style="--c:${['#94A3B8', '#34D399', '#F59E0B', '#FB7185'][z.k < 0 ? 3 : z.k]}">${esc(z.a)}<b>${esc(z.b).replace(/по-(малко|\S+)/g, '<span style="white-space:nowrap">$&</span>')}</b></div>`; };
+// ---------- запазеният отчет ----------
+const wh107 = () => ICLOUD?.on && ICLOUD.icloud && !ICLOUD.error ? C3('на телефона и в iCloud', 'auf dem iPhone und in iCloud', 'on the iPhone and in iCloud') : C3('на телефона', 'auf dem iPhone', 'on the iPhone');
+function g107(s, w) { const { rep, ...o } = bo105(s, w); let h = 5381; for (const c of JSON.stringify([w.name, prs103(w), o])) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); }
+const row107 = (s, w) => { if (!canReceipt()) return ''; const r = w.bought.rep, ok = r && r.g === g107(s, w); return `<button type="button" class="hr103 rp107" onclick="opn107(${esc(JSON.stringify(w.id))})">${n65sq('@s_cont', '#8B5CF6', 38, 12)}<b style="font-size:15px">${C3('Отчетът', 'Der Bericht', 'The report')}<small class="sm105">${ok ? `${C3('запазен на', 'gespeichert am', 'saved on')} ${fmtDate(r.d)}<br>${wh107()}` : C3('докосни, за да го видиш и запазиш', 'antippen zum Ansehen und Speichern', 'tap to view and save it')}</small></b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`; };
+const im107 = b => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'data:image/jpeg;base64,' + b; });
+async function mk107(s, w) {   // страниците на отчета заедно с доказателствата
+  try { await Promise.all([400, 700, 800].map(z => document.fonts.load(`${z} 16px Inter`, 'Аб1'))); } catch {}
+  const X = [], N = []; let no = 0; if (canReceipt()) for (const [i, p] of pz105(s, w).entries()) {
+    const L = (p.b ? w.bought.rc : p.rc) || []; if (!L.length) continue; N[i] = ++no;
+    for (const [k, r] of L.entries()) { let n = 1; for (let j = 0; j < Math.min(n, 12); j++) { let im = null; try { const q = await pg107(r.id, j, 1100); n = q.count || 1; im = await im107(q.image); } catch {} X.push({ no, p, r, im, t: L.length > 1 ? `${k + 1} ${C3('от', 'von', 'of')} ${L.length}` : '', g: n > 1 ? `${C3('стр.', 'S.', 'p.')} ${j + 1}/${n}` : '' }); } }
+  }
+  return pages105(s, w, X, N);
+}
+const b64_107 = b => { let t = ''; for (let i = 0; i < b.length; i += 32768) t += String.fromCharCode.apply(null, b.subarray(i, i + 32768)); return btoa(t); };
+function sav107(id) {   // пази PDF-а при файловете; прави го наново само ако нещо в желанието е сменено
+  if (!canReceipt()) return Promise.resolve(null); return SV107[id] ||= (async () => {
+    try {
+      for (let i = 0; i < 4; i++) {
+        const s = loadState(), w = s.wishlist.find(x => x.id === id); if (!w?.bought) return null; const g = g107(s, w); if (w.bought.rep?.g === g) return w.bought.rep;
+        const C = await mk107(s, w); let q = .93, b = pdf105(C, q); while (b.length > 11e6 && q > .35) b = pdf105(C, q -= .15); C.forEach(c => { c.width = c.height = 0; });
+        const n = `rep-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`; await rcSave(n, b64_107(b), 'pdf');
+        const z = loadState(), x = z.wishlist.find(y => y.id === id); if (!x?.bought || g107(z, x) !== g) { kill107([n]); continue; }
+        const old = x.bought.rep?.id; x.bought.rep = { id: n, d: todayStr(), g }; saveState(z); if (old) kill107([old]); renderWishlist(z); return x.bought.rep;
+      }
+    } catch (e) { console.error(e); } return null;
+  })().finally(() => { delete SV107[id]; });
+}
+window.opn107 = async id => {
+  const o = vw107(`<div class="ff98" style="margin:10px 0 0"><button type="button" class="go98 d" data-x><span>${C3('Затвори', 'Schließen', 'Close')}</span></button>${btn98(C3('Отчет PDF', 'Bericht PDF', 'PDF report'), `rep105(${esc(JSON.stringify(id))})`)}</div>`), k = o._k, bad = () => { if (o._k === k) o.querySelector('.im').textContent = C3('Отчетът не се отвори. Опитай пак.', 'Bericht konnte nicht geöffnet werden. Versuch es nochmal.', 'The report did not open. Try again.'); };
+  const r = await sav107(id); if (!r) return bad(); if (o._k !== k) return;
+  try { await pgs107(o, r.id); } catch {   // файлът го няма: прави се пак от данните
+    if (o._k !== k) return; const s = loadState(), b = s.wishlist.find(x => x.id === id)?.bought; if (!b?.rep) return bad(); b.rep.g = ''; saveState(s); const q = await sav107(id); if (!q) return bad(); try { if (o._k === k) await pgs107(o, q.id); } catch { bad(); }
+  }
 };
 window.openWishDetails = id => { try { goView('bitcoin'); } catch {} sel103(id); };
 
@@ -4402,6 +4498,7 @@ window.openWishModal = (editId = null) => {
   const s = loadState();
   const w = editId ? s.wishlist.find(x => x.id === editId) : null;
   
+  if (w) RC107 = null; else new107('wish');
   openModal(w ? 'Редакция на желание' : 'Ново желание', `
     <div class="field">
       <label>Име на желанието</label>
@@ -4410,7 +4507,7 @@ window.openWishModal = (editId = null) => {
     <div class="field">
       <label>Цена (€)</label>
       <input type="number" step="0.01" id="wishPrice" value="${w ? w.priceEur : ''}" placeholder="0.00">
-    </div>
+    </div>${box107()}
     <div class="modal-actions">
       <button class="btn-primary" onclick="saveWish('${editId || ''}')">Запази</button>
       ${w ? `<button class="btn-danger" onclick="delWish('${w.id}')">Изтрий</button>` : ''}
@@ -4435,18 +4532,18 @@ window.saveWish = (editId) => {
     s.wishlist.push({ 
       id: uid(), 
       name, 
-      priceEur: price, prices: [{ d: todayStr(), e: price }],
+      priceEur: price, prices: [{ d: todayStr(), e: price, ...put107() }],
       history: [{ date: todayStr(), sats: Math.round(sats) }] 
     });
   }
-  saveState(s); closeModal(); render(); toast('Желанието е запазено', 'success');
+  saveState(s); if (!editId) { const n = s.wishlist.at(-1).id; end107(z => z.wishlist.find(x => x.id === n)?.prices?.[0]); } closeModal(); render(); toast('Желанието е запазено', 'success');
 };
 
 window.delWish = (id) => {
-  const s = loadState(), bt = s.wishlist.find(x => x.id === id)?.bought;
+  const s = loadState(), w = s.wishlist.find(x => x.id === id), bt = w?.bought;
   if(!confirm(bt ? C3('Да изтрия ли купеното и историята му? Плащането остава в Дневник.', 'Gekauftes mit Verlauf löschen? Die Zahlung bleibt im Journal.', 'Delete this purchase and its history? The payment stays in the journal.') : 'Изтрий това желание?')) return;
   s.wishlist = s.wishlist.filter(x => x.id !== id);
-  saveState(s); closeModal(); render(); toast('Изтрито', 'success');
+  saveState(s); if (w) kill107(ids107(w)); closeModal(); render(); toast('Изтрито', 'success');
 };
 
 // --- WALLETS ---
@@ -20908,6 +21005,11 @@ try { NEWS.unshift({ id: '2026-12-30c', v: '3.06', items: {
     de: ['Portfolio → Anlage: unter „Ø Preis“ steht, ob er steigt oder sinkt', 'Tippe darauf und du siehst den Verlauf: Diagramm, Käufe, die ihn senken oder erhöhen, und jeden Kauf einzeln'],
     en: ['Portfolio → asset: under “Avg price” you see whether it is rising or falling', 'Tap it for its history: a chart, the purchases that lowered or raised it, and every purchase one by one']
 } }); } catch {}
+try { NEWS.unshift({ id: '2026-12-31', v: '3.07', items: {
+    bg: ['Биткойн Стандарт: към цената, към новото желание и в „Купих го“ слагаш доказателство: снимка, скрийншот или PDF', 'В историята до цената стои малка картинка; докосваш я и я виждаш', 'След покупката излиза извод с твоите числа: какво спечели и какво изгуби, в проценти и в евро в деня на покупката', 'Отчетът се запазва сам и се чете в „Купени“; доказателствата са в края му'],
+    de: ['Bitcoin-Standard: zum Preis, zum neuen Wunsch und bei „Gekauft“ kannst du einen Nachweis anhängen: Foto, Screenshot oder PDF', 'Im Verlauf steht neben dem Preis ein kleines Bild; antippen zeigt es groß', 'Nach dem Kauf kommt ein Fazit mit deinen Zahlen: was du gewonnen und verloren hast, in Prozent und mit dem Euro-Wert am Kauftag', 'Der Bericht wird von selbst gespeichert und ist unter „Gekauft“ lesbar; die Nachweise stehen am Ende'],
+    en: ['Bitcoin Standard: add proof to a price, to a new wish and in “I bought it”: a photo, screenshot or PDF', 'The history shows a small picture next to the price; tap it to see it', 'After a purchase you get a conclusion with your numbers: what you won and lost, in percent and with the euro value on the day of purchase', 'The report is saved by itself and can be read under “Bought”; the proofs are at its end']
+} }); } catch {}
 // ========== 2.94: рисунките във всички прозорци ==========
 const M94={wallet:'s_wal',pie:'s_pie',chart:'s_chart',journal:'s_jour',car:'car',paw:'pets',btc:'btc',users:'s_fam',target:'target',tag:'s_tags',receipt:'s_cont',import:'s_imp',report:'s_rep',gear:'s_gear',shield:'insure',help:'s_help',sync:'s_sync',plus:null,minus:null,swap:'t_swap',edit:'t_edit',camera:'t_cam',bell:'s_bell',spark:'t_spark',check:'t_check',lock:'t_lock',gift:'gift',bank:'bank',file:'s_cont',db:'s_copy',gauge:'t_gauge',eye:'s_hide',home:'home',mail:'s_talk',wrench:'tools',pig:'s_pig',star:'s_wish',hour:'s_hour',search:'s_find',globe:'s_lang',palette:'s_theme',cal:'t_cal',bolt:'bolt',house:'home',repeat:'subs',type:'s_text',watch:'s_watch',wifi:'wifi',key:'key',pocket:'s_pig',tax:'s_ctax',image:'t_img',phone:'phone',film:'movie',tyre:'tyre'};
 const N94H = { start: 'home', wallets: 'bank', pockets: 's_pig', contracts: 's_cont', budgets: 'target', stats: 's_pie', invstats: 's_chart', assets: 's_brok', bitcoin: 'btc', journal: 's_jour', debts: 's_debts', csv: 's_imp', privacy: 's_hide', family: 's_fam', tax: 's_ctax' };
@@ -21214,7 +21316,7 @@ const err98 = (b, d, e) => { if (b === 'Избери сметка') no102(); els
 // ---------- фактури: снимка или PDF, по няколко към едно плащане ----------
 const inv98 = t => [...(t.receipt ? [{ id: t.id, k: t.receipt === 'pdf' ? 'pdf' : 'jpg' }] : []), ...(t.rc || [])], ni98 = n => `${n} ${pl98(n, C3('фактура', 'Rechnung', 'invoice'), C3('фактури', 'Rechnungen', 'invoices'))}`;
 const PND98 = 'finance_rc_pend', pend98 = f => { try { const L = JSON.parse(localStorage.getItem(PND98) || '[]'), N = f(L); localStorage.setItem(PND98, JSON.stringify(N)); return L; } catch { return []; } };
-function used98(s) { const U = new Set(); [...s.transactions, ...(s.planned || []), ...(s.trash || []).map(x => x.t)].forEach(t => inv98(t || {}).forEach(i => U.add(i.id))); cars98(s).forEach(c => [...(c.docs || []), ...(c.hist || []).flatMap(h => h.rc || [])].forEach(i => U.add(i.id))); return U; }
+function used98(s) { const U = new Set(); [...s.transactions, ...(s.planned || []), ...(s.trash || []).map(x => x.t)].forEach(t => inv98(t || {}).forEach(i => U.add(i.id))); cars98(s).forEach(c => [...(c.docs || []), ...(c.hist || []).flatMap(h => h.rc || [])].forEach(i => U.add(i.id))); (s.wishlist || []).forEach(w => ids107(w).forEach(i => U.add(i))); return U; }
 function clean98() { if (!canReceipt()) return; const U = used98(loadState()); pend98(L => { L.filter(i => !U.has(i)).forEach(i => rcNative({ action: 'delete', tx: i }).catch(() => {})); return []; }); }   // качени, но незаписани
 window.pick98 = (base, cb, read) => {
   if (!canReceipt()) return toast(RC3('Снимките работят само в приложението на iPhone'), 'error');
@@ -22052,6 +22154,11 @@ html.lock103:not(.n65-lock){overflow:hidden;overscroll-behavior:none}
 #h103 .slot{border:2px dashed #A78BFA99;border-radius:18px;min-height:59px;box-sizing:border-box;background:color-mix(in srgb,#8B5CF6 12%,transparent)}#h103 .lift{position:absolute!important;z-index:9;pointer-events:none;transform:scale(1.07) rotate(-2deg);background:color-mix(in srgb,var(--c) 26%,var(--surface))!important;box-shadow:0 18px 34px -8px rgba(0,0,0,.75),inset 0 0 0 2px #A78BFA!important}
 .lb103x{margin:4px 3px 8px;font-weight:700;color:var(--muted);font-size:14px}
 .hr103{display:flex;align-items:center;gap:12px;width:100%;padding:9px 13px;margin-bottom:8px;border:0;border-radius:18px;font-family:inherit;color:var(--text);text-align:left;cursor:pointer;background:color-mix(in srgb,var(--text) 5%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 0 0 0 1px color-mix(in srgb,var(--text) 9%,transparent)}.hr103 b{flex:1;font-size:16px}.hr103 em{width:27px;height:27px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--text) 28%,transparent)}.hr103 em.on{color:#fff;box-shadow:none;background:linear-gradient(180deg,#A78BFA,#6D4DF2)}
+/* 3.07 */
+.pf107{padding:12px 14px!important}.pf107 h4{margin:0 0 9px;font-size:14px;font-weight:800;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;align-items:baseline;color:var(--text)}.pf107 h4 em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--muted)}.pp98 .t107,.th107 .t107{position:absolute;inset:0;padding:0;background:#fff center top/cover no-repeat}.pp98 .t107:before{display:none}
+.th107{position:relative;flex:none;align-self:center;width:38px;height:48px;border-radius:9px;margin-left:8px;cursor:pointer;background:#fff;box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 26%,transparent)}.th107 .t107{border-radius:9px}.ev103:has(.th107) .x{min-width:0}.ev103:has(.th107) .n65-pill{white-space:normal;max-width:100%;box-sizing:border-box}.th107:after{content:"";position:absolute;inset:-6px}.th107 em{position:absolute;right:-6px;top:-6px;min-width:18px;height:18px;border-radius:9px;background:#6D4DF2;color:#fff;font:800 11px/18px Inter,-apple-system,sans-serif;text-align:center;font-style:normal}
+.iz107{--k:color-mix(in srgb,var(--c) 90%,var(--text));padding:13px 15px;margin:0 0 12px;border-radius:20px;font-size:14px;line-height:1.42;font-weight:600;color:var(--text);background:color-mix(in srgb,var(--c) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent);overflow-wrap:anywhere}.iz107 b{display:block;margin-top:5px;font-size:15.5px;line-height:1.36;font-weight:800;color:var(--k)}html[data-mode="light"] .iz107{--k:color-mix(in srgb,var(--c) 52%,#000)}
+.hr103.rp107{margin-bottom:12px}.rp107>svg{flex:none;color:var(--muted)}.pg107{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:8px;color:#fff;font-size:15px;font-weight:700}.pg107 button{width:44px;height:40px;border:0;border-radius:14px;background:#2b2840!important;color:#fff;font-size:22px;line-height:1;cursor:pointer}.pg107 button:disabled{opacity:.35}.rcv .im img+img{border-top:8px solid #0b0d14}
 /* 3.06 */
 .n76-as .av106{cursor:pointer;align-items:center;gap:8px}.av106 span small{display:block;font-size:12.5px;font-weight:800;line-height:1.2}.av106>svg{flex:none;color:var(--muted)}.lg106{display:flex;flex-wrap:wrap;gap:5px 14px;margin:-2px 4px 12px;font-size:12.5px;font-weight:600;color:var(--muted)}.lg106 span{display:flex;align-items:center;gap:6px}.lg106 i{width:9px;height:9px;border-radius:50%;background:var(--c)}.lg106 i.l{width:16px;height:3px;border-radius:2px}.pe106{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}#av106 .per103{grid-template-columns:repeat(3,1fr)}#av106 .top103 .h>span:first-child{flex:none}#av106 .gl103 .rw103{padding:9px 0}#av106 .gl103 .rw103 b{font-size:14.5px}#av106 .gl103 .rw103 small{font-size:12.5px}#av106 .r{text-align:right;flex:none}#av106 .r small{font-weight:800;white-space:nowrap}#av106 .mo{display:block;width:100%;border:0;background:none;cursor:pointer;color:#A78BFA;font:800 14px Inter,-apple-system,sans-serif;padding:12px 0 8px}html[data-mode="light"] #av106 .mo{color:#6D4DF2}
 /* 3.05 */

@@ -51,6 +51,25 @@ enum Receipts {
         }
     }
 
+    /// 3.07: една страница (на PDF) или снимката, смалена до width; count = колко страници има
+    static func page(_ data: Data, kind: String, n: Int, width: CGFloat) -> (jpg: Data, count: Int)? {
+        if kind == "pdf" {
+            guard let doc = PDFDocument(data: data), n >= 0, n < doc.pageCount, let p = doc.page(at: n) else { return nil }
+            let b = p.bounds(for: .mediaBox)
+            guard b.width > 0, let jpg = p.thumbnail(of: CGSize(width: width, height: width * b.height / b.width), for: .mediaBox)
+                .jpegData(compressionQuality: 0.8) else { return nil }
+            return (jpg, doc.pageCount)
+        }
+        guard n == 0, let img = UIImage(data: data), img.size.width > 0 else { return nil }
+        if img.size.width <= width { return (data, 1) }
+        let size = CGSize(width: width, height: width * img.size.height / img.size.width)
+        let fmt = UIGraphicsImageRendererFormat()
+        fmt.scale = 1
+        let small = UIGraphicsImageRenderer(size: size, format: fmt).image { _ in img.draw(in: CGRect(origin: .zero, size: size)) }
+        guard let jpg = small.jpegData(compressionQuality: 0.8) else { return nil }
+        return (jpg, 1)
+    }
+
     static func pdfPreview(_ data: Data) -> Data? {
         let pages = pdfPages(data)
         guard !pages.isEmpty else { return nil }
@@ -199,6 +218,7 @@ final class ReceiptBridge: NSObject, WKScriptMessageHandlerWithReply {
         let kind = (body["kind"] as? String) == "pdf" ? "pdf" : "jpg"
         let data = (body["data"] as? String).flatMap { Data(base64Encoded: $0) }
         let ids = (body["ids"] as? [String]) ?? []
+        let num = (body["n"] as? Int) ?? 0, width = min(1600, max(60, (body["w"] as? Double) ?? 1200))   // 3.07
         Task.detached(priority: .userInitiated) {
             var result: Any?, fail: String?
             switch action {
@@ -210,6 +230,11 @@ final class ReceiptBridge: NSObject, WKScriptMessageHandlerWithReply {
                 if Receipts.validId(tx), let r = Receipts.load(tx) {
                     let img = r.1 == "pdf" ? Receipts.pdfPreview(r.0) : r.0
                     result = ["kind": r.1, "image": img?.base64EncodedString() ?? ""]
+                } else { fail = "missing" }
+            case "page":   // 3.07: страница по страница
+                if Receipts.validId(tx), let r = Receipts.load(tx),
+                   let p = Receipts.page(r.0, kind: r.1, n: num, width: CGFloat(width)) {
+                    result = ["kind": r.1, "count": p.count, "image": p.jpg.base64EncodedString()]
                 } else { fail = "missing" }
             case "stat":   // 2.98
                 let r = Receipts.stat(ids)
