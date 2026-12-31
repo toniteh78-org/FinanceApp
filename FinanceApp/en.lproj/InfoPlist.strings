@@ -2,4 +2,4 @@
 "NSCameraUsageDescription" = "To photograph a receipt for an entry and to scan the QR code when connecting the family.";
 "NSLocalNetworkUsageDescription" = "To sync with your Umbrel on the home network.";
 "NSPhotoLibraryUsageDescription" = "To choose a photo of a receipt.";
-"NSLocationWhenInUseUsageDescription" = "To find petrol stations near you. Used only while you look at the prices and not stored.";
+"NSLocationWhenInUseUsageDescription" = "To find petrol stations near you. Used while you look at the prices, and after “Set off” also on the road, to warn you if the price changes. Not stored.";

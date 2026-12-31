@@ -160,10 +160,10 @@ enum Fuel {
     }
 
     /// from: откъде се мери разстоянието, когато търсенето е около друга точка (голям радиус)
-    private static func google(_ p: Place, key: String, radius: Double, checking: Bool, from: CLLocation? = nil) async throws -> (at: Date, rows: [[String: Any]]) {
+    private static func google(_ p: Place, key: String, radius: Double, checking: Bool, from: CLLocation? = nil, foreign: Bool = false) async throws -> (at: Date, rows: [[String: Any]]) {
         let here = CLLocation(latitude: p.at.latitude, longitude: p.at.longitude)
         let origin = from ?? here
-        let id = "g \(Int(radius)) " + p.query
+        let id = "g \(Int(radius)) " + (foreign ? "f " : "") + p.query
         if !checking, let c = cache[id], Date().timeIntervalSince(c.at) < 60, c.center.distance(from: here) < 700 { return (at: c.at, rows: c.rows) }
         try countGoogle()
         guard let u = URL(string: "https://places.googleapis.com/v1/places:searchNearby") else { throw Fail(code: "bad") }
@@ -203,7 +203,8 @@ enum Fuel {
             var upd: [String: Double] = [:]
             let names = ["DIESEL": "diesel", "SP95_E10": "e10", "SP95": "e5"]
             for f in (s["fuelOptions"] as? [String: Any])?["fuelPrices"] as? [[String: Any]] ?? [] {
-                guard let n = names[text(f["type"])], let m = f["price"] as? [String: Any], text(m["currencyCode"]) == "EUR" else { continue }
+                guard let n = names[text(f["type"])], let m = f["price"] as? [String: Any], foreign || text(m["currencyCode"]) == "EUR" else { continue }
+                if foreign { row["cur"] = text(m["currencyCode"]) }
                 let units = Double(text(m["units"])) ?? 0
                 let nanos = (m["nanos"] as? NSNumber)?.doubleValue ?? 0
                 let v = ((units + nanos / 1_000_000_000) * 1000).rounded() / 1000
@@ -245,6 +246,45 @@ enum Fuel {
         let rows = all.values.filter { (($0["dist"] as? Double) ?? .infinity) <= radius }
             .sorted { (($0["dist"] as? Double) ?? 0) < (($1["dist"] as? Double) ?? 0) }
         return (at: Date(), rows: rows, part: part)
+    }
+
+    // MARK: 3.12: станциите около точка по маршрута
+
+    /// at: Австрия, E-Control (официалните цени, без ключ). Връща до 10 станции, цена имат петте най-евтини.
+    private static func austria(_ at: CLLocationCoordinate2D, fuel: String) async throws -> [[String: Any]] {
+        guard var c = URLComponents(string: "https://api.e-control.at/sprit/1.0/search/gas-stations/by-address") else { throw Fail(code: "bad") }
+        c.queryItems = [URLQueryItem(name: "latitude", value: String(format: "%.3f", at.latitude)), URLQueryItem(name: "longitude", value: String(format: "%.3f", at.longitude)),
+                        URLQueryItem(name: "fuelType", value: fuel == "diesel" ? "DIE" : "SUP"), URLQueryItem(name: "includeClosed", value: "true")]
+        guard let u = c.url else { throw Fail(code: "bad") }
+        let result: (Data, URLResponse)
+        do { result = try await session.data(for: URLRequest(url: u, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)) } catch { throw Fail(code: "net") }
+        guard (result.1 as? HTTPURLResponse)?.statusCode == 200, let list = (try? JSONSerialization.jsonObject(with: result.0)) as? [[String: Any]] else { throw Fail(code: "http") }
+        return list.compactMap { s -> [String: Any]? in
+            let loc = s["location"] as? [String: Any] ?? [:]
+            guard let id = s["id"] as? NSNumber, let lat = (loc["latitude"] as? NSNumber)?.doubleValue, let lng = (loc["longitude"] as? NSNumber)?.doubleValue else { return nil }
+            var row: [String: Any] = ["id": "at\(id)", "lat": lat, "lng": lng, "cur": "EUR"]
+            row["name"] = text(s["name"]); row["addr"] = text(loc["address"]); row["city"] = text(loc["city"])
+            if let o = s["open"] as? Bool { row["open"] = o }
+            for p in s["prices"] as? [[String: Any]] ?? [] {
+                guard let v = (p["amount"] as? NSNumber)?.doubleValue, v > 0.2 else { continue }
+                if text(p["fuelType"]) == "DIE" { row["diesel"] = v } else if text(p["fuelType"]) == "SUP" { row["e5"] = v; row["e10"] = v }
+            }
+            return row
+        }
+    }
+
+    static func around(_ at: CLLocationCoordinate2D, src: String, radius: Double, fuel: String) async throws -> [[String: Any]] {
+        let p = Place(at: at, name: "", query: String(format: "r%.3f,%.3f", at.latitude, at.longitude))
+        switch src {
+        case "at": return try await austria(at, fuel: fuel)
+        case "tk":
+            guard let k = key("tk") else { throw Fail(code: "auth") }
+            return try await prices(p, key: k, checking: false).rows
+        case "g":
+            guard let k = key("g") else { throw Fail(code: "auth") }
+            return try await google(p, key: k, radius: radius, checking: false, foreign: true).rows
+        default: throw Fail(code: "bad")
+        }
     }
 
     /// Станциите от Apple Карти, без цени
@@ -435,6 +475,22 @@ final class FuelBridge: NSObject, WKScriptMessageHandlerWithReply {
                     replyHandler(["ok": true], nil)
                 case "detail":
                     replyHandler(try await Fuel.detail((body["id"] as? String) ?? ""), nil)
+                case "plan":   // 3.12: маршрутът
+                    replyHandler(try await Route.plan(body), nil)
+                case "names":
+                    replyHandler(await Route.names(body), nil)
+                case "along":
+                    replyHandler(try await Route.along(body), nil)
+                case "where":
+                    replyHandler(try await Route.here(), nil)
+                case "tolls":
+                    replyHandler(try await Route.tolls(), nil)
+                case "roadStart":
+                    RoadWatch.shared.start(body)
+                    replyHandler(["ok": true], nil)
+                case "roadStop":
+                    RoadWatch.shared.stop()
+                    replyHandler(["ok": true], nil)
                 case "route":
                     Fuel.route(body)
                     replyHandler(["ok": true], nil)

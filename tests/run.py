@@ -24,7 +24,7 @@ srv = Srv(('127.0.0.1', 0), functools.partial(Q, directory=web)); port = srv.ser
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 # по два наведнъж: един след друг не се побират в 20-те минути на GitHub
 def run(t):
-    return t, subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), t)], env={**os.environ, 'TEST_PORT': str(port)}, capture_output=True, text=True, cwd='/tmp')
+    return t, subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), t)], env={**os.environ, 'TEST_PORT': str(port), 'PYTHONPATH': os.path.join(os.path.dirname(os.path.abspath(__file__)), '_clock')}, capture_output=True, text=True, cwd='/tmp')
 T = sorted(f for f in os.listdir(os.path.dirname(os.path.abspath(__file__))) if f.startswith('t_') and f.endswith('.py'))
 again = []
 with concurrent.futures.ThreadPoolExecutor(2) as ex:
