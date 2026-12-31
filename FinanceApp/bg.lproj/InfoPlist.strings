@@ -2,3 +2,4 @@
 "NSCameraUsageDescription" = "За снимка на касовата бележка към записа и за QR кода при свързване на семейството.";
 "NSLocalNetworkUsageDescription" = "За синхронизиране с твоя Umbrel в домашната мрежа.";
 "NSPhotoLibraryUsageDescription" = "За избор на снимка на касовата бележка.";
+"NSLocationWhenInUseUsageDescription" = "За да намери бензиностанциите около теб. Взима се само докато гледаш цените и не се пази.";

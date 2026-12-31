@@ -25,6 +25,8 @@ struct FinanceWebView: UIViewRepresentable {
             ICloudBackup.start()
             // 🔑 брокерите: ключовете в Keychain на телефона, зад Face ID
             ucc.addScriptMessageHandler(BrokerBridge(), contentWorld: .page, name: "brokers")
+            // ⛽ 3.10: цени на горивата наблизо
+            ucc.addScriptMessageHandler(FuelBridge(), contentWorld: .page, name: "fuel")
             // 🧾 бележки: в телефона + шифровано в iCloud; разчитане в телефона
             ucc.addScriptMessageHandler(ReceiptBridge(), contentWorld: .page, name: "receipts")
             // 🔄 синхронизация през папка по избор (iCloud Drive, Google Drive, OneDrive, Dropbox…)

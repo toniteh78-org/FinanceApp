@@ -2,3 +2,4 @@
 "NSCameraUsageDescription" = "Zum Fotografieren des Kassenbons und für den QR-Code beim Verbinden der Familie.";
 "NSLocalNetworkUsageDescription" = "Zum Synchronisieren mit deinem Umbrel im Heimnetz.";
 "NSPhotoLibraryUsageDescription" = "Zum Auswählen eines Fotos vom Kassenbon.";
+"NSLocationWhenInUseUsageDescription" = "Um Tankstellen in deiner Nähe zu finden. Nur während du die Preise ansiehst, wird nicht gespeichert.";

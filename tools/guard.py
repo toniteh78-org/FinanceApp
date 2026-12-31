@@ -21,6 +21,7 @@ ALLOWED_HOSTS = {
     'query1.finance.yahoo.com', 'query2.finance.yahoo.com',    # цени на акции/ETF
     'www.gesetze-im-internet.de',  # връзка към закон (отваря се само при натискане)
     'www.adac.de',                 # връзка (отваря се само при натискане)
+    'onboarding.tankerkoenig.de', 'console.cloud.google.com',   # връзки: ключовете за цените на горивата (отварят се само при натискане)
     'www.bitget.com', 'dashboard.strike.me', 'app.trading212.com',  # връзки към твоите платформи
 }
 CHART = 'https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js'
