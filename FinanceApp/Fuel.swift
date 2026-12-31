@@ -159,8 +159,10 @@ enum Fuel {
         return f.date(from: s).map { $0.timeIntervalSince1970 * 1000 }
     }
 
-    private static func google(_ p: Place, key: String, radius: Double, checking: Bool) async throws -> (at: Date, rows: [[String: Any]]) {
+    /// from: откъде се мери разстоянието, когато търсенето е около друга точка (голям радиус)
+    private static func google(_ p: Place, key: String, radius: Double, checking: Bool, from: CLLocation? = nil) async throws -> (at: Date, rows: [[String: Any]]) {
         let here = CLLocation(latitude: p.at.latitude, longitude: p.at.longitude)
+        let origin = from ?? here
         let id = "g \(Int(radius)) " + p.query
         if !checking, let c = cache[id], Date().timeIntervalSince(c.at) < 60, c.center.distance(from: here) < 700 { return (at: c.at, rows: c.rows) }
         try countGoogle()
@@ -194,7 +196,7 @@ enum Fuel {
             var row: [String: Any] = ["id": "g" + pid, "lat": lat, "lng": lng, "city": ""]
             row["name"] = text((s["displayName"] as? [String: Any])?["text"])
             row["addr"] = text(s["shortFormattedAddress"])
-            row["dist"] = CLLocation(latitude: lat, longitude: lng).distance(from: here) / 1000
+            row["dist"] = CLLocation(latitude: lat, longitude: lng).distance(from: origin) / 1000
             let hours = s["currentOpeningHours"] as? [String: Any] ?? [:]
             if let o = hours["openNow"] as? Bool { row["open"] = o }
             if let t = when(hours["nextCloseTime"]) { row["till"] = t }
@@ -215,6 +217,34 @@ enum Fuel {
         let now = Date()
         cache[id] = Saved(at: now, center: here, rows: rows)
         return (at: now, rows: rows)
+    }
+
+    /// 3.11: голям радиус. Google дава най-много 20 станции на търсене, затова се търси около няколко точки и се събира.
+    /// Всяко търсене се брои от 30-те на ден. part: не стигнаха търсенията или връзката прекъсна по средата.
+    private static func googleWide(_ p: Place, key: String, radius: Double) async throws -> (at: Date, rows: [[String: Any]], part: Bool) {
+        let here = CLLocation(latitude: p.at.latitude, longitude: p.at.longitude)
+        let first = try await google(p, key: key, radius: min(50, radius), checking: false)
+        var all: [String: [String: Any]] = [:]
+        for r in first.rows { if let id = r["id"] as? String { all[id] = r } }
+        // едно кръгче от 6 точки, при повече от 50 km още едно
+        let rings: [Double] = radius > 50 ? [0.4, 0.8] : [0.6]
+        let around = min(50, radius * (radius > 50 ? 0.4 : 0.6))
+        var part = false
+        search: for (n, ring) in rings.enumerated() {
+            for i in 0..<6 {
+                let a = (Double(i) + Double(n) * 0.5) * .pi / 3, d = radius * ring
+                let lat = p.at.latitude + d * cos(a) / 111.2
+                let lng = p.at.longitude + d * sin(a) / (111.2 * max(0.2, cos(p.at.latitude * .pi / 180)))
+                let spot = Place(at: CLLocationCoordinate2D(latitude: lat, longitude: lng), name: "", query: "\(p.query) \(n).\(i)")
+                do {
+                    let more = try await google(spot, key: key, radius: around, checking: false, from: here)
+                    for r in more.rows { if let id = r["id"] as? String { all[id] = r } }
+                } catch { part = true; break search }
+            }
+        }
+        let rows = all.values.filter { (($0["dist"] as? Double) ?? .infinity) <= radius }
+            .sorted { (($0["dist"] as? Double) ?? 0) < (($1["dist"] as? Double) ?? 0) }
+        return (at: Date(), rows: rows, part: part)
     }
 
     /// Станциите от Apple Карти, без цени
@@ -242,10 +272,11 @@ enum Fuel {
     // MARK: За страницата
 
     static func near(_ body: [String: Any]) async throws -> [String: Any] {
-        let rad = min(25, max(1, (body["rad"] as? NSNumber)?.doubleValue ?? 5))
+        let rad = min(200, max(1, (body["rad"] as? NSNumber)?.doubleValue ?? 5))
+        let wide = (body["wide"] as? Bool) ?? false
         let p = try await place(body)
         var out: [String: Any] = ["place": p.name]
-        if let k = key("tk") {
+        if let k = key("tk"), rad <= 25 || key("g") == nil {   // Tankerkönig търси най-много до 25 km
             do {
                 let t = try await prices(p, key: k, checking: false)
                 if !t.rows.isEmpty {
@@ -257,11 +288,17 @@ enum Fuel {
             }
         }
         if let k = key("g") {
-            let t = try await google(p, key: k, radius: rad, checking: false)
+            if wide && rad > 5 {
+                let w = try await googleWide(p, key: k, radius: rad)
+                out["src"] = "g"; out["at"] = w.at.timeIntervalSince1970 * 1000; out["list"] = w.rows
+                out["wide"] = true; out["part"] = w.part
+                return out
+            }
+            let t = try await google(p, key: k, radius: min(50, rad), checking: false)
             out["src"] = "g"; out["at"] = t.at.timeIntervalSince1970 * 1000; out["list"] = t.rows
             return out
         }
-        out["src"] = ""; out["at"] = Date().timeIntervalSince1970 * 1000; out["list"] = try await apple(p, radius: rad)
+        out["src"] = ""; out["at"] = Date().timeIntervalSince1970 * 1000; out["list"] = try await apple(p, radius: min(50, rad))
         return out
     }
 

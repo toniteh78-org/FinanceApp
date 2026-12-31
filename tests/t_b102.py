@@ -51,7 +51,7 @@ probe = r'''
     J("()=>{document.querySelector('#ow102 [data-v]').click();saveAssetTx('a1')}"); w8(120); assert J("loadState().assetTxs.length") == 1 and BAL('e') == 962 and not J("loadState().assetTxs[0].walletId"), J("loadState().assetTxs")
     # 6. кола: сметката на колата не се избира сама
     J("closeModal();add98('k1','fuel')"); w8(100); assert J("F98.d.wal") == '' and J("document.querySelectorAll('.askb102').length") == 1; J("()=>{F98.d.sum=30;addS98()}"); w8(80); assert N() == 3 and TOAST() == 'Избери сметка'
-    J("()=>{F98.d.wal='u';addS98()}"); w8(80); assert N() == 4 and BAL('u') == 464.9 and LAST()['wq'] == {'u': -35.1}, BAL('u')
+    J("()=>{F98.d.wal='u';F98.d.full=true;addS98()}"); w8(80); assert N() == 4 and BAL('u') == 464.9 and LAST()['wq'] == {'u': -35.1}, BAL('u')
     # 7. изтриване на сметка с договори
     J(SEED, 1.17); J("()=>{const s=loadState();s.contracts=[{id:'c1',name:'A',amount:5,period:'monthly',day:1,category:'food',walletId:'e',active:true,recurringId:'r1'},{id:'c2',name:'B',amount:6,period:'monthly',day:1,category:'food',walletId:'e',active:true}];s.recurring=[{id:'r1',type:'expense',amount:5,category:'food',name:'A',walletId:'e',contractId:'c1',freq:'monthly',next:'2099-01-01'}];saveState(s);delWallet('e')}"); w8(120)
     assert J("loadState().wallets.length") == 3 and '2 договора' in J("document.getElementById('dw102').innerText"); J("dwGo102(1)"); assert J("loadState().wallets.length") == 3 and TOAST() == 'Избери сметка'

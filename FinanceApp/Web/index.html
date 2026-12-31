@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="3.10">
-<meta name="finance-build" content="202612311630">
+<meta name="finance-version" content="3.11">
+<meta name="finance-build" content="202612312245">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -2427,7 +2427,8 @@ const tr = (() => {
 })();
 
 // Вграден текст: LX('бг') търси превода в езиковите файлове; LX('бг','de','en') е старата тройка (само за редки случаи)
-const LX = (bg, de, en) => de === undefined ? tr(bg) : LANG === 'de' ? de : LANG === 'en' ? en : bg;
+let LXL = '';   // 3.11: отчетът за колата може да е на друг език
+const LX = (bg, de, en) => { const L = LXL || LANG; return de === undefined ? (LXL && LXL !== LANG ? (LXL === 'bg' ? bg : I18N_DICT[bg]?.[I18N_ORDER.indexOf(LXL)] ?? bg) : tr(bg)) : L === 'de' ? de : L === 'en' ? en : bg; };
 // Превод на всичко, което се появи на екрана
 const TR_ATTRS = ['placeholder', 'title', 'aria-label'];
 function trTree(root) {
@@ -4901,6 +4902,7 @@ window.saveTx = (editId) => {
   let ar = areaRead(s); const keepA = ar === 'keep';
   if (ar === 'ent') return toast(document.getElementById('txAreaWrap').dataset.area === 'car' ? C3('Избери коя кола', 'Wähle das Auto', 'Pick the car') : C3('Избери кой любимец', 'Wähle das Tier', 'Pick the pet'), 'error');
   if (keepA) ar = undefined;
+  if (ar?.A?.type === 'car' && ar.link.kind === 'fuel' && !document.getElementById('carFull').value) return no111();   // 3.11
   if (ar === null) return toast(C3('Въведи име (или марка)'), 'error');
   if (ar?.A.type === 'car' && ar.link.km && ar.link.km !== prevTx?.car?.km && !ok109(s, ar.link.id, ar.link.km, data.date, prevTx?.id)) return;   // 3.09
   data.car = ar?.A.type === 'car' ? { ...(prevTx?.car?.shop ? { shop: prevTx.car.shop } : {}), ...ar.link } : prevTx?.cap || keepA ? prevTx?.car : undefined;
@@ -10719,7 +10721,7 @@ function areaFieldsHtml(s, tx, A) {
     ${A.km ? `<div id="carFuelBox" style="${kind === 'fuel' ? '' : 'display:none'}">
       <div class="field-row"><div class="field"><label id="carLitersL">${C3('Количество', 'Menge', 'Amount')} (${carUnit(car)})</label><input type="number" step="0.01" id="carLiters" value="${c.liters ?? ''}" placeholder="45.20"></div>
         <div class="field"><label>${C3('Гориво')}</label><select id="carFuel">${Object.entries(CAR_FUELS).map(([k, v]) => `<option value="${k}" ${k === (c.fuel || car?.fuel || 'e10') ? 'selected' : ''}>${v}</option>`).join('')}</select></div></div>
-      <label class="sw-row"><span>⛽ ${C3('Пълен резервоар')} <small style="color:var(--muted)">${C3('нужно за точен разход')}</small></span><input type="checkbox" class="sw" id="carFull" ${c.full === false ? '' : 'checked'}></label>
+      <div><div class="sw-row"><span>${C3('Пълен резервоар')} <small style="color:var(--muted)">${C3('нужно за точен разход')}</small></span></div><input type="hidden" id="carFull" value="${tx && c.kind === 'fuel' ? (c.full === false ? '0' : '1') : ''}">${fu111(tx && c.kind === 'fuel' ? c.full !== false : null, x => `full111(${x})`)}</div>
     </div>
     <div class="field"><label>📍 ${C3('Километраж')}</label>
       <input type="number" step="1" inputmode="numeric" id="carKm" value="${c.km || ''}" placeholder="${last ? C3('последно: ', 'zuletzt: ', 'last: ') + last.toLocaleString(NUMLOC) : C3('напр. 123456')}"></div>` : ''}
@@ -10790,7 +10792,7 @@ function areaRead(s) {
       const l = parseFloat(document.getElementById('carLiters').value);
       if (l > 0) link.liters = l;
       link.fuel = document.getElementById('carFuel').value;
-      link.full = document.getElementById('carFull').checked;
+      link.full = document.getElementById('carFull').value !== '0';
     }
   }
   const rem = arRemRead(), part = A.km ? arPartRead(s, id, link) : null;
@@ -21405,7 +21407,7 @@ n75AreaTop = function (s, A, v) {
   const cmp = q > .004 ? `<em class="${df > .004 ? 'up' : 'dn'}">${df > .004 ? '+' : '−'}${fmtEur2(Math.abs(df))}</em> ${C3('спрямо', 'zu', 'vs')} ${esc(P.prev)}` : ms > 1 ? `${C3('средно', 'im Schnitt', 'on average')} ${fmtEur2(r.total / ms)} ${C3('на месец', 'pro Monat', 'per month')}` : '';
   const lab = LANG === 'bg' ? P.label.toLowerCase() : P.label, h = y98(t, !cu && S.period === 'all' ? (W ? C3('Платено досега', 'Bisher bezahlt', 'Paid so far') : C3('Всички разходи досега', 'Alle Ausgaben bisher', 'All expenses so far')) : `${W ? C3('Платено за', 'Bezahlt', 'Paid') : C3('Разходи за', 'Ausgaben', 'Expenses')} ${esc(lab)}`, fmtEur2(r.total), !car ? '' : W ? my100(r.total - W.oth) : r.perKm != null ? `<strong>${fmtEur2(r.perKm)} ${C3('на км', 'pro km', 'per km')}</strong>${r.groups.rate > 0 ? C3('с вноските', 'mit Raten', 'with instalments') : C3('без покупката', 'ohne Kaufpreis', 'without purchase')}` : `<strong>${no109(r)}</strong>`, W ? [W.oth > .004 ? W.debt : '', r.perKm != null ? `${fmtEur2(r.perKm)} ${C3('на км', 'pro km', 'per km')}` : '', cmp].filter(Boolean).join('<br>') : cmp, all ? null : e);
   const f = (b, l) => `<div><b>${b}</b><small>${l}</small></div>`;
-  const facts = car ? `<div class="n75-3 d2">${f(r.cons != null ? n98(r.cons) + ' ' + unit : '—', C3('на 100 км', 'pro 100 km', 'per 100 km'))}${f(r.km ? k98(r.km) : '—', r.gap ? `${C3('км от', 'km seit', 'km since')} ${fmtDate(r.gap)}` : C3('км за периода', 'km im Zeitraum', 'km in period'))}</div>${nt109(r)}`
+  const facts = car ? `<div class="n75-3 d2">${f(r.cons != null ? n98(r.cons) + ' ' + unit : '—', C3('на 100 км', 'pro 100 km', 'per 100 km') + (r.est ? sf111(`${n98(r.est.cons)} ${unit}`) : ''))}${f(r.km ? k98(r.km) : '—', r.gap ? `${C3('км от', 'km seit', 'km since')} ${fmtDate(r.gap)}` : C3('км за периода', 'km im Zeitraum', 'km in period'))}</div>${nt109(r)}`
     : `<div class="n75-3">${f(fmtEur2(r.perDay), C3('на ден', 'pro Tag', 'per day'))}${f(fmtEur2(r.perMonth), C3('на месец', 'pro Monat', 'per month'))}${f(r.since != null ? fmtEur2(r.since) : '—', r.sinceDate ? C3('откакто е при теб', 'seit es bei dir ist', 'since it is with you') : C3('общо досега', 'bisher gesamt', 'total so far'))}</div>`;
   let mid = '';
   if (all) {
@@ -21433,7 +21435,7 @@ n75AreaHtml = function (s0, A) {
   let fuel = '';
   if (car && r.fills) {
     const F = r.all.map(x => x.t).filter(x => x.car?.kind === 'fuel' && x.date <= todayStr()).sort((a, b) => b.date.localeCompare(a.date) || (b.car.km || 0) - (a.car.km || 0)), l = F[0];
-    fuel = h98(C3('Гориво', 'Kraftstoff', 'Fuel')) + `<div class="f98g">${c4(unit === 'kWh' ? C3('Средна цена на kWh', 'Preis pro kWh, Ø', 'Average per kWh') : C3('Средна цена на литър', 'Literpreis, Ø', 'Average per litre'), r.ppl != null ? ppl(r.ppl) : '—', `${r.fills} ${pl98(r.fills, C3('зареждане', 'Tankfüllung', 'fill-up'), C3('зареждания', 'Tankfüllungen', 'fill-ups'))}${r.liters ? ` · ${n98(r.liters)} ${unit}` : ''}`)}${c4(C3('Последно зареждане', 'Zuletzt getankt', 'Last fill-up'), l.car.liters > 0 ? ppl(fa109(l) / l.car.liters) : fmtEur2(l.amount), `${l.car.liters > 0 ? fmtEur2(l.amount) + ' · ' : ''}${fmtDate(l.date).slice(0, 5)}`)}${c4(C3('Средно на зареждане', 'Pro Tankfüllung, Ø', 'Average fill-up'), fmtEur2(r.fuelCost / r.fills))}${c4(C3('Гориво на км', 'Kraftstoff pro km', 'Fuel per km'), r.fuelPerKm != null ? fmtEur2(r.fuelPerKm) : '—', r.fuelPerKm != null ? '' : no109(r))}</div>`;
+    fuel = h98(C3('Гориво', 'Kraftstoff', 'Fuel')) + `<div class="f98g">${c4(unit === 'kWh' ? C3('Средна цена на kWh', 'Preis pro kWh, Ø', 'Average per kWh') : C3('Средна цена на литър', 'Literpreis, Ø', 'Average per litre'), r.ppl != null ? ppl(r.ppl) : '—', `${r.fills} ${pl98(r.fills, C3('зареждане', 'Tankfüllung', 'fill-up'), C3('зареждания', 'Tankfüllungen', 'fill-ups'))}${r.liters ? ` · ${n98(r.liters)} ${unit}` : ''}`)}${c4(C3('Последно зареждане', 'Zuletzt getankt', 'Last fill-up'), l.car.liters > 0 ? ppl(fa109(l) / l.car.liters) : fmtEur2(l.amount), `${l.car.liters > 0 ? fmtEur2(l.amount) + ' · ' : ''}${fmtDate(l.date).slice(0, 5)}`)}${c4(C3('Средно на зареждане', 'Pro Tankfüllung, Ø', 'Average fill-up'), fmtEur2(r.fuelCost / r.fills))}${c4(C3('Гориво на км', 'Kraftstoff pro km', 'Fuel per km'), r.fuelPerKm != null ? fmtEur2(r.fuelPerKm) : '—', (r.fuelPerKm != null ? '' : r.est ? '' : no109(r)) + (r.est ? sf111(fmtEur2(r.est.per)) : ''))}</div>`;
   }
   const of = id !== 'all' ? id : L.length === 1 ? L[0].id : entDefault(s, A)?.id || '', rem = (s.reminders || []).filter(x => x.area === t && x.on !== false && (id === 'all' ? L.some(z => z.id === x.ent) : x.ent === id)).map(x => remindState(s, x)).sort((a, b) => (a.days ?? 9999) - (b.days ?? 9999));
   const ri = g => /масл|серв|öl|oil|service|inspek/i.test(g) ? ['wrench', '#7C6CF0'] : /ваксин|impf|vacc/i.test(g) ? ['spark', '#14B8A6'] : /застрах|versich|insur/i.test(g) ? ['shield', '#8B5CF6'] : ['bell', '#F59E0B'];
@@ -21545,13 +21547,13 @@ window.see98 = async (id, del) => { const o = n60Ov('rc98'); o.innerHTML = `<div
 const KT98 = ['fuel', 'repair', 'tyres', 'tuv', 'insurance', 'tax', 'care', 'other'];
 window.add98 = (id, kind) => {
   clean98(); const s = loadState(), e = car98(s, id); if (!e) return; const last = [...s.transactions].reverse().find(t => t.type === 'expense' && t.walletId && !isSettle(t) && s.wallets.some(w => w.id === t.walletId));
-  go98F(`${C3('Разход за', 'Ausgabe für', 'Expense for')} ${carName(e)}`, { id: uid(), kind: kind || 'fuel', date: todayStr(), wal: '', full: true, inv: [] }, d => {
+  go98F(`${C3('Разход за', 'Ausgabe für', 'Expense for')} ${carName(e)}`, { id: uid(), kind: kind || 'fuel', date: todayStr(), wal: '', full: null, inv: [] }, d => {
     const K = d.more || !KT98.includes(d.kind) ? [...KT98.slice(0, 7), 'parking', 'parts', 'other'] : KT98, ff = d.kind === 'fuel', km = carLastKm(s, id), g = arRemGuess('car', d.kind, d.name), R = g && (g.sure || g.kind === 'custom') && s.reminders?.find(r => r.area === 'car' && r.ent === id && sameRem99(r, g.kind, d.name) && r.on !== false), rt = R && R.title.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D]+\s*/u, '');
     return `<label class="am98"><input type="text" data-k="sum" data-y="eur" inputmode="decimal" autocomplete="off" placeholder="0,00 €" value="${esc(sh98(d.sum, 'eur'))}" onfocus="fo98(this)" oninput="in98(this,1)" onblur="bl98(this)" onkeydown="if(event.key==='Enter')this.blur()" aria-label="${C3('Сума', 'Betrag', 'Amount')}"></label>
       <div class="kk98">${K.map(k => `<button type="button" class="${d.kind === k ? 'on' : ''}" onclick="${k === 'other' && !d.more && d.kind !== 'other' ? "F98.d.more=1;set98f('kind','other')" : `set98f('kind','${k}')`}">${n75GI(k)}<span>${k === 'repair' ? C3('Ремонт', 'Reparatur', 'Repair') : k === 'insurance' ? C3('Застрах.', 'Versich.', 'Insurance') : k === 'tuv' ? 'TÜV' : k === 'other' ? C3('Друго', 'Sonstiges', 'Other') : k === 'tax' ? C3('Данък', 'Steuer', 'Tax') : k === 'parking' ? C3('Паркинг', 'Parken', 'Parking') : k === 'parts' ? C3('Части', 'Teile', 'Parts') : k === 'care' ? C3('Грижа', 'Pflege', 'Care') : esc(gl98(AREAS.car, k))}</span></button>`).join('')}</div>
       ${ff && d.st ? card110(d) : ''}<div class="ff98">${ff ? f98(C3('Количество', 'Menge', 'Amount'), 'l', 'dec', { u: carUnit(e) === 'kWh' ? 'kWh' : C3('л', 'l', 'l') }) : ''}${ff && d.st ? f98(C3('Цена на литър', 'Preis pro Liter', 'Price per litre'), 'pl', 'dec', { u: '€' }) : ''}${f98(ff ? C3('Къде', 'Wo', 'Where') : C3('Какво е правено', 'Was wurde gemacht', 'What was done'), 'name', 't', { w: !ff || !!d.st, p: { fuel: 'Shell', repair: C3('напр. Спирачки отпред', 'z. B. Bremsen vorne', 'e.g. front brakes'), tyres: C3('напр. Зимни гуми, 4 броя', 'z. B. Winterreifen, 4 Stück', 'e.g. 4 winter tyres') }[d.kind] || '' })}
       ${f98(C3('Километри', 'Kilometer', 'Kilometres'), 'km', 'int', { p: km ? k98(km) : '' })}${f98(C3('Дата', 'Datum', 'Date'), 'date', 'date')}${ff ? '' : f98(C3('Сервиз', 'Werkstatt', 'Workshop'), 'shop', 't')}${wal98(C3('От сметка', 'Von Konto', 'From account'), 'wal', { w: ff })}</div>
-      ${ff ? `<div class="k98 ln"><span class="q">${C3('Пълен резервоар', 'Vollgetankt', 'Full tank')}<small>${C3('нужно за точен разход', 'für den genauen Verbrauch', 'needed for exact consumption')}</small></span>${sw98(d.full, `set98f('full',${!d.full ? 'true' : 'null'})`, C3('Пълен резервоар', 'Vollgetankt', 'Full tank'))}</div>` : ''}
+      ${ff ? `<div class="k98 fb111"><span class="q">${C3('Пълен резервоар', 'Vollgetankt', 'Full tank')}<small>${C3('нужно за точен разход', 'für den genauen Verbrauch', 'needed for exact consumption')}</small></span>${fu111(d.full, x => `F98.d.full=${x};draw98()`)}</div>` : ''}
       <div class="k98"><h4>${C3('Фактури', 'Rechnungen', 'Invoices')}<em>${C3('снимка или PDF', 'Foto oder PDF', 'photo or PDF')}</em></h4>${pp98(d.inv, 'addv98', 'addi98()')}${rd99()}</div>
       ${rt ? `<div class="k98 ln"><span class="q">${esc(rt)}<small>${C3('напомнянето тръгва отначало от тази дата', 'die Erinnerung startet ab diesem Datum neu', 'the reminder restarts from this date')}</small></span>${sw98(d.rem !== 0, `set98f('rem',${d.rem !== 0 ? 0 : 1})`, rt)}</div>` : ''}
       <div data-o="sp"></div>${btn98(C3('Запази', 'Speichern', 'Save'), 'addS98()')}<button type="button" class="ln98" onclick="addX98()">${C3('Още: делене, части, ново напомняне', 'Mehr: teilen, Teile, neue Erinnerung', 'More: split, parts, new reminder')}</button>`;
@@ -21559,10 +21561,11 @@ window.add98 = (id, kind) => {
 };
 window.addi98 = () => { const f = F98; pick98(f.d.id, (L, R) => { f.d.inv.push(...L); if (RC_LOCAL) fill99(f, R || []); if (F98 === f) draw98(); }, true); };
 window.addv98 = n => { const f = F98; see98(f.d.inv[n].id, () => { f.d.inv.splice(n, 1); draw98(); }); };
-window.addX98 = () => { const d = F98.d, id = F98.car; closeModal(); n57EntAdd('car', id); setTimeout(() => { const S = (i, v) => { const e = document.getElementById(i); if (e && v != null) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } }; S('arKind', d.kind); S('txAmount', d.sum); S('txName', d.name); S('carKm', d.km); S('carLiters', d.l ?? calc110(d).l); S('txDate', d.date); if (d.wal) S('txWalletPocket', 'w_' + d.wal); }, 120); };
+window.addX98 = () => { const d = F98.d, id = F98.car; closeModal(); n57EntAdd('car', id); setTimeout(() => { const S = (i, v) => { const e = document.getElementById(i); if (e && v != null) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } }; S('arKind', d.kind); S('txAmount', d.sum); S('txName', d.name); S('carKm', d.km); S('carLiters', d.l ?? calc110(d).l); S('txDate', d.date); if (d.full != null && d.kind === 'fuel') full111(d.full); if (d.wal) S('txWalletPocket', 'w_' + d.wal); }, 120); };
 window.addS98 = () => {
   const d = F98.d, id = F98.car, s = loadState(), w = s.wallets.find(x => x.id === d.wal), e = car98(s, id);
   if (!(d.sum > 0)) return err98('Въведи сума', 'Betrag eingeben', 'Enter an amount'); if (!w) return err98('Избери сметка', 'Konto wählen', 'Pick an account'); if (!d.date) return err98('Избери дата', 'Datum wählen', 'Pick a date');
+  if (d.kind === 'fuel' && d.full == null) return no111();   // 3.11
   if (d.km > 0 && !ok109(s, id, d.km, d.date)) return;   // 3.09
   const link = { id, kind: d.kind }; if (d.km > 0) link.km = d.km; if (d.shop) link.shop = d.shop; if (d.kind === 'fuel') { const l = d.l > 0 ? d.l : calc110(d).l; if (l > 0) link.liters = l; link.fuel = e.fuel; link.full = !!d.full; }
   const r = d.shr && ruleFor(s, { type: 'expense', category: 'car', tags: [], amount: d.sum }), sp = r ? pctToSplit(r.pct, d.sum) : null;
@@ -21900,22 +21903,22 @@ const bl98b = (s, b) => { const q = pace98(s, b); return `<small class="pc98">${
 window.budY98 = y => { const s = loadState(), b = s.budgets?.car; if (!b) return; s.bud98 = y ? 'yes' : 'no'; if (y) s.budgets.car = { amount: r2(b.amount * 12), period: 'yearly', prev: { amount: b.amount, period: b.period } }; saveState(s); render(); try { sfx('tap'); } catch {} };
 // ---------- отчет: PDF или печат, с фактурите ----------
 window.report98 = id => { const s = loadState(), e = car98(s, id); if (!e) return;
-  go98F(`${C3('Отчет за', 'Bericht für', 'Report for')} ${carName(e)}`, { who: 'buyer', sums: true, inv: true, fuel: false, off: {} }, d => { const L = done98(s, e, d.fuel), on = L.filter(x => !d.off[x.t.id]), T = (k, l) => `<div class="r98"><span class="q">${l}</span>${sw98(d[k], `set98f('${k}',${!d[k]})`, l)}</div>`;
-    return seg98([['buyer', C3('За купувача', 'Für den Käufer', 'For the buyer')], ['me', C3('За мен', 'Für mich', 'For me')]], d.who, "set98f.bind(null,'who')") + `<div class="k98">${T('sums', C3('Показвай сумите', 'Beträge zeigen', 'Show amounts'))}${T('inv', C3('Прикачи фактурите', 'Rechnungen anhängen', 'Attach invoices'))}${T('fuel', C3('Гориво и застраховка', 'Kraftstoff und Versicherung', 'Fuel and insurance'))}</div><div class="k98"><h4>${C3('Какво да влезе', 'Was hinein soll', 'What to include')}<em>${on.length} ${C3('от', 'von', 'of')} ${L.length}</em></h4>${L.map(x => `<div class="r98">${n75GI(x.kind)}<span class="q">${esc(nm98(x))}<small>${fmtDate(x.t.date)}${kl98(x.t)}${d.sums ? ' · ' + fmtEur2(x.t.amount) : ''}</small>${in98l(inv98(x.t).length)}</span>${sw98(!d.off[x.t.id], `F98.d.off['${x.t.id}']=${!d.off[x.t.id]};draw98()`, nm98(x))}</div>`).join('') || `<div class="no98">${C3('Още няма записи.', 'Noch keine Einträge.', 'No entries yet.')}</div>`}</div><div class="ff98">${btn98('PDF', `repGo98('${id}',0)`)}${btn98(C3('Печат', 'Drucken', 'Print'), `repGo98('${id}',1)`, 'd')}</div>`; });
+  go98F(`${C3('Отчет за', 'Bericht für', 'Report for')} ${carName(e)}`, { who: 'buyer', lang: LANG in LI111 ? LANG : 'en', sums: true, inv: true, fuel: false, off: {} }, d => { const L = done98(s, e, d.fuel), on = L.filter(x => !d.off[x.t.id]), T = (k, l) => `<div class="r98"><span class="q">${l}</span>${sw98(d[k], `set98f('${k}',${!d[k]})`, l)}</div>`;
+    return seg98([['buyer', C3('За купувача', 'Für den Käufer', 'For the buyer')], ['me', C3('За мен', 'Für mich', 'For me')]], d.who, "set98f.bind(null,'who')") + seg98([['bg', 'Български'], ['de', 'Deutsch'], ['en', 'English']], d.lang, "set98f.bind(null,'lang')") + words111(on, d) + `<div class="k98">${T('sums', C3('Показвай сумите', 'Beträge zeigen', 'Show amounts'))}${T('inv', C3('Прикачи фактурите', 'Rechnungen anhängen', 'Attach invoices'))}${T('fuel', C3('Гориво и застраховка', 'Kraftstoff und Versicherung', 'Fuel and insurance'))}</div><div class="k98"><h4>${C3('Какво да влезе', 'Was hinein soll', 'What to include')}<em>${on.length} ${C3('от', 'von', 'of')} ${L.length}</em></h4>${L.map(x => `<div class="r98">${n75GI(x.kind)}<span class="q">${esc(nm98(x))}<small>${fmtDate(x.t.date)}${kl98(x.t)}${d.sums ? ' · ' + fmtEur2(x.t.amount) : ''}</small>${in98l(inv98(x.t).length)}</span>${sw98(!d.off[x.t.id], `F98.d.off['${x.t.id}']=${!d.off[x.t.id]};draw98()`, nm98(x))}</div>`).join('') || `<div class="no98">${C3('Още няма записи.', 'Noch keine Einträge.', 'No entries yet.')}</div>`}</div><div class="ff98">${btn98('PDF', `repGo98('${id}',0)`)}${btn98(C3('Печат', 'Drucken', 'Print'), `repGo98('${id}',1)`, 'd')}</div>`; });
 };
 function repHtml98(s, e, d) {
   const L = done98(s, e, d.fuel).filter(x => !d.off[x.t.id]), M = e98, o = e.own || {}, c = cost98(s, e), me = d.who === 'me', tuv = remindersOf(s, 'car', e.id).filter(r => r.kind === 'tuv' || /tüv|\bту\b/i.test(r.title)).map(r => remindState(s, r).due).find(Boolean), F = [], km = carLastKm(s, e.id);
-  if (d.inv) { L.forEach(x => inv98(x.t).forEach(i => F.push({ id: i.id, a: `${fmtDate(x.t.date)}${kl98(x.t)}`, b: nm98(x) }))); if (me) (e.docs || []).forEach(i => F.push({ id: i.id, a: o.date ? fmtDate(o.date) : '', b: C3('Договор и стари фактури', 'Vertrag und alte Rechnungen', 'Contract and old invoices') })); }
+  if (d.inv) { L.forEach(x => inv98(x.t).forEach(i => F.push({ id: i.id, a: `${fmtDate(x.t.date)}${kl98(x.t)}`, b: nr111(x, d.lang || LANG) }))); if (me) (e.docs || []).forEach(i => F.push({ id: i.id, a: o.date ? fmtDate(o.date) : '', b: C3('Договор и стари фактури', 'Vertrag und alte Rechnungen', 'Contract and old invoices') })); }
   const bx = [[C3('Километри', 'Kilometerstand', 'Kilometres'), km ? k98(km) + ' km' : '—'], [C3('При мен от', 'Bei mir seit', 'Mine since'), o.date ? fmtDate(o.date) : '—'], [C3('Следващ TÜV', 'Nächster TÜV', 'Next inspection'), tuv ? `${tuv.slice(5, 7)}.${tuv.slice(0, 4)}` : '—']], tot = L.reduce((a, x) => a + x.t.amount, 0), nI = L.reduce((a, x) => a + inv98(x.t).length, 0);
   const files = F.map((f, i) => ({ id: f.id, cap: `${C3('Приложение', 'Anlage', 'Attachment')} ${i + 1} ${C3('от', 'von', 'of')} ${F.length}${f.a ? ' · ' + f.a : ''}`, title: f.b }));
-  const td = 'padding:6px 5px;border-bottom:1px solid #ddd', rows = L.map(x => `<tr><td style="${td}">${fmtDate(x.t.date)}</td><td style="${td}">${x.t.car?.km ? k98(x.t.car.km) : '—'}</td><td style="${td}"><b>${esc(nm98(x))}</b>${x.t.car?.shop ? ` · ${esc(x.t.car.shop)}` : ''}</td>${d.sums ? `<td align="right" style="${td}">${M(x.t.amount)}</td>` : ''}<td align="right" style="${td}">${inv98(x.t).length || '—'}</td></tr>`).join('');
+  const td = 'padding:6px 5px;border-bottom:1px solid #ddd', rows = L.map(x => `<tr><td style="${td}">${fmtDate(x.t.date)}</td><td style="${td}">${x.t.car?.km ? k98(x.t.car.km) : '—'}</td><td style="${td}"><b>${esc(nr111(x, d.lang || LANG))}</b>${x.t.car?.shop ? ` · ${esc(x.t.car.shop)}` : ''}</td>${d.sums ? `<td align="right" style="${td}">${M(x.t.amount)}</td>` : ''}<td align="right" style="${td}">${inv98(x.t).length || '—'}</td></tr>`).join('');
   const mine = me ? `<h3 style="font-size:12pt;margin:16pt 0 4pt">${C3('Колко ми струва', 'Was es mich kostet', 'What it costs me')}</h3><table width="100%" cellspacing="0" style="font-size:9.5pt">${[...(c.known ? [[o.kind === 'cash' ? C3('Купих я', 'Gekauft für', 'Bought for') : C3('Първа вноска и вноски', 'Anzahlung und Raten', 'Down payment and instalments'), M(c.cap + c.pre + c.rates + c.once)]] : []), ...(c.before ? [[C3('Преди записите, около', 'Vor den Einträgen, etwa', 'Before records, about'), M(c.before)]] : []), ...(c.hs ? [[C3('Стари фактури', 'Alte Rechnungen', 'Old invoices'), M(c.hs)]] : []), [C3('Разходи по нея', 'Ausgaben dafür', 'Expenses on it'), M(c.exp)], ...(c.debt > .5 ? [[C3('Остава да платиш', 'Noch zu zahlen', 'Still to pay'), M(c.debt)]] : []), ...(c.val > 0 ? [[e.sold ? C3('Продадох я', 'Verkauft für', 'Sold for') : C3('Сега струва около', 'Jetzt etwa wert', 'Now worth about'), '−' + M(c.val)]] : []), [C3('Общо', 'Gesamt', 'Total'), M(c.total)], [C3('На месец', 'Pro Monat', 'Per month'), M(c.total / c.mo)], [C3('На година', 'Pro Jahr', 'Per year'), M(c.total / Math.max(1, c.days) * 365)], ...(c.km ? [[C3('На км', 'Pro km', 'Per km'), M(c.total / c.km)]] : [])].map(([a, b]) => `<tr><td style="${td}">${a}</td><td align="right" style="${td}"><b>${b}</b></td></tr>`).join('')}</table>` : '';
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="font-family:-apple-system,Helvetica,Arial,sans-serif;color:#111;font-size:9.5pt"><div style="font-size:18pt;font-weight:bold">${esc(carName(e))} · ${C3('История', 'Historie', 'History')}</div><div style="color:#555;margin:3pt 0 10pt">${[esc(CAR_FUELS[e.fuel] || '').replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').trim(), o.reg ? `${C3('първа регистрация', 'Erstzulassung', 'first registration')} ${o.reg}` : '', `${C3('отчет от', 'Bericht vom', 'report of')} ${fmtDate(todayStr())}`].filter(Boolean).join(' · ')}</div>
   <table width="100%" cellspacing="6"><tr>${bx.map(([a, b]) => `<td width="33%" style="border:1px solid #bbb;padding:6px 8px"><span style="font-size:8pt;color:#555">${a}</span><br><b style="font-size:11pt">${b}</b></td>`).join('')}</tr></table>
   <h3 style="font-size:12pt;margin:12pt 0 4pt">${C3('Направено по колата', 'Am Auto gemacht', 'Done on the car')}</h3><table width="100%" cellspacing="0" style="font-size:9.5pt"><tr>${[[C3('Дата', 'Datum', 'Date')], ['Km'], [C3('Какво', 'Was', 'What')], ...(d.sums ? [[C3('Сума', 'Betrag', 'Amount'), 1]] : []), [C3('Фактури', 'Rechnungen', 'Invoices'), 1]].map(([l, r]) => `<th align="${r ? 'right' : 'left'}" style="padding:5px;border-bottom:2px solid #111;font-size:8.5pt;color:#444">${l}</th>`).join('')}</tr>${rows}<tr><td colspan="3" style="padding:7px 5px"><b>${d.fuel ? C3('Общо', 'Gesamt', 'Total') : C3('Общо поддръжка', 'Wartung gesamt', 'Maintenance total')}</b></td>${d.sums ? `<td align="right" style="padding:7px 5px"><b>${M(tot)}</b></td>` : ''}<td align="right" style="padding:7px 5px"><b>${nI}</b></td></tr></table>${mine}${files.length ? `<p style="color:#555;margin-top:12pt">${C3('Фактурите са приложени на следващите страници, в същия ред.', 'Die Rechnungen folgen auf den nächsten Seiten in gleicher Reihenfolge.', 'Invoices follow on the next pages in the same order.')}</p>` : ''}</body></html>`;
   return { html, files };
 }
-window.repGo98 = (id, print) => { const s = loadState(), e = car98(s, id), { html, files } = repHtml98(s, e, F98.d), name = `${carName(e).replace(/[^\p{L}\p{N}]+/gu, '-')}-${todayStr()}`; if (IN_APP) { toast(C3('Правя отчета…', 'Bericht wird erstellt …', 'Making the report…'), 'success'); return window.webkit.messageHandlers.finance.postMessage({ type: 'carReport', html, files, print: !!print, name: name + '.pdf' }); } n57Send(name + '.html', html, 'text/html'); };
+window.repGo98 = (id, print) => { const s = loadState(), e = car98(s, id), { html, files } = in111(F98.d.lang, () => repHtml98(s, e, F98.d)), name = `${carName(e).replace(/[^\p{L}\p{N}]+/gu, '-')}-${todayStr()}${F98.d.lang === LANG ? '' : '-' + F98.d.lang}`; if (IN_APP) { toast(C3('Правя отчета…', 'Bericht wird erstellt …', 'Making the report…'), 'success'); return window.webkit.messageHandlers.finance.postMessage({ type: 'carReport', html, files, print: !!print, name: name + '.pdf' }); } n57Send(name + '.html', html, 'text/html'); };
 // ---------- едно копие с всичко ----------
 let RCIN98 = null;
 const allRc98 = s => [...used98({ ...s, trash: [] })];
@@ -22089,7 +22092,7 @@ const er110 = () => {
     net: [C3('Няма връзка', 'Keine Verbindung', 'No connection'), was || C3('Провери интернета и опитай пак.', 'Prüfe das Internet und versuche es erneut.', 'Check the internet and try again.')],
     auth: [C3('Ключът не работи', 'Der Schlüssel funktioniert nicht', 'The key does not work'), C3(`${G} не го приема. Провери го в „Ключове за цените“.`, `${G} nimmt ihn nicht an. Prüfe ihn unter „Schlüssel für die Preise“.`, `${G} does not accept it. Check it under “Price keys”.`)],
     form: [C3('Това не прилича на ключ', 'Das sieht nicht wie ein Schlüssel aus', 'This does not look like a key'), C3('Копирай го целия и го постави пак.', 'Kopiere ihn ganz und füge ihn erneut ein.', 'Copy all of it and paste it again.')],
-    gset: [d === 'billing' ? C3('В Google няма карта', 'Bei Google fehlt die Zahlungsart', 'Google has no payment method') : C3('Google отказва този ключ', 'Google lehnt diesen Schlüssel ab', 'Google refuses this key'), d === 'billing' ? C3('Добави карта в профила си там и опитай пак.', 'Hinterlege dort eine Karte und versuche es erneut.', 'Add a card there and try again.') : C3('Провери дали „Places API (New)“ е включено (стъпка 1).', 'Prüfe, ob „Places API (New)“ aktiviert ist (Schritt 1).', 'Check that “Places API (New)” is enabled (step 1).')],
+    gset: [d === 'billing' ? C3('В Google няма карта', 'Bei Google fehlt die Zahlungsart', 'Google has no payment method') : C3('Google отказва този ключ', 'Google lehnt diesen Schlüssel ab', 'Google refuses this key'), d === 'billing' ? C3('Добави карта в профила си там и опитай пак.', 'Hinterlege dort eine Karte und versuche es erneut.', 'Add a card there and try again.') : C3('Провери дали „Places API (New)“ е включено (стъпка 4).', 'Prüfe, ob „Places API (New)“ aktiviert ist (Schritt 4).', 'Check that “Places API (New)” is enabled (step 4).')],
     limit: [C3('Стига за днес', 'Genug für heute', 'Enough for today'), C3('Google: най-много 30 търсения на ден, за да остане безплатно. Утре пак.', 'Google: höchstens 30 Suchen pro Tag, damit es kostenlos bleibt. Morgen wieder.', 'Google: 30 searches a day at most, so it stays free. Again tomorrow.')],
     keychain: [C3('Ключът не се записа', 'Der Schlüssel wurde nicht gespeichert', 'The key was not saved'), C3('Опитай пак.', 'Versuche es erneut.', 'Try again.')]
   }[c] || [C3('Цените не идват в момента', 'Die Preise kommen gerade nicht', 'Prices are not coming right now'), was || C3('Опитай пак след малко.', 'Versuche es gleich noch einmal.', 'Try again in a moment.')];
@@ -22097,11 +22100,11 @@ const er110 = () => {
 const wr110 = () => { if (!NB110.err) return ''; const [a, b] = er110(); return `<div class="wr98" role="alert"><b>${a}</b>${b}</div>`; };
 
 async function stat110() { try { const x = await fu110({ action: 'status' }); NB110.keys = x.keys || {}; NB110.loc = x.loc; } catch (e) { console.error(e); NB110.keys ||= {}; } }
-async function load110(say) {
+async function load110(say, wide) {
   if (!FU110 || NB110.busy) return; const S = set110(), q = q110(S); if (S.w === 'zip' && !/^\d{5}$/.test(S.zip)) return; clearTimeout(NB110.wait); NB110.wait = 0; NB110.busy = true; NB110.tried = Date.now(); upd110();
   const was = NB110.at;
   try {
-    const x = await fu110({ action: 'near', where: S.w, zip: S.zip, rad: S.rad });
+    const W = (say || wide) && wide111(S.rad) > 1 && NB110.keys?.g ? { wide: true } : {}, x = await fu110({ action: 'near', where: S.w, zip: S.zip, rad: S.rad, ...W }); NB110.wide = !!x.wide; NB110.part = !!x.part;
     const list = (x.list || []).filter(r => /^[\w.,-]+$/.test(r.id || '') && isFinite(r.dist)); Object.assign(NB110, { list, at: x.at, src: x.src || '', q, place: x.place || '', err: '', rad: S.rad });
     if (x.tkErr === 'auth') toast(C3('Tankerkönig не приема ключа. Цените са от Google.', 'Tankerkönig nimmt den Schlüssel nicht an. Preise von Google.', 'Tankerkönig refuses the key. Prices from Google.'), 'error');
     if (x.src === 'g') { try { localStorage.removeItem('finance_fuel_last'); } catch {} } else ls110('finance_fuel_last', { list: list.slice(0, 200), at: x.at, src: x.src || '', q, place: x.place || '', rad: S.rad });
@@ -22132,14 +22135,14 @@ async function auto110() {   // при отваряне на колата; ме�
 window.near110 = id => { const s = loadState(), e = car98(s, id); if (!e) return; NB110.car = id; NB110.f = CF110[e.fuel] || 'e10'; NB110.all = false; if (!set110().ok) return first110(); list110(); };
 const step110 = (n, b, t, x = '') => `<div class="sp110"><span class="nn110">${n}</span><span>${b ? `<b>${b}</b>` : ''}${t ? `<small>${t}</small>` : ''}${x}</span></div>`, in110 = id => `<input class="in110" id="${id}" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${C3('Постави ключа тук', 'Schlüssel hier einfügen', 'Paste the key here')}">`;
 function first110() {
-  openModal(C3('Цени наблизо', 'Preise in der Nähe', 'Prices nearby'), `<div class="x98"><div class="k98">${step110(1, C3('Твоят ключ от Tankerkönig', 'Dein Schlüssel von Tankerkönig', 'Your Tankerkönig key'), C3('Въвежда се веднъж. Остава само на този телефон. Може и без него: тогава виждаш станциите, но без цени.', 'Einmal eingeben. Er bleibt nur auf diesem Telefon. Es geht auch ohne: dann siehst du die Tankstellen ohne Preise.', 'Enter it once. It stays only on this phone. It also works without: you then see the stations without prices.'), in110('k110a') + `<button type="button" class="lk110" onclick="keys110()">${C3('Как се взима ключ', 'So bekommst du ihn', 'How to get a key')}</button>`)}</div>
+  openModal(C3('Цени наблизо', 'Preise in der Nähe', 'Prices nearby'), `<div class="x98"><div class="k98">${step110(1, C3('Твоят ключ', 'Dein Schlüssel', 'Your key'), C3('От Tankerkönig или от Google, приложението познава кой е. Въвежда се веднъж. Остава само на този телефон. Може и без него: тогава виждаш станциите, но без цени.', 'Von Tankerkönig oder Google, die App erkennt ihn. Einmal eingeben. Er bleibt nur auf diesem Telefon. Es geht auch ohne: dann siehst du die Tankstellen ohne Preise.', 'From Tankerkönig or Google, the app tells which. Enter it once. It stays only on this phone. It also works without: you then see the stations without prices.'), in110('k110a') + `<button type="button" class="lk110" onclick="keys110()">${C3('Как се взима ключ', 'So bekommst du ihn', 'How to get a key')}</button>`)}</div>
     <div class="k98">${step110(2, C3('Къде си', 'Wo du bist', 'Where you are'), C3('Телефонът пита за местоположението само докато гледаш цените. Праща се закръглено до около 100 метра, за да се намерят станциите. Не се пази.', 'Der Standort wird nur abgefragt, während du die Preise ansiehst. Er wird auf etwa 100 Meter gerundet gesendet, um die Tankstellen zu finden. Er wird nicht gespeichert.', 'Your location is used only while you look at the prices. It is sent rounded to about 100 metres to find the stations. It is not stored.'))}</div>
     <div id="e110"></div>${btn98(C3('Продължи', 'Weiter', 'Continue'), 'go110()')}</div>`);
 }
-window.go110 = async () => { const k = document.getElementById('k110a')?.value.trim(); if (k && !await key110('tk', k)) return; set110({ ok: 1 }); list110(); load110(); };
+window.go110 = async () => { const k = document.getElementById('k110a')?.value.trim(); if (k && !await key110(which111(k) || 'tk', k)) return; set110({ ok: 1 }); list110(); load110(); };
 async function key110(src, k) {   // проверява се с истинска заявка, после се пази в телефона
   const b = modalBody.querySelector('.go98'); if (b?.disabled) return false; if (b) { b.disabled = true; b.style.opacity = .6; }
-  try { await fu110({ action: 'save', src, key: k }); await stat110(); NB110.err = ''; NB110.at = 0; NB110.tried = 0; toast(C3('Ключът работи', 'Der Schlüssel funktioniert', 'The key works'), 'success'); return true; }
+  try { await fu110({ action: 'save', src, key: k }); await stat110(); NB110.err = ''; NB110.at = 0; NB110.tried = 0; toast(C3(`Ключът от ${KS110[src]().n} работи`, `Der Schlüssel von ${KS110[src]().n} funktioniert`, `The ${KS110[src]().n} key works`), 'success'); return true; }
   catch (e) { const was = NB110.err, c = String(e?.message || e), K = NB110.keys; NB110.err = c.includes('|') ? c : 'http|'; NB110.keys = { [src]: true }; const [x, y] = c.startsWith('auth') ? [er110()[0], C3('Провери дали е копиран целият.', 'Prüfe, ob er ganz kopiert ist.', 'Check that all of it was copied.')] : er110(); NB110.err = was; NB110.keys = K; const el = document.getElementById('e110'); if (el) { el.innerHTML = `<div class="wr98" role="alert"><b>${x}</b>${y}</div>`; el.scrollIntoView({ block: 'nearest' }); } if (b) { b.disabled = false; b.style.opacity = ''; } return false; }
 }
 function list110() { MODAL_BACK = null; MODAL_NEXT_BACK = null; openModal(C3('Цени наблизо', 'Preise in der Nähe', 'Prices nearby'), `<div class="x98" id="w110">${win110()}</div>`); if (NB110.keys) return auto110(); stat110().then(() => { upd110(); auto110(); }); }
@@ -22147,22 +22150,22 @@ const seg110 = (L, on, fn) => `<div class="n57-seg">${L.map(([k, l]) => `<button
 const lt110 = r => `<span class="lt110">${esc((r.name || '?').trim()[0]?.toUpperCase() || '?')}</span>`;
 function win110() {
   const S = set110(), { L, best } = view110(), P = !!NB110.src && L.length, n = NB110.all ? L.length : 30, key = NB110.keys && (NB110.keys.tk || NB110.keys.g), fresh = NB110.q === q110(S) && NB110.at;
-  const tip = r => `<button type="button" class="n57-row${r.open === false ? ' off' : ''}" onclick="st110('${esc(r.id)}')">${lt110(r)}<span class="n57-t"><b>${esc(r.name)}</b><small>${esc(r.addr || r.city || '')}<br>${[km110(r.dist), hours110(r)].filter(Boolean).join(' · ')}</small></span>${P ? `<span class="pr"><b${r.id === best?.id ? ' class="ch"' : ''}>${r.p ? pr110(r.p) : '—'}</b>${r.id === best?.id ? `<small class="ch">${C3('най-евтина', 'am günstigsten', 'cheapest')}</small>` : r.p && r.o ? `<small>${C3('от', 'vom', 'from')} ${fmtDate(localDate(new Date(r.o))).slice(0, 6)}</small>` : ''}</span>` : ''}${n60s('chev', 16)}</button>`;
+  const tip = r => `<button type="button" class="n57-row${r.open === false ? ' off' : ''}" onclick="st110('${esc(r.id)}')">${lt110(r)}<span class="n57-t"><b>${esc(r.name)}</b><small>${esc(r.addr || r.city || '')}<br>${[km110(r.dist), hours110(r)].filter(Boolean).join(' · ')}</small></span>${P ? `<span class="pr"><b${r.id === best?.id ? ' class="ch"' : ''}>${r.p ? pr110(r.p) : '—'}</b>${r.id === best?.id ? `<small class="ch">${C3('най-евтина', 'am günstigsten', 'cheapest')}</small>` : ''}${pt111(r, NB110.f) ? `<small>${pt111(r, NB110.f)}</small>` : ''}</span>` : ''}${n60s('chev', 16)}</button>`;
   return seg110([['here', C3('Около мен', 'Um mich', 'Around me')], ['zip', C3('Пощенски код', 'Postleitzahl', 'Postcode')]], S.w, 'wh110')
-    + `<div class="ff98">${S.w === 'zip' ? `<label class="f98"><small>${C3('Пощенски код', 'Postleitzahl', 'Postcode')}</small><input id="z110" type="text" inputmode="numeric" maxlength="5" autocomplete="off" enterkeyhint="done" value="${esc(S.zip)}" placeholder="${C3('напр.', 'z. B.', 'e.g.')} 90402" oninput="zip110(this)"></label>` : ''}<div class="f98 ${S.w === 'zip' ? '' : 'w'}"><small>${C3('Радиус', 'Umkreis', 'Radius')}</small><button type="button" class="sl98" onclick="rad110()"><span>${S.rad} km</span>${n60s('chevd', 16)}</button></div></div>`
+    + `<div class="ff98">${S.w === 'zip' ? `<label class="f98"><small>${C3('Пощенски код', 'Postleitzahl', 'Postcode')}</small><input id="z110" type="text" inputmode="numeric" maxlength="5" autocomplete="off" enterkeyhint="done" value="${esc(S.zip)}" placeholder="${C3('напр.', 'z. B.', 'e.g.')} 90402" oninput="zip110(this)"></label>` : ''}<div class="f98 ${S.w === 'zip' ? '' : 'w'}"><small>${C3('Радиус', 'Umkreis', 'Radius')}</small><div class="ra111"><input id="r111" type="text" inputmode="numeric" maxlength="3" autocomplete="off" enterkeyhint="done" aria-label="${C3('Радиус', 'Umkreis', 'Radius')}, km" value="${S.rad}" onfocus="this.select()" onchange="rad111(this.value)" onkeydown="if(event.key==='Enter')this.blur()"><span>km</span><button type="button" aria-label="${C3('Избери радиус', 'Umkreis wählen', 'Pick a radius')}" onclick="rad110()">${n60s('chevd', 16)}</button></div></div></div>`
     + (P ? seg110(Object.entries(FK110).map(([k, l]) => [k, l()]), NB110.f, 'fl110') + seg110([['price', C3('По цена', 'Nach Preis', 'By price')], ['near', C3('По близост', 'Nach Nähe', 'By distance')]], S.srt, 'so110') : '')
     + wr110()
-    + `<div class="tp110"><span>${NB110.busy ? C3('търся…', 'suche…', 'searching…') : NB110.wait ? C3(`следващото търсене в ${new Date(NB110.next).toLocaleTimeString('de-DE')}`, `nächste Suche um ${new Date(NB110.next).toLocaleTimeString('de-DE')}`, `next search at ${new Date(NB110.next).toLocaleTimeString('de-DE')}`) : fresh ? `${C3('обновено', 'Stand', 'updated')} ${at110(NB110.at)} · ${C3('до', 'bis', 'within')} ${S.rad} km${NB110.place ? ' · ' + esc(NB110.place) : ''}` : ''}</span><button type="button" onclick="load110(1)" ${NB110.busy || NB110.wait ? 'disabled' : ''}>${NB110.err ? C3('Опитай пак', 'Erneut versuchen', 'Try again') : C3('Обнови', 'Aktualisieren', 'Refresh')}</button></div>`
+    + `<div class="tp110"><span>${NB110.busy ? C3('търся…', 'suche…', 'searching…') : NB110.wait ? C3(`следващото търсене в ${new Date(NB110.next).toLocaleTimeString('de-DE')}`, `nächste Suche um ${new Date(NB110.next).toLocaleTimeString('de-DE')}`, `next search at ${new Date(NB110.next).toLocaleTimeString('de-DE')}`) : fresh ? `${NB110.src === 'g' ? C3('търсено', 'gesucht', 'searched') : C3('обновено', 'Stand', 'updated')} ${at110(NB110.at)} · ${C3('до', 'bis', 'within')} ${S.rad} km${NB110.place ? ' · ' + esc(NB110.place) : ''}` : ''}</span><button type="button" onclick="load110(1)" ${NB110.busy || NB110.wait ? 'disabled' : ''}>${NB110.err ? C3('Опитай пак', 'Erneut versuchen', 'Try again') : C3('Обнови', 'Aktualisieren', 'Refresh')}</button></div>`
     + (fresh && !NB110.src && !key ? `<button type="button" class="wr98 b" onclick="keys110()"><span><b>${C3('Цените идват, когато въведеш ключа', 'Preise kommen, sobald du den Schlüssel eingibst', 'Prices come once you enter the key')}</b>${C3('Засега виждаш само станциите.', 'Bis dahin siehst du nur die Tankstellen.', 'For now you see only the stations.')}</span>${chv98()}</button>` : '')
     + (L.length ? `<div class="k98 gs110">${L.slice(0, n).map(tip).join('')}</div>${L.length > n ? `<button type="button" class="ln98" onclick="more110()">${C3('Покажи още', 'Mehr zeigen', 'Show more')} ${L.length - n}</button>` : ''}` : fresh && !NB110.busy && !NB110.err ? `<div class="k98 no98">${C3('Няма станции в този радиус. Увеличи го.', 'Keine Tankstellen in diesem Umkreis. Vergrößere ihn.', 'No stations within this radius. Make it larger.')}</div>` : '')
-    + (L.length ? `<div class="nt98 c110">${NB110.src === 'tk' ? C3('Цени', 'Preise', 'Prices') + ': Tankerkönig.de (MTS-K), CC BY 4.0' : NB110.src === 'g' ? `<span translate="no">Google Maps</span> · ${C3('най-близките 20', 'die nächsten 20', 'the nearest 20')}` : C3('Станциите са от Apple Карти', 'Tankstellen aus Apple Karten', 'Stations from Apple Maps')}</div>` : '')
+    + (L.length ? `<div class="nt98 c110">${NB110.src === 'tk' ? C3('Цени', 'Preise', 'Prices') + ': Tankerkönig.de (MTS-K), CC BY 4.0' + (S.rad > 25 ? `<br>${C3('Tankerkönig дава до 25 km. За повече трябва и ключ от Google.', 'Tankerkönig liefert bis 25 km. Für mehr brauchst du auch einen Google-Schlüssel.', 'Tankerkönig gives up to 25 km. For more you also need a Google key.')}` : '') : NB110.src === 'g' ? `<span translate="no">Google Maps</span> · ${NB110.wide ? (NB110.part ? C3('не целият радиус, търсенията за днес свършиха', 'nicht der ganze Umkreis, die Suchen für heute sind aufgebraucht', 'not the whole radius, today’s searches are used up') : C3(`${wide111(S.rad)} търсения от 30 на ден, по 20 станции`, `${wide111(S.rad)} von 30 Suchen am Tag, je 20 Tankstellen`, `${wide111(S.rad)} of 30 searches a day, 20 stations each`)) : C3('най-близките 20', 'die nächsten 20', 'the nearest 20') + (S.rad > 5 ? `. ${C3('„Обнови“ търси в целия радиус', '„Aktualisieren“ sucht im ganzen Umkreis', '“Refresh” searches the whole radius')}` : '')}` : C3('Станциите са от Apple Карти', 'Tankstellen aus Apple Karten', 'Stations from Apple Maps')}</div>` : '')
     + `<button type="button" class="ln98" onclick="keys110()">${C3('Ключове за цените', 'Schlüssel für die Preise', 'Price keys')}</button>`;
 }
 window.load110 = load110; window.keys110 = () => { setBackTo(set110().ok ? list110 : first110); keysW110(); };
 window.more110 = () => { NB110.all = true; upd110(); };
 window.wh110 = w => { set110({ w }); NB110.err = ''; NB110.all = false; clearTimeout(NB110.wait); NB110.wait = 0; upd110(); if (w === 'zip' && !/^\d{5}$/.test(set110().zip)) return document.getElementById('z110')?.focus(); if (NB110.q !== q110(set110()) || NB110.src !== 'tk') load110(); };
 window.zip110 = e => { const v = e.value.replace(/\D/g, '').slice(0, 5); if (e.value !== v) e.value = v; set110({ zip: v }); if (v.length === 5) { e.blur(); NB110.err = ''; load110(); } };
-window.rad110 = () => { const e = document.createElement('select'), S = set110(); [1, 2, 5, 10, 15, 20, 25].forEach(k => e.add(new Option(`${k} km`, k, false, k === S.rad))); e.addEventListener('change', () => { set110({ rad: +e.value }); NB110.all = false; upd110(); if (NB110.src !== 'tk' || NB110.q !== q110(set110())) load110(); }); n61SelOpen(e, C3('Радиус', 'Umkreis', 'Radius')); };
+window.rad110 = () => { const e = document.createElement('select'), S = set110(); [1, 2, 5, 10, 15, 20, 25, 50, 100].forEach(k => e.add(new Option(`${k} km`, k, false, k === S.rad))); e.addEventListener('change', () => rad111(e.value)); n61SelOpen(e, C3('Радиус', 'Umkreis', 'Radius')); };
 window.fl110 = f => { NB110.f = f; upd110(); }; window.so110 = srt => { set110({ srt }); upd110(); };
 
 // Една станция
@@ -22171,14 +22174,14 @@ window.st110 = id => {
   const { L, best } = view110(), r = L.find(x => x.id === id); if (!r) return; const f = NB110.f, n = li110(), pr = L.filter(x => x.p && !x.o && x.open !== false), nr = [...pr].sort((a, b) => a.dist - b.dist)[0], o = nr && nr.id !== id ? nr : best && best.id !== id ? best : null, eu = p => fmtEur2(r2(p * n)), W = o && (o === nr ? C3('най-близката', 'der nächsten', 'the nearest') : C3('най-евтината', 'der günstigsten', 'the cheapest'));
   const T = hours110(r), w = r.open && T !== C3('отворено', 'geöffnet', 'open') ? `${C3('отворено', 'geöffnet', 'open')} ${T}`.replace(/^(open) open/, '$1') : T;
   setBackTo(list110); openModal(esc(r.name), `<div class="x98" id="s110" data-id="${esc(id)}"><div class="k98 gs110"><div class="n57-row one">${lt110(r)}<span class="n57-t"><b>${esc(r.name)}</b><small>${esc([r.addr, r.city && !String(r.addr).includes(r.city) ? r.city : ''].filter(Boolean).join(', '))}<br>${[km110(r.dist), w].filter(Boolean).join(' · ')}</small></span></div></div>`
-    + (NB110.src ? `<div class="pp110">${Object.entries(FK110).map(([k, l]) => `<div class="${k === f ? 'on' : ''}"><small>${l()}</small><b>${r[k] > 0 ? pr110(r[k]) : '—'}</b>${old110(r, k) ? `<small class="od">${C3('от', 'vom', 'from')} ${fmtDate(localDate(new Date(old110(r, k)))).slice(0, 6)}</small>` : ''}</div>`).join('')}</div>` : '')
+    + (NB110.src ? `<div class="pp110">${Object.entries(FK110).map(([k, l]) => `<div class="${k === f ? 'on' : ''}"><small>${l()}</small><b>${r[k] > 0 ? pr110(r[k]) : '—'}</b>${pt111(r, k) ? `<small class="od">${pt111(r, k)}</small>` : ''}</div>`).join('')}</div>` : '')
     + (r.p ? `<div class="nt98">${C3('За', 'Für', 'For')} ${n} ${C3('литра', 'Liter', 'litres')}: ${eu(r.p)}.${o ? ' ' + C3(`При ${esc(o.name)}, ${W}, са ${eu(o.p)}.`, `Bei ${esc(o.name)}, ${W}, sind es ${eu(o.p)}.`, `At ${esc(o.name)}, ${W}, ${eu(o.p)}.`) : ''}</div>` : '')
     + `<div class="st110"><button type="button" class="b" onclick="way110('${esc(id)}')">${a91p('t_right', 22)}<span>${C3('Път дотам', 'Route', 'Directions')}</span></button><button type="button" class="o" onclick="here110('${esc(id)}')"><span>${C3('Заредих тук', 'Hier getankt', 'Filled up here')}</span></button></div>
-    <div class="nt98 c110">${C3('обновено', 'Stand', 'updated')} ${at110(NB110.at)} · ${NB110.src ? FROM110() : C3('Apple Карти', 'Apple Karten', 'Apple Maps')}</div></div>`);
+    <div class="nt98 c110">${NB110.src === 'g' ? C3('търсено', 'gesucht', 'searched') : C3('обновено', 'Stand', 'updated')} ${at110(NB110.at)} · ${NB110.src ? FROM110() : C3('Apple Карти', 'Apple Karten', 'Apple Maps')}</div></div>`);
   if (NB110.src === 'tk' && !(ls110('finance_fuel_h') || {})[id]) fu110({ action: 'detail', id }).then(h => { const H = ls110('finance_fuel_h') || {}, K = Object.keys(H); if (K.length > 150) delete H[K[0]]; H[id] = { whole: !!h.whole, hours: h.hours || [] }; ls110('finance_fuel_h', H); if (document.getElementById('s110')?.dataset.id === id && modal.classList.contains('show')) st110(id); }).catch(() => {});
 };
 window.way110 = id => { const r = NB110.list.find(x => x.id === id); if (r) fu110({ action: 'route', lat: r.lat, lng: r.lng, name: NB110.src === 'g' ? '' : r.name }).catch(() => {}); };   // при Google към Apple Карти отива само точката
-const pick110 = r => ({ id: r.id, name: r.name, addr: r.addr || '', at: NB110.at, p: r[NB110.f] > 0 && !old110(r, NB110.f) ? r[NB110.f] : null });
+const pick110 = r => ({ id: r.id, name: r.name, addr: r.addr || '', at: NB110.src === 'g' && r.upd?.[NB110.f] || NB110.at, p: r[NB110.f] > 0 && !old110(r, NB110.f) ? r[NB110.f] : null });
 window.here110 = id => { const r = NB110.list.find(x => x.id === id); if (!r) return; const st = pick110(r); closeModal(); add98(NB110.car, 'fuel'); Object.assign(F98.d, { st, name: st.name, ...(st.p ? { pl: st.p } : {}) }); draw98(); };
 
 // В новия разход: литрите се смятат от сумата и цената
@@ -22189,27 +22192,265 @@ window.chg110 = () => { const e = document.createElement('select'), { L } = view
 
 // Ключовете: само в телефона
 const KS110 = {
-  tk: () => ({ n: 'Tankerkönig', t: C3('Безплатен. Дава цените в Германия.', 'Kostenlos. Liefert die Preise in Deutschland.', 'Free. Gives the prices in Germany.'), L: [['https://onboarding.tankerkoenig.de', 'onboarding.tankerkoenig.de']], S: C3(
-    ['Натисни линка отдолу. Отваря се сайтът им.', 'Vorname е име, Nachname е фамилия. Искат истинските.', 'Email: на него идва ключът.', 'Kategorie: избери Smartphone-App.', 'Сложи двете отметки и натисни Registrieren.', 'Чакай имейла. Копирай ключа и го постави тук.'],
-    ['Tippe unten auf den Link. Die Seite öffnet sich.', 'Vorname und Nachname: bitte die echten.', 'E-Mail: dorthin kommt der Schlüssel.', 'Kategorie: wähle Smartphone-App.', 'Setze beide Häkchen und tippe auf Registrieren.', 'Warte auf die E-Mail. Kopiere den Schlüssel und füge ihn hier ein.'],
-    ['Tap the link below. Their site opens.', 'Vorname is first name, Nachname is last name. They want the real ones.', 'Email: the key is sent there.', 'Kategorie: choose Smartphone-App.', 'Tick both boxes and tap Registrieren.', 'Wait for the email. Copy the key and paste it here.']) }),
-  g: () => ({ n: 'Google', t: C3('Резерва, ако Tankerkönig не ти даде ключ или спре. Първите 1000 търсения на месец са безплатни. Приложението спира само на 30 на ден, за да не платиш.', 'Reserve, falls Tankerkönig dir keinen Schlüssel gibt oder ausfällt. Die ersten 1000 Suchen im Monat sind kostenlos. Die App stoppt bei 30 am Tag, damit nichts kostet.', 'A backup in case Tankerkönig gives you no key or stops. The first 1000 searches a month are free. The app stops at 30 a day so you pay nothing.'), L: [['https://console.cloud.google.com/apis/library/places.googleapis.com', C3('1. Включване', '1. Aktivieren', '1. Enable')], ['https://console.cloud.google.com/apis/credentials', C3('2. Ключ', '2. Schlüssel', '2. Key')]], S: C3(
-    ['Натисни първия линк, влез в Google и натисни Enable при „Places API (New)“. Ако поиска карта, добави я.', 'Натисни втория линк, после Create credentials и API key.', 'В API restrictions избери само „Places API (New)“ и запази.', 'Копирай ключа и го постави тук. Не го пращай на никого.'],
-    ['Tippe auf den ersten Link, melde dich bei Google an und tippe bei „Places API (New)“ auf Aktivieren. Falls nach einer Karte gefragt wird, füge sie hinzu.', 'Tippe auf den zweiten Link, dann Anmeldedaten erstellen und API-Schlüssel.', 'Wähle bei API-Einschränkungen nur „Places API (New)“ und speichere.', 'Kopiere den Schlüssel und füge ihn hier ein. Gib ihn niemandem.'],
-    ['Tap the first link, sign in to Google and tap Enable at “Places API (New)”. If it asks for a card, add one.', 'Tap the second link, then Create credentials and API key.', 'Under API restrictions choose only “Places API (New)” and save.', 'Copy the key and paste it here. Send it to nobody.']) })
+  tk: () => ({ n: 'Tankerkönig', t: C3('Безплатен. Дава цените в Германия.', 'Kostenlos. Liefert die Preise in Deutschland.', 'Free. Gives the prices in Germany.') }),
+  g: () => ({ n: 'Google', t: C3('Резерва, ако Tankerkönig не ти даде ключ или спре. Първите 1000 търсения на месец са безплатни. Приложението спира само на 30 на ден, за да не платиш.', 'Reserve, falls Tankerkönig dir keinen Schlüssel gibt oder ausfällt. Die ersten 1000 Suchen im Monat sind kostenlos. Die App stoppt bei 30 am Tag, damit nichts kostet.', 'A backup in case Tankerkönig gives you no key or stops. The first 1000 searches a month are free. The app stops at 30 a day so you pay nothing.') })
 };
 async function keysW110() {
   await stat110(); const K = NB110.keys, row = (k, l) => `<button type="button" class="n57-row" onclick="keyW110('${k}')"><span class="n57-t"><b>${KS110[k]().n}</b><small>${l}</small></span><span class="tg110 ${K[k] ? 'a' : ''}">${K[k] ? C3('въведен', 'eingegeben', 'entered') : C3('липсва', 'fehlt', 'missing')}</span>${n60s('chev', 16)}</button>`;
-  openModal(C3('Ключове за цените', 'Schlüssel für die Preise', 'Price keys'), `<div class="x98"><div class="k98 gs110">${row('tk', C3('Германия', 'Deutschland', 'Germany'))}${row('g', C3('резерва, ако Tankerkönig не работи', 'Reserve, falls Tankerkönig ausfällt', 'backup if Tankerkönig does not work'))}</div><div class="nt98">${C3('Пазят се само на този телефон, като ключовете за брокерите. Не влизат в копията и в iCloud. Стига ти и един.', 'Sie bleiben nur auf diesem Telefon, wie die Broker-Schlüssel. Nicht in Sicherungen und nicht in iCloud. Einer genügt.', 'They stay only on this phone, like the broker keys. Not in backups or iCloud. One is enough.')}</div></div>`);
+  openModal(C3('Ключове за цените', 'Schlüssel für die Preise', 'Price keys'), `<div class="x98"><div class="nt98">${C3('Имаш ключ? Постави го тук, приложението познава от кого е.', 'Du hast einen Schlüssel? Hier einfügen, die App erkennt, von wem er ist.', 'Have a key? Paste it here, the app tells whose it is.')}</div>${key111('')}<div class="nt98" style="margin-top:14px">${C3('Нямаш? Избери откъде и минаваш стъпка по стъпка.', 'Noch keinen? Wähle, woher, dann geht es Schritt für Schritt.', 'None yet? Pick where from and go step by step.')}</div><div class="k98 gs110">${row('tk', C3('Германия', 'Deutschland', 'Germany'))}${row('g', C3('резерва, ако Tankerkönig не работи', 'Reserve, falls Tankerkönig ausfällt', 'backup if Tankerkönig does not work'))}</div><div class="nt98">${C3('Пазят се само на този телефон, като ключовете за брокерите. Не влизат в копията и в iCloud. Стига ти и един.', 'Sie bleiben nur auf diesem Telefon, wie die Broker-Schlüssel. Nicht in Sicherungen und nicht in iCloud. Einer genügt.', 'They stay only on this phone, like the broker keys. Not in backups or iCloud. One is enough.')}</div></div>`);
 }
-window.keyW110 = k => { const x = KS110[k](), on = NB110.keys?.[k]; setBackTo(keysW110back); openModal(`${C3('Ключ за', 'Schlüssel für', 'Key for')} ${x.n}`, `<div class="x98"><div class="nt98">${x.t}</div>${on ? `<div class="ok98"><b>${C3('Ключът е въведен', 'Schlüssel ist eingegeben', 'The key is entered')}</b>${C3('Нов ключ заменя стария.', 'Ein neuer ersetzt den alten.', 'A new one replaces the old.')}</div>` : ''}<div class="k98">${x.S.map((t, i) => step110(i + 1, '', t)).join('')}</div>${x.L.map(([u, l]) => `<a class="k98 lnk110" href="${u}" target="_blank" rel="noopener"><span>${l}</span><b>${C3('Отвори', 'Öffnen', 'Open')}</b></a>`).join('')}${in110('k110b')}<div id="e110"></div>${btn98(C3('Провери и запази', 'Prüfen und speichern', 'Check and save'), `ks110('${k}')`)}${on ? `<button type="button" class="ln98 r110" onclick="kd110('${k}')">${C3('Махни ключа', 'Schlüssel entfernen', 'Remove the key')}</button>` : ''}</div>`); };
+window.keyW110 = (k, all) => { const x = KS110[k](), on = NB110.keys?.[k]; if (!on || all) return step111(k); setBackTo(keysW110back); openModal(`${C3('Ключ за', 'Schlüssel für', 'Key for')} ${x.n}`, `<div class="x98"><div class="nt98">${x.t}</div>${on ? `<div class="ok98"><b>${C3('Ключът е въведен', 'Schlüssel ist eingegeben', 'The key is entered')}</b>${C3('Нов ключ заменя стария.', 'Ein neuer ersetzt den alten.', 'A new one replaces the old.')}</div>` : ''}${in110('k110b')}<div id="e110"></div>${btn98(C3('Провери и запази', 'Prüfen und speichern', 'Check and save'), `ks110('${k}')`)}<button type="button" class="ln98" onclick="go111('${k}',0)">${C3('Покажи стъпките', 'Schritte zeigen', 'Show the steps')}</button>${on ? `<button type="button" class="ln98 r110" onclick="kd110('${k}')">${C3('Махни ключа', 'Schlüssel entfernen', 'Remove the key')}</button>` : ''}</div>`); };
 const keysW110back = () => window.keys110();
-window.ks110 = async k => { const v = document.getElementById('k110b').value.trim(); if (!v) return document.getElementById('k110b').focus(); if (!await key110(k, v)) return; set110({ ok: 1 }); list110(); load110(); };
+window.ks110 = async k => { const v = document.getElementById('k110b').value.trim(); if (!v) return document.getElementById('k110b').focus(); if (!await key110(which111(v) || k || 'tk', v)) return; ls110('finance_fuel_step', {}); set110({ ok: 1 }); list110(); load110(); };
 window.kd110 = async k => { if (!confirm(C3('Да махна ли ключа от телефона?', 'Schlüssel vom Telefon entfernen?', 'Remove the key from the phone?'))) return; try { await fu110({ action: 'remove', src: k }); } catch {} NB110.at = 0; NB110.tried = 0; await stat110(); keysW110back(); };
 try { NEWS.unshift({ id: '2026-12-31d', v: '3.10', items: {
     bg: ['Кола: „Цени наблизо“. Живи цени на горивата около теб или по пощенски код, с радиус по избор', '„Заредих тук“: станцията и цената се попълват, литрите се смятат от сумата', 'Без ключ виждаш станциите, с ключ и цените. Обяснението как се взима е вътре', 'Google може да е резерва за цените', 'Плочките „Гориво“: текстът вече се побира'],
     de: ['Auto: „Preise in der Nähe“. Aktuelle Spritpreise um dich herum oder nach Postleitzahl, Umkreis wählbar', '„Hier getankt“: Tankstelle und Preis sind ausgefüllt, die Liter werden aus dem Betrag berechnet', 'Ohne Schlüssel siehst du die Tankstellen, mit Schlüssel auch die Preise. Die Anleitung ist drin', 'Google kann als Reserve für die Preise dienen', 'Kacheln „Kraftstoff“: der Text passt jetzt hinein'],
     en: ['Car: “Prices nearby”. Live fuel prices around you or by postcode, with a radius you choose', '“Filled up here”: station and price are filled in, litres are worked out from the amount', 'Without a key you see the stations, with a key the prices too. How to get one is explained inside', 'Google can be a backup for the prices', '“Fuel” tiles: the text now fits']
+} }); } catch {}
+// ========== 3.11: частично зареждане, ключ стъпка по стъпка, радиус, отчетът на три езика ==========
+// „засега около“: броят се и частичните зареждания; точното число остава от пълен до пълен
+function est111(s, c, from, to) {
+  const K = good109(s, c), { F, R } = legs109(s, c, K), B = R.filter(x => x.bad), X = F.filter(t => t.date <= to), n = X.findLastIndex(t => t.km); if (n < 1) return null;
+  if (X[n].full) return null;   // последното е пълно: точното вече го брои
+  const P = X.findLastIndex((t, i) => i < n && t.km && t.date < from), a = P > -1 ? P : X.findIndex(t => t.km); if (a < 0 || a >= n || X[n].date < from) return null;
+  let km = 0, l = 0, e = 0, L = 0, E = 0, ok = true, last = X[a].km;
+  for (let i = a + 1; i <= n; i++) { const t = X[i]; L += t.l; E += t.a; if (!t.l || B.some(b => t.date > b.was && t.date <= b.date)) ok = false; if (!t.km) continue; if (t.km <= last) continue; if (ok) { km += t.km - last; l += L; e += E; } last = t.km; L = E = 0; ok = true; }
+  return km > 0 && l > 0 ? { km, l, e } : null;
+}
+{
+  const _ac = areaCalc;
+  areaCalc = function (s, A, from, to, entId) {
+    const r = _ac(s, A, from, to, entId); if (!A.km) return r; r.est = null;
+    const C = cars98(s).filter(c => c.id === entId || (entId === 'all' && cars98(s).length === 1)); if (C.length === 1) { const x = est111(s, C[0], from, to > todayStr() ? todayStr() : to); if (x) r.est = { cons: x.l / x.km * 100, per: x.e / x.km }; } return r;
+  };
+}
+const sf111 = t => `<span class="sf111">${C3('засега около', 'bisher etwa', 'so far about')} ${t}</span>`;
+// „Пълен“ или „Частично“: нищо не е избрано предварително
+const fu111 = (v, js) => `<div class="n57-seg fu111${v == null ? ' no' : ''}">${[[true, C3('Пълен', 'Voll', 'Full')], [false, C3('Частично', 'Teilweise', 'Partly')]].map(([k, l]) => `<button type="button" class="${v === k ? 'on' : ''}" aria-pressed="${v === k}" onclick="${js(k)}">${l}</button>`).join('')}</div>`;
+window.full111 = k => { const e = document.getElementById('carFull'), b = e?.parentNode.querySelector('.fu111'); if (!e) return; e.value = k ? '1' : '0'; if (b) b.outerHTML = fu111(k, x => `full111(${x})`); try { sfx('tap'); } catch {} };
+const no111 = () => { toast(C3('Избери: Пълен или Частично', 'Bitte wählen: Voll oder Teilweise', 'Pick: Full or Partly'), 'error'); const e = document.querySelector('#modalBody .fu111'); e?.classList.add('no'); e?.scrollIntoView({ block: 'center' }); return false; };
+
+// ---------- Цени наблизо: от кога е цената ----------
+const ts111 = t => { if (!t) return C3('няма час', 'ohne Uhrzeit', 'no time'); const d = localDate(new Date(t)), T = todayStr(); return d === T ? `${C3('днес', 'heute', 'today')} ${hm110(t)}` : d === arAddDays(T, -1) ? `${C3('вчера', 'gestern', 'yesterday')} ${hm110(t)}` : `${C3('от', 'vom', 'from')} ${fmtDate(d).slice(0, d.slice(0, 4) === T.slice(0, 4) ? 6 : 10)}`; };
+const pt111 = (r, f) => NB110.src === 'g' && r[f] > 0 ? ts111(r.upd?.[f]) : '';
+// ---------- радиус: пишеш колкото искаш или избираш ----------
+const RM111 = 200, wide111 = r => r > 50 ? 13 : r > 5 ? 7 : 1;   // толкова търсения в Google
+window.rad111 = v => { const S = set110(), n = Math.min(RM111, Math.max(1, parseInt(String(v).replace(/\D/g, ''), 10) || 0 || S.rad)), was = S.rad; if (n === was) return upd110(); set110({ rad: n }); NB110.all = false; upd110(); const K = NB110.keys || {}; if (NB110.src !== 'tk' || NB110.q !== q110(set110()) || (K.g && n > 25)) load110(0, n); };
+
+// ---------- ключът: стъпка по стъпка, едно поле за двата ----------
+const which111 = v => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v) ? 'tk' : /^[\x21-\x7e]{30,200}$/.test(v) ? 'g' : '';
+const G111 = 'https://console.cloud.google.com/';
+const ST111 = {
+  tk: () => [
+    { t: C3('Отвори сайта им', 'Öffne die Seite', 'Open their site'), x: C3('Натисни „Отвори“. Излиза формуляр на немски.', 'Tippe auf „Öffnen“. Es erscheint ein Formular.', 'Tap “Open”. A form in German appears.'), u: 'https://onboarding.tankerkoenig.de', e: C3('Полета Vorname, Nachname и E-Mail', 'Felder Vorname, Nachname und E-Mail', 'Fields Vorname, Nachname and E-Mail'), h: C3('Ако страницата не се отвори, опитай пак след малко. Сайтът е на Tankerkönig, не наш.', 'Falls die Seite nicht lädt, versuche es später noch einmal. Sie gehört Tankerkönig, nicht uns.', 'If the page does not load, try again later. It belongs to Tankerkönig, not to us.') },
+    { t: C3('Попълни кой си', 'Trag deine Daten ein', 'Fill in who you are'), x: C3('Vorname е име, Nachname е фамилия. На E-Mail идва ключът. Искат истинските.', 'Vorname, Nachname und E-Mail. Dorthin kommt der Schlüssel. Bitte echte Daten.', 'Vorname is first name, Nachname is last name. The key goes to E-Mail. They want the real ones.'), e: C3('Трите полета са пълни', 'Alle drei Felder sind ausgefüllt', 'All three fields are filled in'), h: C3('Ако полетата ги няма, върни се на стъпка 1 и отвори сайта пак.', 'Falls die Felder fehlen, geh zu Schritt 1 zurück.', 'If the fields are missing, go back to step 1.') },
+    { t: C3('Избери и изпрати', 'Auswählen und absenden', 'Choose and send'), x: C3('При Kategorie избери Smartphone-App. Сложи двете отметки и натисни Registrieren.', 'Wähle bei Kategorie Smartphone-App. Setze beide Häkchen und tippe auf Registrieren.', 'Under Kategorie choose Smartphone-App. Tick both boxes and tap Registrieren.'), e: C3('Съобщение, че ще ти пишат', 'Eine Meldung, dass sie dir schreiben', 'A message that they will write to you'), h: C3('Ако Registrieren не прави нищо, някоя отметка липсва.', 'Falls Registrieren nichts tut, fehlt ein Häkchen.', 'If Registrieren does nothing, a tick is missing.') },
+    { t: C3('Изчакай имейла и постави ключа', 'Warte auf die E-Mail und füge den Schlüssel ein', 'Wait for the email and paste the key'), x: C3('Може да отнеме време. Можеш да затвориш, стъпката се помни.', 'Das kann dauern. Du kannst schließen, der Schritt wird gemerkt.', 'It may take a while. You can close this, the step is remembered.'), k: 1, h: C3('Виж и в нежеланата поща. Ключът е от букви, цифри и тирета, 36 знака.', 'Sieh auch im Spam-Ordner nach. Der Schlüssel hat 36 Zeichen: Buchstaben, Ziffern, Striche.', 'Check the spam folder too. The key has 36 characters: letters, digits and dashes.') }],
+  g: () => [
+    { t: C3('Влез в Google', 'Bei Google anmelden', 'Sign in to Google'), x: C3('Влез с обикновения си профил в Google. Първия път приемаш условията им.', 'Melde dich mit deinem normalen Google-Konto an. Beim ersten Mal nimmst du die Bedingungen an.', 'Sign in with your normal Google account. The first time you accept their terms.'), u: G111, e: C3('Горе пише „Google Cloud“', 'Oben steht „Google Cloud“', '“Google Cloud” at the top'), h: C3('Ако влезе с друг профил, натисни кръглата снимка горе вдясно и го смени.', 'Falls ein anderes Konto angemeldet ist, tippe oben rechts auf das runde Bild und wechsle es.', 'If another account is signed in, tap the round picture at the top right and switch.') },
+    { t: C3('Направи проект', 'Projekt anlegen', 'Create a project'), x: C3('Проектът е папка за ключа. Напиши име, например Finansi, и натисни Create (на немски Erstellen).', 'Das Projekt ist ein Ordner für den Schlüssel. Name eingeben, z. B. Finansi, und auf Erstellen tippen.', 'The project is a folder for the key. Type a name, e.g. Finansi, and tap Create.'), u: G111 + 'projectcreate', e: C3('Името на проекта стои горе', 'Der Projektname steht oben', 'The project name is at the top'), h: C3('Вече имаш проект? Прескочи тази стъпка. Ако горе пише друго име, натисни го и избери твоя.', 'Du hast schon ein Projekt? Überspringe den Schritt. Steht oben ein anderer Name, tippe darauf und wähle deins.', 'Already have a project? Skip this step. If another name is at the top, tap it and pick yours.') },
+    { t: C3('Добави карта', 'Zahlungsart hinterlegen', 'Add a card'), x: C3('Google иска карта, без нея не дава цените. Първите 1000 търсения на месец са безплатни, а приложението спира само на 30 на ден.', 'Google verlangt eine Karte, sonst gibt es keine Preise. Die ersten 1000 Suchen im Monat sind kostenlos, und die App stoppt bei 30 am Tag.', 'Google wants a card, without it there are no prices. The first 1000 searches a month are free, and the app stops at 30 a day.'), u: G111 + 'billing', e: C3('Има сметка за плащане с твоето име', 'Es gibt ein Rechnungskonto mit deinem Namen', 'There is a billing account with your name'), h: C3('Ако пише, че проектът няма сметка за плащане, натисни Link a billing account (на немски Rechnungskonto verknüpfen).', 'Falls das Projekt kein Rechnungskonto hat, tippe auf Rechnungskonto verknüpfen.', 'If it says the project has no billing account, tap Link a billing account.') },
+    { t: C3('Включи цените', 'Preise aktivieren', 'Switch the prices on'), x: C3('На страницата „Places API (New)“ натисни Enable (на немски Aktivieren). Ако поиска да приемеш условия за Европа, приеми ги.', 'Tippe bei „Places API (New)“ auf Aktivieren. Falls Bedingungen für Europa erscheinen, nimm sie an.', 'On the “Places API (New)” page tap Enable. If it asks you to accept terms for Europe, accept them.'), u: G111 + 'apis/library/places.googleapis.com', e: C3('На мястото на Enable пише Manage (Verwalten)', 'Statt Aktivieren steht dort Verwalten', 'Instead of Enable it says Manage'), h: C3('Няма Enable, а пише Manage? Вече е включено, продължи. Иска карта? Върни се на стъпка 3.', 'Statt Aktivieren steht schon Verwalten? Dann ist es an, weiter. Wird eine Karte verlangt? Zurück zu Schritt 3.', 'It already says Manage? It is on, go on. It wants a card? Go back to step 3.') },
+    { t: C3('Копирай ключа', 'Schlüssel kopieren', 'Copy the key'), x: C3('Често вече има готов: „Maps Platform API Key“. Натисни Show key (на немски Schlüssel anzeigen) и го копирай.', 'Oft gibt es schon einen: „Maps Platform API Key“. Tippe auf Schlüssel anzeigen und kopiere ihn.', 'There is often one already: “Maps Platform API Key”. Tap Show key and copy it.'), u: G111 + 'google/maps-apis/credentials', e: C3('Дълъг текст от букви и цифри, без интервали', 'Ein langer Text aus Buchstaben und Ziffern, ohne Leerzeichen', 'A long text of letters and digits, no spaces'), h: C3('Няма готов ключ? Натисни Create credentials (Anmeldedaten erstellen), после API key (API-Schlüssel). В списъка остави само „Places API (New)“ и натисни Create (Erstellen).', 'Kein Schlüssel da? Tippe auf Anmeldedaten erstellen, dann API-Schlüssel. Lass in der Liste nur „Places API (New)“ und tippe auf Erstellen.', 'No key there? Tap Create credentials, then API key. Leave only “Places API (New)” in the list and tap Create.') },
+    { t: C3('Постави го тук', 'Hier einfügen', 'Paste it here'), x: C3('Приложението го пробва веднага. Не го пращай на никого.', 'Die App prüft ihn sofort. Gib ihn niemandem.', 'The app tries it right away. Send it to nobody.'), k: 1, h: C3('Ако Google го отказва, изчакай няколко минути след стъпка 4 и опитай пак. За по-сигурно: отвори ключа в Google и при API restrictions (API-Einschränkungen) остави само „Places API (New)“.', 'Falls Google ihn ablehnt, warte nach Schritt 4 ein paar Minuten und versuche es erneut. Sicherer: Öffne den Schlüssel bei Google und lass bei API-Einschränkungen nur „Places API (New)“.', 'If Google refuses it, wait a few minutes after step 4 and try again. Safer: open the key at Google and under API restrictions leave only “Places API (New)”.') }]
+};
+const si111 = (k, i) => { const x = ls110('finance_fuel_step') || {}; if (i == null) return Math.min(ST111[k]().length - 1, Math.max(0, x[k] | 0)); x[k] = i; ls110('finance_fuel_step', x); return i; };
+window.go111 = (k, i) => { si111(k, i); step111(k); };
+const key111 = b => `${in110('k110b')}<div id="e110"></div>${btn98(C3('Провери и запази', 'Prüfen und speichern', 'Check and save'), `ks110('${b}')`)}`;
+window.step111 = k => {   // една стъпка на екран
+  const L = ST111[k](), i = si111(k), s = L[i], n = L.length; setBackTo(keysW110back);
+  openModal(`${C3('Ключ от', 'Schlüssel von', 'Key from')} ${KS110[k]().n}`, `<div class="x98">${i ? '' : `<div class="nt98">${KS110[k]().t}</div>`}<div class="ps111">${L.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="k98 s111"><small>${C3('Стъпка', 'Schritt', 'Step')} ${i + 1} ${C3('от', 'von', 'of')} ${n}</small><b>${s.t}</b><p>${s.x}</p>${s.u ? `<a class="go98 lnk111" href="${s.u}" target="_blank" rel="noopener"><span>${C3('Отвори', 'Öffnen', 'Open')}</span></a>` : ''}</div>
+    ${s.k ? key111(k) : `<div class="ok98"><b>${C3('Накрая виждаш', 'Am Ende siehst du', 'At the end you see')}</b>${s.e}</div>`}
+    <details class="k98 h111"><summary>${s.k ? C3('Не става', 'Es klappt nicht', 'It does not work') : C3('Не виждам това', 'Das sehe ich nicht', 'I do not see this')}</summary><p>${s.h}</p></details>
+    <div class="ff98">${i ? btn98(C3('Назад', 'Zurück', 'Back'), `go111('${k}',${i - 1})`, 'd') : ''}${s.k ? '' : btn98(C3('Нататък', 'Weiter', 'Next'), `go111('${k}',${i + 1})`, i ? '' : 'w')}</div>
+    ${s.k ? '' : `<button type="button" class="ln98" onclick="go111('${k}',${n - 1})">${C3('Вече имам ключ', 'Ich habe schon einen Schlüssel', 'I already have a key')}</button>`}</div>`);
+};
+
+// ---------- отчетът на избран език ----------
+// думи за кола: български = немски = английски; първата дума е тази, която се пише
+const CW111 = `смяна на масло и филтър|смяна масло и филтър|масло и филтър=Ölwechsel mit Filter|Ölwechsel und Filter|Öl und Filter=oil and filter change|oil and filter
+смяна на масло|смяна масло|смяна на маслото|маслото|смяна на двигателно масло=Ölwechsel|Motorölwechsel=oil change
+масло на скоростната кутия|масло скоростна кутия|масло за скоростна кутия|смяна на масло на скоростната кутия=Getriebeöl|Getriebeölwechsel=gearbox oil
+двигателно масло|моторно масло=Motoröl=engine oil
+масло=Öl=oil
+маслен филтър|филтър масло|филтър за масло=Ölfilter=oil filter
+въздушен филтър|филтър въздух|филтър за въздух=Luftfilter=air filter
+горивен филтър|филтър гориво|филтър за гориво|нафтов филтър=Kraftstofffilter|Dieselfilter=fuel filter
+филтър купе|филтър за купето|филтър на купето|поленов филтър=Innenraumfilter|Pollenfilter=cabin filter|pollen filter
+филтри=Filter=filters
+филтър=Filter=filter
+голямо обслужване|голям сервиз=große Inspektion|großer Service=major service
+малко обслужване|малък сервиз=kleine Inspektion|kleiner Service=minor service
+обслужване|инспекция=Inspektion|Wartung|Durchsicht=service|inspection|maintenance
+сервиз=Service|Werkstatt=garage|workshop
+ремонт на=Reparatur:=repair:
+ремонт|поправка=Reparatur=repair
+ремонти=Reparaturen=repairs
+смяна на|подмяна на|монтаж на=Wechsel:=replacement:
+смяна|подмяна=Wechsel|Austausch=replacement|change
+монтаж|поставяне=Montage|Einbau=fitting|installation
+демонтаж=Demontage|Ausbau=removal
+спирачни дискове и накладки|дискове и накладки|накладки и дискове=Bremsscheiben und Beläge|Bremsscheiben und Bremsbeläge|Scheiben und Beläge=brake discs and pads|discs and pads
+спирачни дискове|спирачни диска|дискове=Bremsscheiben|Scheiben=brake discs|discs
+спирачен диск=Bremsscheibe=brake disc
+спирачни накладки|накладки=Bremsbeläge|Bremsklötze|Beläge=brake pads|pads
+спирачна течност=Bremsflüssigkeit=brake fluid
+спирачен апарат=Bremssattel=brake caliper
+ръчна спирачка=Handbremse|Feststellbremse=handbrake
+спирачки|спирачките=Bremsen=brakes
+антифриз|охладителна течност=Kühlmittel|Frostschutz=coolant|antifreeze
+радиатор=Kühler=radiator
+термостат=Thermostat=thermostat
+водна помпа=Wasserpumpe=water pump
+ангренажен ремък и водна помпа|ангренаж и водна помпа|ремък и водна помпа=Zahnriemen und Wasserpumpe=timing belt and water pump
+ангренажен ремък|ангренаж=Zahnriemen=timing belt
+ангренажна верига|верига=Steuerkette=timing chain
+пистов ремък|ремък=Keilriemen|Keilrippenriemen=drive belt
+съединител|амбреаж=Kupplung=clutch
+маховик=Schwungrad|Zweimassenschwungrad=flywheel
+скоростна кутия=Getriebe|Automatikgetriebe=gearbox
+двигател|мотор=Motor=engine
+турбо|турбина=Turbolader|Turbo=turbo
+дюзи|инжектори=Einspritzdüsen|Injektoren=injectors
+свещи|запалителни свещи=Zündkerzen=spark plugs
+подгревни свещи=Glühkerzen=glow plugs
+бобина|бобини=Zündspule=ignition coil
+акумулатор|батерия=Batterie|Autobatterie=battery
+алтернатор|генератор=Lichtmaschine=alternator
+стартер=Anlasser=starter
+амортисьори=Stoßdämpfer=shock absorbers
+амортисьор=Stoßdämpfer=shock absorber
+пружини|пружина=Federn|Feder=springs
+носачи|носач=Querlenker=control arms
+шарнир|шарнири=Kugelgelenk|Traggelenk=ball joint
+кормилен накрайник|накрайник=Spurstangenkopf=tie rod end
+биалетка|биалетки=Koppelstange|Koppelstangen=stabiliser link
+лагер|лагери=Lager=bearing
+колесен лагер|лагер на колелото=Radlager=wheel bearing
+полуоска|полуоски=Antriebswelle=drive shaft
+окачване|ходова част=Fahrwerk=suspension
+кормилна рейка|рейка=Lenkgetriebe=steering rack
+реглаж на преден мост|реглаж|сход развал|сход=Achsvermessung|Spureinstellung=wheel alignment
+баланс на гуми|баланс=Auswuchten|Wuchten=wheel balancing
+смяна на гуми|смяна гуми|сезонна смяна на гуми=Reifenwechsel|Radwechsel|Räderwechsel=tyre change|wheel change
+зимни гуми|зимните гуми=Winterreifen|Winterräder=winter tyres
+летни гуми|летните гуми=Sommerreifen|Sommerräder=summer tyres
+всесезонни гуми|целогодишни гуми=Ganzjahresreifen|Allwetterreifen=all-season tyres
+съхранение на гуми|хотел за гуми=Reifeneinlagerung|Einlagerung=tyre storage
+гуми|гумите=Reifen=tyres|tires
+гума=Reifen=tyre
+джанти|джанта=Felgen|Felge=rims
+изпускателна система|ауспух|гърне|гърнета=Auspuff|Auspuffanlage=exhaust
+катализатор=Katalysator=catalytic converter
+филтър за твърди частици|dpf филтър=Partikelfilter|Rußpartikelfilter=particulate filter
+ламбда сонда=Lambdasonde=lambda sensor
+датчик|сензор=Sensor=sensor
+датчици|сензори=Sensoren=sensors
+климатик|зареждане на климатик|пълнене на климатик=Klimaanlage|Klimaservice=air conditioning
+компресор=Kompressor=compressor
+отопление|парно=Heizung=heater
+чистачки|пера за чистачки|пера=Scheibenwischer|Wischerblätter=wiper blades
+течност за чистачки=Scheibenwischwasser=washer fluid
+предно стъкло|челно стъкло=Windschutzscheibe|Frontscheibe=windscreen
+стъкло=Scheibe=window
+фар|фарове=Scheinwerfer=headlight
+стоп|стопове=Rücklicht=tail light
+крушка|крушки=Glühbirne|Lampe=bulb
+огледало=Spiegel|Außenspiegel=mirror
+врата=Tür=door
+броня=Stoßstange|Stoßfänger=bumper
+калник=Kotflügel=wing
+капак=Motorhaube|Deckel=cover
+боя|боядисване|пребоядисване=Lackierung|Lackieren=painting
+полиране=Politur|Polieren=polishing
+каросерия=Karosserie=bodywork
+ръжда=Rost=rust
+диагностика=Diagnose|Fehlerdiagnose=diagnostics
+проверка=Prüfung|Kontrolle|Überprüfung=check
+годишен преглед|технически преглед|преглед=Hauptuntersuchung=vehicle inspection
+газов анализ|изгорели газове=Abgasuntersuchung=emissions test
+застраховка=Versicherung=insurance
+гражданска отговорност|гражданска=Haftpflicht|Kfz-Haftpflicht=liability insurance
+каско=Kasko|Vollkasko=comprehensive insurance
+данък=Kfz-Steuer|Steuer=vehicle tax|tax
+винетка=Vignette=vignette
+паркинг|паркиране=Parken|Parkplatz=parking
+автомивка|миене|измиване=Autowäsche|Wäsche=car wash|wash
+почистване=Reinigung|Innenreinigung=cleaning
+регистрация=Zulassung|Anmeldung=registration
+регистрационни номера|табели=Kennzeichen=number plates
+теглене|пътна помощ=Abschleppen|Pannenhilfe=towing|roadside assistance
+гориво=Kraftstoff|Sprit=fuel
+дизел=Diesel=diesel
+бензин=Benzin=petrol
+части|резервни части=Teile|Ersatzteile=parts
+част=Teil=part
+труд|работа=Arbeitslohn|Arbeit=labour
+такса=Gebühr=fee
+комплект=Satz|Set=set
+брой|броя|бр=Stück|Stk=pcs
+чифт=Paar=pair
+нови|нов|нова|ново=neue|neu|neuer|neues=new
+стари|стар|стара=alte|alt=old
+употребявани|втора употреба=gebraucht|gebrauchte=used
+отпред=vorne|vorn=front
+отзад=hinten=rear
+отляво|ляво|ляв|лява=links=left
+отдясно|дясно|десен|дясна=rechts=right
+и=und=and
+с|със=mit=with
+без=ohne=without
+за=für=for
+към=zu=to
+колата|кола|автомобил=Auto|Fahrzeug|Wagen=car
+масла=Öle=oils
+течности=Flüssigkeiten=fluids
+сервизна книжка=Serviceheft=service book
+ключ|ключове=Schlüssel=key
+багажник=Kofferraum=boot
+стелки=Fußmatten=floor mats
+седалка|седалки=Sitz|Sitze=seats
+колан|колани=Sicherheitsgurt=seat belt
+въздушна възглавница|еърбег=Airbag=airbag
+уплътнение|гарнитура|гарнитури=Dichtung|Dichtungen=gasket
+гарнитура на глава|гарнитура на главата=Zylinderkopfdichtung=head gasket
+течове|теч=Undichtigkeit|Leck=leak
+болт|болтове=Schraube|Schrauben|Radschrauben=bolts
+добавка|добавки=Additiv=additive
+adblue=AdBlue=AdBlue`;
+const FR111 = { 'предни': 0, 'преден': 0, 'предна': 0, 'предно': 0, 'предните': 0, 'задни': 1, 'заден': 1, 'задна': 1, 'задно': 1, 'задните': 1, 'леви': 2, 'десни': 3 }, FW111 = [['vorne', 'front'], ['hinten', 'rear'], ['links', 'left'], ['rechts', 'right']];
+let CM111 = null;
+const cm111 = () => { if (CM111) return CM111; const m = { bg: new Map(), de: new Map(), en: new Map() }, E = CW111.split('\n').map(l => l.split('=').map(x => x.split('|'))); Object.values(CAR_GROUPS).forEach(g => E.push([[g[1]], [g[2]], [g[3]]])); E.forEach(e => ['bg', 'de', 'en'].forEach((k, i) => e[i].forEach(w => { const q = wk111(w); if (q && !m[k].has(q)) m[k].set(q, e); }))); return CM111 = m; };
+const wk111 = t => (String(t).toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).join(' '), LI111 = { bg: 0, de: 1, en: 2 };
+const own111 = to => (ls110('finance_car_words') || {})[to] || {};
+function trn111(text, to) {   // { t: преводът, bad: има непозната дума }
+  const src = String(text || '').trim(), mine = own111(to)[src]; if (mine) return { t: mine, bad: false, own: true };
+  const M = cm111(), I = LI111[to], T = [...src.matchAll(/[\p{L}\p{N}]+/gu)].map(x => ({ w: x[0], a: x.index, b: x.index + x[0].length })), CY = /[\u0400-\u04FF]/; let out = '', at = 0, bad = false, hit = 0, lat = 0, i = 0;
+  const find = i => { for (let n = Math.min(7, T.length - i); n > 0; n--) { const z = T[i + n - 1].b, p = src.slice(T[i].a, z); if (n > 1 && /[,;+()]/.test(p)) continue; const k = wk111(p); if (M[to].has(k)) return { n, z, t: p, same: 1 }; const e = CY.test(p) ? M.bg.get(k) : M.de.get(k) || M.en.get(k); if (e) return { n, z, t: e[I][0], cy: CY.test(p) }; } return null; };
+  while (i < T.length) {
+    out += src.slice(at, T[i].a); const f = FR111[T[i].w.toLowerCase()];
+    if (to !== 'bg' && f != null) { const x = i + 1 < T.length ? find(i + 1) : null, w = FW111[f][I - 1]; if (x && !x.same) { out += I === 1 ? `${x.t} ${w}` : `${w} ${x.t}`; at = x.z; i += 1 + x.n; hit++; continue; } out += w; at = T[i].b; i++; hit++; continue; }
+    const x = find(i); if (x) { out += x.t; at = x.z; i += x.n; if (!x.same) { hit++; if (!x.cy) lat++; } continue; }
+    if (to !== 'bg' && CY.test(T[i].w)) bad = true; else if (/^\p{Ll}{3,}$/u.test(T[i].w) && !CY.test(T[i].w)) T[i].low = 1;
+    out += T[i].w; at = T[i].b; i++;
+  }
+  out += src.slice(at); if (lat && T.some(x => x.low)) bad = true; out = out.replace(/:\s*(?=$)/, ''); return { t: hit && out ? out[0].toUpperCase() + out.slice(1) : src, bad };
+}
+const raw111 = x => x.t.name || (x.t.tags || [])[0] || '', nr111 = (x, to) => { const n = raw111(x); return n ? trn111(n, to).t : gl98(AREAS.car, x.kind); };
+const in111 = (to, f) => { const was = LXL; LXL = to; try { return f(); } finally { LXL = was; } };
+window.tw111 = (e, to) => { const x = ls110('finance_car_words') || {}, k = e.dataset.w, v = e.value.trim(); (x[to] ||= {}); if (v && v !== e.dataset.d) x[to][k] = v; else delete x[to][k]; ls110('finance_car_words', x); };
+function words111(on, d) {   // непознатото се пише веднъж; останалото се вижда и може да се смени
+  const N = [...new Set(on.map(raw111).filter(Boolean))].map(n => ({ n, ...trn111(n, d.lang) })), auto = n => { const o = own111(d.lang)[n]; if (!o) return trn111(n, d.lang); const x = ls110('finance_car_words'), y = JSON.parse(JSON.stringify(x)); delete y[d.lang][n]; ls110('finance_car_words', y); const r = trn111(n, d.lang); ls110('finance_car_words', x); return r; };
+  const L = N.map(x => ({ ...x, a: x.own ? auto(x.n) : x })), B = L.filter(x => x.a.bad), G = L.filter(x => !x.a.bad && x.t !== x.n), row = x => `<label class="f98 w w111"><small>${esc(x.n)}</small><input type="text" autocomplete="off" enterkeyhint="done" data-w="${esc(x.n)}" data-d="${x.a.bad ? '' : esc(x.a.t)}" value="${x.own || !x.a.bad ? esc(x.t) : ''}" placeholder="${C3('Напиши превода', 'Übersetzung eingeben', 'Type the translation')}" oninput="tw111(this,'${d.lang}')" onkeydown="if(event.key==='Enter')this.blur()"></label>`;
+  return (B.length ? `<div class="k98"><h4>${C3('Това не го знам', 'Das kenne ich nicht', 'I do not know this')}</h4><div class="nt98">${C3('Напиши превода веднъж, помня го. Празно остава както е.', 'Übersetzung einmal eingeben, ich merke sie mir. Leer bleibt es, wie es ist.', 'Type the translation once, I remember it. Left empty, it stays as it is.')}</div><div class="ff98" style="margin:0">${B.map(row).join('')}</div></div>` : '')
+    + (G.length ? `<div class="k98"><h4>${C3('Преведено', 'Übersetzt', 'Translated')}<button type="button" onclick="set98f('tv',${!d.tv})">${d.tv ? C3('Скрий', 'Ausblenden', 'Hide') : `${C3('Виж', 'Ansehen', 'See')} (${G.length})`}</button></h4>${d.tv ? `<div class="ff98" style="margin:0">${G.map(row).join('')}</div>` : `<div class="nt98">${C3('В История нищо не се сменя.', 'In der Historie ändert sich nichts.', 'Nothing changes in History.')}</div>`}</div>` : '');
+}
+try { NEWS.unshift({ id: '2026-12-31e', v: '3.11', items: {
+    bg: ['„Цени наблизо“: при цените от Google винаги пише от кога са', 'Ключът за цените: обяснение стъпка по стъпка и едно поле за двата ключа', 'Радиусът: пишеш колкото километра искаш', 'Зареждане: избираш „Пълен“ или „Частично“. След частично виждаш разхода „засега около …“', 'Отчетът за колата на български, немски или английски'],
+    de: ['„Preise in der Nähe“: bei Google-Preisen steht immer, von wann sie sind', 'Schlüssel für die Preise: Anleitung Schritt für Schritt und ein Feld für beide Schlüssel', 'Umkreis: gib so viele Kilometer ein, wie du willst', 'Tanken: du wählst „Voll“ oder „Teilweise“. Nach Teilbetankung siehst du den Verbrauch „bisher etwa …“', 'Autobericht auf Bulgarisch, Deutsch oder Englisch'],
+    en: ['“Prices nearby”: Google prices always show when they are from', 'Price keys: step-by-step guide and one field for both keys', 'Radius: type as many kilometres as you like', 'Filling up: you pick “Full” or “Partly”. After a partial one you see consumption “so far about …”', 'Car report in Bulgarian, German or English']
 } }); } catch {}
 // ========== 3.00: плочките отварят точно своите записи; кола, която плащаш за друг ==========
 // За кола, при която повече от половината е за друг, се показва платеното от теб; твоят дял и сумите горе остават същите
@@ -22332,6 +22573,7 @@ for (const f of ['newS98', 'addS98', 'sellS98', 'retS98', 'buyoutS98', 'buyS98']
   const o = window[f]; if (!o) { console.error('3.02', f); continue; }
   window[f] = function (...a) {
     const F = F98, d = F?.d, s = loadState(), w = d && s.wallets.find(x => x.id === d.wal), e = d && Number(d.sum ?? d.price ?? d.down ?? 0);
+    if (f === 'addS98' && d?.kind === 'fuel' && d.full == null) return o.apply(this, a);   // 3.11: първо „Пълен“ или „Частично“
     if (w && e > 0 && !d.had && fxAsk(s, [{ id: w.id, eur: f === 'sellS98' ? e : -e }], () => { F98 = F; o.apply(this, a); })) return;
     return o.apply(this, a);
   };
@@ -22573,6 +22815,14 @@ html.lock103:not(.n65-lock){overflow:hidden;overscroll-behavior:none}
 #h103 .slot{border:2px dashed #A78BFA99;border-radius:18px;min-height:59px;box-sizing:border-box;background:color-mix(in srgb,#8B5CF6 12%,transparent)}#h103 .lift{position:absolute!important;z-index:9;pointer-events:none;transform:scale(1.07) rotate(-2deg);background:color-mix(in srgb,var(--c) 26%,var(--surface))!important;box-shadow:0 18px 34px -8px rgba(0,0,0,.75),inset 0 0 0 2px #A78BFA!important}
 .lb103x{margin:4px 3px 8px;font-weight:700;color:var(--muted);font-size:14px}
 .hr103{display:flex;align-items:center;gap:12px;width:100%;padding:9px 13px;margin-bottom:8px;border:0;border-radius:18px;font-family:inherit;color:var(--text);text-align:left;cursor:pointer;background:color-mix(in srgb,var(--text) 5%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 0 0 0 1px color-mix(in srgb,var(--text) 9%,transparent)}.hr103 b{flex:1;font-size:16px}.hr103 em{width:27px;height:27px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--text) 28%,transparent)}.hr103 em.on{color:#fff;box-shadow:none;background:linear-gradient(180deg,#A78BFA,#6D4DF2)}
+/* 3.11 */
+.sf111{display:block;font-size:13px;font-weight:700;color:var(--l98,#a78bfa);line-height:1.3;margin-top:2px}.f98g .q .sf111{margin:0;font-size:12.5px}
+.fu111{margin:0}.fu111.no{box-shadow:0 0 0 1.5px var(--red)!important}.fb111 .q{margin-bottom:9px;display:block;font-size:15.5px;font-weight:700}.fb111 .q small{display:block;font-size:13px;font-weight:600;color:var(--muted)}#carFuelBox .fu111{margin:0 0 12px}
+.gs110 .pr small{display:block}.gs110 .pr small+small{margin-top:1px}#w110 .gs110 .n57-row{box-sizing:border-box;min-width:0}@media (max-width:340px){.gs110 .n57-row{gap:8px!important}.gs110 .pr b{font-size:18px!important}.gs110 .pr small{white-space:normal;max-width:82px;margin-left:auto}}.ra111{display:flex;align-items:center;gap:4px}.ra111 input{flex:1;min-width:0}.ra111 span{font-weight:800;font-size:15px;color:var(--muted)}.ra111 button{flex:none;border:0;background:none;color:var(--muted);padding:6px 0 6px 10px;margin:-6px 0;cursor:pointer}
+.ps111{display:flex;gap:5px;margin:0 2px 11px}.ps111 i{flex:1;height:5px;border-radius:4px;background:color-mix(in srgb,var(--text) 15%,transparent)}.ps111 i.on{background:#7c5cf5}
+.s111>small{display:block;font-size:13px;font-weight:700;color:var(--l98)}.s111>b{display:block;font-size:20px;line-height:1.25;margin:2px 0 6px}.s111 p,.h111 p{margin:0;font-size:15.5px;line-height:1.45;font-weight:600;overflow-wrap:anywhere}.s111 .lnk111{margin:13px 0 0;text-decoration:none;box-sizing:border-box}
+.h111 summary{font-size:15px;font-weight:800;color:var(--l98);cursor:pointer;list-style:none}.h111 summary::-webkit-details-marker{display:none}.h111 p{margin-top:8px;font-size:14.5px}.ff98>.go98.w{grid-column:1/-1}
+.w111 small{overflow-wrap:anywhere}
 /* 3.10 */
 .f98g small{white-space:normal;line-height:1.25;overflow-wrap:break-word}.f98g>div{display:flex;flex-direction:column}
 .g110{display:flex;align-items:center;gap:11px;width:100%;box-sizing:border-box;margin:9px 0 0;padding:12px 13px;border-radius:19px;background:color-mix(in srgb,#34d399 13%,transparent);border:1px solid color-mix(in srgb,#34d399 45%,transparent);color:var(--text);font-family:inherit;text-align:left}button.g110{cursor:pointer}.g110>.tt{flex:1;min-width:0}.g110 .st-ico{flex:none;margin:0!important}.g110 b{display:block;font-size:15.5px;line-height:1.25;overflow-wrap:anywhere}.g110 small{display:block;font-size:13px;font-weight:600;color:var(--muted);line-height:1.3;overflow-wrap:anywhere}.g110>strong{font-size:20px;letter-spacing:-.02em;white-space:nowrap;color:var(--green)}.g110>svg{flex:none}.g110>button{flex:none;border:0;background:none;padding:8px 0 8px 6px;font:800 14px Inter,-apple-system,sans-serif;color:var(--l98);cursor:pointer}

@@ -29,7 +29,7 @@ probe = r"""
     def click(t, box='#modalBody'): J("([t,b])=>{const e=[...document.querySelectorAll(b+' button')].find(x=>x.textContent.replace(/\\s+/g,' ').trim().startsWith(t));if(!e)throw new Error('няма бутон '+t);e.click()}", [t, box]); w8(150)
     # първи път: редът е там, но нищо не се търси само
     SET(); CAR(); assert 'виж бензиностанциите около теб' in TX('#g110') and not CL('near'), TX('#g110')
-    J("document.getElementById('g110').click()"); w8(150); t = TX(); assert 'Твоят ключ от Tankerkönig' in t and 'Може и без него' in t, t
+    J("document.getElementById('g110').click()"); w8(150); t = TX(); assert 'От Tankerkönig или от Google' in t and 'Може и без него' in t, t
     # сгрешен ключ казва веднага, нищо не се отваря
     J("document.getElementById('k110a').value='abc'"); click('Продължи'); assert 'не прилича на ключ' in TX()
     J("document.getElementById('k110a').value='dead0000-0000-0000-0000-000000000000'"); click('Продължи'); assert 'Ключът не работи' in TX() and not CL('near')
@@ -38,7 +38,7 @@ probe = r"""
     assert CL('near')[-1] == {'action': 'near', 'where': 'here', 'zip': '', 'rad': 5}, CL('near')
     click('Цените идват'); w8(100); t = TX(); assert 'Tankerkönig' in t and t.count('липсва') == 2 and 'Google' in t, t
     # ключът: стъпките и линкът, после цените веднага
-    J("keyW110('tk')"); w8(100); t = TX(); assert 'Smartphone-App' in t and 'Registrieren' in t and J("document.querySelector('.lnk110').href") == 'https://onboarding.tankerkoenig.de/'
+    J("keyW110('tk')"); w8(100); assert J("document.querySelector('.lnk111').href") == 'https://onboarding.tankerkoenig.de/'; click('Нататък'); click('Нататък'); t = TX(); assert 'Smartphone-App' in t and 'Registrieren' in t; click('Нататък')   # 3.11: по една стъпка на екран
     J("document.getElementById('k110b').value='12345678-0000-0000-0000-000000000000'"); click('Провери и запази'); w8(300); t = TX(); assert NM() == ['JET', 'HEM', 'Aral', 'Shell', 'ESSO'], NM(); assert '1,619 €най-евтина' in t and 'CC BY 4.0' in t and 'обновено в 15:12 · до 5 km' in t and 'затворено' in t, t
     assert J("Object.keys(localStorage).filter(k=>localStorage.getItem(k).includes('12345678-0000')).length") == 0   # ключът не остава в страницата
     assert not J("JSON.stringify(loadState()).includes('12345678-0000')")
@@ -65,15 +65,15 @@ probe = r"""
     J("()=>{const e=modalBody.querySelector('[data-k=sum]');e.value='72,86';in98(e,1)}"); assert V('l') == '45 л' and 'Количество · сметнато' in TX(), V('l')
     n = J("loadState().transactions.length"); J("addS98()"); assert J("loadState().transactions.length") == n
     J("chg110()"); w8(100); J("[...document.querySelectorAll('#n61sl [data-i]')].find(b=>b.textContent.startsWith('Aral')).click()"); w8(150); assert V('pl') == '1,669 €' and V('name') == 'Aral', V('pl')
-    J("()=>{set98f('pl',1.619);set98f('km',92400);set98f('wal','w');addS98()}"); w8(250); x = J("loadState().transactions.at(-1)"); assert x['car'] == {'id': 'c', 'kind': 'fuel', 'km': 92400, 'liters': 45, 'fuel': 'diesel', 'full': True} and x['name'] == 'Aral' and x['amount'] == 72.86 and x['walletId'] == 'w', x; assert J("loadState().wallets[0].balance") == 827.14
+    J("()=>{set98f('pl',1.619);set98f('km',92400);set98f('wal','w');set98f('full',true);addS98()}"); w8(250); x = J("loadState().transactions.at(-1)"); assert x['car'] == {'id': 'c', 'kind': 'fuel', 'km': 92400, 'liters': 45, 'fuel': 'diesel', 'full': True} and x['name'] == 'Aral' and x['amount'] == 72.86 and x['walletId'] == 'w', x; assert J("loadState().wallets[0].balance") == 827.14
     # обикновеният разход е същият: без станция няма ново поле
-    J("add98('c','fuel')"); w8(150); assert not J("!!modalBody.querySelector('[data-k=pl]')") and not J("!!modalBody.querySelector('.g110')"); J("()=>{Object.assign(F98.d,{sum:50,wal:'w'});addS98()}"); w8(200); assert 'liters' not in J("loadState().transactions.at(-1).car")
+    J("add98('c','fuel')"); w8(150); assert not J("!!modalBody.querySelector('[data-k=pl]')") and not J("!!modalBody.querySelector('.g110')"); J("()=>{Object.assign(F98.d,{sum:50,wal:'w',full:true});addS98()}"); w8(200); assert 'liters' not in J("loadState().transactions.at(-1).car")
     # редът в колата и само един път в минута
     CAR(); n = J("FU.n"); assert 'дизел · JET · 1,8 km' in TX('#g110') and '1,619 €' in TX('#g110'), TX('#g110'); J("n75Redraw()"); w8(200); assert J("FU.n") == n
     # Google: резерва; стара цена не е „най-евтина“; не се пази; към Apple Карти без име
     J("()=>{FU.keys={g:1};NB110.at=0;NB110.tried=0;near110('c');load110()}"); w8(300); t = TX(); assert NM()[0] == 'HEM' and 'Google Maps' in t and 'Tankerkönig.de' not in t and 'от 28.12.' in t, (NM(), t); assert J("localStorage.getItem('finance_fuel_last')") is None
     J("st110('gChIJ_2')"); w8(150); click('Път дотам'); assert CL('route')[-1]['name'] == ''
-    J("keyW110('g')"); w8(100); t = TX(); assert 'Places API (New)' in t and 'Махни ключа' in t and '30 на ден' in t; click('Махни ключа'); w8(200); assert TX().count('липсва') == 2
+    J("keyW110('g')"); w8(100); t = TX(); assert 'Махни ключа' in t and '30 на ден' in t; click('Махни ключа'); w8(200); assert TX().count('липсва') == 2
     J("()=>{FU.keys={g:1};FU.fail='limit|';near110('c');NB110.keys={g:true};load110()}"); w8(200); assert 'Стига за днес' in TX(); J("()=>{FU.fail='';FU.keys={tk:1};load110()}"); w8(200)
     # електрическа, газ: няма такъв ред; без нито едно зареждане го има
     SET('ev'); CAR(); assert not J("!!document.getElementById('g110')"); SET('lpg'); CAR(); assert not J("!!document.getElementById('g110')"); SET('plus', ()); CAR(); assert J("document.querySelectorAll('#g110').length") == 1 and J("NB110.f") == 'e5'
