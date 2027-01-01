@@ -47,8 +47,8 @@ probe = r"""
     PASTE('https://maps.app.goo.gl/nishto'); t = TX(); assert 'Не намирам място' in t and 'Телефонът получи: нищо' in t, t
     E_ = 'https://maps.app.goo.gl/drugo'; J("([b])=>{LK.hop[b]=['https://www.google.com/sorry/index?x=1']}", [E_]); PASTE(E_); assert 'Телефонът получи: www.google.com/sorry/index?x=1' in TX(), TX(); SHOT('h5')
     # 6. търсенето на Google: по номера, точно това място; без номера няма случайни места
-    S = 'https://share.google/zYoh5L7Vmg7N5tEuP'; J("([b])=>{LK.hop[b]=['https://www.google.com/search?q=OMV&kgmid=/g/1hhhsgbh8&shndl=30'];GF.place={'/g/1hhhsgbh8':{lat:47.8660058,lng:17.2675921}};LK.spot=()=>({st:'Kossuth Lajos u. 69',ct:'Mosonmagyaróvár',cc:'HU'})}", [S]); J("set110({cc:'DE',zip:'Ulm'})"); PASTE(S)
-    assert CL('gplace')[-1]['k'] == '/g/1hhhsgbh8' and near(47.8660058, 17.2675921) and J("set110().cc") == 'HU' and Z() == 'Kossuth Lajos u. 69, Mosonmagyaróvár', TX()
+    S = 'https://share.google/zYoh5L7Vmg7N5tEuP'; J("([b])=>{LK.hop[b]=['https://www.google.com/search?q=OMV&kgmid=/g/1hhhsgbh8&shndl=30'];GF.place={'/g/1hhhsgbh8':{f:'0x476c77d8c87cb83d:0x1f3732d8c73c5726',t:'Mosonmagyaróvár, Kossuth Lajos u. 69, 9200 Ungarn'}};LK.spot=()=>({st:'Kossuth Lajos u. 69',ct:'Mosonmagyaróvár',cc:'HU'})}", [S]); J("set110({cc:'DE',zip:'Ulm'})"); PASTE(S)
+    assert CL('gplace')[-1]['k'] == '/g/1hhhsgbh8' and near(47.86613, 17.26723) and J("set110().cc") == 'HU' and Z() == 'OMV, Mosonmagyaróvár, Kossuth Lajos u. 69, 9200', (Z(), TX())
     cz = "[{lat:50.4,lng:12.9,n:'OMV',st:'',ct:'Boží Dar',zip:'362 62',cc:'CZ'},{lat:50.2,lng:12.6,n:'OMV',st:'K. H. Borovského 2070',ct:'Sokolov 1',zip:'356 01',cc:'CZ'}]"
     for js in (f"GF.place={{}};GF.list={cz}", f"GF.list=null;LK.poi={cz}", f"GF.list=null;LK.poi=[{cz}[0]]"):
         J("()=>{" + js + "}"); n = len(CL('near')); PASTE(S + '?' + str(len(js))); J("([b])=>{LK.hop[b]=['https://www.google.com/search?q=OMV&kgmid=/g/1hhhsgbh8']}", [S + '?z' + str(len(js))]); PASTE(S + '?z' + str(len(js))); t = TX()

@@ -22298,7 +22298,7 @@ async function near118(q, A, W) {   // знае се къде е горе-дол
   const { cc, q: q1 } = land116(q);
   if (q1) { let x = null; try { x = await fu110({ action: 'gfind', q, lang: LANG }); } catch (e) { W.c = String(e?.message || e).split('|')[0]; }
     const L = (Array.isArray(x?.list) ? x.list : []).filter(r => r && isFinite(r.lat) && isFinite(r.lng) && (!cc || !r.cc || r.cc === cc)).map(r => ({ ...r, g: 1, m: miss115(q1, r), d: km112(A, [r.lat, r.lng]) })).filter(r => r.m < .6 && r.d < 10).sort((a, b) => a.m - b.m || a.d - b.d); if (L[0]) return fin116({ ...L[0], cc: L[0].cc || cc }, 0); }
-  if (!q1) return fin116({ lat: A[0], lng: A[1], n: '', cc }, 0);
+  if (!q1 || !/[\d,]/.test(q1)) return fin116({ lat: A[0], lng: A[1], n: '', cc }, 0);
   const c = cc || (await fu110({ action: 'spot', lat: A[0], lng: A[1], lang: 'de' }).catch(() => ({}))).cc || cc112(A); if (!/^[A-Z]{2}$/.test(c || '')) throw new Error('link|');
   return { lat: A[0], lng: A[1], n: '', st: '', ct: '', cc: c, by: false, a: q1.slice(0, 80) };
 }
@@ -22313,7 +22313,7 @@ async function read115(v) {
   if (P?.pt) return fin116({ lat: P.pt[0], lng: P.pt[1], n: P.nm || '' }, 0);
   const A = fid118(U), W = {}, q = P?.t || P?.s || ''; if (A) return near118(q, A, W).catch(e => { throw Object.assign(e instanceof Error ? e : new Error(String(e)), { rd: q, gg: W.c }); });
   if (!P) throw Object.assign(new Error(U.some(noadr116) ? 'noadr|' : 'link|'), { to: U.length ? String(U.at(-1)).replace(/^https?:\/\//, '').slice(0, 90) : C3('нищо', 'nichts', 'nothing') });
-  const k = P.s ? kg118(U) : ''; if (k) { const z = await fu110({ action: 'gplace', q, k }).catch(() => null); if (isFinite(z?.lat ?? NaN) && isFinite(z?.lng ?? NaN)) return fin116({ lat: z.lat, lng: z.lng, n: q }, 0); }   // търсенето на Google: по номера на мястото
+  const k = P.s ? kg118(U) : ''; if (k) { const z = await fu110({ action: 'gplace', q, k }).catch(() => null), B = z?.f && s2at(String(z.f).replace(/^0x|:.*$/g, '')); if (B) return near118(z.t ? `${q}, ${z.t}` : q, B, W); }   // търсенето на Google: номерът и адресът от самата страница
   let f = /google\.|goo\.gl|g\.co/i.test([v, ...U].join(' ')) ? await goo117(q, !!P.t, W) : null;   // 3.17: линк от Google се търси в Google
   if (!f) try { f = await find115(q, !!P.t); } catch (e) { throw Object.assign(e instanceof Error ? e : new Error(String(e)), { rd: q, gg: W.c }); }   // резерва: Apple Карти
   const had = !!(f.r || f.L?.length); if (f.r && !loc118(q, f.r)) f = { cc: f.cc, L: [] }; else if (f.L) f.L = f.L.filter(r => loc118(q, r));

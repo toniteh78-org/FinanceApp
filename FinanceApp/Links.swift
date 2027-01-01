@@ -42,8 +42,8 @@ enum Links {
         let session = URLSession(configuration: conf)
         defer { session.finishTasksAndInvalidate() }
         var r = URLRequest(url: u, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
-        // като компютър: на телефон Google показва страница „Отвори в приложението“ вместо самия адрес
-        r.setValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15", forHTTPHeaderField: "User-Agent")
+        // 3.18: с името на приложението. Когато телефонът се представя за браузър на компютър, Google праща страница без адрес (видяно в симулатор)
+        r.setValue("Finansi/3.18", forHTTPHeaderField: "User-Agent")
         let trail = Trail()
         let res: (Data, URLResponse)
         do { res = try await session.data(for: r, delegate: trail) } catch {
@@ -67,7 +67,7 @@ enum Links {
     static func open(_ body: [String: Any]) async throws -> [String: Any] {
         guard let s = body["u"] as? String, s.count <= 2000, let u = URL(string: s), short(u) else { throw Fail(code: "link") }
         var last = ""
-        let got = await HiddenPage.run(u, seconds: 12) { web in
+        let got = await HiddenPage.run(u, seconds: 20) { web in
             guard let now = web.url, !short(now) else { return nil }
             last = now.absoluteString
             return ["ftid=", "?q=", "&q=", "/maps/place/", "!3d", "continue="].contains { last.contains($0) } ? last : nil
@@ -76,26 +76,24 @@ enum Links {
         return ["urls": end.isEmpty ? [] : [end]]
     }
 
-    /// 3.18: линк от търсенето на Google носи само име и номер на мястото. Google Maps го намира, а се взима само място със СЪЩИЯ номер
+    /// 3.18: линк от търсенето на Google носи само име и номер. Адресът е на самата страница с резултата: взимат се номерът за картите (f) и адресът (t)
     static func place(_ body: [String: Any]) async throws -> [String: Any] {
         let q = String(((body["q"] as? String) ?? "").prefix(200)), k = (body["k"] as? String) ?? ""
         guard !q.isEmpty, k.range(of: "^/[gm]/[A-Za-z0-9_]{1,40}$", options: .regularExpression) != nil else { throw Fail(code: "link") }
-        var c = URLComponents(string: "https://www.google.com/maps")
-        c?.queryItems = [URLQueryItem(name: "q", value: q), URLQueryItem(name: "kgmid", value: k)]
+        var c = URLComponents(string: "https://www.google.com/search")
+        c?.queryItems = [URLQueryItem(name: "q", value: q), URLQueryItem(name: "kgmid", value: k), URLQueryItem(name: "hl", value: "de")]
         guard let u = c?.url else { throw Fail(code: "link") }
         let js = """
-        (()=>{const L=[location.href,...[...document.querySelectorAll('a[href*="/maps/place/"]')].map(a=>a.href)];
-        for(const u of L){let t=u;try{t=decodeURIComponent(u)}catch{}
-        const i=t.indexOf('!16s\(k)');if(i<0||/\\w/.test(t[i+4+\(k.count)]||''))continue;
-        const m=t.match(/!3d(-?[\\d.]+)!4d(-?[\\d.]+)/);if(m)return m[1]+','+m[2]}return ''})()
+        (()=>{const h=document.documentElement.innerHTML,m=h.match(/place\\/fid\\/(0x[0-9a-f]{14,16}:0x[0-9a-f]{8,16})/i)||h.match(/data-fid="(0x[0-9a-f]{14,16}:0x[0-9a-f]{8,16})"/i);
+        if(!m)return '';const e=document.querySelector('[data-attrid="kc:/location/location:address"]');
+        return m[1]+'|'+(e?e.innerText.replace(/^[^:]{2,12}:\\s*/,'').replace(/\\s+/g,' ').trim().slice(0,160):'')})()
         """
         let got = await HiddenPage.run(u, seconds: 14) { web in
             let r = try? await web.evaluateJavaScript(js) as? String
             return (r ?? "").isEmpty ? nil : r
         }
-        let n = (got ?? "").split(separator: ",").compactMap { Double($0) }
-        guard n.count == 2, abs(n[0]) <= 85, abs(n[1]) <= 180 else { return [:] }
-        return ["lat": n[0], "lng": n[1]]
+        guard let p = got?.split(separator: "|", maxSplits: 1, omittingEmptySubsequences: false), p.count == 2 else { return [:] }
+        return ["f": String(p[0]), "t": String(p[1])]
     }
 
     private static func row(_ m: CLPlacemark, _ name: String?) -> [String: Any]? {
