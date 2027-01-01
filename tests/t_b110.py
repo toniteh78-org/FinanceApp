@@ -46,7 +46,7 @@ probe = r"""
     click('E10'); assert NM() == ['HEM', 'JET', 'Aral', 'Shell', 'ESSO'], NM(); click('Дизел')
     # радиус: в 15 км влиза и AVIA, без ново питане; пощенски код: ново питане, чак при 5 цифри
     n = J("FU.n"); J("rad110()"); w8(100); J("[...document.querySelectorAll('#n61sl [data-i]')].find(b=>b.textContent==='15 km').click()"); w8(150); assert NM()[0] == 'AVIA' and J("FU.n") == n, NM()
-    click('Пощенски код'); assert J("FU.n") == n and NM() == []; J("()=>{const e=document.getElementById('z110');e.value='884';zip110(e)}"); assert J("FU.n") == n
+    click('Друго място'); assert J("FU.n") == n and NM() == []; J("()=>{const e=document.getElementById('z110');e.value='884';zip110(e)}"); assert J("FU.n") == n
     J("()=>{const e=document.getElementById('z110');e.value='88 477';zip110(e)}"); w8(200); assert CL('near')[-1]['zip'] == '88477' and CL('near')[-1]['rad'] == 15 and 'Laupheim' in TX('#w110 .tp110') and NM(), TX()
     J("()=>{const e=document.getElementById('z110');e.value='00000';zip110(e)}"); w8(200); assert 'Няма такъв пощенски код' in TX() and NM() == []
     click('Около мен'); w8(200); J("()=>{set110({rad:5});load110()}"); w8(200)

@@ -43,7 +43,7 @@ probe = r"""
     def SHOT(n):
         if SH: w8(500); p.screenshot(path=f'{SH}/{n}.png')
     def FILL(cities, **d):
-        J("()=>{while(F112.cities.length>2)F112.cities.pop();draw112()}")
+        J("()=>{how113('city');while(F112.cities.length>2)F112.cities.pop();draw112()}")
         for _ in cities[2:]: J("add112()")
         J('''([c,d])=>{[...modalBody.querySelectorAll('[data-c]')].forEach((e,i)=>e.value=c[i]);for(const k in d)modalBody.querySelector('[data-n='+k+']').value=d[k]}''', [cities, d])
 
@@ -51,7 +51,7 @@ probe = r"""
     ids = lambda: {x['id']: x for x in RT()['tolls']}
     BOX = lambda: J("(()=>{const r=document.querySelector('#modal .modal-content').getBoundingClientRect();return [Math.round(r.top),Math.round(r.height)]})()")
     # --- градът се търси сам: зелена отметка, държава, километри; грешният казва
-    SET(fr='2027-01-05', to='2027-02-02'); J("form112('t')"); w8(200); J("()=>{modalBody.querySelector('[data-c=\"0\"]').value='Мюнхен';city113()}"); w8(150); assert J("document.querySelectorAll('.ok113.on').length") == 1 and 'Германия · тръгваш оттук' in TX(), TX(); assert J("km113.hidden")
+    SET(fr='2027-01-05', to='2027-02-02'); J("form112('t')"); w8(200); J("how113('city')"); w8(100); J("()=>{modalBody.querySelector('[data-c=\"0\"]').value='Мюнхен';city113()}"); w8(150); assert J("document.querySelectorAll('.ok113.on').length") == 1 and 'Германия · тръгваш оттук' in TX(), TX(); assert J("km113.hidden")
     J("()=>{modalBody.querySelector('[data-c=\"1\"]').value='Ааааа';city113()}"); w8(150); assert 'не го намирам' in TX() and J("document.querySelectorAll('.ok113.on').length") == 1; n = len(CL('find')); J("city113()"); w8(100); assert len(CL('find')) == n   # не се търси пак същото
     J("FU.bad='net|'"); J("()=>{modalBody.querySelector('[data-c=\"1\"]').value='София';city113()}"); w8(150); assert 'няма връзка' in TX(); J("FU.bad=''"); J("city113()"); w8(150); assert J("document.querySelectorAll('.ok113.on').length") == 2 and 'целият маршрут' in TX(), TX()
     FILL(['Мюнхен', 'Виена', 'Белград', 'София'], tank='50'); J("city113()"); w8(300); assert J("document.querySelectorAll('.ok113.on').length") == 4; one = J("F112.cities.slice(1).reduce((a,c,i)=>a+LG113[key113(F112.cities[i],c)].km,0)"); assert f"~{round(one):,}".replace(',', '.') in TX(), TX(); J("bk112()"); w8(50); assert f"~{round(2*one):,}".replace(',', '.') in TX() and 'обратно' in TX(); SHOT('a1')

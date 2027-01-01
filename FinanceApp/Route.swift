@@ -63,7 +63,7 @@ enum Route {
             at.append(l)
             cities.append(["n": m.locality ?? m.name ?? q, "lat": l.latitude, "lng": l.longitude, "sub": m.country ?? ""])
         }
-        var legs: [Double] = [], lines: [String] = []
+        var legs: [Double] = [], lines: [String] = [], mins: [Double] = []
         for i in 1..<at.count {
             let r = MKDirections.Request()
             r.source = MKMapItem(placemark: MKPlacemark(coordinate: at[i - 1]))
@@ -78,14 +78,43 @@ enum Route {
                 throw Fail(code: net || k == .serverFailure ? "net" : "noroute", detail: "\(i)")
             }
             legs.append(route.distance / 1000)
-            let n = route.polyline.pointCount
-            let raw = route.polyline.points()
-            var pts: [CLLocationCoordinate2D] = []
-            pts.reserveCapacity(n)
-            for k in 0..<n { pts.append(raw[k].coordinate) }
-            lines.append(encode(pts))
+            mins.append(route.expectedTravelTime / 60)
+            lines.append(line(route))
         }
-        return ["cities": cities, "legs": legs, "lines": lines]
+        return ["cities": cities, "legs": legs, "lines": lines, "mins": mins]
+    }
+
+    private static func line(_ route: MKRoute) -> String {
+        let n = route.polyline.pointCount
+        let raw = route.polyline.points()
+        var pts: [CLLocationCoordinate2D] = []
+        pts.reserveCapacity(n)
+        for k in 0..<n { pts.append(raw[k].coordinate) }
+        return encode(pts)
+    }
+
+    static func point(_ v: Any?) -> CLLocationCoordinate2D? {
+        guard let p = v as? [NSNumber], p.count == 2, abs(p[0].doubleValue) <= 90, abs(p[1].doubleValue) <= 180 else { return nil }
+        return CLLocationCoordinate2D(latitude: p[0].doubleValue, longitude: p[1].doubleValue)
+    }
+
+    /// 3.13: от А до Б, до три пътя от Apple Карти. Другите пътища идват само когато Apple ги има.
+    static func ways(_ body: [String: Any]) async throws -> [String: Any] {
+        guard let a = point(body["a"]), let b = point(body["b"]) else { throw Fail(code: "bad") }
+        let r = MKDirections.Request()
+        r.source = MKMapItem(placemark: MKPlacemark(coordinate: a))
+        r.destination = MKMapItem(placemark: MKPlacemark(coordinate: b))
+        r.transportType = .automobile
+        r.requestsAlternateRoutes = true
+        let routes: [MKRoute]
+        do { routes = try await MKDirections(request: r).calculate().routes } catch {
+            let k = (error as? MKError)?.code, net = (error as NSError).domain == NSURLErrorDomain
+            throw Fail(code: net || k == .serverFailure ? "net" : "noroute", detail: "1")
+        }
+        guard !routes.isEmpty else { throw Fail(code: "noroute", detail: "1") }
+        var out: [[String: Any]] = []
+        for w in routes.prefix(3) { out.append(["km": w.distance / 1000, "min": w.expectedTravelTime / 60, "name": w.name, "line": line(w)]) }
+        return ["ways": out]
     }
 
     /// Имената на местата, където се зарежда
@@ -99,9 +128,14 @@ enum Route {
         return ["names": out]
     }
 
-    static func here() async throws -> [String: Any] {
-        let c = try await FuelLocator.shared.locate().coordinate
-        return ["lat": c.latitude, "lng": c.longitude]
+    static func here(_ body: [String: Any]) async throws -> [String: Any] {
+        let l = try await FuelLocator.shared.locate(), c = l.coordinate
+        var out: [String: Any] = ["lat": c.latitude, "lng": c.longitude]
+        if (body["name"] as? Bool) == true {   // 3.13: „Моето място“ с името на града
+            let m = try? await CLGeocoder().reverseGeocodeLocation(l, preferredLocale: Locale(identifier: (body["lang"] as? String) ?? "bg")).first
+            out["n"] = m?.locality ?? m?.subAdministrativeArea ?? m?.name ?? ""; out["sub"] = m?.country ?? ""; out["cc"] = m?.isoCountryCode ?? ""
+        }
+        return out
     }
 
     // MARK: Станции по пътя

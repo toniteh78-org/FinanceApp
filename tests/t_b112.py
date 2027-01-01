@@ -43,7 +43,7 @@ probe = r"""
     def SHOT(n):
         if SH: w8(500); p.screenshot(path=f'{SH}/{n}.png')
     def FILL(cities, **d):
-        J("()=>{while(F112.cities.length>2)F112.cities.pop();draw112()}")
+        J("()=>{how113('city');while(F112.cities.length>2)F112.cities.pop();draw112()}")
         for _ in cities[2:]: J("add112()")
         J('''([c,d])=>{[...modalBody.querySelectorAll('[data-c]')].forEach((e,i)=>e.value=c[i]);for(const k in d)modalBody.querySelector('[data-n='+k+']').value=d[k]}''', [cities, d])
     # --- география: точки в държавите, които ползваме
@@ -52,7 +52,7 @@ probe = r"""
     # --- ред в пътуването и в колата; всичко старо е там
     SET(); J("openTrip('t')"); w8(200); t = TX(); assert 'добави градове и виж колко ще струва пътят' in t and 'Колата в това пътуване' in t and 'По дни' in t and 'Добави записи' in t and 'Редакция' in t, t; SHOT('1')
     J("()=>{closeModal();open98('car')}"); w8(500); assert J("document.querySelector('.b112').previousElementSibling.id") == 'g110'; J("document.querySelector('.b112').click()"); w8(200); assert 'Към кое пътуване?' in TX('#modal') and 'България, лято' in TX(), TX('#modal'); SHOT('2')
-    click('България, лято'); t = TX(); assert 'тръгваш оттук' in t and J("[...modalBody.querySelectorAll('[data-n]')].map(e=>e.value)") == ['48', '8', '6,5', '5'] and 'Разход, от колата' in t, t
+    click('България, лято'); J("how113('city')"); t = TX(); assert 'тръгваш оттук' in t and J("[...modalBody.querySelectorAll('[data-n]')].map(e=>e.value)") == ['48', '91.700', '8', '6,5', '5'] and 'Разход, от колата' in t, t
     # --- грешки: казва коя е, нищо не се записва
     FILL(['Мюнхен', 'Ааааа']); click('Сметни'); assert 'Не намирам „Ааааа“' in TX() and not RT(); J("FU.bad='net|'"); FILL(['Мюнхен', 'София']); click('Сметни'); assert 'Няма връзка' in TX(); J("FU.bad=''"); FILL(['Мюнхен', '']); click('Сметни'); assert not RT()
     # --- смятане по рисунката: Мюнхен, Виена, Белград, София
@@ -75,7 +75,7 @@ probe = r"""
     # --- винетки: „Платих“ пита за сметка, прави истински запис, „Върни“ го маха
     J("tol112('t')"); w8(200); t = TX(); assert 'Австриявинетка, 10 дни · 13,00 € · от 01.01.2027' in t and 'България' in t and 'Суботица – Белград' in t and 'от 01.01.2027' in t and t.count('Платих') >= 4, t; SHOT('7')
     J("pay112('t','v:AT')"); w8(200); assert 'България, лято' in TX() and 'Избери сметка' in TX(); SHOT('8'); n = J("loadState().transactions.length"); J("payS112()"); assert J("loadState().transactions.length") == n
-    J("()=>{F98.d.wal='w';payS112()}"); w8(250); x = J("loadState().transactions.at(-1)"); assert x['amount'] == 13 and x['trip'] == 't' and x['name'] == 'Австрия, винетка' and x['car'] == {'id': 'c', 'kind': 'parking'} and J("loadState().wallets[0].balance") == 828, x; assert 'платено' in TX() and J("sumAmt(tripTx(loadState(),'t'))") == 72
+    J("()=>{F98.d.wal='w';payS112()}"); w8(250); x = J("loadState().transactions.at(-1)"); assert x['amount'] == 13 and x['trip'] == 't' and x['name'] == 'Австрия, винетка' and x['car'] == {'id': 'c', 'kind': 'vignette'} and J("loadState().wallets[0].balance") == 828, x; assert 'платено' in TX() and J("sumAmt(tripTx(loadState(),'t'))") == 72
     J("()=>{const s=loadState();s.transactions.pop();s.wallets[0].balance+=13;saveState(s);tol112('t')}"); w8(100); assert 'платено' not in TX()   # изтрит запис: пак чака
     # --- „Обнови“: новият файл сменя цените, счупен или без интернет не пипа нищо
     J("upd112('t')"); w8(200); assert RT()['tolls'][0]['p'] == 13; J("FU.tolls='{\"v\":1}'"); J("upd112('t')"); w8(200); assert J("td112().at") == '2027-01-01'

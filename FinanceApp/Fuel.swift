@@ -55,7 +55,7 @@ enum Fuel {
 
     // MARK: Къде
 
-    struct Place { let at: CLLocationCoordinate2D; let name: String; let query: String }
+    struct Place { let at: CLLocationCoordinate2D; let name: String; let query: String; var cc = ""; var exact = false }
 
     private static var zips: [String: Place] = [:]
 
@@ -64,16 +64,23 @@ enum Fuel {
             let c = try await FuelLocator.shared.locate().coordinate
             return Place(at: c, name: "", query: "here")
         }
-        let zip = (body["zip"] as? String) ?? ""
-        guard zip.count == 5, zip.allSatisfy({ $0.isASCII && $0.isNumber }) else { throw Fail(code: "zip") }
-        if let p = zips[zip] { return p }
+        // 3.13: друга държава, град, точен адрес или пощенски код
+        let cc = (body["cc"] as? String) ?? "DE"
+        let q = String(((body["zip"] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
+        guard !q.isEmpty, cc.count == 2, cc.allSatisfy({ $0.isASCII && $0.isUppercase }) else { throw Fail(code: "zip") }
+        let plz = cc == "DE" && q.count == 5 && q.allSatisfy({ $0.isASCII && $0.isNumber })
+        let id = cc + " " + q
+        if let p = zips[id] { return p }
+        let land = cc == "DE" ? "Deutschland" : (Locale(identifier: "en").localizedString(forRegionCode: cc) ?? cc)
         let found: [CLPlacemark]
-        do { found = try await CLGeocoder().geocodeAddressString("\(zip), Deutschland") } catch {
+        do { found = try await CLGeocoder().geocodeAddressString("\(q), \(land)") } catch {
             throw Fail(code: (error as? CLError)?.code == .network ? "net" : "zip")
         }
-        guard let m = found.first(where: { $0.isoCountryCode == "DE" && ($0.postalCode == nil || $0.postalCode == zip) }), let l = m.location else { throw Fail(code: "zip") }
-        let p = Place(at: l.coordinate, name: m.locality ?? "", query: zip)
-        zips[zip] = p
+        // само държавата, без град или адрес, не е намерено място
+        guard let m = found.first(where: { $0.isoCountryCode == cc && (!plz || $0.postalCode == nil || $0.postalCode == q) && ($0.locality != nil || $0.thoroughfare != nil || $0.postalCode != nil || $0.subAdministrativeArea != nil) }),
+              let l = m.location else { throw Fail(code: "zip") }
+        let p = Place(at: l.coordinate, name: m.locality ?? m.subAdministrativeArea ?? m.name ?? "", query: id, cc: cc, exact: m.thoroughfare != nil)
+        zips[id] = p
         return p
     }
 
@@ -224,7 +231,7 @@ enum Fuel {
     /// Всяко търсене се брои от 30-те на ден. part: не стигнаха търсенията или връзката прекъсна по средата.
     private static func googleWide(_ p: Place, key: String, radius: Double) async throws -> (at: Date, rows: [[String: Any]], part: Bool) {
         let here = CLLocation(latitude: p.at.latitude, longitude: p.at.longitude)
-        let first = try await google(p, key: key, radius: min(50, radius), checking: false)
+        let first = try await google(p, key: key, radius: min(50, radius), checking: false, foreign: true)
         var all: [String: [String: Any]] = [:]
         for r in first.rows { if let id = r["id"] as? String { all[id] = r } }
         // едно кръгче от 6 точки, при повече от 50 km още едно
@@ -238,7 +245,7 @@ enum Fuel {
                 let lng = p.at.longitude + d * sin(a) / (111.2 * max(0.2, cos(p.at.latitude * .pi / 180)))
                 let spot = Place(at: CLLocationCoordinate2D(latitude: lat, longitude: lng), name: "", query: "\(p.query) \(n).\(i)")
                 do {
-                    let more = try await google(spot, key: key, radius: around, checking: false, from: here)
+                    let more = try await google(spot, key: key, radius: around, checking: false, from: here, foreign: true)
                     for r in more.rows { if let id = r["id"] as? String { all[id] = r } }
                 } catch { part = true; break search }
             }
@@ -271,6 +278,23 @@ enum Fuel {
             }
             return row
         }
+    }
+
+    /// 3.13: около написано място, дизел и бензин заедно
+    private static func austriaNear(_ p: Place, radius: Double) async throws -> [[String: Any]] {
+        let here = CLLocation(latitude: p.at.latitude, longitude: p.at.longitude)
+        var all: [String: [String: Any]] = [:]
+        for fuel in ["diesel", "e5"] {
+            for row in try await austria(p.at, fuel: fuel) {
+                guard let id = row["id"] as? String, let lat = row["lat"] as? Double, let lng = row["lng"] as? Double else { continue }
+                var one = all[id] ?? row
+                for f in ["diesel", "e5", "e10"] { if let v = row[f] { one[f] = v } }
+                one["dist"] = CLLocation(latitude: lat, longitude: lng).distance(from: here) / 1000
+                all[id] = one
+            }
+        }
+        return all.values.filter { (($0["dist"] as? Double) ?? .infinity) <= radius }
+            .sorted { (($0["dist"] as? Double) ?? 0) < (($1["dist"] as? Double) ?? 0) }
     }
 
     static func around(_ at: CLLocationCoordinate2D, src: String, radius: Double, fuel: String) async throws -> [[String: Any]] {
@@ -315,8 +339,17 @@ enum Fuel {
         let rad = min(200, max(1, (body["rad"] as? NSNumber)?.doubleValue ?? 5))
         let wide = (body["wide"] as? Bool) ?? false
         let p = try await place(body)
-        var out: [String: Any] = ["place": p.name]
-        if let k = key("tk"), rad <= 25 || key("g") == nil {   // Tankerkönig търси най-много до 25 km
+        var out: [String: Any] = ["place": p.name, "exact": p.exact]
+        if p.cc == "AT" {   // 3.13: официалните цени, без ключ; ако ги няма, нататък както другаде
+            do {
+                let rows = try await austriaNear(p, radius: rad)
+                if !rows.isEmpty {
+                    out["src"] = "at"; out["at"] = Date().timeIntervalSince1970 * 1000; out["list"] = rows
+                    return out
+                }
+            } catch where key("g") != nil { out["atErr"] = true }
+        }
+        if p.cc == "" || p.cc == "DE", let k = key("tk"), rad <= 25 || key("g") == nil {   // Tankerkönig търси най-много до 25 km
             do {
                 let t = try await prices(p, key: k, checking: false)
                 if !t.rows.isEmpty {
@@ -334,7 +367,7 @@ enum Fuel {
                 out["wide"] = true; out["part"] = w.part
                 return out
             }
-            let t = try await google(p, key: k, radius: min(50, rad), checking: false)
+            let t = try await google(p, key: k, radius: min(50, rad), checking: false, foreign: true)
             out["src"] = "g"; out["at"] = t.at.timeIntervalSince1970 * 1000; out["list"] = t.rows
             return out
         }
@@ -378,7 +411,12 @@ enum Fuel {
         guard let lat = (body["lat"] as? NSNumber)?.doubleValue, let lng = (body["lng"] as? NSNumber)?.doubleValue, abs(lat) <= 90, abs(lng) <= 180 else { return }
         let m = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: lat, longitude: lng)))
         if let n = body["name"] as? String, !n.isEmpty { m.name = n }
-        m.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving])
+        let how = [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving]
+        if let a = Route.point(body["from"]) {   // 3.13: целият маршрут, от А до Б
+            MKMapItem.openMaps(with: [MKMapItem(placemark: MKPlacemark(coordinate: a)), m], launchOptions: how)
+        } else {
+            m.openInMaps(launchOptions: how)
+        }
     }
 }
 
@@ -479,12 +517,14 @@ final class FuelBridge: NSObject, WKScriptMessageHandlerWithReply {
                     replyHandler(try await Route.plan(body), nil)
                 case "find":   // 3.13
                     replyHandler(try await Route.find(body), nil)
+                case "ways":   // 3.13: до три пътя за избор
+                    replyHandler(try await Route.ways(body), nil)
                 case "names":
                     replyHandler(await Route.names(body), nil)
                 case "along":
                     replyHandler(try await Route.along(body), nil)
                 case "where":
-                    replyHandler(try await Route.here(), nil)
+                    replyHandler(try await Route.here(body), nil)
                 case "tolls":
                     replyHandler(try await Route.tolls(), nil)
                 case "roadStart":
