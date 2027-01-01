@@ -164,6 +164,8 @@ final class AppModel: ObservableObject {
         if !v.contains("://") || v.contains("%20") || v.contains("%0A") { v = v.removingPercentEncoding ?? v }
         showLink(String(v.prefix(4000)))
     }
+    /// 3.16: от действието „Цени около линк“ в „Бързи команди“: линкът идва направо, без адрес finansi:// и без Safari
+    func openShared(_ text: String) { showLink(String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(4000))) }
     private func showLink(_ v: String) {
         guard pageReady else { pendingLink = v; return }
         guard let d = try? JSONEncoder().encode([v]), let js = String(data: d, encoding: .utf8) else { return }
