@@ -186,6 +186,68 @@ enum Fuel {
         return d.string(forKey: "fuelGoogleDay") == "\(c.year ?? 0)-\(c.month ?? 0)-\(c.day ?? 0)" ? max(0, dayMax - d.integer(forKey: "fuelGoogleCount")) : dayMax
     }
 
+    /// 3.17: адрес от линк на Google → същото място в Google, със същия ключ. Отделен брояч: 30-те търсения за цените не се пипат
+    /// (това е „Text Search Pro“, безплатните са 5000 на месец; 100 на ден не могат да ги стигнат).
+    private static let findMax = 100
+    private static func countFind() throws {
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+        let day = "\(c.year ?? 0)-\(c.month ?? 0)-\(c.day ?? 0)"
+        let d = UserDefaults.standard
+        let n = d.string(forKey: "fuelFindDay") == day ? d.integer(forKey: "fuelFindCount") : 0
+        guard n < findMax else { throw Fail(code: "limit") }
+        d.set(day, forKey: "fuelFindDay")
+        d.set(n + 1, forKey: "fuelFindCount")
+    }
+
+    static func gfind(_ body: [String: Any]) async throws -> [String: Any] {
+        guard let k = key("g") else { return [:] }
+        let q = String(text(body["q"]).prefix(200))
+        guard !q.isEmpty, let u = URL(string: "https://places.googleapis.com/v1/places:searchText") else { throw Fail(code: "link") }
+        try countFind()
+        var r = URLRequest(url: u, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+        r.httpMethod = "POST"
+        r.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        r.setValue(k, forHTTPHeaderField: "X-Goog-Api-Key")
+        r.setValue(Bundle.main.bundleIdentifier ?? "", forHTTPHeaderField: "X-Ios-Bundle-Identifier")
+        r.setValue("places.displayName,places.location,places.addressComponents", forHTTPHeaderField: "X-Goog-FieldMask")
+        let lang = text(body["lang"])
+        let ask: [String: Any] = ["textQuery": q, "pageSize": 8, "languageCode": ["bg", "de", "en"].contains(lang) ? lang : "de"]
+        r.httpBody = try? JSONSerialization.data(withJSONObject: ask)
+        let result: (Data, URLResponse)
+        do { result = try await session.data(for: r) } catch { throw Fail(code: "net") }
+        let st = (result.1 as? HTTPURLResponse)?.statusCode ?? 0
+        let j = (try? JSONSerialization.jsonObject(with: result.0)) as? [String: Any] ?? [:]
+        guard st == 200 else {
+            let msg = text((j["error"] as? [String: Any])?["message"]).lowercased()
+            if msg.contains("api key") && msg.contains("valid") { throw Fail(code: "auth") }
+            if st == 403 { throw Fail(code: "gset", detail: msg.contains("billing") ? "billing" : "api") }
+            if st == 429 { throw Fail(code: "limit") }
+            throw Fail(code: "http", detail: "\(st)")
+        }
+        var rows: [[String: Any]] = []
+        for s in j["places"] as? [[String: Any]] ?? [] {
+            let loc = s["location"] as? [String: Any] ?? [:]
+            guard let lat = (loc["latitude"] as? NSNumber)?.doubleValue, let lng = (loc["longitude"] as? NSNumber)?.doubleValue else { continue }
+            let parts = s["addressComponents"] as? [[String: Any]] ?? []
+            func part(_ kinds: [String], short: Bool = false) -> String {
+                for kind in kinds {
+                    if let c = parts.first(where: { ($0["types"] as? [String] ?? []).contains(kind) }) { return text(c[short ? "shortText" : "longText"]) }
+                }
+                return ""
+            }
+            var street = part(["route"], short: true)
+            let no = part(["street_number"])
+            if !street.isEmpty && !no.isEmpty { street += " " + no }
+            var row: [String: Any] = ["lat": lat, "lng": lng, "st": street]
+            row["n"] = text((s["displayName"] as? [String: Any])?["text"])
+            row["ct"] = part(["locality", "postal_town", "administrative_area_level_3", "administrative_area_level_2"])
+            row["zip"] = part(["postal_code"])
+            row["cc"] = part(["country"], short: true).uppercased()
+            rows.append(row)
+        }
+        return ["list": rows]
+    }
+
     private static func when(_ v: Any?) -> Double? {
         guard let s = v as? String else { return nil }
         let f = ISO8601DateFormatter()
@@ -558,6 +620,8 @@ final class FuelBridge: NSObject, WKScriptMessageHandlerWithReply {
                     replyHandler(try await Links.spot(body), nil)
                 case "spots":
                     replyHandler(try await Links.spots(body), nil)
+                case "gfind":   // 3.17: адрес от линк на Google
+                    replyHandler(try await Fuel.gfind(body), nil)
                 case "find":   // 3.13
                     replyHandler(try await Route.find(body), nil)
                 case "ways":   // 3.13: до три пътя за избор

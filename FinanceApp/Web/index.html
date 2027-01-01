@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Финанси">
-<meta name="finance-version" content="3.16">
-<meta name="finance-build" content="202701011720">
+<meta name="finance-version" content="3.17">
+<meta name="finance-build" content="202701011920">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=" crossorigin="anonymous"></script>
@@ -22107,7 +22107,11 @@ const er110 = () => {
     keychain: [C3('Ключът не се записа', 'Der Schlüssel wurde nicht gespeichert', 'The key was not saved'), C3('Опитай пак.', 'Versuche es erneut.', 'Try again.')]
   }[c] || [C3('Цените не идват в момента', 'Die Preise kommen gerade nicht', 'Prices are not coming right now'), was || C3('Опитай пак след малко.', 'Versuche es gleich noch einmal.', 'Try again in a moment.')];
 };
-const wr110 = () => { if (LK115.pick) return `<div class="wr98" role="status"><b>${C3('Кое от тези е?', 'Welcher ist es?', 'Which one is it?')}</b>${C3('В линка пише', 'Im Link steht', 'The link says')}: ${esc(LK115.pick.q)}</div>`; if (LK115.busy) return `<div class="ok98" role="status"><b>${C3('Чета линка…', 'Link wird gelesen…', 'Reading the link…')}</b>${C3('Намирам мястото, цените идват сами.', 'Der Ort wird gesucht, die Preise kommen von selbst.', 'Finding the place, the prices come by themselves.')}</div>`; const was = NB110.err; if (LK115.v) NB110.err = LK115.err; if (!NB110.err) { NB110.err = was; return ''; } const [a, b] = er110(); NB110.err = was; return `<div class="wr98" role="alert"><b>${a}</b>${b}</div>`; };
+const rd117 = () => {   // какво е прочетено от линка и какво каза Google
+  if (!LK115.v || !LK115.rd) return ''; const g = { none: C3('Google не намери нищо.', 'Google hat nichts gefunden.', 'Google found nothing.'), auth: C3('Google не приема ключа.', 'Google nimmt den Schlüssel nicht an.', 'Google does not accept the key.'), gset: C3('Google отказва този ключ.', 'Google lehnt diesen Schlüssel ab.', 'Google refuses this key.'), limit: C3('Търсенията на адреси в Google за днес свършиха.', 'Die Adresssuchen bei Google sind für heute aufgebraucht.', 'The address searches at Google are used up for today.') };
+  return `<br>${C3('В линка пише', 'Im Link steht', 'The link says')}: ${esc(LK115.rd)}${LK115.gg ? `<br>${g[LK115.gg] || C3('Google не отговори.', 'Google hat nicht geantwortet.', 'Google did not answer.')}` : ''}`;
+};
+const wr110 = () => { if (LK115.pick) return `<div class="wr98" role="status"><b>${C3('Кое от тези е?', 'Welcher ist es?', 'Which one is it?')}</b>${C3('В линка пише', 'Im Link steht', 'The link says')}: ${esc(LK115.pick.q)}</div>`; if (LK115.busy) return `<div class="ok98" role="status"><b>${C3('Чета линка…', 'Link wird gelesen…', 'Reading the link…')}</b>${C3('Намирам мястото, цените идват сами.', 'Der Ort wird gesucht, die Preise kommen von selbst.', 'Finding the place, the prices come by themselves.')}</div>`; const was = NB110.err; if (LK115.v) NB110.err = LK115.err; if (!NB110.err) { NB110.err = was; return ''; } const [a, b] = er110(); NB110.err = was; return `<div class="wr98" role="alert"><b>${a}</b>${b}${rd117()}</div>`; };
 
 async function stat110() { try { const x = await fu110({ action: 'status' }); NB110.keys = x.keys || {}; NB110.loc = x.loc; } catch (e) { console.error(e); NB110.keys ||= {}; } }
 let ZD114 = null;   // написаното, докато още не е търсено: списъкът отдолу остава и се докосва нормално
@@ -22266,24 +22270,34 @@ const noadr116 = u => { try { const x = new URL(url115(u)); return /^(?:(?:www|m
 async function fin116(r, by) {   // допълва адреса и държавата на намереното място
   if (!r.st && !r.ct || !r.cc || (lng115(r.cc) === 'de' && /[а-я]/i.test(`${r.st} ${r.ct}`))) { const y = await fu110({ action: 'spot', lat: r.lat, lng: r.lng, lang: 'de' }).catch(() => ({})); r = { ...r, st: y.st || r.st || '', ct: y.ct || r.ct || '', cc: y.cc || r.cc || '' }; }
   r.cc = /^[A-Z]{2}$/.test(r.cc || '') ? r.cc : cc112([r.lat, r.lng]); if (!r.cc) throw new Error('link|');
-  if (lng115(r.cc) !== 'de') { const y = await fu110({ action: 'spot', lat: r.lat, lng: r.lng, lang: lng115(r.cc) }).catch(() => ({})); if (y.ct) Object.assign(r, { st: y.st || '', ct: y.ct }); }
+  if (lng115(r.cc) !== 'de' && !(r.g && r.ct)) { const y = await fu110({ action: 'spot', lat: r.lat, lng: r.lng, lang: lng115(r.cc) }).catch(() => ({})); if (y.ct) Object.assign(r, { st: y.st || '', ct: y.ct }); }
   return { ...r, by: !!by, a: (adr115(r) || r.n || `${r.lat.toFixed(4)}, ${r.lng.toFixed(4)}`).slice(0, 80) };
+}
+async function goo117(q, map, W) {   // текстът от линка → Google, с ключа за цените. null: няма ключ, няма отговор или нищо подходящо
+  let x; try { x = await fu110({ action: 'gfind', q, lang: LANG }); } catch (e) { W.c = String(e?.message || e).split('|')[0]; return null; }
+  if (!Array.isArray(x?.list)) return null;   // няма ключ
+  const { cc, q: q1 } = land116(q), A = x.list.filter(r => r && isFinite(r.lat) && isFinite(r.lng) && (!cc || !r.cc || r.cc === cc)).map(r => ({ ...r, g: 1, m: miss115(q1, r) }));
+  if (!A.length) { W.c = 'none'; return null; }
+  const sure = A.filter(r => r.m <= .25); if (sure.length === 1) return { cc, r: sure[0] };
+  const L = sure.length ? sure : A.filter(r => r.m < (map ? 1 : .6)); if (!L.length) { W.c = 'none'; return null; }
+  return { cc, L: L.sort((a, b) => a.m - b.m).slice(0, 6) };
 }
 async function read115(v) {
   let P = par115(v), U = [v];
   if (P?.hop) { const x = await fu110({ action: 'hop', u: P.hop }); U = x.urls || []; const L = U.map(u => par115(u)).filter(p => p && !p.hop); P = L.find(p => p.pt) || L.find(p => p.t) || L.find(p => p.s); }
   if (!P) throw new Error(U.some(noadr116) ? 'noadr|' : 'link|');
   if (P.pt) return fin116({ lat: P.pt[0], lng: P.pt[1], n: P.nm || '' }, 0);
-  const q = P.t || P.s, f = await find115(q, !!P.t);
+  const q = P.t || P.s, W = {}; let f = /google\.|goo\.gl|g\.co/i.test([v, ...U].join(' ')) ? await goo117(q, !!P.t, W) : null;   // 3.17: линк от Google се търси в Google
+  if (!f) try { f = await find115(q, !!P.t); } catch (e) { throw Object.assign(e instanceof Error ? e : new Error(String(e)), { rd: q, gg: W.c }); }   // резерва: Apple Карти
   if (f.r) return fin116({ ...f.r, cc: f.r.cc || f.cc }, !!P.s);
-  if (!f.L.length) throw new Error(U.some(noadr116) && !/\d/.test(q) && !q.includes(',') ? 'noadr|' : 'link|');
+  if (!f.L.length) throw Object.assign(new Error(U.some(noadr116) && !/\d/.test(q) && !q.includes(',') ? 'noadr|' : 'link|'), { rd: q, gg: W.c });
   return { pick: { q: q.slice(0, 120), L: f.L, by: !!P.s, cc: f.cc || (f.L.every(r => r.cc && r.cc === f.L[0].cc) ? f.L[0].cc : '') } };
 }
 const go116 = r => { drop115(); set110({ w: 'zip', cc: r.cc, zip: r.a, lk: { lat: +r.lat.toFixed(5), lng: +r.lng.toFixed(5), a: r.a.trim(), nm: r.by ? String(r.n || '').slice(0, 60) : '', by: r.by ? 1 : 0 } }); document.getElementById('z110')?.blur(); upd110(); load110(); };
 const er116 = e => { const c = String(e?.message || e); return /^net/.test(c) ? 'net|' : /^noadr/.test(c) ? 'noadr|' : 'link|'; };
 async function lnk115(v) {
-  const n = ++LK115.n; Object.assign(LK115, { v: String(v).trim().slice(0, 4000), err: '', busy: true, pick: null }); ZD114 = null; NB110.err = ''; NB110.all = false; clearTimeout(NB110.wait); NB110.wait = 0; document.getElementById('z110')?.blur(); upd110();
-  let r; try { r = await read115(LK115.v); } catch (e) { if (n !== LK115.n) return; LK115.busy = false; LK115.err = er116(e); return upd110(); }
+  const n = ++LK115.n; Object.assign(LK115, { v: String(v).trim().slice(0, 4000), err: '', busy: true, pick: null, rd: '', gg: '' }); ZD114 = null; NB110.err = ''; NB110.all = false; clearTimeout(NB110.wait); NB110.wait = 0; document.getElementById('z110')?.blur(); upd110();
+  let r; try { r = await read115(LK115.v); } catch (e) { if (n !== LK115.n) return; Object.assign(LK115, { busy: false, err: er116(e), rd: e?.rd || '', gg: e?.gg || '' }); return upd110(); }
   if (n !== LK115.n) return; if (r.pick) { LK115.busy = false; LK115.pick = r.pick; return upd110(); }   // не е сигурно: избира той
   go116(r);
 }
@@ -22295,7 +22309,7 @@ window.pick116 = async i => {   // докоснато място от списъ
 const pks116 = () => { const N = LK115.pick.L.length; return C3(`${N === 1 ? 'намерено 1 място' : `намерени ${N} места`} · докосни твоето`, `${N} ${N === 1 ? 'Ort' : 'Orte'} gefunden · tippe deinen an`, `${N} ${N === 1 ? 'place' : 'places'} found · tap yours`); };
 const pk116 = () => { const p = LK115.pick; if (!p) return ''; const cc0 = p.cc || set110().cc;
   return `<div class="k98 gs110">${p.L.map((r, i) => { const nm = r.n || r.st || r.ct || '?', l2 = [[r.zip, nm === r.ct ? '' : r.ct].filter(Boolean).join(' '), r.cc && r.cc !== cc0 ? cn112(r.cc) : ''].filter(Boolean).join(', '), l1 = r.n ? r.st : ''; return `<button type="button" class="n57-row" onclick="pick116(${i})">${lt110({ name: nm })}<span class="n57-t"><b>${esc(nm)}</b><small>${esc(l1)}${l1 && l2 ? '<br>' : ''}${esc(l2)}</small></span>${n60s('chev', 16)}</button>`; }).join('')}</div><div class="nt98">${C3('Няма ли го тук, напиши адреса горе.', 'Nicht dabei? Gib die Adresse oben ein.', 'Not here? Type the address above.')}</div>`; };
-const drop115 = () => { const was = !!LK115.v; LK115.n++; Object.assign(LK115, { v: '', err: '', busy: false, pick: null }); return was; };
+const drop115 = () => { const was = !!LK115.v; LK115.n++; Object.assign(LK115, { v: '', err: '', busy: false, pick: null, rd: '', gg: '' }); return was; };
 const pin115 = S => S.w === 'zip' && S.lk && S.lk.a === zq113(S) ? S.lk : null;   // смениш ли полето, точката от линка вече не важи
 window.appLink115 = v => {   // от прекия път в „Споделяне“
   if (!FU110) return; try { closeModal(); closeSheet(); anClose(); } catch {}
@@ -23124,6 +23138,11 @@ try { NEWS.unshift({ id: '2027-01-01e', v: '3.16', items: {
     bg: ['Линк от Google Maps: държавата се слага сама от адреса в линка', 'Ако не е сигурно кое е мястото, виждаш какво пише в линка и избираш от намерените места', 'Линк само с номер на мястото: казва, че Google не дава адрес', '„Бързи команди“: ново действие „Цени около линк“, отваря направо „Финанси“, без Safari'],
     de: ['Link aus Google Maps: das Land kommt von selbst aus der Adresse im Link', 'Ist der Ort nicht sicher, siehst du, was im Link steht, und wählst aus den gefundenen Orten', 'Link nur mit der Nummer des Ortes: sagt, dass Google keine Adresse angibt', '„Kurzbefehle“: neue Aktion „Preise rund um einen Link“, öffnet direkt „Финанси“, ohne Safari'],
     en: ['Link from Google Maps: the country is set by itself from the address in the link', 'If the place is not certain, you see what the link says and pick from the places found', 'Link with only the number of the place: says that Google gives no address', '“Shortcuts”: new action “Prices around a link”, opens “Финанси” directly, without Safari']
+} }); } catch {}
+try { NEWS.unshift({ id: '2027-01-01f', v: '3.17', items: {
+    bg: ['Линк от Google Maps се търси в Google, с твоя ключ. Apple Карти остават резерва', 'Ако мястото не се намери, виждаш какво пише в линка'],
+    de: ['Ein Link aus Google Maps wird bei Google gesucht, mit deinem Schlüssel. Apple Karten bleibt als Reserve', 'Wird der Ort nicht gefunden, siehst du, was im Link steht'],
+    en: ['A link from Google Maps is looked up at Google, with your key. Apple Maps stays as the fallback', 'If the place is not found, you see what the link says']
 } }); } catch {}
 // ========== 3.00: плочките отварят точно своите записи; кола, която плащаш за друг ==========
 // За кола, при която повече от половината е за друг, се показва платеното от теб; твоят дял и сумите горе остават същите
