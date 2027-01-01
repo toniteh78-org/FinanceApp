@@ -7,6 +7,8 @@ exec(src[:src.index('\nprobe = r"""')], ns)
 sw = lambda f: open(os.path.join(T, '..', 'FinanceApp', f), encoding='utf-8').read()
 assert 'struct PricesAroundLinkIntent: AppIntent' in sw('Intents.swift') and 'static let openAppWhenRun: Bool = true' in sw('Intents.swift') and 'AppModel.shared.openShared(link)' in sw('Intents.swift') and 'func openShared(_ text: String)' in sw('AppModel.swift')
 assert 'url.host == "ceni"' in sw('AppModel.swift')   # старият адрес остава
+import re
+assert not [x for x in re.findall(r'"([^"]*)"', sw('Intents.swift')) if re.search('apple|siri', x, re.I)]   # Apple връща билда, ако в текста на действието пише „Apple“ или „Siri“ (ITMS-90626)
 probe = r"""
     import datetime
     J = p.evaluate; w8 = p.wait_for_timeout; p.set_viewport_size({'width': 430, 'height': 932}); SH = os.environ.get('SHOTS')

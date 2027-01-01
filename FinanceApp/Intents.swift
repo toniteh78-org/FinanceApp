@@ -8,7 +8,7 @@ import AppIntents
 /// Линкът се разчита от страницата, както при finansi://ceni. Нищо не се пази.
 struct PricesAroundLinkIntent: AppIntent {
     static let title: LocalizedStringResource = "Цени около линк"
-    static let description = IntentDescription("Отваря „Финанси“ и показва цените на горивата около мястото от линк от Google Maps или Apple Карти.")
+    static let description = IntentDescription("Отваря „Финанси“ и показва цените на горивата около мястото от линк от карти.")
     static let openAppWhenRun: Bool = true
 
     @Parameter(title: "Линк")
