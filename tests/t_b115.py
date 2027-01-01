@@ -45,7 +45,7 @@ probe = r"""
     CL = lambda a: J("a=>FU.calls.filter(x=>x.action===a)", a)
     def click(t, box='#modalBody'): J("([t,b])=>{const e=[...document.querySelectorAll(b+' button')].find(x=>x.textContent.replace(/\\s+/g,' ').trim().startsWith(t));if(!e)throw new Error('няма бутон '+t);e.click()}", [t, box]); w8(200)
     def SHOT(n):
-        if SH: w8(500); p.screenshot(path=f'{SH}/{n}.png')
+        if SH: J("()=>{document.getElementById('toast')?.classList.remove('show');document.querySelectorAll('.tm114').forEach(e=>{const v=e.value;e.type='text';e.value=v})}"); w8(500); p.screenshot(path=f'{SH}/{n}.png')
     def FILL(cities, **d):
         J("()=>{how113('city');while(F112.cities.length>2)F112.cities.pop();draw112()}")
         for _ in cities[2:]: J("add112()")

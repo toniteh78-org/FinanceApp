@@ -3,6 +3,7 @@ import WebKit
 import CoreLocation
 import MapKit
 import Security
+import UIKit
 
 /// 3.10: цени на горивата наблизо.
 ///
@@ -74,11 +75,19 @@ enum Fuel {
         let land = cc == "DE" ? "Deutschland" : (Locale(identifier: "en").localizedString(forRegionCode: cc) ?? cc)
         let found: [CLPlacemark]
         do { found = try await CLGeocoder().geocodeAddressString("\(q), \(land)") } catch {
-            throw Fail(code: (error as? CLError)?.code == .network ? "net" : "zip")
+            if (error as? CLError)?.code == .network { throw Fail(code: "net") }
+            if plz { throw Fail(code: "zip") }
+            found = []
         }
         // само държавата, без град или адрес, не е намерено място
         guard let m = found.first(where: { $0.isoCountryCode == cc && (!plz || $0.postalCode == nil || $0.postalCode == q) && ($0.locality != nil || $0.thoroughfare != nil || $0.postalCode != nil || $0.subAdministrativeArea != nil) }),
-              let l = m.location else { throw Fail(code: "zip") }
+              let l = m.location else {
+            // 3.14: същото търсене като при градовете, и с латиница
+            guard !plz, let (m, at) = try await Route.seek(q, cc: cc, Locale(identifier: "en")) else { throw Fail(code: "zip") }
+            let p = Place(at: at, name: m.locality ?? m.subAdministrativeArea ?? m.name ?? "", query: id, cc: cc, exact: m.thoroughfare != nil)
+            zips[id] = p
+            return p
+        }
         let p = Place(at: l.coordinate, name: m.locality ?? m.subAdministrativeArea ?? m.name ?? "", query: id, cc: cc, exact: m.thoroughfare != nil)
         zips[id] = p
         return p
@@ -411,6 +420,16 @@ enum Fuel {
         guard let lat = (body["lat"] as? NSNumber)?.doubleValue, let lng = (body["lng"] as? NSNumber)?.doubleValue, abs(lat) <= 90, abs(lng) <= 180 else { return }
         let m = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: lat, longitude: lng)))
         if let n = body["name"] as? String, !n.isEmpty { m.name = n }
+        let show = (body["show"] as? Bool) == true
+        if (body["app"] as? String) == "g" {   // 3.14: Google Maps, ако е на телефона, иначе в браузъра
+            let at = String(format: "%.6f,%.6f", lat, lng)
+            var c = URLComponents(string: show ? "https://www.google.com/maps/search/" : "https://www.google.com/maps/dir/")
+            c?.queryItems = [URLQueryItem(name: "api", value: "1"), URLQueryItem(name: show ? "query" : "destination", value: at)] + (show ? [] : [URLQueryItem(name: "travelmode", value: "driving")])
+            if let id = body["pid"] as? String, !id.isEmpty { c?.queryItems?.append(URLQueryItem(name: show ? "query_place_id" : "destination_place_id", value: id)) }
+            if let u = c?.url { UIApplication.shared.open(u) }
+            return
+        }
+        if show { m.openInMaps(launchOptions: [MKLaunchOptionsMapCenterKey: NSValue(mkCoordinate: m.placemark.coordinate)]); return }
         let how = [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving]
         if let a = Route.point(body["from"]) {   // 3.13: целият маршрут, от А до Б
             MKMapItem.openMaps(with: [MKMapItem(placemark: MKPlacemark(coordinate: a)), m], launchOptions: how)

@@ -59,7 +59,7 @@ probe = r"""
     J("st110('11111111-0000-0000-0000-000000000001')"); w8(250); t = TX(); assert 'отворено до 22:00' in t and '1,619 €' in t and '1,689 €' in t and '1,749 €' in t and 'За 45 литра: 72,86 €. При Aral, най-близката, са 75,11 €.' in t, t
     J("st110('11111111-0000-0000-0000-000000000003')"); w8(250); t = TX(); assert 'отворено денонощно' in t and 'При JET, най-евтината, са 72,86 €' in t, t; assert 'денонощно' in J("(()=>{list110();return document.getElementById('w110').textContent})()")
     assert J('''[['Mo-Fr','Do'],['täglich','x'],['Montag bis Mittwoch',''],['täglich außer Sonn- und Feiertagen',''],['Sa, So',''],['Donnerstag','x'],['Fr-Di',''],['So-Do','x']].map(x=>today110([{t:x[0],a:'06:00',b:'22:00'}]))''') == ['22:00', '22:00', '', '', '', '22:00', '', '22:00']   # 31.12.2026 е четвъртък
-    J("st110('11111111-0000-0000-0000-000000000001')"); w8(200); click('Път дотам'); assert CL('route')[-1] == {'action': 'route', 'lat': 48.2, 'lng': 9.8, 'name': 'JET'}
+    J("st110('11111111-0000-0000-0000-000000000001')"); w8(200); click('Път дотам'); J("[...document.querySelectorAll('#n61sl [data-i]')].find(b=>b.textContent==='Apple Карти').click()"); w8(100); assert CL('route')[-1] == {'action': 'route', 'lat': 48.2, 'lng': 9.8, 'name': 'JET'}
     # „Заредих тук“: литрите от сумата, сметката я избира той
     click('Заредих тук'); w8(200); t = TX(); assert 'JET, Hauptstr. 12' in t and 'цената е от 15:12' in t and 'Избери сметка' in t, t; V = lambda k: J("k=>modalBody.querySelector('[data-k='+k+']').value", k); assert V('pl') == '1,619 €' and V('name') == 'JET', (V('pl'), V('name'))
     J("()=>{const e=modalBody.querySelector('[data-k=sum]');e.value='72,86';in98(e,1)}"); assert V('l') == '45 л' and 'Количество · сметнато' in TX(), V('l')
@@ -72,7 +72,7 @@ probe = r"""
     CAR(); n = J("FU.n"); assert 'дизел · JET · 1,8 km' in TX('#g110') and '1,619 €' in TX('#g110'), TX('#g110'); J("n75Redraw()"); w8(200); assert J("FU.n") == n
     # Google: резерва; стара цена не е „най-евтина“; не се пази; към Apple Карти без име
     J("()=>{FU.keys={g:1};NB110.at=0;NB110.tried=0;near110('c');load110()}"); w8(300); t = TX(); assert NM()[0] == 'HEM' and 'Google Maps' in t and 'Tankerkönig.de' not in t and 'от 28.12.' in t, (NM(), t); assert J("localStorage.getItem('finance_fuel_last')") is None
-    J("st110('gChIJ_2')"); w8(150); click('Път дотам'); assert CL('route')[-1]['name'] == ''
+    J("st110('gChIJ_2')"); w8(150); click('Път дотам'); J("[...document.querySelectorAll('#n61sl [data-i]')].find(b=>b.textContent==='Apple Карти').click()"); w8(100); assert CL('route')[-1]['name'] == ''
     J("keyW110('g')"); w8(100); t = TX(); assert 'Махни ключа' in t and '30 на ден' in t; click('Махни ключа'); w8(200); assert TX().count('липсва') == 2
     J("()=>{FU.keys={g:1};FU.fail='limit|';near110('c');NB110.keys={g:true};load110()}"); w8(200); assert 'Стига за днес' in TX(); J("()=>{FU.fail='';FU.keys={tk:1};load110()}"); w8(200)
     # електрическа, газ: няма такъв ред; без нито едно зареждане го има

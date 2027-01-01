@@ -38,11 +38,58 @@ enum Route {
         return (m, l.coordinate)
     }
 
+    /// 3.14: търсачката на Apple връща най-близкото по име („Калафат“ → Калама, Чили). Написаната държава е задължителна,
+    /// а без държава първо се гледа Европа. Ако на кирилица го няма, се пробва с латиница.
+    static func seek(_ q: String, cc: String, _ lang: Locale) async throws -> (CLPlacemark, CLLocationCoordinate2D)? {
+        var words = [q]
+        if let t = q.applyingTransform(.toLatin, reverse: false)?.applyingTransform(.stripDiacritics, reverse: false), t != q {
+            words += [t, t.replacingOccurrences(of: "K", with: "C").replacingOccurrences(of: "k", with: "c")]
+        }
+        words = words.reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
+        let land = cc.isEmpty ? "" : (Locale(identifier: "en").localizedString(forRegionCode: cc) ?? cc)
+        let europe = CLLocationCoordinate2D(latitude: 47, longitude: 18), near = CLCircularRegion(center: europe, radius: 3_000_000, identifier: "eu")
+        func good(_ m: CLPlacemark) -> Bool {
+            guard let l = m.location, m.locality != nil || m.subLocality != nil || m.thoroughfare != nil || m.subAdministrativeArea != nil || (cc.isEmpty && m.name != nil) else { return false }
+            return cc.isEmpty ? l.distance(from: CLLocation(latitude: europe.latitude, longitude: europe.longitude)) < 3_300_000 : m.isoCountryCode == cc
+        }
+        var far: CLPlacemark?, net = false, said = false
+        for w in words {
+            do {
+                let found = try await CLGeocoder().geocodeAddressString(land.isEmpty ? w : "\(w), \(land)", in: near, preferredLocale: lang)
+                said = true
+                if let m = found.first(where: good), let l = m.location { return (m, l.coordinate) }
+                if far == nil { far = found.first }
+            } catch { if (error as? CLError)?.code == .network { net = true } else { said = true } }
+            let r = MKLocalSearch.Request()
+            r.naturalLanguageQuery = land.isEmpty ? w : "\(w), \(land)"
+            r.resultTypes = .address
+            r.region = MKCoordinateRegion(center: europe, latitudinalMeters: 5_000_000, longitudinalMeters: 5_000_000)
+            if let items = try? await MKLocalSearch(request: r).start().mapItems {
+                said = true
+                if let m = items.map({ $0.placemark as CLPlacemark }).first(where: good), let l = m.location { return (m, l.coordinate) }
+            }
+        }
+        if net && !said { throw Fail(code: "net") }
+        if cc.isEmpty, let m = far, let l = m.location { return (m, l.coordinate) }   // наистина далече и без държава: показва се коя е
+        return nil
+    }
+
+    /// „Няма връзка“ само когато наистина няма; иначе няма път или Apple Карти не отговаря
+    private static func why(_ error: Error) -> String {
+        if (error as NSError).domain == NSURLErrorDomain { return "net" }
+        switch (error as? MKError)?.code {
+        case .serverFailure?, .loadingThrottled?: return "maps"
+        default: return "noroute"
+        }
+    }
+
     /// 3.13: един град, щом е написан (зелената отметка)
     static func find(_ body: [String: Any]) async throws -> [String: Any] {
         let q = String(((body["n"] as? String) ?? "").prefix(80))
         guard !q.isEmpty else { throw Fail(code: "bad") }
-        let (m, l) = try await place(q, Locale(identifier: (body["lang"] as? String) ?? "bg"))
+        let lang = Locale(identifier: (body["lang"] as? String) ?? "bg")
+        let cc = (body["cc"] as? String) ?? ""
+        guard let (m, l) = try await seek(q, cc: cc.count == 2 ? cc : "", lang) else { throw Fail(code: "city", detail: q) }
         return ["n": m.locality ?? m.name ?? q, "lat": l.latitude, "lng": l.longitude, "sub": m.country ?? "", "cc": m.isoCountryCode ?? ""]
     }
 
@@ -74,8 +121,7 @@ enum Route {
                 guard let best = try await MKDirections(request: r).calculate().routes.first else { throw Fail(code: "noroute", detail: "\(i)") }
                 route = best
             } catch let f as Fail { throw f } catch {
-                let k = (error as? MKError)?.code, net = (error as NSError).domain == NSURLErrorDomain
-                throw Fail(code: net || k == .serverFailure ? "net" : "noroute", detail: "\(i)")
+                throw Fail(code: why(error), detail: "\(i)")
             }
             legs.append(route.distance / 1000)
             mins.append(route.expectedTravelTime / 60)
@@ -108,8 +154,7 @@ enum Route {
         r.requestsAlternateRoutes = true
         let routes: [MKRoute]
         do { routes = try await MKDirections(request: r).calculate().routes } catch {
-            let k = (error as? MKError)?.code, net = (error as NSError).domain == NSURLErrorDomain
-            throw Fail(code: net || k == .serverFailure ? "net" : "noroute", detail: "1")
+            throw Fail(code: why(error), detail: "1")
         }
         guard !routes.isEmpty else { throw Fail(code: "noroute", detail: "1") }
         var out: [[String: Any]] = []
