@@ -51,7 +51,7 @@ probe = r"""
     J("()=>{const e=document.getElementById('z110');e.value='00000';zip110(e)}"); w8(200); assert 'Няма такъв пощенски код' in TX() and NM() == []
     click('Около мен'); w8(200); J("()=>{set110({rad:5});load110()}"); w8(200)
     # най-много веднъж в минута: чака и само търси пак
-    J("()=>{FU.fail='wait|2'}"); click('Обнови'); assert 'следващото търсене' in TX() and NM()[0] == 'JET', TX(); J("()=>{FU.fail=''}"); n = J("FU.n"); w8(2900); assert J("FU.n") == n + 1 and 'обновено' in TX('.tp110')
+    J("()=>{FU.fail='wait|2'}"); click('Обнови'); assert 'Цените идват след' in TX() and NM()[0] == 'JET', TX(); J("()=>{FU.fail=''}"); n = J("FU.n"); w8(2900); assert J("FU.n") == n + 1 and 'обновено' in TX('.tp110')
     # без интернет: старите цени с часа им; без достъп до местоположението
     J("()=>{FU.fail='net|'}"); click('Обнови'); t = TX(); assert 'Няма връзка' in t and 'от 15:12' in t and 'Опитай пак' in t and NM()[0] == 'JET', t
     J("()=>{FU.fail='';FU.loc='no'}"); click('Опитай пак'); assert 'Няма достъп до местоположението' in TX() and 'пощенски код' in TX(); J("()=>{FU.loc='ok'}"); click('Опитай пак'); assert 'Няма достъп' not in TX()

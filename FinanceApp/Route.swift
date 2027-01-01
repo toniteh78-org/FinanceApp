@@ -202,7 +202,7 @@ enum Route {
                 break
             }
         }
-        return ["list": Array(all.values), "at": Date().timeIntervalSince1970 * 1000, "part": part]
+        return ["list": Array(all.values), "at": Date().timeIntervalSince1970 * 1000, "part": part, "gLeft": Fuel.googleLeft()]
     }
 
     /// Файлът с винетките и таксите от репото: нови цени без нова версия

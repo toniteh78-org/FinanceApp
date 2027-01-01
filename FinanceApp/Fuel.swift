@@ -101,6 +101,14 @@ enum Fuel {
     private struct Saved { let at: Date; let center: CLLocation; let rows: [[String: Any]] }
     private static var cache: [String: Saved] = [:]
 
+    /// 3.14: интернет има, но самият сървър не отговаря: тогава се пита следващият
+    private static func silent(_ error: Error) -> Bool {
+        switch (error as? URLError)?.code {
+        case .timedOut?, .cannotConnectToHost?, .cannotFindHost?, .badServerResponse?, .secureConnectionFailed?, .serverCertificateUntrusted?, .serverCertificateHasBadDate?: return true
+        default: return false
+        }
+    }
+
     private static func get(_ path: String, _ items: [String: String], key: String) async throws -> [String: Any] {
         guard var c = URLComponents(string: api + path) else { throw Fail(code: "bad") }
         var q: [URLQueryItem] = []
@@ -111,7 +119,7 @@ enum Fuel {
         var r = URLRequest(url: u, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
         r.setValue("application/json", forHTTPHeaderField: "Accept")
         let result: (Data, URLResponse)
-        do { result = try await session.data(for: r) } catch { throw Fail(code: "net") }
+        do { result = try await session.data(for: r) } catch { throw Fail(code: silent(error) ? "http" : "net") }
         let st = (result.1 as? HTTPURLResponse)?.statusCode ?? 0
         let j = (try? JSONSerialization.jsonObject(with: result.0)) as? [String: Any] ?? [:]
         if (j["ok"] as? Bool) == true { return j }
@@ -165,6 +173,13 @@ enum Fuel {
         guard n < dayMax else { throw Fail(code: "limit") }
         d.set(day, forKey: "fuelGoogleDay")
         d.set(n + 1, forKey: "fuelGoogleCount")
+    }
+
+    /// Колко търсения в Google остават днес
+    static func googleLeft() -> Int {
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+        let d = UserDefaults.standard
+        return d.string(forKey: "fuelGoogleDay") == "\(c.year ?? 0)-\(c.month ?? 0)-\(c.day ?? 0)" ? max(0, dayMax - d.integer(forKey: "fuelGoogleCount")) : dayMax
     }
 
     private static func when(_ v: Any?) -> Double? {
@@ -273,7 +288,7 @@ enum Fuel {
                         URLQueryItem(name: "fuelType", value: fuel == "diesel" ? "DIE" : "SUP"), URLQueryItem(name: "includeClosed", value: "true")]
         guard let u = c.url else { throw Fail(code: "bad") }
         let result: (Data, URLResponse)
-        do { result = try await session.data(for: URLRequest(url: u, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)) } catch { throw Fail(code: "net") }
+        do { result = try await session.data(for: URLRequest(url: u, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)) } catch { throw Fail(code: silent(error) ? "http" : "net") }
         guard (result.1 as? HTTPURLResponse)?.statusCode == 200, let list = (try? JSONSerialization.jsonObject(with: result.0)) as? [[String: Any]] else { throw Fail(code: "http") }
         return list.compactMap { s -> [String: Any]? in
             let loc = s["location"] as? [String: Any] ?? [:]
@@ -344,44 +359,43 @@ enum Fuel {
 
     // MARK: За страницата
 
+    /// 3.14: редът е твърд. Германия: Tankerkönig, Австрия: E-Control, и чак ако не отговорят, Google; накрая станциите от Apple без цени.
+    /// Чакането на минутата („wait“) не е „не отговаря“: тогава се чака и Google не се харчи.
     static func near(_ body: [String: Any]) async throws -> [String: Any] {
         let rad = min(200, max(1, (body["rad"] as? NSNumber)?.doubleValue ?? 5))
         let wide = (body["wide"] as? Bool) ?? false
         let p = try await place(body)
-        var out: [String: Any] = ["place": p.name, "exact": p.exact]
-        if p.cc == "AT" {   // 3.13: официалните цени, без ключ; ако ги няма, нататък както другаде
-            do {
-                let rows = try await austriaNear(p, radius: rad)
-                if !rows.isEmpty {
-                    out["src"] = "at"; out["at"] = Date().timeIntervalSince1970 * 1000; out["list"] = rows
-                    return out
-                }
-            } catch where key("g") != nil { out["atErr"] = true }
-        }
-        if p.cc == "" || p.cc == "DE", let k = key("tk"), rad <= 25 || key("g") == nil {   // Tankerkönig търси най-много до 25 km
-            do {
-                let t = try await prices(p, key: k, checking: false)
-                if !t.rows.isEmpty {
-                    out["src"] = "tk"; out["at"] = t.at.timeIntervalSince1970 * 1000; out["list"] = t.rows
-                    return out
-                }
-            } catch let f as Fail where (f.code == "auth" || f.code == "http") && key("g") != nil {
-                out["tkErr"] = f.code   // Tankerkönig отказва: минава на Google
-            }
-        }
-        if let k = key("g") {
-            if wide && rad > 5 {
-                let w = try await googleWide(p, key: k, radius: rad)
-                out["src"] = "g"; out["at"] = w.at.timeIntervalSince1970 * 1000; out["list"] = w.rows
-                out["wide"] = true; out["part"] = w.part
-                return out
-            }
-            let t = try await google(p, key: k, radius: min(50, rad), checking: false, foreign: true)
-            out["src"] = "g"; out["at"] = t.at.timeIntervalSince1970 * 1000; out["list"] = t.rows
+        var out: [String: Any] = ["place": p.name, "exact": p.exact], cc = p.cc
+        func done(_ src: String, _ at: Date, _ rows: [[String: Any]]) -> [String: Any] {
+            out["src"] = src; out["at"] = at.timeIntervalSince1970 * 1000; out["list"] = rows; out["gLeft"] = googleLeft()
             return out
         }
-        out["src"] = ""; out["at"] = Date().timeIntervalSince1970 * 1000; out["list"] = try await apple(p, radius: min(50, rad))
-        return out
+        if cc == "" || cc == "DE", let k = key("tk") {
+            do {
+                let t = try await prices(p, key: k, checking: false)
+                if !t.rows.isEmpty || cc == "DE" { return done("tk", t.at, t.rows) }
+                // около мен, но извън Германия
+                let here = CLLocation(latitude: p.at.latitude, longitude: p.at.longitude)
+                cc = (try? await CLGeocoder().reverseGeocodeLocation(here).first?.isoCountryCode) ?? ""
+            } catch let f as Fail where f.code == "auth" || f.code == "http" {
+                out["tkErr"] = f.code
+            }
+        }
+        if cc == "AT" {
+            do { return done("at", Date(), try await austriaNear(p, radius: rad)) } catch let f as Fail where f.code == "http" { out["tkErr"] = "at" }
+        }
+        if let k = key("g") {
+            do {
+                if wide && rad > 5 {
+                    let w = try await googleWide(p, key: k, radius: rad)
+                    out["wide"] = true; out["part"] = w.part
+                    return done("g", w.at, w.rows)
+                }
+                let t = try await google(p, key: k, radius: min(50, rad), checking: false, foreign: true)
+                return done("g", t.at, t.rows)
+            } catch let f as Fail where f.code == "limit" { out["gErr"] = "limit" }
+        }
+        return done("", Date(), try await apple(p, radius: min(50, rad)))
     }
 
     /// Ключът се проверява с истинска заявка и чак тогава се записва
