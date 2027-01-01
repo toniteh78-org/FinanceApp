@@ -85,12 +85,14 @@ enum Links {
         guard let u = c?.url else { throw Fail(code: "link") }
         let js = """
         (()=>{const h=document.documentElement.innerHTML,m=h.match(/place\\/fid\\/(0x[0-9a-f]{14,16}:0x[0-9a-f]{8,16})/i)||h.match(/data-fid="(0x[0-9a-f]{14,16}:0x[0-9a-f]{8,16})"/i);
-        if(!m)return '';const e=document.querySelector('[data-attrid="kc:/location/location:address"]');
+        if(!m)return '';const e=document.querySelector('[data-attrid="kc:/location/location:address"]')||document.querySelector('[data-attrid*="address"]')||document.querySelector('.LrzXr');
         return m[1]+'|'+(e?e.innerText.replace(/^[^:]{2,12}:\\s*/,'').replace(/\\s+/g,' ').trim().slice(0,160):'')})()
         """
+        var late = 0   // номерът идва преди адреса: чака се още малко
         let got = await HiddenPage.run(u, seconds: 14) { web in
-            let r = try? await web.evaluateJavaScript(js) as? String
-            return (r ?? "").isEmpty ? nil : r
+            guard let r = try? await web.evaluateJavaScript(js) as? String, !r.isEmpty else { return nil }
+            late += 1
+            return r.hasSuffix("|") && late < 8 ? nil : r
         }
         guard let p = got?.split(separator: "|", maxSplits: 1, omittingEmptySubsequences: false), p.count == 2 else { return [:] }
         return ["f": String(p[0]), "t": String(p[1])]

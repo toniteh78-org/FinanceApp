@@ -8,7 +8,11 @@ final class LinkTests: XCTestCase {
 
     func testHop() async throws {
         for u in maps + ["https://share.google/zYoh5L7Vmg7N5tEuP"] {
-            let r = try await Links.hop(["u": u])
+            var r: [String: Any] = [:]
+            for n in 1...4 {   // първата връзка в току-що пуснат симулатор изтича
+                let t0 = Date()
+                do { r = try await Links.hop(["u": u]); print("LINK hop опит \(n): \(Int(Date().timeIntervalSince(t0) * 1000)) ms"); break } catch { print("LINK hop опит \(n): \(error)") }
+            }
             print("LINK hop \(u) -> \(r)")
             XCTAssertTrue((r["urls"] as? [String] ?? []).contains { $0.contains("ftid=") || $0.contains("kgmid=") }, u)
         }

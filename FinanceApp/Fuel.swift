@@ -211,7 +211,12 @@ enum Fuel {
         r.setValue(Bundle.main.bundleIdentifier ?? "", forHTTPHeaderField: "X-Ios-Bundle-Identifier")
         r.setValue("places.displayName,places.location,places.addressComponents", forHTTPHeaderField: "X-Goog-FieldMask")
         let lang = text(body["lang"])
-        let ask: [String: Any] = ["textQuery": q, "pageSize": 8, "languageCode": ["bg", "de", "en"].contains(lang) ? lang : "de"]
+        var ask: [String: Any] = ["textQuery": q, "pageSize": 8, "languageCode": ["bg", "de", "en"].contains(lang) ? lang : "de"]
+        // 3.18: знае се къде е горе-долу, търси се там
+        if let la = (body["lat"] as? NSNumber)?.doubleValue, let ln = (body["lng"] as? NSNumber)?.doubleValue, abs(la) <= 85, abs(ln) <= 180 {
+            let center: [String: Any] = ["latitude": la, "longitude": ln]
+            ask["locationBias"] = ["circle": ["center": center, "radius": 8000] as [String: Any]]
+        }
         r.httpBody = try? JSONSerialization.data(withJSONObject: ask)
         let result: (Data, URLResponse)
         do { result = try await session.data(for: r) } catch { throw Fail(code: "net") }

@@ -22296,7 +22296,7 @@ const kg118 = U => { for (const u of U) { let t = String(u || ''); try { t = dec
 const loc118 = (q, r) => miss115(land116(q).q, { st: r.st, ct: r.ct, zip: r.zip, more: r.more }) < 1;   // освен името трябва да съвпада и нещо от адреса, иначе са случайни места
 async function near118(q, A, W) {   // знае се къде е горе-долу: точното място го казва Google, ако има ключ; иначе остава точката от номера
   const { cc, q: q1 } = land116(q);
-  if (q1) { let x = null; try { x = await fu110({ action: 'gfind', q, lang: LANG }); } catch (e) { W.c = String(e?.message || e).split('|')[0]; }
+  if (q1) { let x = null; try { x = await fu110({ action: 'gfind', q, lang: LANG, lat: A[0], lng: A[1] }); } catch (e) { W.c = String(e?.message || e).split('|')[0]; }
     const L = (Array.isArray(x?.list) ? x.list : []).filter(r => r && isFinite(r.lat) && isFinite(r.lng) && (!cc || !r.cc || r.cc === cc)).map(r => ({ ...r, g: 1, m: miss115(q1, r), d: km112(A, [r.lat, r.lng]) })).filter(r => r.m < .6 && r.d < 10).sort((a, b) => a.m - b.m || a.d - b.d); if (L[0]) return fin116({ ...L[0], cc: L[0].cc || cc }, 0); }
   if (!q1 || !/[\d,]/.test(q1)) return fin116({ lat: A[0], lng: A[1], n: '', cc }, 0);
   const c = cc || (await fu110({ action: 'spot', lat: A[0], lng: A[1], lang: 'de' }).catch(() => ({}))).cc || cc112(A); if (!/^[A-Z]{2}$/.test(c || '')) throw new Error('link|');

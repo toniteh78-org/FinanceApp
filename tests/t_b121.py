@@ -36,6 +36,7 @@ probe = r"""
     def AG(k, u=U): a = f'{A}&t={k}'; J("([a,u])=>{LK.hop[a]=[u]}", [a, u]); PASTE(a)
     J("g=>{GF.list=[{...g,lat:47.5,lng:19},g,{...g,lat:47.9}]}", G); AG(1); assert near(47.8660058, 17.2675921) and Z() == 'Kossuth Lajos u. 69, Mosonmagyaróvár' and 'Кое от тези' not in TX(), TX()
     J("g=>{GF.list=[{...g,lat:47.5,lng:19}]}", G); AG(2); assert near(47.86613, 17.26723), CL('near')[-1]
+    assert abs(CL('gfind')[-1]['lat'] - 47.86613) < .001   # търси се около точката
     # 3. късият линк не дава адрес: отваря се скрито и минава
     J("GF.list=null"); B = 'https://maps.app.goo.gl/skrito'; J("([b,u])=>{LK.hop[b]=[];GF.open[b]=u}", [B, U]); J("set110({cc:'DE'})"); PASTE(B); assert len(CL('open')) == 1 and near(47.86613, 17.26723) and J("set110().cc") == 'HU', TX()
     # страницата за съгласие носи същия адрес
