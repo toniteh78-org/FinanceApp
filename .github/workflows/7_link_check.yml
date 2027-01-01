@@ -21,8 +21,9 @@ jobs:
         run: TEAMID=SIMTEST xcodegen generate --spec ci/watch-ui.yml --project . --project-root .
       - name: Линковете в симулатор
         run: |
-          set -o pipefail
+          set +e; set -o pipefail
           U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([d['udid'] for k,v in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in k for d in v if 'iPhone' in d['name']][-1])")
           xcodebuild test -project FinanceApp.xcodeproj -scheme LinkCheck -destination "id=$U" CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO > /tmp/x.log 2>&1; R=$?
-          grep -E "LINK |error:|Test Case|TEST |failed" /tmp/x.log | cut -c1-900 | tail -60
+          grep -E "LINK |error:|Test Case|TEST |failed" /tmp/x.log | cut -c1-900 | tail -60 || true
+          [ $R -eq 0 ] || { echo '--- край на дневника'; tail -60 /tmp/x.log | cut -c1-600; }
           exit $R
