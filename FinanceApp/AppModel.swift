@@ -94,6 +94,7 @@ final class AppModel: ObservableObject {
         pageReady = true
         pushTab()
         if let go = pendingGo { pendingGo = nil; openFromNotification(go) }
+        if let v = pendingLink { pendingLink = nil; showLink(v) }
         for nid in UserDefaults.standard.stringArray(forKey: "notifOffPending") ?? [] { run("window.appNotifOff && appNotifOff('\(nid)')") }
         UserDefaults.standard.removeObject(forKey: "notifOffPending")
         flushWatch()
@@ -102,6 +103,7 @@ final class AppModel: ObservableObject {
     /// 2.56: отваряне от джаджата (finansi://add?type=…&cat=…)
     func openURL(_ url: URL) {
         guard url.scheme == "finansi" else { return }
+        if url.host == "ceni" { openLink(url); return }
         let q = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
         let clean: (String?) -> String = { ($0 ?? "").replacingOccurrences(of: "\\", with: "").replacingOccurrences(of: "'", with: "") }
         let type = clean(q.first { $0.name == "type" }?.value), cat = clean(q.first { $0.name == "cat" }?.value)
@@ -152,6 +154,20 @@ final class AppModel: ObservableObject {
         guard pageReady else { pendingGo = go; return }
         let safe = go.replacingOccurrences(of: "\\", with: "").replacingOccurrences(of: "'", with: "")
         run("window.appNotifGo && appNotifGo('\(safe)')")
+    }
+
+    /// 3.15: пряк път от „Споделяне“ на картите: finansi://ceni?<линкът>. Страницата го разчита и показва цените около мястото
+    private var pendingLink: String?
+    private func openLink(_ url: URL) {
+        let all = url.absoluteString
+        var v = all.firstIndex(of: "?").map { String(all[all.index(after: $0)...]) } ?? ""
+        if !v.contains("://") || v.contains("%20") || v.contains("%0A") { v = v.removingPercentEncoding ?? v }
+        showLink(String(v.prefix(4000)))
+    }
+    private func showLink(_ v: String) {
+        guard pageReady else { pendingLink = v; return }
+        guard let d = try? JSONEncoder().encode([v]), let js = String(data: d, encoding: .utf8) else { return }
+        run("window.appLink115 && appLink115(\(js)[0])")
     }
 
     /// „Изключи“ от известието: таблото запомня да не напомня повече за това

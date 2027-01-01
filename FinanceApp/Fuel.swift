@@ -69,6 +69,10 @@ enum Fuel {
         let cc = (body["cc"] as? String) ?? "DE"
         let q = String(((body["zip"] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
         guard !q.isEmpty, cc.count == 2, cc.allSatisfy({ $0.isASCII && $0.isUppercase }) else { throw Fail(code: "zip") }
+        // 3.15: мястото вече се знае от линка
+        if let lat = (body["lat"] as? NSNumber)?.doubleValue, let lng = (body["lng"] as? NSNumber)?.doubleValue, abs(lat) <= 90, abs(lng) <= 180 {
+            return Place(at: CLLocationCoordinate2D(latitude: lat, longitude: lng), name: q, query: String(format: "%@ @%.5f,%.5f", cc, lat, lng), cc: cc, exact: true)
+        }
         let plz = cc == "DE" && q.count == 5 && q.allSatisfy({ $0.isASCII && $0.isNumber })
         let id = cc + " " + q
         if let p = zips[id] { return p }
@@ -548,6 +552,12 @@ final class FuelBridge: NSObject, WKScriptMessageHandlerWithReply {
                     replyHandler(try await Fuel.detail((body["id"] as? String) ?? ""), nil)
                 case "plan":   // 3.12: маршрутът
                     replyHandler(try await Route.plan(body), nil)
+                case "hop":   // 3.15: линк от карти
+                    replyHandler(try await Links.hop(body), nil)
+                case "spot":
+                    replyHandler(try await Links.spot(body), nil)
+                case "spots":
+                    replyHandler(try await Links.spots(body), nil)
                 case "find":   // 3.13
                     replyHandler(try await Route.find(body), nil)
                 case "ways":   // 3.13: до три пътя за избор
