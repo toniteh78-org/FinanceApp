@@ -620,6 +620,10 @@ final class FuelBridge: NSObject, WKScriptMessageHandlerWithReply {
                     replyHandler(try await Links.spot(body), nil)
                 case "spots":
                     replyHandler(try await Links.spots(body), nil)
+                case "open":   // 3.18: къс линк, отворен скрито
+                    replyHandler(try await Links.open(body), nil)
+                case "gplace":   // 3.18: място по номера му от търсенето на Google
+                    replyHandler(try await Links.place(body), nil)
                 case "gfind":   // 3.17: адрес от линк на Google
                     replyHandler(try await Fuel.gfind(body), nil)
                 case "find":   // 3.13

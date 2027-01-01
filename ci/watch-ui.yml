@@ -14,7 +14,24 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: FinanceWatch
+  LinkTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: ci/LinkTests
+    dependencies:
+      - target: FinanceApp
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
+  LinkCheck:
+    build:
+      targets:
+        FinanceApp: all
+        LinkTests: [test]
+    test:
+      targets: [LinkTests]
   WatchShots:
     build:
       targets:

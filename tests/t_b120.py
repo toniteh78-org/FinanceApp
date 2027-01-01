@@ -39,6 +39,7 @@ probe = r"""
     B = 'https://maps.app.goo.gl/samoime'; J("([a,u,g])=>{LK.hop[a]=[u];GF.list=[g,{...g,lat:47.9,lng:17.2,st:'Mosonvár u. 28'},{...g,lat:48,lng:16.9,ct:'Parndorf',zip:'7111',cc:'AT'}]}", [B, 'https://maps.google.com?q=OMV,+Mosonmagyar%C3%B3v%C3%A1r,+%D0%A3%D0%BD%D0%B3%D0%B0%D1%80%D0%B8%D1%8F&ftid=0x1:0x2', G1])
     PASTE(B); t = TX(); assert 'Кое от тези е?' in t and 'намерени 2 места' in t and 'Parndorf' not in t and not CL('spots'), t; SHOT('g2')
     J("document.querySelectorAll('#w110 .gs110 .n57-row')[1].click()"); w8(1400); assert Z() == 'Mosonvár u. 28, Mosonmagyaróvár' and CL('near')[-1]['lat'] == 47.9 and not CL('spot'), Z()
+    U = U.replace('&ftid=0x476c77d8c87cb83d:0x1f3732d8c73c5726', '')   # от 3.18 номерът сам дава мястото (t_b121); тук се гледа търсенето без него
     # 3. няма ключ, грешка или нищо подходящо: Apple Карти, както преди
     J("LK.geo=[{lat:47.87,lng:17.26,n:'',st:'Kossuth Lajos utca 69',ct:'Mosonmagyaróvár',zip:'9200',cc:'HU'}];LK.spot=()=>({st:'Kossuth Lajos utca 69',ct:'Mosonmagyaróvár',cc:'HU'})")
     for k, js in enumerate(("GF.list=null", "GF.fail='gset|api'", "GF.fail='net|'", "GF.fail='';GF.list=[]", "GF.list=[{lat:48,lng:16.9,n:'OMV',st:'Kossuth Lajos u. 69',ct:'Wien',zip:'9200',cc:'AT'}]")):

@@ -1,6 +1,8 @@
 import Foundation
 import CoreLocation
 import MapKit
+import WebKit
+import UIKit
 
 /// 3.15: линк от карти в „Друго място“ и от „Споделяне“.
 ///
@@ -61,6 +63,41 @@ enum Links {
         return ["urls": urls]
     }
 
+    /// 3.18: същият къс линк, но отворен скрито като в браузър. Само когато hop не е дал адрес. Връща докъде е стигнал
+    static func open(_ body: [String: Any]) async throws -> [String: Any] {
+        guard let s = body["u"] as? String, s.count <= 2000, let u = URL(string: s), short(u) else { throw Fail(code: "link") }
+        var last = ""
+        let got = await HiddenPage.run(u, seconds: 12) { web in
+            guard let now = web.url, !short(now) else { return nil }
+            last = now.absoluteString
+            return ["ftid=", "?q=", "&q=", "/maps/place/", "!3d", "continue="].contains { last.contains($0) } ? last : nil
+        }
+        let end = got ?? last
+        return ["urls": end.isEmpty ? [] : [end]]
+    }
+
+    /// 3.18: линк от търсенето на Google носи само име и номер на мястото. Google Maps го намира, а се взима само място със СЪЩИЯ номер
+    static func place(_ body: [String: Any]) async throws -> [String: Any] {
+        let q = String(((body["q"] as? String) ?? "").prefix(200)), k = (body["k"] as? String) ?? ""
+        guard !q.isEmpty, k.range(of: "^/[gm]/[A-Za-z0-9_]{1,40}$", options: .regularExpression) != nil else { throw Fail(code: "link") }
+        var c = URLComponents(string: "https://www.google.com/maps")
+        c?.queryItems = [URLQueryItem(name: "q", value: q), URLQueryItem(name: "kgmid", value: k)]
+        guard let u = c?.url else { throw Fail(code: "link") }
+        let js = """
+        (()=>{const L=[location.href,...[...document.querySelectorAll('a[href*="/maps/place/"]')].map(a=>a.href)];
+        for(const u of L){let t=u;try{t=decodeURIComponent(u)}catch{}
+        const i=t.indexOf('!16s\(k)');if(i<0||/\\w/.test(t[i+4+\(k.count)]||''))continue;
+        const m=t.match(/!3d(-?[\\d.]+)!4d(-?[\\d.]+)/);if(m)return m[1]+','+m[2]}return ''})()
+        """
+        let got = await HiddenPage.run(u, seconds: 14) { web in
+            let r = try? await web.evaluateJavaScript(js) as? String
+            return (r ?? "").isEmpty ? nil : r
+        }
+        let n = (got ?? "").split(separator: ",").compactMap { Double($0) }
+        guard n.count == 2, abs(n[0]) <= 85, abs(n[1]) <= 180 else { return [:] }
+        return ["lat": n[0], "lng": n[1]]
+    }
+
     private static func row(_ m: CLPlacemark, _ name: String?) -> [String: Any]? {
         guard let l = m.location else { return nil }
         var street = m.thoroughfare ?? ""
@@ -109,5 +146,39 @@ enum Links {
         } catch { if (error as NSError).domain == NSURLErrorDomain { net = true } else { said = true } }
         if net && !said { throw Fail(code: "net") }
         return ["geo": geo, "poi": poi]
+    }
+}
+
+/// 3.18: страница, която се отваря скрито за няколко секунди и изчезва. Нищо не остава на телефона: няма вход, няма запазени бисквитки.
+@MainActor
+final class HiddenPage: NSObject, WKNavigationDelegate {
+    static func run(_ url: URL, seconds: Double, take: @MainActor (WKWebView) async -> String?) async -> String? {
+        let conf = WKWebViewConfiguration()
+        conf.websiteDataStore = .nonPersistent()
+        // страницата за съгласие на Google: отказ на всичко незадължително
+        if let c = HTTPCookie(properties: [.domain: ".google.com", .path: "/", .name: "SOCS", .value: "CAI", .secure: "TRUE"]) { await conf.websiteDataStore.httpCookieStore.setCookie(c) }
+        let web = WKWebView(frame: CGRect(x: 0, y: 0, width: 1100, height: 900), configuration: conf)
+        let guardian = HiddenPage()
+        web.navigationDelegate = guardian
+        web.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15"
+        web.isUserInteractionEnabled = false
+        web.accessibilityElementsHidden = true
+        web.alpha = 0.011
+        let window = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first
+        window?.insertSubview(web, at: 0)
+        defer { web.stopLoading(); web.navigationDelegate = nil; web.removeFromSuperview() }
+        web.load(URLRequest(url: url, timeoutInterval: seconds))
+        let end = Date().addingTimeInterval(seconds)
+        while Date() < end {
+            try? await Task.sleep(nanoseconds: 250_000_000)
+            if let got = await take(web) { return got }
+        }
+        return nil
+    }
+
+    /// Само https: страницата не може да отвори друго приложение
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
+        let scheme = navigationAction.request.url?.scheme ?? ""
+        decisionHandler(scheme == "https" || scheme == "about" ? .allow : .cancel)
     }
 }
