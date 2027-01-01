@@ -64,7 +64,11 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
             UNNotificationAction(identifier: "off", title: L10n.t("Изключи"), options: [.destructive])
         ]
         UNUserNotificationCenter.current().setNotificationCategories([
-            UNNotificationCategory(identifier: "FIN", actions: acts, intentIdentifiers: [], options: [])
+            UNNotificationCategory(identifier: "FIN", actions: acts, intentIdentifiers: [], options: []),
+            UNNotificationCategory(identifier: "ROAD", actions: [   // 3.14: караш, а паузата още върви
+                UNNotificationAction(identifier: "pauseStop", title: L10n.t("Спри паузата"), options: []),
+                UNNotificationAction(identifier: "pauseStill", title: L10n.t("Още съм в пауза"), options: [])
+            ], intentIdentifiers: [], options: [])
         ])
     }
 
@@ -90,6 +94,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
             c.categoryIdentifier = "FIN"; c.userInfo = n.userInfo
             let t = UNTimeIntervalNotificationTrigger(timeInterval: days * 86400, repeats: false)
             center.add(UNNotificationRequest(identifier: "snz-" + nid + "-" + String(Int(Date().timeIntervalSince1970)), content: c, trigger: t))
+        case "pauseStop", "pauseStill":
+            let stop = response.actionIdentifier == "pauseStop"
+            Task { @MainActor in RoadWatch.shared.answer(stop: stop); completionHandler() }
+            return
         case "off":
             Task { @MainActor in AppModel.shared.notificationOff(nid) }
         default:

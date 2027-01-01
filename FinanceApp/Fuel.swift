@@ -533,6 +533,14 @@ final class FuelBridge: NSObject, WKScriptMessageHandlerWithReply {
                 case "roadStop":
                     RoadWatch.shared.stop()
                     replyHandler(["ok": true], nil)
+                case "pauseStart":   // 3.14
+                    RoadWatch.shared.pause(body)
+                    replyHandler(["ok": true], nil)
+                case "pauseStop":
+                    RoadWatch.shared.resume()
+                    replyHandler(["ok": true], nil)
+                case "pauseInfo":
+                    replyHandler(RoadWatch.shared.pauseInfo(), nil)
                 case "route":
                     Fuel.route(body)
                     replyHandler(["ok": true], nil)

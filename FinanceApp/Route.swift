@@ -194,6 +194,82 @@ final class RoadWatch: NSObject, CLLocationManagerDelegate {
     }()
     private(set) var on = false
 
+    // 3.14: паузата. Ако колата тръгне, а тя още върви, идва известие; часът на тръгването се пази тук, докато страницата го вземе.
+    private var paused = false
+    private var spot: CLLocation?
+    private var said = false
+    private var last: CLLocation?
+    private static let leftKey = "roadPauseLeft", actKey = "roadPauseAct"
+
+    private func pace() {   // в пауза се гледа по-често дали си се преместил, по пътя стига веднъж на 2 km
+        manager.desiredAccuracy = paused ? kCLLocationAccuracyHundredMeters : kCLLocationAccuracyKilometer
+        manager.distanceFilter = paused ? 400 : 2000
+    }
+
+    private func forget() {
+        UserDefaults.standard.removeObject(forKey: Self.leftKey)
+        UserDefaults.standard.removeObject(forKey: Self.actKey)
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ["road-pause"])
+    }
+
+    /// keep: приложението е отворено наново по време на същата пауза
+    func pause(_ body: [String: Any]) {
+        if let t = body["texts"] as? [String: String] { texts.merge(t) { $1 } }
+        if (body["keep"] as? Bool) != true { forget(); said = false; spot = nil }
+        if let p = Route.point(body["at"]) { spot = CLLocation(latitude: p.latitude, longitude: p.longitude) }
+        paused = true
+        pace()
+        if !on { on = true; began = Date(); listen() }
+    }
+
+    func resume() {
+        paused = false
+        spot = nil
+        said = false
+        forget()
+        pace()
+    }
+
+    func pauseInfo() -> [String: Any] {
+        let d = UserDefaults.standard
+        return ["left": d.double(forKey: Self.leftKey), "act": d.string(forKey: Self.actKey) ?? ""]
+    }
+
+    /// Бутоните в известието
+    func answer(stop: Bool) {
+        if stop {
+            UserDefaults.standard.set("stop", forKey: Self.actKey)
+            paused = false
+            pace()
+        } else {
+            forget()
+            spot = last
+            said = false
+        }
+    }
+
+    private func drove(_ l: CLLocation) {
+        guard l.horizontalAccuracy >= 0, l.horizontalAccuracy < 600 else { return }
+        last = l
+        guard let s = spot else { spot = l; return }
+        let d = l.distance(from: s)
+        guard !said, d > max(1500, l.horizontalAccuracy * 3) else { return }
+        said = true
+        // кога е тръгнал: разстоянието назад със сегашната скорост, но между 30 и 110 km/h; затова е „около“
+        let v = min(110, max(30, l.speed > 0 ? l.speed * 3.6 : 50))
+        let left = l.timestamp.addingTimeInterval(-d / 1000 / v * 3600)
+        UserDefaults.standard.set(left.timeIntervalSince1970 * 1000, forKey: Self.leftKey)
+        let f = DateFormatter()
+        f.dateFormat = "HH:mm"
+        let c = UNMutableNotificationContent()
+        c.title = texts["ptitle"] ?? ""
+        c.body = (texts["pbody"] ?? "%t").replacingOccurrences(of: "%t", with: f.string(from: left))
+        c.sound = .default
+        c.categoryIdentifier = "ROAD"
+        c.userInfo = ["go": texts["go"] ?? "", "nid": "road-pause"]
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "road-pause", content: c, trigger: nil)) { _ in }
+    }
+
     func start(_ body: [String: Any]) {
         stops = (body["stops"] as? [[String: Any]] ?? []).prefix(8).compactMap { d in
             guard let id = d["id"] as? String, let lat = (d["lat"] as? NSNumber)?.doubleValue, let lng = (d["lng"] as? NSNumber)?.doubleValue,
@@ -205,6 +281,12 @@ final class RoadWatch: NSObject, CLLocationManagerDelegate {
         texts = body["texts"] as? [String: String] ?? [:]
         began = Date()
         checked = Date()   // цените току-що са гледани
+        if (body["paused"] as? Bool) != true { paused = false }
+        pace()
+        listen()
+    }
+
+    private func listen() {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
         // на заден план само ако приложението има това право, иначе системата го спира
         if (Bundle.main.object(forInfoDictionaryKey: "UIBackgroundModes") as? [String])?.contains("location") == true {
@@ -219,6 +301,7 @@ final class RoadWatch: NSObject, CLLocationManagerDelegate {
     func stop() {
         on = false
         stops = []
+        paused = false
         manager.stopUpdatingLocation()
         manager.allowsBackgroundLocationUpdates = false
     }
@@ -226,6 +309,7 @@ final class RoadWatch: NSObject, CLLocationManagerDelegate {
     private func moved(_ l: CLLocation) {
         guard on else { return }
         if Date().timeIntervalSince(began) > 86_400 { stop(); return }
+        if paused { drove(l); return }
         if let e = end, e.distance(from: l) < 3000 { stop(); return }
         if let s = stops.first, s.at.distance(from: l) < 2500 { stops.removeFirst(); checked = .distantPast }   // стигна я, гледа се следващата
         guard !busy, !stops.isEmpty, Date().timeIntervalSince(checked) >= 1200 else { return }
