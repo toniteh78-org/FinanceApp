@@ -29,6 +29,23 @@ enum Route {
         return String(decoding: out, as: UTF8.self)
     }
 
+    private static func place(_ q: String, _ lang: Locale) async throws -> (CLPlacemark, CLLocationCoordinate2D) {
+        let found: [CLPlacemark]
+        do { found = try await CLGeocoder().geocodeAddressString(q, in: nil, preferredLocale: lang) } catch {
+            throw Fail(code: (error as? CLError)?.code == .network ? "net" : "city", detail: q)
+        }
+        guard let m = found.first, let l = m.location else { throw Fail(code: "city", detail: q) }
+        return (m, l.coordinate)
+    }
+
+    /// 3.13: един град, щом е написан (зелената отметка)
+    static func find(_ body: [String: Any]) async throws -> [String: Any] {
+        let q = String(((body["n"] as? String) ?? "").prefix(80))
+        guard !q.isEmpty else { throw Fail(code: "bad") }
+        let (m, l) = try await place(q, Locale(identifier: (body["lang"] as? String) ?? "bg"))
+        return ["n": m.locality ?? m.name ?? q, "lat": l.latitude, "lng": l.longitude, "sub": m.country ?? "", "cc": m.isoCountryCode ?? ""]
+    }
+
     /// Градовете → координати, разстояния и линии
     static func plan(_ body: [String: Any]) async throws -> [String: Any] {
         let list = body["cities"] as? [[String: Any]] ?? []
@@ -42,13 +59,9 @@ enum Route {
                 cities.append(["n": q, "lat": lat, "lng": lng, "sub": (c["sub"] as? String) ?? ""])
                 continue
             }
-            let found: [CLPlacemark]
-            do { found = try await CLGeocoder().geocodeAddressString(q, in: nil, preferredLocale: lang) } catch {
-                throw Fail(code: (error as? CLError)?.code == .network ? "net" : "city", detail: q)
-            }
-            guard let m = found.first, let l = m.location else { throw Fail(code: "city", detail: q) }
-            at.append(l.coordinate)
-            cities.append(["n": m.locality ?? m.name ?? q, "lat": l.coordinate.latitude, "lng": l.coordinate.longitude, "sub": m.country ?? ""])
+            let (m, l) = try await place(q, lang)
+            at.append(l)
+            cities.append(["n": m.locality ?? m.name ?? q, "lat": l.latitude, "lng": l.longitude, "sub": m.country ?? ""])
         }
         var legs: [Double] = [], lines: [String] = []
         for i in 1..<at.count {

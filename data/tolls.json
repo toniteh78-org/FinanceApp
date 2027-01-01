@@ -1,7 +1,7 @@
 {
  "v": 1,
- "at": "2026-12-31",
- "vig": {"AT": {"cur": "EUR", "d": "2027-01-01", "o": [[1, 9.8], [10, 13.0], [60, 32.6]]}, "HU": {"cur": "HUF", "d": "2027-01-01", "o": [[1, 5630], [10, 6990], [30, 11320]]}, "SI": {"cur": "EUR", "d": "2026-12-24", "o": [[7, 16.0], [30, 32.0]]}, "RO": {"cur": "RON", "d": "2026-10-01", "o": [[1, 22], [10, 30], [30, 48]], "note": ["за Евро 6", "für Euro 6", "for Euro 6"]}, "BG": {"cur": "EUR", "d": "2026-08-01", "o": [[1, 5.3], [7, 10.0], [30, 19.9]]}},
+ "at": "2027-01-01",
+ "vig": {"AT": {"cur": "EUR", "d": "2027-01-01", "o": [[1, 9.8], [10, 13.0], [60, 32.6]]}, "HU": {"cur": "HUF", "d": "2027-01-01", "o": [[1, 5630], [10, 6990], [30, 11320]]}, "SI": {"cur": "EUR", "d": "2026-12-24", "o": [[7, 16.0], [30, 32.0]]}, "RO": {"cur": "RON", "d": "2027-01-01", "o": [[1, 23], [10, 31], [30, 50], [60, 80]], "note": ["за Евро 6", "für Euro 6", "for Euro 6"], "k": {"6": [[1, 23], [10, 31], [30, 50], [60, 80]], "4": [[1, 27], [10, 37], [30, 58], [60, 92]], "0": [[1, 30], [10, 41], [30, 65], [60, 105]], "e": [[1, 21], [10, 28], [30, 45], [60, 72]]}}, "BG": {"cur": "EUR", "d": "2026-08-01", "o": [[1, 5.3], [7, 10.0], [30, 19.9]]}},
  "roads": [
   {"id": "at-bosruck", "cc": "AT", "t": "tunnel", "n": ["Тунел Босрук", "Bosrucktunnel", "Bosruck tunnel"], "p": 7.5, "cur": "EUR", "d": "2027-01-01", "pts": [[47.624, 14.334]], "r": 5},
   {"id": "at-gleinalm", "cc": "AT", "t": "tunnel", "n": ["Тунел Глайналм", "Gleinalmtunnel", "Gleinalm tunnel"], "p": 12.5, "cur": "EUR", "d": "2027-01-01", "pts": [[47.23, 15.07]], "r": 6},
@@ -18,12 +18,11 @@
   {"id": "hr-rijeka", "cc": "HR", "t": "road", "n": ["Загреб – Риека", "Zagreb – Rijeka", "Zagreb – Rijeka"], "p": 10.1, "cur": "EUR", "d": "2026-12-23", "pts": [[45.383, 14.808]], "r": 5},
   {"id": "rs-subotica", "cc": "RS", "t": "road", "n": ["Суботица – Белград", "Subotica – Belgrad", "Subotica – Belgrade"], "p": 880, "cur": "RSD", "d": "2027-01-01", "pts": [[45.806, 19.689], [45.03, 20.13]], "r": 7},
   {"id": "rs-sid", "cc": "RS", "t": "road", "n": ["Шид – Белград", "Šid – Belgrad", "Šid – Belgrade"], "p": 540, "cur": "RSD", "d": "2027-01-01", "pts": [[45.033, 19.55]], "r": 5},
-  {"id": "rs-nis", "cc": "RS", "t": "road", "n": ["Белград – Ниш", "Belgrad – Niš", "Belgrade – Niš"], "p": 1180, "cur": "RSD", "d": "2026-07-01", "pts": [[44.421, 21.064], [43.568, 21.682]], "r": 5},
-  {"id": "rs-dimitrovgrad", "cc": "RS", "t": "road", "n": ["Ниш – Димитровград", "Niš – Dimitrovgrad", "Niš – Dimitrovgrad"], "p": 630, "cur": "RSD", "d": "2026-07-01", "pts": [[43.18, 22.58]], "r": 6},
-  {"id": "rs-presevo", "cc": "RS", "t": "road", "n": ["Ниш – Прешево", "Niš – Preševo", "Niš – Preševo"], "p": 880, "cur": "RSD", "d": "2026-07-01", "pts": [[42.992, 22.0]], "r": 5},
-  {"id": "ro-fetesti", "cc": "RO", "t": "bridge", "n": ["Мост Фетещ – Черна вода", "Brücke Fetești – Cernavodă", "Fetești – Cernavodă bridge"], "p": null, "cur": "RON", "d": "2027-01-01", "pts": [[44.379, 27.95]], "r": 5},
-  {"id": "bg-ruse", "cc": "BG", "t": "bridge", "n": ["Дунав мост Русе – Гюргево", "Donaubrücke Russe – Giurgiu", "Ruse – Giurgiu bridge"], "p": null, "cur": "EUR", "d": "2027-01-01", "pts": [[43.89, 26.005]], "r": 2},
-  {"id": "bg-vidin", "cc": "BG", "t": "bridge", "n": ["Дунав мост Видин – Калафат", "Donaubrücke Widin – Calafat", "Vidin – Calafat bridge"], "p": null, "cur": "EUR", "d": "2027-01-01", "pts": [[44.0, 22.945]], "r": 2.5},
+  {"id": "rs-nis", "cc": "RS", "t": "road", "n": ["Белград – Ниш", "Belgrad – Niš", "Belgrade – Niš"], "p": 1220, "cur": "RSD", "d": "2027-01-01", "pts": [[44.421, 21.064], [43.568, 21.682]], "r": 5},
+  {"id": "rs-dimitrovgrad", "cc": "RS", "t": "road", "n": ["Ниш – Димитровград", "Niš – Dimitrovgrad", "Niš – Dimitrovgrad"], "p": 650, "cur": "RSD", "d": "2027-01-01", "pts": [[43.18, 22.58]], "r": 6},
+  {"id": "rs-presevo", "cc": "RS", "t": "road", "n": ["Ниш – Прешево", "Niš – Preševo", "Niš – Preševo"], "p": 920, "cur": "RSD", "d": "2027-01-01", "pts": [[42.992, 22.0]], "r": 5},
+  {"id": "bg-ruse", "cc": "BG", "t": "bridge", "n": ["Дунав мост Русе – Гюргево", "Donaubrücke Russe – Giurgiu", "Ruse – Giurgiu bridge"], "p": 2, "cur": "EUR", "d": "2026-10-01", "pts": [[43.89, 26.005]], "r": 2, "dir": ["BG", "RO"], "s": ["само към Румъния", "nur Richtung Rumänien", "only towards Romania"]},
+  {"id": "bg-vidin", "cc": "BG", "t": "bridge", "n": ["Дунав мост Видин – Калафат", "Donaubrücke Widin – Calafat", "Vidin – Calafat bridge"], "p": 6, "cur": "EUR", "d": "2026-10-01", "pts": [[44.0, 22.945]], "r": 2.5},
   {"id": "tr-edirne", "cc": "TR", "t": "road", "n": ["Магистрала Едирне – Истанбул", "Autobahn Edirne – Istanbul", "Edirne – Istanbul motorway"], "p": 215, "cur": "TRY", "d": "2027-01-01", "pts": [[41.39, 27.37]], "r": 9, "near": 9},
   {"id": "tr-kinali", "cc": "TR", "t": "road", "n": ["Северна магистрала, запад", "Nordautobahn, West", "Northern motorway, west"], "p": 320, "cur": "TRY", "d": "2027-01-01", "pts": [[41.2, 28.4]], "r": 5, "near": 30},
   {"id": "tr-yss", "cc": "TR", "t": "bridge", "n": ["Мост „Явуз Султан Селим“", "Yavuz-Sultan-Selim-Brücke", "Yavuz Sultan Selim bridge"], "p": 695, "cur": "TRY", "d": "2027-01-01", "pts": [[41.203, 29.112]], "r": 2.5, "near": 30, "s": ["северен път около Истанбул, с магистралата", "Nordumfahrung Istanbul, mit Autobahn", "northern way around Istanbul, with the motorway"]},
@@ -44,7 +43,7 @@
   {"id": "tr-denizli", "cc": "TR", "t": "road", "n": ["Айдън – Денизли", "Aydın – Denizli", "Aydın – Denizli"], "p": 640, "cur": "TRY", "d": "2027-01-01", "pts": [[37.9, 28.6]], "r": 4, "near": 6},
   {"id": "tr-cesme", "cc": "TR", "t": "road", "n": ["Измир – Чешме", "İzmir – Çeşme", "İzmir – Çeşme"], "p": 68, "cur": "TRY", "d": "2027-01-01", "pts": [[38.274, 26.64]], "r": 4, "near": 4}
  ],
- "fuel": {"d": "2026-12-21", "AT": {"diesel": 1.893, "p95": 1.636}, "BG": {"diesel": 1.668, "p95": 1.404}, "SI": {"diesel": 1.683, "p95": 1.465}, "HU": {"diesel": 1.791, "p95": 1.574}, "HR": {"diesel": 1.825, "p95": 1.615}, "RO": {"diesel": 1.9, "p95": 1.672}, "RS": {"diesel": 226, "p95": 187, "cur": "RSD", "max": 1, "d": "2026-12-25"}},
+ "fuel": {"d": "2026-12-21", "AT": {"diesel": 1.893, "p95": 1.636}, "BG": {"diesel": 1.668, "p95": 1.404}, "SI": {"diesel": 1.683, "p95": 1.465}, "HU": {"diesel": 1.791, "p95": 1.574}, "HR": {"diesel": 1.825, "p95": 1.615}, "RO": {"diesel": 1.9, "p95": 1.672}, "RS": {"diesel": 226, "p95": 187, "cur": "RSD", "max": 1, "d": "2026-12-25"}, "TR": {"diesel": 85.1, "p95": 78.2, "cur": "TRY", "d": "2027-01-01", "c": [[41.01, 28.98, 84.3, 77.4, ["Истанбул", "Istanbul", "Istanbul"]], [39.92, 32.85, 85.4, 78.4, ["Анкара", "Ankara", "Ankara"]], [38.42, 27.14, 85.7, 78.7, ["Измир", "İzmir", "İzmir"]]]}},
  "fx": {"d": "2026-12-03", "RSD": 117.2, "HUF": 366.7, "RON": 5.35},
  "notes": {"HR": {"d": "2027-03-01", "t": ["От 01.03.2027 в Хърватска няма каси: регистрираш колата, преди да влезеш на магистралата.", "Ab 01.03.2027 gibt es in Kroatien keine Mautstationen: das Auto vor der Auffahrt registrieren.", "From 01.03.2027 Croatia has no toll booths: register the car before entering the motorway."]}}
 }

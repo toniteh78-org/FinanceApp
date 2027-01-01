@@ -15,8 +15,9 @@ const enc=P=>{let a=0,b=0,o='';const p=v=>{v=v<0?~(v<<1):v<<1;while(v>=32){o+=St
 const km=(a,b)=>Math.hypot((b[1]-a[1])*Math.cos((a[0]+b[0])/2*Math.PI/180)*111.32,(b[0]-a[0])*111.2);
 const old=window.webkit.messageHandlers.fuel.postMessage;Object.assign(window.FU,{price:0,go:null,here:[48.137,11.575],tolls:null,bad:''});
 window.webkit.messageHandlers.fuel.postMessage=async m=>{const F=window.FU;
- if(['plan','names','along','where','tolls','roadStart','roadStop'].includes(m.action))F.calls.push(m);
+ if(['find','plan','names','along','where','tolls','roadStart','roadStop'].includes(m.action))F.calls.push(m);
  if(m.action==='plan'){if(F.bad)throw new Error(F.bad);const C=m.cities.map(c=>{const g=G[c.n];if(!g)throw new Error('city|'+c.n);return{n:c.n,lat:g[0],lng:g[1],sub:''}}),legs=[],lines=[];for(let i=1;i<C.length;i++){const a=C[i-1],b=C[i],P=[[a.lat,a.lng],...(V[a.n+'>'+b.n]||[]),[b.lat,b.lng]],Q=[];let L=0;for(let j=1;j<P.length;j++){const n=Math.ceil(km(P[j-1],P[j])/2);L+=km(P[j-1],P[j]);for(let k=0;k<n;k++)Q.push([P[j-1][0]+(P[j][0]-P[j-1][0])*k/n,P[j-1][1]+(P[j][1]-P[j-1][1])*k/n])}Q.push(P.at(-1));legs.push(L*1.12);lines.push(enc(Q))}return{cities:C,legs,lines}}
+ if(m.action==='find'){if(F.bad)throw new Error(F.bad);const g=G[m.n];if(!g)throw new Error('city|'+m.n);return{n:m.n,lat:g[0],lng:g[1],sub:'',cc:({'Мюнхен':'DE','Щутгарт':'DE','Виена':'AT','Белград':'RS','София':'BG','Загреб':'HR','Сплит':'HR'})[m.n]||'TR'}}
  if(m.action==='names')return{names:m.pts.map((_,i)=>['Дьор','Белград','Пловдив'][i]||'')};
  if(m.action==='along'){if(!F.keys.g&&m.src==='g')throw new Error('auth|');if(m.src==='at')return{list:[],at:Date.now(),part:false};const at=Date.now(),L=[],c=m.pts[Math.floor(m.pts.length/2)];
   const S=[['MOL','Дьор',.004,619+F.price,0],['OMV','Дьор',.012,624,2],['Shell','Татабаня',.02,610,80],['Далечна','Нищо',.2,500,0]];S.forEach(([n,t,d,p,h],i)=>L.push({id:m.src+i,name:n,addr:'M1',city:t,lat:c[0]+d,lng:c[1],open:true,cur:m.src==='g'?'HUF':'EUR',[m.fuel]:m.src==='g'?p:p/366.7,upd:{[m.fuel]:at-h*36e5}}));return{list:L,at,part:false}}
@@ -58,7 +59,7 @@ probe = r"""
     FILL(['Мюнхен', 'Виена', 'Белград', 'София'], tank='50'); SHOT('3'); click('Сметни'); w8(300); r = RT(); C = J("road112(loadState().trips[0].route).C.map(x=>x.c)"); assert C == ['DE', 'AT', 'HU', 'RS', 'BG'], C
     assert abs(r['reach'] - 42 / 6.5 * 100) < .01 and abs(r['stops'][0]['km'] - r['reach'] * .87) < .01, r['stops']; km = r['km']; assert abs(sum(q['l'] for q in r['stops']) - (km * .065 + 8 - 50)) < .01, r['stops']   # купеното стига точно до края с резервата
     assert [q['cc'] for q in r['stops']][0] == 'HU' and all(q['l'] <= 50 for q in r['stops']); assert abs(r['stops'][0]['p'] - 1.791) < 1e-9
-    E = {x['id']: x['e'] for x in r['tolls']}; assert E == {'v:AT': 13, 'v:HU': round(6990 / 380, 2), 'v:BG': 10, 'rs-subotica': round(880 / 117.2, 2), 'rs-nis': round(1180 / 117.2, 2), 'rs-dimitrovgrad': round(630 / 117.2, 2)}, E
+    E = {x['id']: x['e'] for x in r['tolls']}; assert E == {'v:AT': 13, 'v:HU': round(6990 / 380, 2), 'v:BG': 10, 'rs-subotica': round(880 / 117.2, 2), 'rs-nis': round(1220 / 117.2, 2), 'rs-dimitrovgrad': round(650 / 117.2, 2)}, E
     Z = J("sum112(loadState().trips[0].route)"); assert abs(Z['all'] - Z['f'] - Z['t']) < .01 and Z['miss'] == [] and abs(Z['t'] - sum(E.values())) < .01, Z
     w8(100); t = TX(); assert 'Стигаш до km 646' in t and 'с 50 л и 6,5 л/100, като остават 8 л' in t and 'Дьор, Унгария' in t and '4 държави' in t and 'средна' in t and 'Тръгвам' in t and 'Промени маршрута' in t, t; SHOT('4')
     bal = J("loadState().wallets[0].balance"); assert bal == 900 and J("loadState().transactions.length") == 2   # очакваното не пипа парите
@@ -72,15 +73,15 @@ probe = r"""
     # „Заредих тук“ влиза в пътуването
     J("tank112('g1')"); w8(200); J("()=>{F98.d.sum=59;F98.d.km=92300;F98.d.full=true;F98.d.wal='w';addS98()}"); w8(300); x = J("loadState().transactions.at(-1)"); assert x['trip'] == 't' and x['car']['kind'] == 'fuel' and x['walletId'] == 'w', x
     # --- винетки: „Платих“ пита за сметка, прави истински запис, „Върни“ го маха
-    J("tol112('t')"); w8(200); t = TX(); assert 'Австриявинетка, 10 дни · 13,00 € · от 01.01.2027' in t and 'България' in t and 'Суботица – Белград' in t and 'от 01.07.2026' in t and t.count('Платих') >= 4, t; SHOT('7')
+    J("tol112('t')"); w8(200); t = TX(); assert 'Австриявинетка, 10 дни · 13,00 € · от 01.01.2027' in t and 'България' in t and 'Суботица – Белград' in t and 'от 01.01.2027' in t and t.count('Платих') >= 4, t; SHOT('7')
     J("pay112('t','v:AT')"); w8(200); assert 'България, лято' in TX() and 'Избери сметка' in TX(); SHOT('8'); n = J("loadState().transactions.length"); J("payS112()"); assert J("loadState().transactions.length") == n
     J("()=>{F98.d.wal='w';payS112()}"); w8(250); x = J("loadState().transactions.at(-1)"); assert x['amount'] == 13 and x['trip'] == 't' and x['name'] == 'Австрия, винетка' and x['car'] == {'id': 'c', 'kind': 'parking'} and J("loadState().wallets[0].balance") == 828, x; assert 'платено' in TX() and J("sumAmt(tripTx(loadState(),'t'))") == 72
     J("()=>{const s=loadState();s.transactions.pop();s.wallets[0].balance+=13;saveState(s);tol112('t')}"); w8(100); assert 'платено' not in TX()   # изтрит запис: пак чака
     # --- „Обнови“: новият файл сменя цените, счупен или без интернет не пипа нищо
-    J("upd112('t')"); w8(200); assert RT()['tolls'][0]['p'] == 13; J("FU.tolls='{\"v\":1}'"); J("upd112('t')"); w8(200); assert J("td112().at") == '2026-12-31'
+    J("upd112('t')"); w8(200); assert RT()['tolls'][0]['p'] == 13; J("FU.tolls='{\"v\":1}'"); J("upd112('t')"); w8(200); assert J("td112().at") == '2027-01-01'
     J("()=>{const d=JSON.parse(JSON.stringify(TL112));d.at='2027-07-01';d.vig.AT.o[1][1]=14;FU.tolls=JSON.stringify(d);return upd112('t')}"); w8(300); assert next(x for x in RT()['tolls'] if x['id'] == 'v:AT')['p'] == 14 and 'цени от 01.07.2027' in TX(), TX(); J("()=>{localStorage.removeItem('finance_tolls');TD112=null}")
     # --- и обратно, 20 дни: таксите два пъти, България за целия престой, минаването през Австрия два пъти по 10 дни
-    J("form112('t')"); w8(150); assert J("[...modalBody.querySelectorAll('[data-c]')].map(e=>e.value)") == ['Мюнхен', 'Виена', 'Белград', 'София']; J("bk112()"); click('Сметни'); w8(300); r = RT(); E = {x['id']: (x['p'], x['days'] if 'days' in x else 0, x.get('x', 0)) for x in r['tolls']}; assert E['v:AT'] == (26, 10, 2) and E['v:BG'] == (19.9, 30, 1) and E['rs-nis'][0] == 2360 and E['v:HU'] == (11320, 30, 1), E
+    J("form112('t')"); w8(150); assert J("[...modalBody.querySelectorAll('[data-c]')].map(e=>e.value)") == ['Мюнхен', 'Виена', 'Белград', 'София']; J("bk112()"); click('Сметни'); w8(300); r = RT(); E = {x['id']: (x['p'], x['days'] if 'days' in x else 0, x.get('x', 0)) for x in r['tolls']}; assert E['v:AT'] == (13, 10, 1) and E['v:AT:2'] == (13, 10, 1) and E['v:BG'] == (19.9, 30, 1) and E['rs-nis'][0] == 2440 and E['v:HU'] == (11320, 30, 1), E
     assert abs(sum(q['l'] for q in r['stops']) - (2 * r['km'] * .065 + 8 - 50)) < .05 and max(q['l'] for q in r['stops']) <= 50 and J("road112(loadState().trips[0].route).C.map(x=>x.c)") == ['DE', 'AT', 'HU', 'RS', 'BG', 'RS', 'HU', 'AT', 'DE']
     # --- местене на град с чертичките, махане с празно име
     J("form112('t')"); w8(200); q = J("[...document.querySelectorAll('.dr112')].slice(0,2).map(e=>{const r=e.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})"); p.mouse.move(*q[1]); p.mouse.down(); p.mouse.move(q[1][0], q[1][1] + 62, steps=5); p.mouse.up(); w8(150); assert J("F112.cities.map(c=>c.n)") == ['Мюнхен', 'Белград', 'Виена', 'София'], J("F112.cities.map(c=>c.n)")

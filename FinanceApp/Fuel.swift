@@ -477,6 +477,8 @@ final class FuelBridge: NSObject, WKScriptMessageHandlerWithReply {
                     replyHandler(try await Fuel.detail((body["id"] as? String) ?? ""), nil)
                 case "plan":   // 3.12: маршрутът
                     replyHandler(try await Route.plan(body), nil)
+                case "find":   // 3.13
+                    replyHandler(try await Route.find(body), nil)
                 case "names":
                     replyHandler(await Route.names(body), nil)
                 case "along":
