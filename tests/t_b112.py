@@ -52,9 +52,9 @@ probe = r"""
     # --- ред в пътуването и в колата; всичко старо е там
     SET(); J("openTrip('t')"); w8(200); t = TX(); assert 'добави градове и виж колко ще струва пътят' in t and 'Колата в това пътуване' in t and 'По дни' in t and 'Добави записи' in t and 'Редакция' in t, t; SHOT('1')
     J("()=>{closeModal();open98('car')}"); w8(500); assert J("document.querySelector('.b112').previousElementSibling.id") == 'g110'; J("document.querySelector('.b112').click()"); w8(200); assert 'Към кое пътуване?' in TX('#modal') and 'България, лято' in TX(), TX('#modal'); SHOT('2')
-    click('България, лято'); J("how113('city')"); t = TX(); assert 'тръгваш оттук' in t and J("[...modalBody.querySelectorAll('[data-n]')].map(e=>e.value)") == ['48', '91.700', '8', '6,5', '5'] and 'Разход, от колата' in t, t
+    click('България, лято'); J("how113('city')"); t = TX(); assert 'тръгваш оттук' in t and J("[...modalBody.querySelectorAll('[data-n]')].map(e=>e.value)") == ['', '91.700', '8', '6,5', '5', ''] and 'Разход, от колата' in t, t
     # --- грешки: казва коя е, нищо не се записва
-    FILL(['Мюнхен', 'Ааааа']); click('Сметни'); assert 'Не намирам „Ааааа“' in TX() and not RT(); J("FU.bad='net|'"); FILL(['Мюнхен', 'София']); click('Сметни'); assert 'Няма връзка' in TX(); J("FU.bad=''"); FILL(['Мюнхен', '']); click('Сметни'); assert not RT()
+    FILL(['Мюнхен', 'Ааааа'], tank='48'); click('Сметни'); assert 'Не намирам „Ааааа“' in TX() and not RT(); J("FU.bad='net|'"); FILL(['Мюнхен', 'София']); click('Сметни'); assert 'Няма връзка' in TX(); J("FU.bad=''"); FILL(['Мюнхен', '']); click('Сметни'); assert not RT()
     # --- смятане по рисунката: Мюнхен, Виена, Белград, София
     FILL(['Мюнхен', 'Виена', 'Белград', 'София'], tank='50'); SHOT('3'); click('Сметни'); w8(300); r = RT(); C = J("road112(loadState().trips[0].route).C.map(x=>x.c)"); assert C == ['DE', 'AT', 'HU', 'RS', 'BG'], C
     assert abs(r['reach'] - 42 / 6.5 * 100) < .01 and abs(r['stops'][0]['km'] - r['reach'] * .87) < .01, r['stops']; km = r['km']; assert abs(sum(q['l'] for q in r['stops']) - (km * .065 + 8 - 50)) < .01, r['stops']   # купеното стига точно до края с резервата
