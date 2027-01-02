@@ -501,6 +501,52 @@ enum Fuel {
         return ["whole": (s["wholeDay"] as? Bool) ?? false, "hours": hours]
     }
 
+    /// 3.21: целият маршрут в избраната навигация. go и fr: TomTom (само краят, `copy` отива в клипборда); a и g: всички точки наведнъж.
+    /// copy: само копира. Връща дали приложението се е отворило.
+    static func nav(_ body: [String: Any]) async -> Bool {
+        let app = (body["app"] as? String) ?? ""
+        if let t = body["copy"] as? String, !t.isEmpty, t.count <= 40 { UIPasteboard.general.string = t }
+        if app == "copy" { return true }
+        func at(_ c: CLLocationCoordinate2D) -> String { String(format: "%.6f,%.6f", c.latitude, c.longitude) }
+        guard let to = Route.point(body["to"]) else {   // без цел: TomTom GO само излиза отпред, пътят му остава
+            guard app == "go", let u = URL(string: "tomtomgo://") else { return false }
+            return await UIApplication.shared.open(u)
+        }
+        let via = (body["via"] as? [Any] ?? []).compactMap { Route.point($0) }
+        var from = Route.point(body["from"])
+        // вече си в началото: тръгва се от мястото ти, иначе Карти само показва пътя
+        if let a = from, let me = CLLocationManager().location, me.distance(from: CLLocation(latitude: a.latitude, longitude: a.longitude)) < 2_000 { from = nil }
+        var c: URLComponents?
+        switch app {
+        case "go":
+            c = URLComponents(string: "tomtomgo://x-callback-url/navigate"); c?.queryItems = [URLQueryItem(name: "destination", value: at(to))]
+        case "fr":
+            c = URLComponents(string: "geo-navigation:///directions"); c?.queryItems = [URLQueryItem(name: "destination", value: at(to))]
+        case "g":
+            c = URLComponents(string: "https://www.google.com/maps/dir/")
+            var q = [URLQueryItem(name: "api", value: "1"), URLQueryItem(name: "destination", value: at(to)), URLQueryItem(name: "travelmode", value: "driving")]
+            if let a = from { q.append(URLQueryItem(name: "origin", value: at(a))) }
+            if !via.isEmpty { q.append(URLQueryItem(name: "waypoints", value: via.map { at($0) }.joined(separator: "|"))) }
+            if let ids = body["pids"] as? [String], !ids.isEmpty, ids.count == via.count { q.append(URLQueryItem(name: "waypoint_place_ids", value: ids.joined(separator: "|"))) }
+            c?.queryItems = q
+        case "a":
+            guard #available(iOS 18.4, *) else {   // по-старият iOS приема само начало и край
+                let items = [from, to].compactMap { $0 }.map { MKMapItem(placemark: MKPlacemark(coordinate: $0)) }
+                return MKMapItem.openMaps(with: items, launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving])
+            }
+            c = URLComponents(string: "https://maps.apple.com/directions")
+            var q = [URLQueryItem(name: "destination", value: at(to))]
+            if let a = from { q.append(URLQueryItem(name: "source", value: at(a))) }
+            for p in via { q.append(URLQueryItem(name: "waypoint", value: at(p))) }
+            q.append(URLQueryItem(name: "mode", value: "driving"))
+            c?.queryItems = q
+        default:
+            return false
+        }
+        guard let u = c?.url else { return false }
+        return await UIApplication.shared.open(u)
+    }
+
     static func route(_ body: [String: Any]) {
         guard let lat = (body["lat"] as? NSNumber)?.doubleValue, let lng = (body["lng"] as? NSNumber)?.doubleValue, abs(lat) <= 90, abs(lng) <= 180 else { return }
         let m = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: lat, longitude: lng)))
@@ -657,6 +703,8 @@ final class FuelBridge: NSObject, WKScriptMessageHandlerWithReply {
                     replyHandler(["ok": true], nil)
                 case "pauseInfo":
                     replyHandler(RoadWatch.shared.pauseInfo(), nil)
+                case "nav":   // 3.21: целият маршрут в навигацията
+                    replyHandler(["ok": await Fuel.nav(body)], nil)
                 case "route":
                     Fuel.route(body)
                     replyHandler(["ok": true], nil)
